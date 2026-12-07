@@ -2,9 +2,11 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: planning. Do not write code until the owner says to start.** Discuss and plan first.
+**Status: building. The owner said start on 8 Dec 2026; step 1 (walking skeleton) is in progress.**
+Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
-Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`.
+Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
+Work is run by three agents in `.claude/agents/`: the manager (start it with `claude --agent manager`) hands one task at a time to the builder and sends the result to the reviewer.
 Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken" with a reason.
 
 ## Working with the owner

@@ -1,0 +1,452 @@
+# Tasks
+
+The work list for building reelfactory, one task at a time. It follows the steps in
+[build-order.md](build-order.md) and proves the behaviours in [behaviour.md](behaviour.md).
+
+**The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
+
+## How this file is used
+
+- The **manager** picks the next task, checks its gate, and hands it to the **builder**.
+  The **reviewer** checks the result. The manager marks the task done only when the review passes
+  and `make check` passes. (The agents live in `.claude/agents/`.)
+- Tasks run in order. A task may start only when every task in its "Needs" line is done.
+- Each step ends with an **owner gate**: the owner runs the result and says it is good.
+  The next step does not start before that.
+- Tasks of steps 2 to 7 are written ahead. Before a step starts, the manager reads its tasks again
+  against the docs, because decisions may have changed, and updates them.
+- If a task turns out too big for one review, the manager splits it here (T1.6a, T1.6b) before handing it out.
+
+### Status values
+
+`todo` · `doing` · `review` · `done` · `blocked (reason)`
+
+### What every task must meet (the shared "done when")
+
+1. Every behaviour the task names has a test that proves it, named after the behaviour (for example, a test about B01 says B01 in its name or description).
+2. `make check` passes: ruff, format, pyright, import-linter, pytest.
+3. No layer rule, type rule or lint rule was weakened, and no check was switched off to make it pass.
+4. Numbers, sizes, limits and prompts live in the profile, never in engine code.
+5. Nothing assumes English. Text the voice receives has no digits.
+6. Docs still tell the truth: if the task changed a decision, README, the matching doc and AGENTS.md change with it.
+7. The reviewer approved it.
+
+---
+
+## Open points to settle with the owner
+
+Each has a recommendation. The manager asks the owner in the numbered format (problem, proposal, why)
+**before** the task that needs it, and records the answer in README decisions and the matching doc.
+
+| # | Point | Recommendation | Why | Needed by |
+|---|---|---|---|---|
+| P1 | Format of the profile's settings file | TOML, read with Python's built-in reader | no extra dependency, comments allowed, strict types | T1.4 |
+| P2 | How the brief is read | a small strict reader written for the brief format, no YAML library | the front matter has four flat fields; a strict reader is what catches typos (B01) | T1.3 |
+| P3 | Reading the brief and profile, and finding assets on disk, has no port in the architecture | add one small port for project files: read a brief, read a profile, find an asset by name (video, then theme, then `shared/`), fingerprint a file. First adapter: the local disk | the application layer may not touch files; without a port, validation (B03) and resume fingerprints (B90) would break the layer rule | T1.5 |
+| P4 | B34 names an aligner port that is not in the architecture's port table | add the aligner port: audio and spoken line in, word timings out. First adapter: pauses in the audio | word timing is its own job, and the old project already proved the pause method | T1.6 |
+| P5 | The manager must wait up to 6 hours for a usage limit (B93), which a test cannot do | a clock port (what time is it, wait until) with a fake that moves time instantly | B93 becomes a fast, exact test | T1.6 |
+| P6 | Where the blank-edge trim lives (open B18) | inside the image generator adapter, as its last step | the station then always receives a clean picture; no extra port | T3.1 |
+| P7 | How a liked build is kept (open B98) | each build writes a new numbered file in `output/`, never overwriting | simple, and nothing is lost; old files are deleted by hand | T2.6 |
+| P8 | Which tool draws the frames in the renderer | Pillow for frames, ffmpeg for the video | teachvid already uses both successfully | T2.4 |
+| P9 | Numbers as words: a library or own rules | own rules per language, driven by a table of examples | Bangla needs spoken forms like «সাড়ে তিনশো টাকা» that no library gives, and the same test table works for English | T2.1 |
+
+---
+
+## Step 1: Walking skeleton
+
+**Goal:** `reel make` runs every station on a sample brief with fake adapters, and a forced failure notifies you.
+No real tool is called in this step.
+
+### T1.1 Project setup and checks
+- **Status:** done
+- **Needs:** owner said "start"
+- **Do:**
+  - Create the package with uv: src layout, uv build backend, Python 3.14, one command `reel` that prints its version. Commit `uv.lock`.
+  - Start from teachvid's `pyproject.toml` (`~/Sites/advanced_python/teachvid/pyproject.toml`). Dependencies: Typer, Pydantic, pydantic-settings, httpx. Dev group only: pytest, pytest-cov, ruff, pyright, import-linter.
+  - Folders for the six layers under `src/reelfactory/`: `domain`, `ports`, `application`, `adapters`, `wiring`, `cli`.
+  - ruff: teachvid's rules plus `RUF`, `N`, `PT`, line length 100.
+  - pyright: strict for `domain` and `ports`, standard elsewhere.
+  - import-linter contracts, exactly as `docs/build-order.md` says: the domain imports nothing from the project; the application imports only domain and ports; adapters never import each other; only the wiring imports adapters; the CLI does not import adapters.
+    Added during review, because architecture section 4 says dependencies point inward: the ports import only the domain; adapters import only the domain and the ports; the wiring does not import the CLI. "Adapters never import each other" covers every adapter subpackage by itself, so a new adapter needs no edit to the contract.
+  - pytest: strict markers, a `real` marker that is skipped unless asked (for example `make test-real`).
+  - coverage with pytest-cov, a high bar for domain and application (start at 90%).
+  - `Makefile`: `make check` runs ruff, format check, pyright, import-linter and pytest, and fails if any fails.
+  - `.gitignore` already has the Python entries; add anything new the tools create.
+- **Done when:**
+  - `uv run reel --version` prints the version.
+  - `make check` passes on the empty layers.
+  - The builder shows, once, that a forbidden import (domain importing an adapter) makes `make check` fail, then removes it. The report includes that failing output.
+
+### T1.2 Domain objects and errors
+- **Status:** todo
+- **Needs:** T1.1
+- **Do:**
+  - Plain data objects for: brief (front matter fields, scenes, facts), scene (every field in `docs/brief-format.md`), picture, voice line (written text, spoken text, mood), word timing, timeline, job (per scene, per station: result, what it was made from, flags), and a weak-result flag (what was weak and why).
+  - The kinds of error from `docs/architecture.md` section 7: temporary (may name a time to retry), tool not ready (carries a fix hint), brief wrong (carries every problem found), nothing usable came out, unknown.
+  - Pure Python and Pydantic only: no files, no network, no tool names, no language assumptions.
+- **Done when:**
+  - Unit tests cover building each object and the rules inside them (for example: a scene has a picture or an image, never both, never neither).
+  - pyright strict passes on the domain.
+
+### T1.3 Intake: read the brief
+- **Status:** todo
+- **Needs:** T1.2, P2
+- **Do:**
+  - A reader that turns the text of a `brief.md` into a brief object: front matter, `## Scene N` sections with `- Field: value` lines, the "Facts and sources" table.
+  - It works on text, not on a path. Reading the file happens through the project files port (T1.5).
+  - An unknown field is an error that names the field and the scene (B01). Field names are English; values may be in any language.
+  - The Intake station copies the brief into the job when the run starts; every later station reads only that copy (B92).
+- **Behaviours:** B01, B92
+- **Done when:**
+  - A brief with `Lien:` fails with a message naming `Lien` and its scene.
+  - The example brief in `docs/brief-format.md` reads correctly, including a Bangla value.
+  - A test edits the brief after intake and shows the run still uses the copy.
+
+### T1.4 Profile loading and the sample profile
+- **Status:** todo
+- **Needs:** T1.2, P1
+- **Do:**
+  - Load a profile folder `profiles/<page>/`: settings (language, video size, checks on/off with their limits, which adapter fills each port, that adapter's options), prompt files (`.md`), studio guide (`.md`), theme folder.
+  - Settings are validated by Pydantic; an unknown setting is an error, like an unknown brief field.
+  - Create `profiles/sample/`: English, 1080×1920, every port filled by its fake adapter, a few checks on.
+  - Prompts are `.md` files read from the profile, never strings in code.
+- **Done when:**
+  - The sample profile loads.
+  - A misspelled setting fails with its name.
+  - A missing prompt file fails with its path.
+
+### T1.5 Project files port and asset lookup
+- **Status:** todo
+- **Needs:** T1.3, T1.4, P3
+- **Do:**
+  - The port agreed in P3, with a local disk adapter and a fake.
+  - Asset lookup by name: the video's folder, then `profiles/<page>/theme/`, then `shared/`. The first match wins, so a video or page can override a global asset.
+  - A fingerprint of a file (its content), used later to notice a changed input.
+  - The engine only reads `shared/`; nothing in it is ever written or copied.
+- **Behaviours:** B03 (lookup part)
+- **Done when:**
+  - Contract tests run against the fake and the disk adapter.
+  - A file in `shared/` is found; the same name in the theme wins over it; the same name in the video wins over both.
+
+### T1.6 Ports
+- **Status:** todo
+- **Needs:** T1.2, P4, P5
+- **Do:**
+  - One small interface per port: image generator, vision model, text normalizer, speech synthesizer, aligner, motion generator, renderer, video finisher, job store, notifier, clock (plus the project files port from T1.5).
+  - Every port that talks to a tool can say whether it is ready (with a fix hint when not) and can release its model when its station is done.
+  - Ports describe the job, not the tool: no Draw Things, Strata or phonon words in a port.
+  - No implementation in this layer.
+- **Behaviours:** groundwork for B95 and B97
+- **Done when:**
+  - pyright strict passes on the ports.
+  - The reviewer agrees each port does one job (interface segregation).
+
+### T1.7 Fake adapters and contract tests
+- **Status:** todo
+- **Needs:** T1.6
+- **Do:**
+  - A fake adapter for every port. A fake can be told to fail in a chosen way (temporary error, not ready, nothing usable) and records what it was asked and whether it was released.
+  - The fake text normalizer still turns digits into words for simple whole numbers, so the "no digits reach a voice" rule is tested from the start. The fake speech synthesizer rejects any line that contains a digit.
+  - One contract test file per port. It runs against the fake now; each real adapter joins the same tests in its step.
+- **Done when:**
+  - Every port's contract tests pass against its fake.
+  - The fake voice refusing digits has its own test.
+
+### T1.8 Validate station and the check framework
+- **Status:** todo
+- **Needs:** T1.3, T1.4, T1.5
+- **Do:**
+  - The Validate station: errors stop the run, warnings never do.
+  - Errors: the brief's id matches its folder name (B02); every named image exists, through the asset lookup (B03); every fact has a source link when the profile asks for facts (B04); a missing or unknown profile; everything listed in `docs/brief-format.md` "What validation rejects".
+  - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit.
+  - In this task, only checks the brief alone can judge: words in one voice line, words in the title, shots in a video, labels in one scene, must-show questions per picture, a generated picture without a backup description, words the profile flags. Checks that need timings come in step 2.
+- **Behaviours:** B02, B03, B04, B07 (brief-only checks)
+- **Done when:**
+  - Each error and each check has a sample brief that triggers it.
+  - Changing a limit in the profile changes the result of that check.
+  - A fiction profile with facts switched off accepts a brief without facts.
+
+### T1.9 Stations, pipeline and resume
+- **Status:** todo
+- **Needs:** T1.7, T1.8
+- **Do:**
+  - The remaining stations as thin stations on the ports: Pictures, Voice, Motion, Render, Check, Review, Report. In this step they do the simplest correct thing with the fakes (a supplied image is used as it is; a description makes one picture; a line is normalized then spoken). Their full rules come in their own steps.
+  - Each station does one job, receives its ports, never calls another station, and shares only the job.
+  - The pipeline starts each station after the last one finishes, and releases the adapters a station used when it is done (B97).
+  - The job records, per scene and per station, what each result was made from: the scene's fields, the profile settings and prompts used, the adapter and its options, the fingerprints of files read. A rerun redoes only results whose inputs changed, and what depends on them (B90). A scene no longer in the brief is ignored and blocks nothing (B91).
+  - The job store saves the job as JSON in the video's folder.
+- **Behaviours:** B23, B90, B91, B97
+- **Done when:**
+  - A brief with only supplied images makes no image generator call (B23).
+  - Change one scene's line: only that line is respoken, and only what depends on it is redone.
+  - Remove a scene: its old state blocks nothing.
+  - Every fake records being released after its station.
+
+### T1.10 Manager: deciding on errors
+- **Status:** todo
+- **Needs:** T1.9
+- **Do:**
+  - The manager runs the pipeline and is the only place that decides what happens on an error, exactly as the table in `docs/architecture.md` section 7.
+  - Temporary error: wait and retry a limited number of times; a usage limit waits until the time the error names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours (B93). Uses the clock port.
+  - Tool not ready: print the error and its fix, exit.
+  - Brief wrong, or nothing usable: print, notify, exit.
+  - Unknown: keep the log, notify, exit.
+  - One failed option or line never stops the run unless nothing usable is left (B94, skeleton part).
+- **Behaviours:** B93, B94
+- **Done when:**
+  - A fake limit reply makes the manager wait exactly the right time on the fake clock.
+  - Each kind of error gives its own outcome, and the notifier fake records the message where the table says to notify.
+
+### T1.11 Report station and exit codes
+- **Status:** todo
+- **Needs:** T1.9
+- **Do:**
+  - `report.md` in the video's folder with three parts: Done, Look at, For a human; and the run time (B80).
+  - It lists every rewritten spoken line (written and spoken side by side), and every weak result flag.
+  - It always ends with "watch it, then post it yourself" (B82). Nothing is ever posted.
+  - Exit codes: brief wrong, built with things to look at, built clean, stopped by an error (B83). Define them in one place.
+- **Behaviours:** B80, B82, B83
+- **Done when:** the sample run's report has the three parts and the last line; each ending gives its own exit code.
+
+### T1.12 Wiring and CLI
+- **Status:** todo
+- **Needs:** T1.10, T1.11
+- **Do:**
+  - The wiring reads the profile and builds the adapters it names. It is the only code that knows concrete adapters.
+  - Commands: `reel check <brief>`, `reel make <brief>`, `reel status`, `reel doctor`. The CLI only parses, calls, and prints; no business logic.
+  - `reel doctor` and the start of `reel make` ask every adapter the profile needs whether it is ready. A tool that is not ready is named with its fix, and nothing is made (B95).
+  - `reel check` runs intake and validate only, and is fast (B06).
+- **Behaviours:** B06, B95
+- **Done when:**
+  - `reel check` on a 12-scene brief finishes in under 5 seconds.
+  - A fake set to "not ready" is named with its fix by `reel doctor`, and `reel make` exits before any work.
+  - import-linter confirms the CLI does not import adapters.
+
+### T1.13 Sample brief and the end-to-end run
+- **Status:** todo
+- **Needs:** T1.12
+- **Do:**
+  - `videos/sample/brief.md` (English, a few scenes, one supplied image from `input/`, one description, a number in a line, facts).
+  - An end-to-end test: `reel make` runs every station with fakes and writes the report.
+  - A forced failure (a profile or test setting that makes one fake fail) notifies you.
+- **Done when:** the build-order "done when" for step 1 holds.
+
+### Owner gate 1
+The owner runs `reel check` and `reel make` on the sample brief, sees the report, and forces a failure.
+Then the owner says whether step 2 may start.
+
+---
+
+## Step 2: First real video
+
+**Goal:** a brief with your own images becomes a watchable video with a real voice.
+
+### T2.1 English text normalizer
+- **Status:** todo
+- **Needs:** gate 1, P9
+- **Do:**
+  - Turn every number in a line into words the way people say it: years (`2028` → "twenty twenty-eight"), percents, money, ranges, decimals, units. Driven by a table of examples kept as test data.
+  - The profile's pronunciation list rewrites names and odd words in the spoken text only (B32).
+  - A timing cue that points at a number still matches the spoken words after conversion.
+  - Text on screen keeps its digits.
+  - The language comes from the profile; nothing outside this adapter knows English.
+- **Behaviours:** B32
+- **Done when:** the example table passes; contract tests pass against the fake and the English adapter; the report shows each rewritten line.
+
+### T2.2 Speech synthesizer: Ollama phonon
+- **Status:** todo
+- **Needs:** T2.1
+- **Do:**
+  - Rewrite teachvid's phonon voice behind the speech synthesizer port. Read teachvid's code first (`~/Sites/advanced_python/teachvid/src`).
+  - Heavy voice libraries run as a separate program, never as engine dependencies (B35).
+  - One audio file per scene in `voice/` (B30). A line is spoken again only when its spoken text or the voice settings change (B31).
+  - A mood the voice lacks is mapped to the nearest one it has, from the adapter options in the profile (B33).
+  - Readiness: names the fix when Ollama is not running or the model is missing.
+- **Behaviours:** B30, B31, B33, B35
+- **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
+
+### T2.3 Aligner: word timings from pauses
+- **Status:** todo
+- **Needs:** T2.2
+- **Do:** split the spoken line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words. Port the method from the coffee project's `engine.py`.
+- **Behaviours:** B34
+- **Done when:** a sample WAV gives timings within 0.2 s of hand-marked ones.
+
+### T2.4 Renderer
+- **Status:** todo
+- **Needs:** T2.3, P8
+- **Do:**
+  - Build the timeline from the brief, the profile defaults and the word timings.
+  - Compose only, never draw illustrations: one full-screen picture per scene, slow gentle camera moves (B52), hard cuts by default and a soft dissolve only where the brief asks (B51), title, labels, year, stamp, end card from the profile, text fading out in the last 0.28 s of a scene (B53), sound effects at the profile's levels and no music for coffee (B55).
+  - Size and frame rate from the profile, 1080×1920 at 30 fps for the sample (B50).
+  - Preview sheets (a still at 30% and 85% of each scene) before the full render (B57), and a look sheet of 4×3 frames after (B58).
+  - Render one line of Bangla text in a test, so font problems show up now (build order note).
+- **Behaviours:** B50, B51, B52, B53, B55, B57, B58
+- **Done when:** each behaviour is measured on rendered frames or the timeline; the Bangla line renders correctly with the profile font.
+
+### T2.5 Font warning and timing checks
+- **Status:** todo
+- **Needs:** T2.4
+- **Do:**
+  - A warning when the profile font cannot draw a character of the on-screen text (B05).
+  - The taste checks that need timings (B07): a label on screen long enough and never cued in the last part of a line, one picture held at most this long, nothing changing at most this long, the same picture too often or in a row, camera moves and moving scenes per video, sound effects per scene and loudest effect, a short scene with a hard cut.
+- **Behaviours:** B05, B07 (timing checks)
+- **Done when:** an en dash with Hind Siliguri warns; each check has a sample that triggers it and a profile limit that changes it.
+
+### T2.6 Video finisher: ffmpeg
+- **Status:** todo
+- **Needs:** T2.4, P7
+- **Do:** frames and audio into the final video at the profile's loudness (−14 LUFS), true peak (−1.5 dBTP) and size limit (under 80 MB) (B56). Each build is kept as agreed in P7 (B98). Readiness checks that ffmpeg is installed.
+- **Behaviours:** B56, B98
+- **Done when:** the finished sample passes the platform check; a rebuild keeps the earlier video.
+
+### T2.7 Real sample video
+- **Status:** todo
+- **Needs:** T2.5, T2.6
+- **Do:** a sample profile and brief that use the real voice, renderer and ffmpeg with supplied images only. Real end-to-end test marked `real`.
+- **Done when:** `reel make` turns it into a watchable video.
+
+### Owner gate 2
+The owner watches the video. Then says whether step 3 may start.
+
+---
+
+## Step 3: Generated pictures
+
+**Goal:** a brief with descriptions only becomes a video.
+
+### T3.1 Image generator: Draw Things
+- **Status:** todo
+- **Needs:** gate 2, P6
+- **Do:** pictures at the profile's size (coffee 864×1536) (B10); when the tool returns nothing, ask 3 times 30 s apart, then report that option as skipped (B19); the blank-edge trim as agreed in P6 (B18); readiness names the fix (turn on the Draw Things API); release when done.
+- **Behaviours:** B10, B18, B19
+- **Done when:** contract tests pass on fake and real; a picture with a blank top strip comes out trimmed.
+
+### T3.2 Vision model: Strata
+- **Status:** todo
+- **Needs:** gate 2
+- **Do:** answers yes/no questions about a picture, and ranks pictures; the thinking level comes from the profile (checks low, facts medium) (B21); readiness names the fix; releases its model when done (about 11 GB of 16) (B97).
+- **Behaviours:** B21, B97
+- **Done when:** contract tests pass on fake and real; the request carries the profile's level.
+
+### T3.3 Pictures station: full rules
+- **Status:** todo
+- **Needs:** T3.1, T3.2
+- **Do:**
+  - Rounds across all scenes: paint all, then check all, then repaint the failures (B24).
+  - Options painted one at a time; the first that passes is taken and no more are painted (B11).
+  - The hook (scene 1) gets all options and the vision model ranks the ones that pass (B12).
+  - Near pass rules exactly as B13, flagged with what was missed (B14). No picture ever waits for a human.
+  - The profile's standard questions are added to the brief's, from the profile's picture-checking prompt (B15, B16). The engine adds the answer format itself, so editing a prompt cannot break the pipeline.
+  - Fact questions are asked together with the picture's description (B17).
+  - Every option and every answer is kept; the chosen one is marked (B22).
+  - One failed option never stops the run unless nothing usable is left (B94).
+- **Behaviours:** B11, B12, B13, B14, B15, B16, B17, B22, B24, B94
+- **Done when:** fakes drive every path, including the three near-pass paths, and the call order shows all paints before all checks.
+
+### T3.4 Picture checks in validation
+- **Status:** todo
+- **Needs:** T3.3
+- **Do:** the picture taste checks from B07: a question asking for a count, a camera effect, a fine shape or empty space; a description naming text, a logo or printed things; reused library pictures over the limit or used for the hook.
+- **Behaviours:** B07 (picture checks)
+- **Done when:** each has a sample that triggers it.
+
+### Owner gate 3
+The owner runs a descriptions-only brief and watches the video.
+
+---
+
+## Step 4: Motion, check, review
+
+**Goal:** moving scenes work, and the report lists problems.
+
+### T4.1 Motion: Wan
+- **Status:** todo
+- **Needs:** gate 3
+- **Do:**
+  - Motion applied to the sharp picture: the video model makes the motion, optical flow bends the original (B40). A thing stays fixed at its base, motion grows towards its top, the background moves less, settings in the profile (B41). Port the method from the coffee project's `move.py`.
+  - The renderer plays a clip forward then backward so it loops without a jump (B42).
+  - Validation: a moving scene has no people, no camera move and no timing cues (B43).
+  - Clips are reused on a rebuild (B44).
+- **Behaviours:** B40, B41, B42, B43, B44
+- **Done when:** a clip keeps the still's sharpness; a rebuild makes no motion call; a breaking brief fails `reel check`.
+
+### T4.2 Check station
+- **Status:** todo
+- **Needs:** T4.1
+- **Do:** the technical check of the finished video by time and scene, every fault listed in B60, from the coffee project's `check_reel.py`; a contact sheet of every scene change and flagged moment (B61); every scene still checked by the vision model, problems listed, never stopping the build (B62); the hook checks: full first frame, readable title, motion within the first second, voice at once (B54).
+- **Behaviours:** B54, B60, B61, B62
+- **Done when:** a sample video with each fault is reported at the right time.
+
+### T4.3 Review station
+- **Status:** todo
+- **Needs:** T4.2
+- **Do:** a frame sheet (one frame every 1.5 s) scored next to the sheet of the profile's approved reference video (B70, B74); scores 1 to 10 on the profile's parts, ready = the profile's bar, every fix names a time, a scene and a lesson (B71); a broken answer is asked once more and the raw answer kept (B73); the review only advises and never starts a rebuild (B72). Which adapter answers the review is set in the profile.
+- **Behaviours:** B70, B71, B72, B73, B74
+- **Done when:** fake answers give the right verdict; a "not ready" review ends the job normally.
+
+### T4.4 Report lists everything
+- **Status:** todo
+- **Needs:** T4.3
+- **Do:** the report lists every near pass, every check finding and every review fix (B81).
+- **Behaviours:** B81
+- **Done when:** each appears in the sample report.
+
+### Owner gate 4
+
+---
+
+## Step 5: Studio
+
+**Goal:** an agent writes a brief that passes `reel check` without hand edits.
+
+### T5.1 Coffee profile
+- **Status:** todo
+- **Needs:** gate 4
+- **Do:** `profiles/coffee-bd/` with the coffee limits from B07, prompts, theme and reference video. No engine code changes.
+
+### T5.2 Studio guide and brief template
+- **Status:** todo
+- **Needs:** T5.1
+- **Do:**
+  - The studio guide with every rule from "Moves to the studio guide" in `docs/behaviour.md`, a brief template, and the verdict table (B101).
+  - Every L number in `~/Sites/coffee/LESSONS.md` ends up as an engine check or a guide rule (B100). Keep a table L number → where it went.
+- **Behaviours:** B100, B101
+- **Done when:** an agent given only the guide writes a brief that passes `reel check` without hand edits.
+
+### Owner gate 5
+
+---
+
+## Step 6: Bangla, before going live
+
+**Goal:** a Bangla video sounds and reads well enough to post.
+
+### T6.1 Bangla text normalizer
+- **Status:** todo
+- **Needs:** gate 5
+- **Do:** Bangla numbers into spoken Bangla words: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা». An example table chosen with the owner. Same contract tests as English.
+
+### T6.2 Bangla voice adapter
+- **Status:** todo
+- **Needs:** T6.1
+- **Do:** a new Bangla voice behind the speech synthesizer port (which one: the owner decides at the start of the step). Not the old local Bangla voice.
+
+### T6.3 Bangla fonts and word timing
+- **Status:** todo
+- **Needs:** T6.2
+- **Do:** fonts in the coffee theme; word timing with `।` as sentence punctuation; the font warning works on real coffee text.
+
+### Owner gate 6
+
+---
+
+## Step 7: Proof
+
+### T7.1 Second profile, another image provider
+- **Status:** todo
+- **Needs:** gate 6
+- **Do:** a second profile with a new image generator adapter (for example OpenAI images).
+- **Done when:** it works with no engine change outside the new adapter and one registration in the wiring.
+
+### Owner gate 7

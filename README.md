@@ -3,7 +3,7 @@
 A local, command line video factory. A `brief.md` goes in, a vertical video and a report come out.
 The same engine serves any business or story page: coffee, products or tales, in any language.
 
-**Status:** planning. There is no code yet.
+**Status:** building. Step 1 (walking skeleton) started on 8 Dec 2026.
 
 | Document | What it answers |
 |---|---|
@@ -11,6 +11,7 @@ The same engine serves any business or story page: coffee, products or tales, in
 | [docs/brief-format.md](docs/brief-format.md) | What goes into a `brief.md` |
 | [docs/build-order.md](docs/build-order.md) | What we build first, and how we know it works |
 | [docs/behaviour.md](docs/behaviour.md) | What the old coffee project does that must survive the rewrite |
+| [docs/tasks.md](docs/tasks.md) | The work list, task by task, with status and open points |
 
 ## Decisions so far (7 Dec 2026)
 
