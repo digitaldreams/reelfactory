@@ -1,0 +1,55 @@
+# Rules for coding agents
+
+reelfactory is a local, command line video factory: `brief.md` in, video and report out.
+
+**Status: planning. Do not write code until the owner says to start.** Discuss and plan first.
+
+Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`.
+
+## Working with the owner
+
+- Experienced PHP web developer who knows architecture and design, and is learning professional Python.
+- Keep explanations short and plain. Recommend one option and say why.
+- Ask when a request is unclear.
+
+## Architecture rules
+
+- Ports and adapters. Dependencies point inward: adapters know ports, the domain knows nothing outside itself.
+- Only the wiring creates concrete adapters. The CLI holds no business logic.
+- SOLID. One station does one job and never calls another station. Only the manager decides what happens on failure.
+- The engine does not know the business, the language or the tools. Those belong to a profile or an adapter.
+- Develop in English with Ollama phonon. A Bangla voice adapter is required before going live, so never assume English in code. OpenAI TTS is a planned later adapter.
+- Prompts are `.md` files in a profile, never strings in code.
+- The engine makes no creative decisions: the brief is the full script.
+- Pictures are generated or supplied as files. No illustrations drawn in code.
+- Keep it simple: no queue, event bus or dependency injection container.
+
+## Voice
+
+- A voice never receives digits. Every number is turned into words, the way people say it, before speech.
+  English: `2028` → "twenty twenty-eight". Bangla: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা».
+- Text on screen (labels, years, titles) keeps digits.
+- The conversion is the engine's job, per language (the text normalizer port). Briefs write numbers normally.
+- A timing cue on a number must still match after conversion.
+
+## Files
+
+- Global assets: `shared/`, kept once and never copied into videos. The engine only reads it.
+- Assets of one page: `profiles/<page>/theme/`.
+- Everything made or supplied for one video: `videos/<id>/`.
+- Lookup order by name: video, page theme, `shared/`.
+
+## Code (when it starts)
+
+- Python 3.14 with uv, as an installable package with one `reel` command.
+- Typer, Pydantic, pytest, ruff, pyright, import-linter.
+- import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
+- pyright is strict for the domain and the ports.
+- A contract test for every port, run against the fake and the real adapter.
+- Tests that call a real tool are marked `real` and run only when asked.
+- `make check` runs every check and must pass before every commit.
+- Follow the steps in `docs/build-order.md`. Each ends with something that runs.
+
+## Keeping documents true
+
+When a decision changes, update `README.md` (decisions), the matching file in `docs/` and this file together.
