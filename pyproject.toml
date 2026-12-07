@@ -1,0 +1,133 @@
+[project]
+name = "reelfactory"
+version = "0.1.0"
+description = "A local command line video factory: brief.md in, video and report out."
+readme = "README.md"
+requires-python = ">=3.14"
+dependencies = [
+    "httpx>=0.28.1",
+    "pydantic>=2.14.4",
+    "pydantic-settings>=2.16.3",
+    "typer>=0.29.2",
+]
+
+[project.scripts]
+reel = "reelfactory.cli:app"
+
+[build-system]
+requires = ["uv_build>=0.13.9,<0.14.0"]
+build-backend = "uv_build"
+
+[dependency-groups]
+dev = [
+    "import-linter>=2.17",
+    "pyright>=1.1.400",
+    "pytest>=9.2.0",
+    "pytest-cov>=6.0",
+    "ruff>=0.17.6",
+]
+
+[tool.ruff]
+line-length = 100
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "UP", "B", "SIM", "RUF", "N", "PT"]
+
+[tool.pyright]
+include = ["src", "tests"]
+typeCheckingMode = "standard"
+pythonVersion = "3.14"
+strict = ["src/reelfactory/domain", "src/reelfactory/ports"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers --strict-config"
+markers = [
+    "real: calls a real tool (Draw Things, Strata, a voice); skipped unless run with --real",
+]
+
+[tool.coverage.run]
+source = ["reelfactory"]
+branch = true
+
+# The 90% bar counts only the domain and the application. The package is measured as a whole
+# so that empty layers still produce a report; other layers are covered by contract tests.
+[tool.coverage.report]
+include = ["*/reelfactory/domain/*", "*/reelfactory/application/*"]
+fail_under = 90
+
+[tool.importlinter]
+root_package = "reelfactory"
+
+[[tool.importlinter.contracts]]
+name = "The domain imports nothing else from the project"
+type = "forbidden"
+source_modules = ["reelfactory.domain"]
+forbidden_modules = [
+    "reelfactory.ports",
+    "reelfactory.application",
+    "reelfactory.adapters",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "The ports import only the domain"
+type = "forbidden"
+source_modules = ["reelfactory.ports"]
+forbidden_modules = [
+    "reelfactory.application",
+    "reelfactory.adapters",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "The application imports only the domain and the ports"
+type = "forbidden"
+source_modules = ["reelfactory.application"]
+forbidden_modules = [
+    "reelfactory.adapters",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+
+# Each adapter lives in its own subpackage, e.g. reelfactory.adapters.ollama_voice.
+# The wildcard covers every present and future adapter.
+[[tool.importlinter.contracts]]
+name = "Adapters never import each other"
+type = "independence"
+modules = ["reelfactory.adapters.*"]
+
+[[tool.importlinter.contracts]]
+name = "Adapters import only the domain and the ports"
+type = "forbidden"
+source_modules = ["reelfactory.adapters"]
+forbidden_modules = [
+    "reelfactory.application",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+
+[[tool.importlinter.contracts]]
+name = "The wiring does not import the CLI"
+type = "forbidden"
+source_modules = ["reelfactory.wiring"]
+forbidden_modules = ["reelfactory.cli"]
+
+[[tool.importlinter.contracts]]
+name = "Only the wiring imports adapters"
+type = "forbidden"
+source_modules = [
+    "reelfactory.domain",
+    "reelfactory.ports",
+    "reelfactory.application",
+    "reelfactory.cli",
+]
+forbidden_modules = ["reelfactory.adapters"]
+
+[[tool.importlinter.contracts]]
+name = "The CLI does not import adapters"
+type = "forbidden"
+source_modules = ["reelfactory.cli"]
+forbidden_modules = ["reelfactory.adapters"]
