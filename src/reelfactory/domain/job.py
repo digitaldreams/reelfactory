@@ -1,0 +1,86 @@
+"""The job: the one thing stations share. It holds the brief copy and what each station made."""
+
+from enum import StrEnum
+from typing import Self
+
+from pydantic import BaseModel, ConfigDict, Field
+
+from reelfactory.domain.brief import Brief
+
+
+class Station(StrEnum):
+    """The nine stations of the factory line, in running order."""
+
+    INTAKE = "intake"
+    VALIDATE = "validate"
+    PICTURES = "pictures"
+    VOICE = "voice"
+    MOTION = "motion"
+    RENDER = "render"
+    CHECK = "check"
+    REVIEW = "review"
+    REPORT = "report"
+
+
+class WeakResultFlag(BaseModel):
+    """A result made but not good enough: what was weak and why, for the report.
+
+    `scene_number` is None when the weak result belongs to the whole video.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    scene_number: int | None = Field(default=None, ge=1)
+    station: Station
+    what: str = Field(min_length=1)
+    reasons: tuple[str, ...] = ()
+
+
+class StationRecord(BaseModel):
+    """What one station made, what it was made from, and its flags.
+
+    `scene_number` is None for a whole-video result (render, check, review, report).
+    `result` is the file the station made, relative to the video's folder `videos/<id>/`.
+    `made_from` maps an input name (a scene field, a profile setting, an adapter option, a file)
+    to a text value or fingerprint, so a rerun can compare it with the current inputs.
+
+    Frozen only blocks assigning a field: the `made_from` dict itself can still be changed in
+    place, so treat it as read-only.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    scene_number: int | None = Field(default=None, ge=1)
+    station: Station
+    result: str
+    made_from: dict[str, str] = Field(default_factory=dict)
+    flags: tuple[WeakResultFlag, ...] = ()
+
+
+class Job(BaseModel):
+    """One run: the brief copy taken at intake and one record per scene and station."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    brief: Brief
+    records: tuple[StationRecord, ...] = ()
+
+    def record_for(self, scene_number: int | None, station: Station) -> StationRecord | None:
+        """Find the record of a station for one scene, or for the whole video when None."""
+        for record in self.records:
+            if record.scene_number == scene_number and record.station is station:
+                return record
+        return None
+
+    def with_record(self, record: StationRecord) -> Self:
+        """Return a job where this record replaces the earlier one for its scene and station."""
+        kept = tuple(
+            existing
+            for existing in self.records
+            if (existing.scene_number, existing.station) != (record.scene_number, record.station)
+        )
+        return self.model_copy(update={"records": (*kept, record)})
+
+    @property
+    def flags(self) -> tuple[WeakResultFlag, ...]:
+        return tuple(flag for record in self.records for flag in record.flags)

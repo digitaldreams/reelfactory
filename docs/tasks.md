@@ -49,6 +49,7 @@ Each has a recommendation. The manager asks the owner in the numbered format (pr
 | P7 | How a liked build is kept (open B98) | each build writes a new numbered file in `output/`, never overwriting | simple, and nothing is lost; old files are deleted by hand | T2.6 |
 | P8 | Which tool draws the frames in the renderer | Pillow for frames, ffmpeg for the video | teachvid already uses both successfully | T2.4 |
 | P9 | Numbers as words: a library or own rules | own rules per language, driven by a table of examples | Bangla needs spoken forms like «সাড়ে তিনশো টাকা» that no library gives, and the same test table works for English | T2.1 |
+| P10 | The brief format has no way to write three things other docs need: a timing cue (which word a label appears on: B07, B43, the voice rules), more than one label in a scene (B07 "labels in one scene"), and a soft dissolve into a scene (B51) | to propose to the owner before T1.3, with examples from the coffee briefs | the reader (T1.3) and the domain scene must know every field; adding them later means reworking both | T1.3 |
 
 ---
 
@@ -78,7 +79,7 @@ No real tool is called in this step.
   - The builder shows, once, that a forbidden import (domain importing an adapter) makes `make check` fail, then removes it. The report includes that failing output.
 
 ### T1.2 Domain objects and errors
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.1
 - **Do:**
   - Plain data objects for: brief (front matter fields, scenes, facts), scene (every field in `docs/brief-format.md`), picture, voice line (written text, spoken text, mood), word timing, timeline, job (per scene, per station: result, what it was made from, flags), and a weak-result flag (what was weak and why).
@@ -95,6 +96,7 @@ No real tool is called in this step.
   - A reader that turns the text of a `brief.md` into a brief object: front matter, `## Scene N` sections with `- Field: value` lines, the "Facts and sources" table.
   - It works on text, not on a path. Reading the file happens through the project files port (T1.5).
   - An unknown field is an error that names the field and the scene (B01). Field names are English; values may be in any language.
+  - A field with an empty value (for example `- Picture:` with nothing after it) is an error that names the field and the scene, like a missing field. (Found in review of T1.2: the domain accepts an empty picture or image name.)
   - The Intake station copies the brief into the job when the run starts; every later station reads only that copy (B92).
 - **Behaviours:** B01, B92
 - **Done when:**
