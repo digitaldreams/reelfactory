@@ -19,6 +19,7 @@ It describes **this video**. How the page looks and sounds belongs to the profil
 | Field | Required | Meaning |
 |---|---|---|
 | Line | yes | what the voice says. Write numbers normally; the engine speaks them as words |
+| Mood | no | how the line is said, for example: curious. The voice uses the nearest mood it has |
 | Picture **or** Image | yes, one of them | a description to generate, or a file from the video or the shared folder |
 | Backup | no | a simpler description, if the first one fails |
 | Must show | no | up to 3 yes/no questions the picture must pass |
@@ -45,6 +46,7 @@ title: Coffee in our own hills
 
 ## Scene 1
 - Line: Did you know it is coffee picking season in the hills?
+- Mood: curious
 - Picture: A coffee branch heavy with red cherries, a misty valley behind
 - Backup: Red coffee cherries on one branch, plain green background
 - Must show: Is there a branch with red cherries?
@@ -73,8 +75,9 @@ title: Coffee in our own hills
 
 ## What validation warns about
 
-Taste and lessons learned, with limits set by the profile: a line that is too long to say,
-too much text on screen, a weak opening, one picture held too long, characters the font cannot draw.
+Taste and lessons learned: a line that is too long to say, too much text on screen, a weak opening,
+one picture held too long, characters the font cannot draw. Each warning is a named check in the engine;
+the profile turns it on and sets its limit. Rules a script cannot judge go into the studio guide.
 
 ## Open points
 

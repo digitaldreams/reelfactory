@@ -1,0 +1,185 @@
+# Behaviour list
+
+What the old coffee project does that works, and how we will know the new engine does it too.
+A rewrite fails quietly when it loses a hard-won fix, so this list is the acceptance test of the rewrite.
+
+Sources: `~/Sites/coffee`: `LESSONS.md` (L numbers), `HANDOFF.md`, `produce.py`, `assets.py`, `check_reel.py`,
+`validate_story.py`, `make_reel.py`, `engine.py`, `move.py`, `art_review.py`, `plan_reel.py`, `claude_cli.py`,
+and `teachvid` for the voice.
+
+## How to read it
+
+- **Home** says where the behaviour lives in the new design: a station, an adapter, the profile, or the studio.
+  Numbers and taste (sizes, limits, prompts) always go to the profile, never into engine code.
+- **Proof** is how a step in `docs/build-order.md` shows that the behaviour works. Most proofs become tests.
+- **Open** marks a behaviour whose home depends on a decision that is not made yet (see the end of this file).
+- A behaviour leaves this list only by moving to "Not taken", with a reason.
+
+## 1. Intake and validation
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B01 | An unknown field is caught, so a typo never passes silently | validate_story | Intake | a brief with `Lien:` fails `reel check` |
+| B02 | The brief's id must match its folder name | produce.py | Validate | a mismatch fails `reel check` |
+| B03 | Every image named in the brief exists, looked up video → page theme → `shared/` | produce.py (ai: keys) | Validate | a missing file fails, a file in `shared/` passes |
+| B04 | Every fact has a source link, when the profile asks for facts | produce.py check_facts | Validate | facts without a link fail for coffee, pass for a fiction profile |
+| B05 | A warning when the font cannot draw a character of the on-screen text | L75 | Validate | an en dash with Hind Siliguri warns |
+| B06 | Validation alone runs in seconds, so the studio agent can fix its own brief before the factory starts | plan_reel.py | `reel check` | `reel check` on a 12-scene brief finishes in under 5 s |
+| B07 | Taste checks warn and never stop the build; their limits come from the profile (list below) | validate_story | Validate + profile | each check has a sample brief that triggers it; changing the profile limit changes the result |
+
+Taste checks to carry over (B07). Each one is a named engine check with its limit in the profile:
+
+| Check | Coffee limit | From |
+|---|---|---|
+| words in one voice line | 8 to 22, about 8 s | L53 |
+| words in the hook line, words in the title | hook short, title ≤ 5 | L16 |
+| shots in a video | 10 to 12 | L66 |
+| labels in one scene, words in one label | 1 to 3, short | validate_story |
+| a label on screen at least this long, never cued in the last part of a line | 2 s, 0.5 s | L32 |
+| one picture held at most this long | 7 s | L82 |
+| nothing changing at most this long | 4.5 s | HANDOFF 6 Dec |
+| the same picture: times in a video, times in a row | 3, 2 | L01 |
+| camera moves, moving scenes in a video | 8, 6 | L14, L15 |
+| sound effects in one scene, loudest effect | 3, 0.6 | L31 |
+| a short scene comes in with a hard cut | under 3 s | L33 |
+| must-show questions per picture | at most 3 | planner.md |
+| a picture question asks for a count, a camera effect (blur), a fine shape (oval), or empty space | warn | L69, L61, L73, L83 |
+| a description names text, a logo or printed things (newspapers, books) | warn | L07, L80 |
+| a description uses words the profile flags (coffee: "coffee tree") | warn | L76 |
+| a generated scene picture without a backup description | warn | planner.md |
+| reused library pictures: at most this many, never the hook | 3 | L77 |
+
+## 2. Pictures
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B10 | Scene pictures are generated at a size that stays sharp at 1080×1920 (coffee: 864×1536) | L08 | profile → image adapter | the generated file has the profile's size |
+| B11 | Options are painted one at a time; the first that passes the checks and the facts is taken, and no more are painted | L72 | Pictures station | with a fake that passes option 1, only one picture is generated |
+| B12 | The hook picture (scene 1) gets all options, and a strong model ranks the ones that pass | L18, L72 | Pictures station + vision port | with fakes, scene 1 generates every option and asks for a ranking |
+| B13 | Near pass, at most 2 rounds. Round 1: if nothing passes, take the closest option only if it missed exactly one must-show question (not the no-text one) and passes the facts. Round 2 uses the backup description; after it, take the closest option of both rounds, whatever it missed. No picture ever waits for a human | L78 | Pictures station | fake answers drive each of the three paths; the job never stops for a picture |
+| B14 | A near pass is flagged, and the report lists what it missed | L78 | Pictures station → Report | the report shows the missed questions |
+| B15 | Every picture gets the profile's standard questions on top of the brief's: no readable words (tick marks and patterns are fine), painted to every edge, natural hands when people are shown, a lived-in room around a table | L06, L07, L09, L17, L68, L79 | profile prompts | changing the prompt file changes the questions asked |
+| B16 | Questions are judged like a viewer on a phone for about 5 s, not pixel by pixel | L79 | profile prompt | wording lives in the profile's picture-checking prompt |
+| B17 | Fact questions are asked together with the picture's description; without it the checker mistook cherries for blossoms | L69 | Pictures station | the vision request carries the description |
+| B18 | A thin blank strip at an edge (up to 8% of a side) is cut off and the frame refilled before checking | L62 | Pictures station, behind an image-tools port (open) | a picture with a blank top strip passes after trimming |
+| B19 | When the image tool returns nothing, it is asked 3 times, 30 s apart; then that one option is skipped and the run goes on | L71 | image adapter + Pictures station | a fake that fails 3 times skips one option; the job continues |
+| B21 | The checker's thinking level is fixed in settings, so an app setting cannot silently change the checker (checks low, facts medium) | assets.py | profile → vision adapter options | the request carries the profile's level |
+| B22 | Every option and every answer is kept; the chosen picture is marked | assets-status.json | Pictures station + job store | all options are in `pictures/`, answers in the job |
+| B23 | A supplied image is used as it is: no generation, no checks | brief-format | Pictures station | a brief with only images makes no image-generator call |
+| B24 | Pictures are generated in rounds across all scenes, so the image model and the checker are not loaded together | L71, 16 GB | Pictures station | with fakes, the call order is all paints, then all checks |
+
+## 3. Voice
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B30 | Each line is spoken into its own file | produce.py | Voice station | one audio file per scene |
+| B31 | A line is spoken again only when its spoken text or the voice settings change | produce.py vo/texts.json | resume rule | editing one line respeaks one file |
+| B32 | A pronunciation list in the profile rewrites names and odd words in the spoken text only | teachvid pronounce.py | Text normalizer + profile | the voice gets the rewritten word; the screen keeps the spelling |
+| B33 | A line has a mood; the voice maps a mood it lacks to the nearest one it has (softly → warmly) | produce.py MOOD_NEAR | brief + voice adapter options | an unknown mood is mapped, not rejected |
+| B34 | Word timings without speech recognition: split the line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words | engine.py word_times | Aligner port, first adapter | a sample WAV gives timings within 0.2 s of hand-marked ones |
+| B35 | A voice model with heavy libraries runs as a separate program in its own environment | tts/ | voice adapter | the engine package does not depend on the voice libraries |
+
+## 4. Motion
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B40 | Motion is applied to the sharp picture: the video model makes the motion, optical flow bends the original, so colours and brush detail stay | move.py | motion adapter | a clip's frames keep the still's sharpness |
+| B41 | A thing stays fixed at its base, motion grows towards its top, and the background moves less | move.py | motion adapter options | settings in the profile |
+| B42 | A clip plays forward then backward, so it loops without a jump | move.py | Renderer | no jump at the loop point (Check B60 finds none) |
+| B43 | A moving scene has no people, no camera move and no timing cues | L15, move.py | Validate | a brief breaking this fails `reel check` |
+| B44 | Clips are kept and reused on a rebuild | move.py cache | resume rule | a rebuild makes no motion call |
+
+## 5. Render and finish
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B50 | Vertical 1080×1920 at 30 fps | engine.py | profile | the output has the profile's size and rate |
+| B51 | Hard cut by default; a soft dissolve only between calm, different places | L05 | profile default + brief | default scenes join with cuts |
+| B52 | Camera moves are slow and gentle: zoom 1.1 to 1.2 over 2 to 4 s | L14 | profile default | the timeline shows the profile's values |
+| B53 | Text fades out in the last 0.28 s of a scene | story.py | Renderer | measured on rendered frames |
+| B54 | The hook: a full first frame, the title readable on a calm area of contrasting colour, motion within the first second, voice at once | L16, L20 | Renderer + Check | Check reports an empty or popping first frame |
+| B55 | No background music; sound effects quiet (0.2 to 0.4) | L31 | profile | coffee mix has no music track |
+| B56 | Finish: under 80 MB, loudness −14 LUFS, true peak −1.5 dBTP | make_reel.py | ffmpeg adapter, values in profile | the platform check passes |
+| B57 | Preview sheets (a still at 30% and 85% of each scene) before the full render, for a fast look | make_reel.py --preview | Render station | preview images appear before the video |
+| B58 | A look sheet of the finished video | make_reel.py | Render station | one image of 4×3 frames next to the video |
+
+## 6. Check
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B60 | Technical check of the finished video, by time and scene: too long or too big, one view held too long, a label too short or too wide or low contrast, a mostly empty frame, black frames, a frozen picture, a one-frame jump, a single odd frame, an audio click, clipping | check_reel.py | Check station | a sample video with each fault is reported at the right time |
+| B61 | A contact sheet of every scene change and every flagged moment | check_reel.py | Check station | the sheet exists and shows the flagged times |
+| B62 | Every scene still is checked by the vision model: labels fully visible, subject visible, one consistent look. Problems are listed, never stop the build | produce.py preview | Check station + vision port | a fake "no" answer appears in the report; the job goes on |
+
+## 7. Review
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B70 | A frame sheet (one frame every 1.5 s) is scored next to the sheet of a video the owner approved | art_review.py | Review station | the review request carries both sheets |
+| B71 | Scores 1 to 10 on seven parts (variety, subject, craft, life, flow, set, text); ready = overall 7 or more and no part under 6; every fix names a time, a scene and a lesson | art_review.py | Review station, parts and bar in profile | a fake answer gives the right verdict |
+| B72 | The review only advises; it never starts a rebuild | L74 | manager | a "not ready" review ends the job normally |
+| B73 | A broken answer is asked once more; the raw answer is kept | L84 | Review station | a fake that answers badly once still gives a review |
+| B74 | The reference video and the house lessons come from the profile | art_review.py | profile | another profile uses its own reference |
+
+## 8. Report
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B80 | `report.md` has three parts: Done, Look at, For a human; and the run time | produce.py | Report station | the sample run's report has the three parts |
+| B81 | It lists every near pass, every check finding and every review fix | produce.py | Report station | each appears in the report |
+| B82 | It always ends with "watch it, then post it yourself"; nothing is posted | CLAUDE.md | Report station | the line is present |
+| B83 | The exit code says how the run ended (brief wrong, built with things to look at, built clean) | produce.py | CLI | each ending gives its own code |
+
+## 9. Running, resuming, failing
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B90 | A rerun resumes: finished work is skipped, changed work is redone | produce.py | pipeline + job store | change one scene's description: only that picture, and what depends on it, is redone |
+| B91 | Only what the current brief lists can fail or block a build; leftovers of an older brief are ignored | L60 | job store | remove a scene: its old picture state blocks nothing |
+| B92 | Editing the brief during a run cannot break the run | L55 | Intake keeps a copy | edit the brief mid-run with fakes: the run uses the copy |
+| B93 | A usage limit is waited out: until the reset time the reply names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours | L56 | adapter reports a temporary error; manager waits | a fake limit reply makes the manager wait the right time |
+| B94 | One failed option or line never stops a night run unless nothing usable is left | L71 | Pictures station + manager | a single failure is skipped and reported |
+| B95 | Before a run, the needed local apps are checked; a missing one gets a clear hint (turn on the Draw Things API, `ollama serve`, pull this model) and the run exits before any work | assets.py preflight | `reel doctor` + adapter readiness check | a stopped app is named with its fix, and nothing is made |
+| B97 | A model is released when its station is done (Strata takes about 11 GB of 16) | strata skill, assets.py | adapter close + pipeline | the fake adapter records being closed after its station |
+| B98 | A liked build is never overwritten silently | L59, L74 | output folder (open) | a rebuild keeps the earlier video |
+
+## 10. Lessons and verdicts
+
+| # | Behaviour | From | Home | Proof |
+|---|---|---|---|---|
+| B100 | Every lesson ends up where it can act: a check the engine can run (B07), or a rule in the studio guide | LESSONS.md "Where" | engine checks + studio guide | every L number is either a check or in the guide |
+| B101 | The owner's verdict on a video is recorded with the date, and the next brief is written with it | verdict.py | studio | the studio guide's verdict table grows; no engine code |
+
+## Moves to the studio guide
+
+These are writing and design rules a script cannot judge. They go into the coffee profile's studio guide, not the engine:
+
+- one idea or one hero per video (L30); every scene on the topic, no filler facts (L52)
+- spoken Bangla, how people talk, not how they write (L53, L54); about 100 to 110 words for 55 to 60 s (L34)
+- facts need a source, not certainty; less sure facts worded softly; no health claims
+- a picture for each shot (L01); the subject painted into its scene (L02) and big (L03); vary the angle
+- every shot has life (L04); moving scenes use steam, pouring, mist, water, leaves or smoke (L65)
+- lived-in sets (L09); as few people as possible, hands only, never a face (L17); animals in natural colour (L18)
+- picture questions say exactly what is meant (L68), name the wrong look to rule out (L69), never ask for a count
+  (L69), a camera effect (L61), a fine shape (L73) or empty space (L83)
+- avoid printed things in pictures (L80); an object that returns is described in the same words each time (L85)
+- reuse library pictures first, at most 3, never for the hook (L77)
+- hook: the subject fills about 40% of the frame, the title's calm area at most the top quarter (L83)
+
+## Not taken
+
+| What | Why |
+|---|---|
+| The planner inside the engine, and fix rounds when a picture cannot pass (plan_reel.py) | the studio writes the full brief; a picture that cannot pass becomes a flagged near pass (B13) |
+| Code drawings, the flat look, the other looks, the 3D look | pictures are files (README decision 5). Mechanism topics that were flat (L11) use supplied images |
+| The local Bangla voice in `tts/` | poor sound; a new Bangla voice adapter comes before going live (build order step 6) |
+| Recording lines by hand with ElevenLabs (`--record`) | could come back later as supplied audio files |
+| Captions | house style has none; short labels instead |
+| `best/` and putting the best build back | only needed because of fix rounds, which are not taken; B98 covers a liked build |
+| The fallback checker (gemma when Strata is down) | one adapter per port; a tool that is down stops the run with a clear message (B95) |
+| Several briefs in one command (plan_reel.py) | one brief per run; run the command again for the next |
+| Every picked picture going into the library automatically | the library grows only by your choice |
+
+## Open decisions this list depends on
+
+- Where the blank-edge trim lives (B18), and how a liked build is kept (B98).

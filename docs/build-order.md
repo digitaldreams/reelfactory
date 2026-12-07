@@ -1,6 +1,7 @@
 # Build order
 
 Each step ends with something you can run. We do not start the next one until it does.
+A step is done only when the behaviours it covers in [behaviour.md](behaviour.md) pass their proof.
 
 | # | Step | Done when |
 |---|---|---|

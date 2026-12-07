@@ -4,7 +4,8 @@ reelfactory is a local, command line video factory: `brief.md` in, video and rep
 
 **Status: planning. Do not write code until the owner says to start.** Discuss and plan first.
 
-Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`.
+Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`.
+Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken" with a reason.
 
 ## Working with the owner
 
@@ -16,7 +17,9 @@ Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `
 
 - Ports and adapters. Dependencies point inward: adapters know ports, the domain knows nothing outside itself.
 - Only the wiring creates concrete adapters. The CLI holds no business logic.
-- SOLID. One station does one job and never calls another station. Only the manager decides what happens on failure.
+- SOLID. One station does one job and never calls another station.
+- A weak result (a picture that misses its check) is handled by its station and flagged. Only the manager decides what happens on an error.
+- One adapter per port, no fallbacks: a tool that is down stops the run with a clear message. One brief per run.
 - The engine does not know the business, the language or the tools. Those belong to a profile or an adapter.
 - Develop in English with Ollama phonon. A Bangla voice adapter is required before going live, so never assume English in code. OpenAI TTS is a planned later adapter.
 - Prompts are `.md` files in a profile, never strings in code.

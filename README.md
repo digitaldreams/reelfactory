@@ -10,6 +10,7 @@ The same engine serves any business or story page: coffee, products or tales, in
 | [docs/architecture.md](docs/architecture.md) | How the system is shaped, and why |
 | [docs/brief-format.md](docs/brief-format.md) | What goes into a `brief.md` |
 | [docs/build-order.md](docs/build-order.md) | What we build first, and how we know it works |
+| [docs/behaviour.md](docs/behaviour.md) | What the old coffee project does that must survive the rewrite |
 
 ## Decisions so far (7 Dec 2026)
 
@@ -24,3 +25,16 @@ The same engine serves any business or story page: coffee, products or tales, in
 9. Development uses English, spoken by Ollama phonon. Before going live, a Bangla voice adapter is added. OpenAI TTS is planned as a later adapter.
 10. Checks are tools, not promises: import-linter enforces the layers, pyright checks types, and `make check`
     runs every check before each commit. The `pyproject.toml` of `teachvid` is the starting point.
+11. Pictures are made in rounds over all scenes (paint all, then check all, then repaint the failures),
+    so only one big model is loaded at a time.
+12. A weak result and an error are different. A station handles a weak result itself (a picture that misses:
+    backup, then closest, flagged). Only the manager handles errors.
+13. One adapter per port, no fallbacks. A tool that is down stops the run with a clear message.
+14. One brief per run.
+15. Each page has a picture library in its theme. A picture joins it only when the owner chooses.
+16. Checks are named in the engine; the profile turns them on and sets their limits. Rules a script cannot
+    judge go into the studio guide.
+17. A voice line can have a mood; the voice adapter maps it to the moods it has.
+18. A run works from a copy of the brief taken when it starts. Editing `brief.md` during a run changes only the next run.
+19. The job records, per scene, what each result was made from. A rerun redoes only what changed, and a scene
+    no longer in the brief is ignored.

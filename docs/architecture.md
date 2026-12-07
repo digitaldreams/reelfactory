@@ -21,10 +21,10 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings | language, video size, limits, which adapter fills each port, and that adapter's options |
+| Settings | language, video size, which checks are on and their limits, which adapter fills each port (one per port), that adapter's options |
 | Prompts (`.md`) | picture style, picture checking, review |
 | Studio guide (`.md`) | how to write for this page: voice, tone, house rules, lessons learned |
-| Theme | fonts, colours, logo, end card, sound effects |
+| Theme | fonts, colours, logo, end card, sound effects, the picture library |
 | Videos | one folder per video (see section 3) |
 
 Every prompt is a Markdown file, so each person can change the taste. The engine adds the required
@@ -38,6 +38,7 @@ answer format to a prompt itself, so editing a prompt cannot break the pipeline.
 |---|---|
 | `shared/` | global assets any page can use: fonts, sound effects, transitions, reusable pictures and clips |
 | `profiles/<page>/theme/` | assets of one page only: logo, end card, colours |
+| `profiles/<page>/theme/pictures/` | the page's picture library, with a list of descriptions the studio reads to reuse pictures |
 | `videos/<id>/` | everything made or supplied for one video |
 
 Inside `videos/<id>/`:
@@ -58,6 +59,7 @@ Rules:
 - An asset is looked up by name: first in the video, then in the page theme, then in `shared/`.
   So a page or a video can override a global asset.
 - Global assets are referenced, not copied into videos.
+- A picture joins the page's library only when you choose it, never automatically.
 - The engine only reads `shared/`. You decide what goes into it.
 - The job state records which shared files were used, and a changed file counts as a changed input.
   Changing or deleting a shared file can therefore change how an old video rebuilds.
@@ -111,21 +113,34 @@ A voice model with heavy libraries runs as a separate program, so they do not be
 Rules:
 
 - Each station does one job and never calls another. They share only the job.
+- Intake copies the brief into the job when the run starts. Every station reads that copy, never `brief.md`,
+  so editing the brief during a run changes only the next run.
 - The pipeline does the handover: when one station finishes, it starts the next.
-- A station is skipped when its inputs have not changed, so a rerun resumes and redoes only changed scenes.
-- One job at a time. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
+- The job records, per scene and per station, what each result was made from: the scene's fields, the
+  profile settings and prompts used, the adapter and its options, and the files read. A rerun redoes only
+  the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
+- One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
+- Pictures are made in rounds over all scenes: paint one option for every scene, then check them all,
+  then paint the failures again with the backup description. Only one big model is loaded at a time.
 - No queue, event bus or dependency injection container.
 
-## 7. The manager
+## 7. Results and errors
 
-Stations report problems. Only the manager decides what happens next.
+Stations meet two kinds of problems.
 
-| Problem | Manager does |
+- **A weak result:** something was made but is not good enough, such as a picture that misses its check.
+  The station deals with it itself: the backup description, then the closest picture, flagged for the report.
+- **An error:** a tool is broken or down, or the brief is wrong. Only the manager decides what happens.
+
+| Error | Manager does |
 |---|---|
-| Temporary (server busy, time out) | waits and retries, a limited number of times |
-| Picture does not pass | tries the backup description, then takes the closest picture and flags it |
-| Nothing usable, or the brief is wrong | stops this job, notifies you, continues with the next |
-| Unknown error | stops the job, keeps the log, notifies you |
+| Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names |
+| A tool is not running or not ready | prints the error and how to fix it, and exits |
+| The brief is wrong, or nothing usable came out | prints the error, notifies you, and exits |
+| Unknown error | keeps the log, notifies you, and exits |
+
+Each port has exactly one adapter, chosen in the profile. There are no fallback adapters:
+if a tool is down, the run stops with a clear message.
 
 The review only advises. To act on it, edit the brief in the studio and run again.
 
@@ -176,7 +191,7 @@ so each language has its own normalizer. The report shows every rewritten line.
 | Command | Does |
 |---|---|
 | `reel check <brief>` | validate only, in seconds |
-| `reel make <brief>` | run the whole line |
+| `reel make <brief>` | run the whole line for one brief |
 | `reel status` | where each job is and what failed |
 | `reel doctor` | are the tools the profile needs ready? |
 
