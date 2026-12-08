@@ -1,16 +1,17 @@
 """The Validate station: find everything wrong in the brief before any work is spent on it.
 
 Errors stop the run, so every problem found is raised together as one BriefWrongError and
-the human can fix them all in one go. Warnings never stop a run (T1.8b adds them).
+the human can fix them all in one go. Warnings (the taste checks) never stop a run.
 The station only asks the project files port; it opens no file itself.
 """
 
 from pathlib import Path, PurePath
 
+from reelfactory.application.checks import run_checks
 from reelfactory.domain.brief import Brief, Fact, Scene
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import Profile
-from reelfactory.domain.project_layout import SHARED_FOLDER, THEME_FOLDER, profile_folder
+from reelfactory.domain.project_layout import asset_places_as_text
 from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.project_files import ProjectFiles
 
@@ -20,7 +21,7 @@ LINK_STARTS = ("http://", "https://")
 def run_validate(
     brief: Brief, profile: Profile, video_folder: Path, files: ProjectFiles
 ) -> tuple[ValidationWarning, ...]:
-    """Raise BriefWrongError with every error found; otherwise return the warnings (none yet)."""
+    """Raise BriefWrongError with every error found; otherwise return the taste-check warnings."""
     problems = _id_problems(brief, video_folder)
     for scene in brief.scenes:
         problems += _image_problems(scene, video_folder, profile, files)
@@ -28,7 +29,7 @@ def run_validate(
         problems += _fact_problems(brief.facts)
     if problems:
         raise BriefWrongError(problems)
-    return ()
+    return run_checks(brief, profile.settings.checks)
 
 
 def _id_problems(brief: Brief, video_folder: Path) -> list[str]:
@@ -50,9 +51,8 @@ def _image_problems(
     if path.is_absolute() or ".." in path.parts:
         return [f"{where}: image '{name}' leaves the project folders"]
     if files.find_asset(name, video_folder, profile.name) is None:
-        theme = profile_folder(profile.name) / THEME_FOLDER
-        places = f"the video's folder, {theme} or {SHARED_FOLDER}/"
-        return [f"{where}: image '{name}' was not found in {places}"]
+        places = ", ".join(asset_places_as_text(video_folder.name, profile.name))
+        return [f"{where}: image '{name}' was not found in any of: {places}"]
     return []
 
 
@@ -66,5 +66,5 @@ def _fact_problems(facts: tuple[Fact, ...]) -> list[str]:
     return [
         f"fact '{fact.claim}' has no source link"
         for fact in facts
-        if not fact.source.strip().startswith(LINK_STARTS)
+        if not fact.source.startswith(LINK_STARTS)
     ]

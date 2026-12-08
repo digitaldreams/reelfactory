@@ -29,6 +29,16 @@ def asset_places(root: Path, video_folder: Path, profile_name: str) -> tuple[Pat
     )
 
 
+def asset_places_as_text(video_id: str, profile_name: str) -> tuple[str, ...]:
+    """The same places as `asset_places`, as the human reads them.
+
+    They are relative to the project folder and end in a slash, for example
+    `videos/demo/`, `profiles/sample/theme/`, `shared/`.
+    """
+    places = asset_places(Path(), Path(VIDEOS_FOLDER) / video_id, profile_name)
+    return tuple(f"{place.as_posix()}/" for place in places)
+
+
 def check_writable(root: Path, video_folder: Path, path: Path) -> None:
     """Refuse any write that is not inside one video's own folder (README 33).
 

@@ -1,4 +1,4 @@
-"""Tests for the Validate station's errors (B02, B03, B04) and for finding the brief's profile."""
+"""Tests for the Validate station: its errors (B02, B03, B04) and that it runs the checks (B07)."""
 
 from pathlib import Path
 
@@ -22,10 +22,13 @@ FACT_HEAD = "## Facts and sources\n| Claim | Source | Sure? |\n|---|---|---|\n"
 
 
 def brief_text(
-    brief_id: str = "demo", scene_lines: str = "- Picture: A ship\n", facts: str = FACT
+    brief_id: str = "demo",
+    scene_lines: str = "- Picture: A ship\n",
+    facts: str = FACT,
+    line: str = "Most coffee in the shops comes from far away.",
 ) -> str:
     front = f'+++\nschema = 1\nid = "{brief_id}"\nprofile = "sample"\ntitle = "T"\n+++\n'
-    scene = f"## Scene 1\n- Line: Most coffee comes from abroad.\n{scene_lines}"
+    scene = f"## Scene 1\n- Line: {line}\n{scene_lines}"
     return f"{front}\n{scene}\n{facts}"
 
 
@@ -52,7 +55,9 @@ def video_folder() -> Path:
 def profile_with_facts(files: FakeProjectFiles, required: bool) -> Profile:
     texts = dict(files.read_profile("sample"))
     wanted = f"required = {str(required).lower()}"
+    assert "required = true" in texts["settings.toml"]
     texts["settings.toml"] = texts["settings.toml"].replace("required = true", wanted)
+    assert wanted in texts["settings.toml"]
     return load_profile("sample", texts)
 
 
@@ -83,10 +88,12 @@ def test_b02_an_id_that_differs_from_the_folder_name_fails(
 def test_b03_an_image_that_is_nowhere_fails_naming_the_scene(
     files: FakeProjectFiles, video_folder: Path
 ) -> None:
-    profile = load_profile_named_by_brief(image_brief("missing.png"), files)
-    (problem,) = problems_of(image_brief("missing.png"), profile, video_folder, files)
+    brief = image_brief("missing.png")
+    profile = load_profile_named_by_brief(brief, files)
+    (problem,) = problems_of(brief, profile, video_folder, files)
     assert "scene 1" in problem
     assert "missing.png" in problem
+    assert "videos/demo/, profiles/sample/theme/, shared/" in problem
 
 
 @pytest.mark.parametrize("name", ["logo.png", "input/ship.jpg"])
@@ -102,7 +109,6 @@ def test_b03_an_image_in_shared_or_the_video_folder_passes(
 def test_b03_an_image_that_leaves_the_project_folders_fails(
     files: FakeProjectFiles, video_folder: Path, name: str
 ) -> None:
-    files.files[ROOT / "secret.png"] = b"secret"
     brief = image_brief(name)
     profile = load_profile_named_by_brief(brief, files)
     (problem,) = problems_of(brief, profile, video_folder, files)
@@ -140,17 +146,26 @@ def test_b04_a_fiction_profile_accepts_no_facts_and_facts_without_a_link(
     assert run_validate(no_link, fiction, video_folder, files) == ()
 
 
-def test_a_profile_that_does_not_exist_is_a_brief_error_naming_it(files: FakeProjectFiles) -> None:
-    brief = read_brief(brief_text().replace('profile = "sample"', 'profile = "coffee-bd"'))
-    with pytest.raises(BriefWrongError) as caught:
-        load_profile_named_by_brief(brief, files)
-    (problem,) = caught.value.problems
-    assert "coffee-bd" in problem
-    assert "profiles/coffee-bd/" in problem
-
-
 def test_several_problems_come_back_at_once(files: FakeProjectFiles, video_folder: Path) -> None:
     text = brief_text(brief_id="other", scene_lines="- Image: missing.png\n", facts="")
     brief = read_brief(text)
     profile = load_profile_named_by_brief(brief, files)
     assert len(problems_of(brief, profile, video_folder, files)) == 3
+
+
+def test_b07_warnings_are_returned_and_never_raised(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(line="Too short."))  # the sample wants eight words or more
+    profile = load_profile_named_by_brief(brief, files)
+    (warning,) = run_validate(brief, profile, video_folder, files)
+    assert warning.check == "words_per_voice_line"
+    assert warning.scene_number == 1
+
+
+def test_b07_errors_still_raise_when_there_are_warnings_too(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(brief_id="other", line="Too short."))
+    profile = load_profile_named_by_brief(brief, files)
+    assert len(problems_of(brief, profile, video_folder, files)) == 1

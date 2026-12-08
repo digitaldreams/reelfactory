@@ -1,0 +1,160 @@
+"""Tests for the taste checks (B07): a brief triggers each, and the profile sets the limit."""
+
+import pytest
+
+from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.checks import CHECKS, check_settings_problems, run_checks
+from reelfactory.domain.brief import Brief
+from reelfactory.domain.profile import CheckSettings
+from reelfactory.domain.validation import ValidationWarning
+
+FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "{title}"\n+++\n'
+SCENE = "## Scene {n}\n- Line: {line}\n{extra}"
+FACT = (
+    "## Facts and sources\n| Claim | Source | Sure? |\n|---|---|---|\n| A | https://x.org | yes |\n"
+)
+PICTURE = "- Picture: A ship at sea\n- Backup: A boat\n"
+
+
+def brief_of(
+    *,
+    title: str = "Coffee",
+    lines: tuple[str, ...] = ("One two three four.",),
+    extra: str = PICTURE,
+) -> Brief:
+    scenes = [SCENE.format(n=n, line=line, extra=extra) for n, line in enumerate(lines, start=1)]
+    return read_brief(FRONT.format(title=title) + "\n" + "\n".join(scenes) + "\n" + FACT)
+
+
+def warnings_of(brief: Brief, name: str, **settings: object) -> tuple[ValidationWarning, ...]:
+    return run_checks(brief, {name: CheckSettings.model_validate(settings)})
+
+
+# One brief for each check that makes it warn: "each check has a sample brief that triggers it".
+TRIGGERS = [
+    ("words_per_voice_line", brief_of(lines=("a b c d e f",)), {"max": 5}, 1),
+    ("words_in_title", brief_of(title="A very long title"), {"max": 3}, None),
+    ("shots_per_video", brief_of(lines=("One.", "Two.", "Three.")), {"max": 2}, None),
+    ("labels_per_scene", brief_of(extra=PICTURE + "- Text: A\n- Text: B\n"), {"max": 1}, 1),
+    (
+        "must_show_per_picture",
+        brief_of(extra=PICTURE + "- Must show: a?\n- Must show: b?\n"),
+        {"max": 1},
+        1,
+    ),
+    ("picture_without_backup", brief_of(extra="- Picture: A ship\n"), {}, 1),
+    ("flagged_words", brief_of(extra="- Picture: A NEON sign\n"), {"words": ["neon"]}, 1),
+]
+
+
+@pytest.mark.parametrize(("name", "brief", "settings", "scene"), TRIGGERS)
+def test_b07_each_check_has_a_brief_that_triggers_it(
+    name: str, brief: Brief, settings: dict[str, object], scene: int | None
+) -> None:
+    (warning,) = warnings_of(brief, name, **settings)
+    assert warning.check == name
+    assert warning.scene_number == scene
+
+
+def test_b07_every_check_the_engine_knows_is_in_the_trigger_table() -> None:
+    assert {name for name, *_ in TRIGGERS} == set(CHECKS)
+
+
+@pytest.mark.parametrize(("name", "brief", "settings", "scene"), TRIGGERS)
+def test_b07_a_check_that_is_off_gives_nothing(
+    name: str, brief: Brief, settings: dict[str, object], scene: int | None
+) -> None:
+    assert warnings_of(brief, name, on=False, **settings) == ()
+
+
+@pytest.mark.parametrize(
+    ("name", "brief", "strict", "loose"),
+    [
+        ("words_per_voice_line", brief_of(lines=("a b c d e f",)), {"max": 5}, {"max": 30}),
+        ("words_in_title", brief_of(title="A very long title"), {"max": 3}, {"max": 30}),
+        ("shots_per_video", brief_of(lines=("One.", "Two.")), {"max": 1}, {"max": 9}),
+        ("labels_per_scene", brief_of(extra=PICTURE + "- Text: A\n"), {"max": 0}, {"max": 4}),
+        (
+            "must_show_per_picture",
+            brief_of(extra=PICTURE + "- Must show: a?\n"),
+            {"max": 0},
+            {"max": 4},
+        ),
+        ("words_per_voice_line", brief_of(lines=("a b",)), {"min": 3}, {"min": 2}),
+        ("words_in_title", brief_of(title="Coffee"), {"min": 2}, {"min": 1}),
+        ("shots_per_video", brief_of(), {"min": 2}, {"min": 1}),
+        ("labels_per_scene", brief_of(), {"min": 1}, {"min": 0}),
+        ("must_show_per_picture", brief_of(), {"min": 1}, {"min": 0}),
+    ],
+)
+def test_b07_changing_the_profile_limit_changes_the_result(
+    name: str, brief: Brief, strict: dict[str, float], loose: dict[str, float]
+) -> None:
+    assert len(warnings_of(brief, name, **strict)) == 1
+    assert warnings_of(brief, name, **loose) == ()
+
+
+def test_b07_the_message_names_what_was_found_and_the_limit() -> None:
+    (warning,) = warnings_of(brief_of(lines=("a b c d e f",)), "words_per_voice_line", max=5)
+    assert warning.message == "6 words, the most is 5"
+    (warning,) = warnings_of(brief_of(lines=("a b",)), "words_per_voice_line", min=3)
+    assert warning.message == "2 words, the least is 3"
+
+
+def test_b07_each_scene_is_judged_on_its_own() -> None:
+    brief = brief_of(lines=("a b c d e f", "a", "a b c d e f g"))
+    warnings = warnings_of(brief, "words_per_voice_line", max=5)
+    assert [warning.scene_number for warning in warnings] == [1, 3]
+
+
+def test_b07_bangla_words_are_counted_by_spaces() -> None:
+    brief = brief_of(lines=("কফি আসে অনেক দূর থেকে",))
+    (warning,) = warnings_of(brief, "words_per_voice_line", max=4)
+    assert warning.message == "5 words, the most is 4"
+
+
+def test_b07_flagged_words_match_a_phrase_and_a_backup_ignoring_case() -> None:
+    brief = brief_of(extra="- Picture: A ship\n- Backup: Bright Neon Lights\n")
+    (warning,) = warnings_of(brief, "flagged_words", words=["neon lights", "unicorn"])
+    assert "neon lights" in warning.message
+
+
+def test_b07_a_picture_that_is_an_image_file_needs_no_backup() -> None:
+    assert warnings_of(brief_of(extra="- Image: ship.jpg\n"), "picture_without_backup") == ()
+
+
+def test_b07_a_check_the_profile_does_not_list_does_not_run() -> None:
+    assert run_checks(brief_of(extra="- Picture: A ship\n"), {}) == ()
+
+
+def test_b07_warnings_follow_the_order_of_the_checks_table() -> None:
+    brief = brief_of(title="A very long title", extra="- Picture: A ship\n")
+    checks = {
+        "picture_without_backup": CheckSettings(),
+        "words_in_title": CheckSettings(max=3),
+    }
+    assert [warning.check for warning in run_checks(brief, checks)] == [
+        "words_in_title",
+        "picture_without_backup",
+    ]
+
+
+def test_b07_a_check_with_a_wrong_setting_is_named_in_the_problem() -> None:
+    problems = check_settings_problems({"words_in_title": CheckSettings(min=5, max=3)})
+    assert problems == ["checks.words_in_title: min is more than max"]
+
+
+@pytest.mark.parametrize(
+    ("name", "settings", "expected"),
+    [
+        ("picture_without_backup", {"max": 3}, "this check takes no min or max"),
+        ("flagged_words", {"words": ["a"], "min": 1}, "this check takes no min or max"),
+        ("words_in_title", {"min": 5, "max": 3}, "min is more than max"),
+        ("flagged_words", {"words": ["neon", " "]}, "words must not hold a blank entry"),
+    ],
+)
+def test_b07_settings_a_check_cannot_use_are_profile_problems(
+    name: str, settings: dict[str, object], expected: str
+) -> None:
+    problems = check_settings_problems({name: CheckSettings.model_validate(settings)})
+    assert f"checks.{name}: {expected}" in problems

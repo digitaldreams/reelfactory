@@ -4,8 +4,10 @@ from pathlib import Path
 
 import pytest
 
-from reelfactory.application.profile_loader import load_profile
-from reelfactory.domain.errors import ProfileWrongError
+from reelfactory.adapters.fakes.project_files import FakeProjectFiles
+from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
+from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, ToolPort
 
 SAMPLE_FOLDER = Path(__file__).parents[2] / "profiles" / "sample"
@@ -53,8 +55,10 @@ def test_adapter_options_are_kept() -> None:
 
 
 def test_a_check_without_limits_is_on() -> None:
-    profile = load_profile("sample", with_settings(sample_settings() + "\n[checks.plain]\n"))
-    assert profile.settings.checks["plain"].on is True
+    profile = load_profile(
+        "sample", with_settings(sample_settings() + "\n[checks.picture_without_backup]\n")
+    )
+    assert profile.settings.checks["picture_without_backup"].on is True
 
 
 @pytest.mark.parametrize(
@@ -136,3 +140,56 @@ def test_every_problem_is_reported_at_once() -> None:
     assert "video.width: missing setting" in joined
     assert "profiles/sample/guide.md" in joined
     assert "profiles/sample/prompts/review.md" in joined
+
+
+def test_a_profile_folder_that_is_missing_or_empty_is_a_brief_error_naming_it() -> None:
+    brief = read_brief(
+        '+++\nschema = 1\nid = "demo"\nprofile = "coffee-bd"\ntitle = "T"\n+++\n\n'
+        "## Scene 1\n- Line: Hello.\n- Picture: A ship\n"
+    )
+    with pytest.raises(BriefWrongError) as caught:
+        load_profile_named_by_brief(brief, FakeProjectFiles(Path("/project"), {}))
+    (problem,) = caught.value.problems
+    assert "coffee-bd" in problem
+    assert "profiles/coffee-bd/ does not exist or has none of its files" in problem
+
+
+def settings_with(checks_text: str) -> str:
+    start = sample_settings().index("# Taste checks.")
+    end = sample_settings().index("# One adapter")
+    return sample_settings()[:start] + checks_text + "\n" + sample_settings()[end:]
+
+
+@pytest.mark.parametrize(
+    ("checks_text", "expected"),
+    [
+        (
+            "[checks.poetry_score]\non = true\n",
+            "checks.poetry_score: unknown check, the known ones are: words_per_voice_line",
+        ),
+        ("[checks.words_in_title]\non = true\n", "checks.words_in_title: needs a min or a max"),
+        ("[checks.flagged_words]\non = true\n", "checks.flagged_words: needs a list of words"),
+        (
+            '[checks.words_in_title]\nmax = 5\nwords = ["x"]\n',
+            "checks.words_in_title: only flagged_words takes a list of words",
+        ),
+    ],
+)
+def test_b07_a_check_the_engine_cannot_run_is_a_profile_error(
+    checks_text: str, expected: str
+) -> None:
+    (problem,) = problems_of(settings_with(checks_text))
+    assert expected in problem
+
+
+def test_b07_a_check_that_is_off_needs_no_limit() -> None:
+    profile = load_profile(
+        "sample", with_settings(settings_with("[checks.words_in_title]\non = false\n"))
+    )
+    assert profile.settings.checks["words_in_title"].on is False
+
+
+def test_b07_flagged_words_come_from_the_profile() -> None:
+    text = settings_with('[checks.flagged_words]\nwords = ["neon", "নীল"]\n')
+    profile = load_profile("sample", with_settings(text))
+    assert profile.settings.checks["flagged_words"].words == ["neon", "নীল"]

@@ -186,7 +186,7 @@ No real tool is called in this step.
   - A fiction profile with facts switched off accepts a brief without facts.
 
 ### T1.8b Check framework and the brief-only checks
-- **Status:** doing
+- **Status:** done
 - **Needs:** T1.8a
 - **Do:**
   - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit. A check name in the profile that the engine does not know is a profile error.
@@ -329,6 +329,8 @@ Then the owner says whether step 2 may start.
   - A warning when the profile font cannot draw a character of the on-screen text (B05).
   - The taste checks that need timings (B07): a label on screen long enough and never cued in the last part of a line, one picture held at most this long, nothing changing at most this long, the same picture too often or in a row, camera moves and moving scenes per video, sound effects per scene and loudest effect, a short scene with a hard cut.
 - **Behaviours:** B05, B07 (timing checks)
+- **Open before this task (from T1.8b review):** timing checks need word timings, which do not exist at Validate, so they cannot run with the brief-only checks. Take to the owner: where they run (a later station) and how their names join the one list in `application/checks.py`, so an unknown check name is still a profile error.
+- **Small fixes left from the T1.8b review (same file, `application/checks.py`):** the words-on-the-wrong-check message names `flagged_words` outside the table; make it neutral ("this check takes no list of words"); rename `_needs_of` to say what it returns.
 - **Done when:** an en dash with Hind Siliguri warns; each check has a sample that triggers it and a profile limit that changes it.
 
 ### T2.6 Video finisher: ffmpeg

@@ -10,6 +10,7 @@ from collections.abc import Mapping
 
 from pydantic import ValidationError
 
+from reelfactory.application.checks import check_settings_problems
 from reelfactory.application.validation_messages import plain_problems
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
@@ -71,9 +72,11 @@ def _read_settings(files: Mapping[str, str]) -> tuple[ProfileSettings | None, li
     except tomllib.TOMLDecodeError as error:
         return None, [f"{SETTINGS_FILE} is not valid TOML: {error}"]
     try:
-        return ProfileSettings.model_validate(values), []
+        settings = ProfileSettings.model_validate(values)
     except ValidationError as error:
         return None, _plain_messages(error)
+    check_problems = check_settings_problems(settings.checks)
+    return settings, [f"{SETTINGS_FILE}: {problem}" for problem in check_problems]
 
 
 def _plain_messages(error: ValidationError) -> list[str]:
@@ -95,13 +98,15 @@ def load_profile_named_by_brief(brief: Brief, files: ProjectFiles) -> Profile:
 
     The port returns nothing for a missing profile folder, which is told apart here from a
     broken profile (that one raises ProfileWrongError from `load_profile`).
+    A folder that holds none of the profile's files counts as not existing.
     """
     texts = files.read_profile(brief.profile)
     if not texts:
         raise BriefWrongError(
             [
                 f"the brief names profile '{brief.profile}', "
-                f"but {profile_folder(brief.profile)}/ does not exist"
+                f"but the folder {profile_folder(brief.profile)}/ does not exist "
+                "or has none of its files"
             ]
         )
     return load_profile(brief.profile, texts)

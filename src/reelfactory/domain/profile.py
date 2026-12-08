@@ -66,11 +66,12 @@ class FactsSettings(_Setting):
 
 
 class CheckSettings(_Setting):
-    """One named check: switched on or off, with optional limits."""
+    """One named check: switched on or off, with optional limits and, for one check, words."""
 
     on: bool = Field(default=True, strict=True)
     min: float | None = Field(default=None, strict=True)
     max: float | None = Field(default=None, strict=True)
+    words: list[str] = Field(default_factory=list, strict=True)
 
 
 class AdapterSettings(_Setting):
