@@ -38,6 +38,10 @@ class BriefWrongError(ReelfactoryError):
         self.problems = tuple(problems)
 
 
+class ProfileWrongError(BriefWrongError):
+    """The profile is wrong: the manager handles it like a wrong brief (architecture section 7)."""
+
+
 class NothingUsableError(ReelfactoryError):
     """Work ran but nothing usable came out, so there is nothing to carry on with."""
 

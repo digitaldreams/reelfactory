@@ -133,13 +133,13 @@ Stations meet two kinds of problems.
 
 - **A weak result:** something was made but is not good enough, such as a picture that misses its check.
   The station deals with it itself: the backup description, then the closest picture, flagged for the report.
-- **An error:** a tool is broken or down, or the brief is wrong. Only the manager decides what happens.
+- **An error:** a tool is broken or down, or the brief or the profile is wrong. Only the manager decides what happens.
 
 | Error | Manager does |
 |---|---|
 | Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names |
 | A tool is not running or not ready | prints the error and how to fix it, and exits |
-| The brief is wrong, or nothing usable came out | prints the error, notifies you, and exits |
+| The brief or the profile is wrong, or nothing usable came out | prints the error, notifies you, and exits |
 | Unknown error | keeps the log, notifies you, and exits |
 
 Each port has exactly one adapter. The profile chooses it for the tool ports; project files, job store and clock

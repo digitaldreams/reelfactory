@@ -1,0 +1,119 @@
+"""The profile: everything one page decides, so the engine itself decides nothing creative.
+
+A profile is its settings (from `settings.toml`) plus the prompt files and the studio guide.
+Settings are strict: an unknown or misspelled setting is an error, like an unknown brief field.
+"""
+
+from enum import StrEnum
+from typing import Self, cast
+
+from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
+
+# Fixed names inside a profile folder (README decision 30). A missing one is an error.
+SETTINGS_FILE = "settings.toml"
+PICTURE_STYLE_FILE = "prompts/picture-style.md"
+PICTURE_CHECK_FILE = "prompts/picture-check.md"
+REVIEW_FILE = "prompts/review.md"
+GUIDE_FILE = "guide.md"
+TEXT_FILES = (PICTURE_STYLE_FILE, PICTURE_CHECK_FILE, REVIEW_FILE, GUIDE_FILE)
+
+type OptionValue = str | int | float | bool | list[str | int | float | bool]
+
+
+class ToolPort(StrEnum):
+    """The ports whose adapter the profile chooses (README decision 29).
+
+    Project files, job store and clock are fixed in the wiring, so they are not here.
+    """
+
+    IMAGE_GENERATOR = "image_generator"
+    VISION_MODEL = "vision_model"
+    TEXT_NORMALIZER = "text_normalizer"
+    SPEECH_SYNTHESIZER = "speech_synthesizer"
+    ALIGNER = "aligner"
+    MOTION_GENERATOR = "motion_generator"
+    RENDERER = "renderer"
+    VIDEO_FINISHER = "video_finisher"
+    NOTIFIER = "notifier"
+
+
+def _is_plain_value(value: object) -> bool:
+    if isinstance(value, list):
+        items = cast("list[object]", value)
+        return all(isinstance(item, str | int | float | bool) for item in items)
+    return isinstance(value, str | int | float | bool)
+
+
+class _Setting(BaseModel):
+    """Base of every settings table: frozen, and no unknown key is accepted."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class VideoSettings(_Setting):
+    """The size of the finished video in pixels."""
+
+    width: int = Field(gt=0, strict=True)
+    height: int = Field(gt=0, strict=True)
+
+
+class FactsSettings(_Setting):
+    """Whether this page needs a source for every fact (a fiction page says no)."""
+
+    required: bool = Field(strict=True)
+
+
+class CheckSettings(_Setting):
+    """One named check: switched on or off, with optional limits."""
+
+    on: bool = Field(default=True, strict=True)
+    min: float | None = Field(default=None, strict=True)
+    max: float | None = Field(default=None, strict=True)
+
+
+class AdapterSettings(_Setting):
+    """Which adapter fills a tool port, and that adapter's own options."""
+
+    use: str = Field(min_length=1)
+    options: dict[str, OptionValue] = Field(default_factory=dict)
+
+    @field_validator("options", mode="before")
+    @classmethod
+    def _options_are_plain_values(cls, options: object) -> object:
+        """Say it in one plain line when an option is a table or anything else not allowed."""
+        if not isinstance(options, dict):
+            return options  # Pydantic reports that it is not a table
+        for key, value in cast("dict[str, object]", options).items():
+            if not _is_plain_value(value):
+                raise ValueError(f"'{key}' must be text, a number, true/false or a list of them")
+        return cast("dict[str, object]", options)
+
+
+class ProfileSettings(_Setting):
+    """Everything in `settings.toml`."""
+
+    language: str = Field(min_length=1)
+    video: VideoSettings
+    facts: FactsSettings
+    checks: dict[str, CheckSettings] = Field(default_factory=dict)
+    adapters: dict[ToolPort, AdapterSettings]
+
+    @model_validator(mode="after")
+    def _every_tool_port_has_an_adapter(self) -> Self:
+        missing = [port.value for port in ToolPort if port not in self.adapters]
+        if missing:
+            raise ValueError(f"no adapter chosen for: {', '.join(missing)}")
+        return self
+
+
+class Profile(BaseModel):
+    """A loaded profile. The theme folder is always `theme/` inside the profile folder."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    name: str = Field(min_length=1)
+    settings: ProfileSettings
+    picture_style: str
+    picture_check: str
+    review: str
+    guide: str

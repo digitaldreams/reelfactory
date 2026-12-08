@@ -1,0 +1,55 @@
+# The sample profile: English, vertical video, every tool replaced by its fake adapter.
+
+# The language of the voice and the on-screen text. The engine never assumes one.
+language = "en"
+
+[video]
+# Size of the finished video in pixels.
+width = 1080
+height = 1920
+
+[facts]
+# true: every fact in the brief needs a source link. A fiction profile sets false.
+required = true
+
+# Taste checks. They are named in the engine; the profile turns them on and sets the limits.
+[checks.words_per_voice_line]
+on = true
+min = 8
+max = 22
+
+[checks.words_in_title]
+on = true
+max = 5
+
+[checks.must_show_per_picture]
+on = true
+max = 3
+
+# One adapter for each tool port. "fake" is the in-memory stand-in used for development.
+[adapters.image_generator]
+use = "fake"
+
+[adapters.vision_model]
+use = "fake"
+
+[adapters.text_normalizer]
+use = "fake"
+
+[adapters.speech_synthesizer]
+use = "fake"
+
+[adapters.aligner]
+use = "fake"
+
+[adapters.motion_generator]
+use = "fake"
+
+[adapters.renderer]
+use = "fake"
+
+[adapters.video_finisher]
+use = "fake"
+
+[adapters.notifier]
+use = "fake"

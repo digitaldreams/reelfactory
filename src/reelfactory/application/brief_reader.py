@@ -12,12 +12,12 @@ from dataclasses import dataclass, field
 
 from pydantic import ValidationError
 
+from reelfactory.application.validation_messages import plain_problems
 from reelfactory.domain.brief import Brief, Scene, Transition
 from reelfactory.domain.errors import BriefWrongError
 
 FRONT_MATTER_FENCE = "+++"
 SUPPORTED_SCHEMA = 1
-VALUE_ERROR_PREFIX = "Value error, "
 FRONT_MATTER_KEYS = ("schema", "id", "profile", "title")
 
 # Field name as written in the brief -> field of the domain Scene.
@@ -260,9 +260,7 @@ class _BriefReader:
         try:
             return Scene.model_validate(values)
         except ValidationError as error:
-            for problem in error.errors():
-                where = ".".join(str(part) for part in problem["loc"])
-                message = problem["msg"].removeprefix(VALUE_ERROR_PREFIX)
+            for where, message in plain_problems(error):
                 prefix = f"{draft.name}: {where}: " if where else f"{draft.name}: "
                 draft.problems.append(f"{prefix}{message}")
             return None

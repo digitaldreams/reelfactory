@@ -1,0 +1,135 @@
+"""Tests for loading a profile from text (T1.4): the sample loads, bad settings are named."""
+
+from pathlib import Path
+
+import pytest
+
+from reelfactory.application.profile_loader import load_profile
+from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
+from reelfactory.domain.profile import TEXT_FILES, ToolPort
+
+SAMPLE_FOLDER = Path(__file__).parents[2] / "profiles" / "sample"
+
+
+def sample_settings() -> str:
+    return (SAMPLE_FOLDER / "settings.toml").read_text(encoding="utf-8")
+
+
+def sample_files() -> dict[str, str]:
+    return {path: (SAMPLE_FOLDER / path).read_text(encoding="utf-8") for path in TEXT_FILES}
+
+
+def problems_of(settings_text: str, files: dict[str, str] | None = None) -> tuple[str, ...]:
+    with pytest.raises(ProfileWrongError) as caught:
+        load_profile("sample", settings_text, sample_files() if files is None else files)
+    return caught.value.problems
+
+
+def test_the_sample_profile_loads() -> None:
+    profile = load_profile("sample", sample_settings(), sample_files())
+    assert profile.name == "sample"
+    assert profile.settings.language == "en"
+    assert (profile.settings.video.width, profile.settings.video.height) == (1080, 1920)
+    assert profile.settings.facts.required is True
+    assert profile.settings.checks["words_in_title"].max == 5
+    assert set(profile.settings.adapters) == set(ToolPort)
+    assert all(adapter.use == "fake" for adapter in profile.settings.adapters.values())
+    assert "sample profile" in profile.review
+    assert (SAMPLE_FOLDER / "theme").is_dir()
+
+
+def test_adapter_options_are_kept() -> None:
+    text = sample_settings() + '\n[adapters.notifier.options]\nchannel = "x"\nretries = 3\n'
+    profile = load_profile("sample", text, sample_files())
+    assert profile.settings.adapters[ToolPort.NOTIFIER].options == {"channel": "x", "retries": 3}
+
+
+def test_a_check_without_limits_is_on() -> None:
+    profile = load_profile("sample", sample_settings() + "\n[checks.plain]\n", sample_files())
+    assert profile.settings.checks["plain"].on is True
+
+
+@pytest.mark.parametrize(
+    ("old", "new", "expected"),
+    [
+        ("width = 1080", "widht = 1080", "video.widht: unknown setting"),
+        ("width = 1080", "width = 1080\nwidht = 5", "video.widht: unknown setting"),
+        ("width = 1080", "", "video.width: missing setting"),
+        ("width = 1080", 'width = "wide"', "video.width: Input should be a valid integer"),
+        ("width = 1080", "width = 0", "video.width: Input should be greater than 0"),
+        ("required = true", 'required = "yes"', "facts.required: Input should be a valid boolean"),
+        ('language = "en"', "", "language: missing setting"),
+        ("max = 22", "limt = 22", "checks.words_per_voice_line.limt: unknown setting"),
+        ("max = 22", 'max = "22"', "checks.words_per_voice_line.max: Input should be a valid"),
+        ("max = 22", "max = true", "checks.words_per_voice_line.max: Input should be a valid"),
+        ("min = 8", 'min = "8"', "checks.words_per_voice_line.min: Input should be a valid"),
+        ('[adapters.notifier]\nuse = "fake"', "", "no adapter chosen for: notifier"),
+        (
+            '[adapters.notifier]\nuse = "fake"',
+            '[adapters.mailer]\nuse = "fake"',
+            "adapters.mailer: unknown tool port, the known ones are: image_generator",
+        ),
+        ('[adapters.notifier]\nuse = "fake"', "[adapters.notifier]", "adapters.notifier.use"),
+    ],
+)
+def test_a_bad_setting_is_named(old: str, new: str, expected: str) -> None:
+    assert old in sample_settings()
+    problems = problems_of(sample_settings().replace(old, new))
+    assert any(expected in problem for problem in problems), problems
+    assert all(problem.startswith("profile 'sample': settings.toml") for problem in problems)
+
+
+def test_a_list_option_is_kept_but_a_list_of_tables_is_not() -> None:
+    good = sample_settings() + '\n[adapters.notifier.options]\nto = ["a", "b"]\n'
+    profile = load_profile("sample", good, sample_files())
+    assert profile.settings.adapters[ToolPort.NOTIFIER].options == {"to": ["a", "b"]}
+    bad = sample_settings() + "\n[adapters.notifier.options]\nto = [[1]]\n"
+    assert any("'to' must be text" in problem for problem in problems_of(bad))
+
+
+def test_options_that_are_not_a_table_are_reported() -> None:
+    old = '[adapters.notifier]\nuse = "fake"'
+    problems = problems_of(sample_settings().replace(old, old + "\noptions = 5"))
+    assert any("adapters.notifier.options" in problem for problem in problems)
+
+
+def test_a_nested_table_in_options_is_one_plain_problem() -> None:
+    text = sample_settings() + "\n[adapters.notifier.options.deep]\nx = 1\n"
+    problems = problems_of(text)
+    assert problems == (
+        "profile 'sample': settings.toml: adapters.notifier.options: "
+        "'deep' must be text, a number, true/false or a list of them",
+    )
+
+
+def test_a_profile_error_is_a_brief_error_with_its_problems() -> None:
+    error = ProfileWrongError(["one", "two"])
+    assert isinstance(error, BriefWrongError)
+    assert error.problems == ("one", "two")
+
+
+def test_malformed_toml_is_reported() -> None:
+    problems = problems_of("language = ")
+    assert len(problems) == 1
+    assert "settings.toml is not valid TOML" in problems[0]
+
+
+@pytest.mark.parametrize("path", TEXT_FILES)
+def test_a_missing_text_file_fails_with_its_path(path: str) -> None:
+    files = sample_files()
+    del files[path]
+    problems = problems_of(sample_settings(), files)
+    assert problems == (f"profile 'sample': missing file profiles/sample/{path}",)
+
+
+def test_every_problem_is_reported_at_once() -> None:
+    files = sample_files()
+    del files["guide.md"]
+    del files["prompts/review.md"]
+    problems = problems_of(sample_settings().replace("width = 1080", "widht = 1080"), files)
+    assert len(problems) == 4
+    joined = "\n".join(problems)
+    assert "video.widht" in joined
+    assert "video.width: missing setting" in joined
+    assert "profiles/sample/guide.md" in joined
+    assert "profiles/sample/prompts/review.md" in joined

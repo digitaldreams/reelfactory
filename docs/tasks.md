@@ -108,7 +108,7 @@ No real tool is called in this step.
   - The job's copy of the brief cannot be changed after intake. (The mid-run proof of B92 needs the pipeline and is part of T1.9.)
 
 ### T1.4 Profile loading and the sample profile
-- **Status:** doing
+- **Status:** done
 - **Needs:** T1.2, P1
 - **Do:**
   - Load a profile folder `profiles/<page>/`: settings in `settings.toml` (language, video size, checks on/off with their limits, which adapter fills each tool port, that adapter's options), the prompt files and the studio guide at their fixed names (README 30), theme folder.
@@ -129,6 +129,7 @@ No real tool is called in this step.
   - A fingerprint of a file (its content), used later to notice a changed input.
   - The engine only reads `shared/`; nothing in it is ever written or copied.
 - **Behaviours:** B03 (lookup part)
+- **Note from T1.4 review:** the profile loader builds the paths in its messages from a `profiles` folder name it knows itself; the disk adapter will know the same name. Keep that knowledge in one place.
 - **Done when:**
   - Contract tests run against the fake and the disk adapter.
   - A file in `shared/` is found; the same name in the theme wins over it; the same name in the video wins over both.
@@ -142,6 +143,7 @@ No real tool is called in this step.
   - Ports describe the job, not the tool: no Draw Things, Strata or phonon words in a port.
   - No implementation in this layer.
 - **Behaviours:** groundwork for B95 and B97
+- **Polish left from T1.4 review (optional, do if touching these files):** in `domain/profile.py` cast the options table once and note that `_is_plain_value` must match `OptionValue`; move the `ProfileWrongError` test to `tests/domain/test_errors.py`; the empty-problems message in `domain/errors.py` should name the actual class.
 - **Done when:**
   - pyright strict passes on the ports.
   - The reviewer agrees each port does one job (interface segregation).
@@ -166,6 +168,7 @@ No real tool is called in this step.
   - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit.
   - In this task, only checks the brief alone can judge: words in one voice line, words in the title, shots in a video, labels in one scene, must-show questions per picture, a generated picture without a backup description, words the profile flags. Checks that need timings come in step 2.
 - **Behaviours:** B02, B03, B04, B07 (brief-only checks)
+- **Note from T1.4 review:** a profile check today has only on, min and max. The "words the profile flags" check needs a list of words (language content, so it belongs in the profile); plan where that list lives.
 - **Done when:**
   - Each error and each check has a sample brief that triggers it.
   - Changing a limit in the profile changes the result of that check.
