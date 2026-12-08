@@ -108,3 +108,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     HTTP library dependency.
 48. (8 Dec 2026) Asking a tool whether it is ready stays light: it asks the server and checks the model is there,
     and never loads the model. So `reel doctor` has nothing to release.
+49. (8 Dec 2026) The aligner reads the WAV with Python's built-in `wave` module and measures loudness in plain
+    Python, so it needs no number library. Its numbers (the sentence punctuation, the loudness level, the shortest
+    pause of 120 ms, how far a split may move to reach a pause) are its options in the profile, with plain defaults.
+    Its accuracy is proven on a test WAV built from known parts, so the right timings are known exactly.

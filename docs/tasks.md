@@ -361,13 +361,14 @@ Then the owner says whether step 2 may start.
 - **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
 
 ### T2.3 Aligner: word timings from pauses
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T2.2
 - **Do:** split the spoken line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words. Port the method from the coffee project's `engine.py`.
 - **Behaviours:** B34
 - **Note from T1.7a review:** the aligner contract test uses a made-up audio path; the real aligner needs a real audio file of the same words, so let the test fixture hand out a matching aligner and audio file.
 - **Small fixes left from the T2.2 review:** in `adapters/ollama/speech_synthesizer.py`, `_with_real_lengths` checks for an empty `data` chunk before it patches the sizes; a blank `voice`, `url` or `model` gets the message "must be text that is not empty".
 - **Note from the T2.2 review (for the owner, no change yet):** every voice adapter option counts in "made from", so changing `timeout_seconds` or `url` re-speaks every line.
+- **Decided before this task (decision 49):** plain Python with the built-in `wave` module, no number library; the method's numbers are adapter options; accuracy is proven on a test WAV built from known parts (tone for speech, silence for pauses), so "hand-marked" timings are exact. The brief has no way yet to write a laugh or a gasp, so that part of B34 waits for T6.2 (noted there).
 - **Done when:** a sample WAV gives timings within 0.2 s of hand-marked ones.
 
 ### T2.4 Renderer
@@ -537,6 +538,8 @@ The owner runs a descriptions-only brief and watches the video.
 - **Status:** todo
 - **Needs:** T6.1
 - **Do:** a new Bangla voice behind the speech synthesizer port (which one: the owner decides at the start of the step). Not the old local Bangla voice.
+
+- **Carried from T2.3:** B34's "a laugh or gasp takes time but shows no words" needs a way to write such a tag in the brief and a voice that performs it; decide both here, then teach the aligner.
 
 ### T6.3 Bangla fonts and word timing
 - **Status:** todo
