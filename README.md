@@ -55,3 +55,10 @@ The same engine serves any business or story page: coffee, products or tales, in
 27. (8 Dec 2026) A clock port tells the time and waits until a time, so waiting out a usage limit is testable with a fake clock.
 28. (8 Dec 2026) A cue that looks like seconds but is also a word of the line (`@ 1990s` in "the 1990s") is rejected as
     ambiguous; the message says to cue a neighbouring word or write a time such as `@ 2s`.
+29. (8 Dec 2026) The profile chooses the adapter for the nine tool ports: image generator, vision model, text
+    normalizer, speech synthesizer, aligner, motion generator, renderer, video finisher, notifier. Project files,
+    job store and clock have one adapter each, fixed in the wiring; tests replace them with fakes.
+30. (8 Dec 2026) A profile's prompts and guide have fixed names: `prompts/picture-style.md`,
+    `prompts/picture-check.md`, `prompts/review.md` and `guide.md`. A missing one is an error naming its path.
+31. (8 Dec 2026) Readable code first: simple, plain code that a Python learner can follow, never at the cost of
+    the layers and ports.

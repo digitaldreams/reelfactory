@@ -108,12 +108,12 @@ No real tool is called in this step.
   - The job's copy of the brief cannot be changed after intake. (The mid-run proof of B92 needs the pipeline and is part of T1.9.)
 
 ### T1.4 Profile loading and the sample profile
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T1.2, P1
 - **Do:**
-  - Load a profile folder `profiles/<page>/`: settings in `settings.toml` (language, video size, checks on/off with their limits, which adapter fills each port, that adapter's options), prompt files (`.md`), studio guide (`.md`), theme folder.
+  - Load a profile folder `profiles/<page>/`: settings in `settings.toml` (language, video size, checks on/off with their limits, which adapter fills each tool port, that adapter's options), the prompt files and the studio guide at their fixed names (README 30), theme folder.
   - Settings are validated by Pydantic; an unknown setting is an error, like an unknown brief field.
-  - Create `profiles/sample/`: English, 1080×1920, every port filled by its fake adapter, a few checks on.
+  - Create `profiles/sample/`: English, 1080×1920, every tool port (README 29) filled by its fake adapter, a few checks on.
   - Prompts are `.md` files read from the profile, never strings in code.
 - **Done when:**
   - The sample profile loads.

@@ -21,9 +21,9 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size, which checks are on and their limits, which adapter fills each port (one per port), that adapter's options |
-| Prompts (`.md`) | picture style, picture checking, review |
-| Studio guide (`.md`) | how to write for this page: voice, tone, house rules, lessons learned |
+| Settings (`settings.toml`) | language, video size, which checks are on and their limits, which adapter fills each tool port (one per port), that adapter's options |
+| Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md`, `prompts/review.md` |
+| Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
 | Videos | one folder per video (see section 3) |
 
@@ -142,7 +142,8 @@ Stations meet two kinds of problems.
 | The brief is wrong, or nothing usable came out | prints the error, notifies you, and exits |
 | Unknown error | keeps the log, notifies you, and exits |
 
-Each port has exactly one adapter, chosen in the profile. There are no fallback adapters:
+Each port has exactly one adapter. The profile chooses it for the tool ports; project files, job store and clock
+have one fixed adapter, set in the wiring. There are no fallback adapters:
 if a tool is down, the run stops with a clear message.
 
 The review only advises. To act on it, edit the brief in the studio and run again.
