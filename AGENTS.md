@@ -2,7 +2,7 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: building. The owner said start on 8 Dec 2026; step 1 (walking skeleton) is in progress.**
+**Status: building. The owner said start on 8 Dec 2026; step 1 is done, step 2 (first real video) is in progress.**
 Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
@@ -50,7 +50,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Readable first: simple, plain code a Python learner can follow, never at the cost of the layers and ports.
 - Python 3.14 with uv, as an installable package with one `reel` command.
-- Typer, Pydantic, pytest, ruff, pyright, import-linter.
+- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow only inside the renderer adapter (README 39).
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
   The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.

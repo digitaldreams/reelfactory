@@ -51,7 +51,7 @@ Inside `videos/<id>/`:
 | `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
 | `clips/`: motion clips | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete |
-| `output/`: final video and thumbnail | engine |
+| `output/`: final video and thumbnail; each build is a new numbered file, never overwritten (decision 38) | engine |
 | `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
 
 Rules:
@@ -89,7 +89,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Speech synthesizer | line → audio | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
-| Renderer | timeline + media → frames | new small renderer | |
+| Renderer | timeline + media → frames | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
@@ -187,7 +187,7 @@ local Bangla voice: digits sounded bad, words sounded right.
 A timing cue that points at a number must still match the spoken words after conversion.
 
 Only the spoken text changes. Text on screen keeps its digits. The rules differ per language,
-so each language has its own normalizer. The report shows every rewritten line.
+so each language has its own normalizer, built on our own rules and a table of examples, with no number library (decision 40). The report shows every rewritten line.
 
 ## 10. SOLID in this design
 

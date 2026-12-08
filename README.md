@@ -3,7 +3,7 @@
 A local, command line video factory. A `brief.md` goes in, a vertical video and a report come out.
 The same engine serves any business or story page: coffee, products or tales, in any language.
 
-**Status:** building. Step 1 (walking skeleton) started on 8 Dec 2026.
+**Status:** building. Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) in progress.
 
 | Document | What it answers |
 |---|---|
@@ -76,3 +76,10 @@ The same engine serves any business or story page: coffee, products or tales, in
     when it names none (30), and the hours after which waiting gives up (6).
 37. (8 Dec 2026) The CLI reaches the tools only through the wiring. The layer rules allow exactly that one path
     (the CLI importing the wiring); the CLI never imports an adapter itself, and the wiring never imports the CLI.
+38. (8 Dec 2026) A build never overwrites an earlier video: each build that renders writes the next numbered
+    file in `output/` (`<id>-1.mp4`, `<id>-2.mp4`, ...). A rerun that changes nothing makes no new file. The report
+    names the newest. Old files are deleted by hand (P7, B98).
+39. (8 Dec 2026) The renderer adapter draws frames with Pillow; the video finisher adapter uses ffmpeg, an installed
+    tool. Pillow is a dependency of that adapter only, never of the engine (P8).
+40. (8 Dec 2026) Numbers become words by our own rules, one normalizer per language, each driven by a table of
+    examples kept as test data. No number library: none gives Bangla spoken forms like «সাড়ে তিনশো টাকা» (P9).

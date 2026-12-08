@@ -141,7 +141,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | B94 | One failed option or line never stops a night run unless nothing usable is left | L71 | Pictures station + manager | a single failure is skipped and reported |
 | B95 | Before a run, the needed local apps are checked; a missing one gets a clear hint (turn on the Draw Things API, `ollama serve`, pull this model) and the run exits before any work | assets.py preflight | `reel doctor` + adapter readiness check | a stopped app is named with its fix, and nothing is made |
 | B97 | A model is released when its station is done (Strata takes about 11 GB of 16) | strata skill, assets.py | adapter close + pipeline | the fake adapter records being closed after its station |
-| B98 | A liked build is never overwritten silently | L59, L74 | output folder (open) | a rebuild keeps the earlier video |
+| B98 | A liked build is never overwritten silently | L59, L74 | output folder (decision 38) | a rebuild keeps the earlier video |
 
 ## 10. Lessons and verdicts
 
@@ -182,4 +182,4 @@ These are writing and design rules a script cannot judge. They go into the coffe
 
 ## Open decisions this list depends on
 
-- Where the blank-edge trim lives (B18), and how a liked build is kept (B98).
+- Where the blank-edge trim lives (B18).

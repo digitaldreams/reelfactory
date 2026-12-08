@@ -46,9 +46,9 @@ Each has a recommendation. The manager asks the owner in the numbered format (pr
 | P4 | B34 names an aligner port that is not in the architecture's port table | **decided 8 Dec (README 26):** an aligner port: audio and spoken line in, word timings out. First adapter: pauses in the audio | word timing is its own job, and the old project already proved the pause method | T1.6 |
 | P5 | The manager must wait up to 6 hours for a usage limit (B93), which a test cannot do | **decided 8 Dec (README 27):** a clock port (what time is it, wait until) with a fake that moves time instantly | B93 becomes a fast, exact test | T1.6 |
 | P6 | Where the blank-edge trim lives (open B18) | inside the image generator adapter, as its last step | the station then always receives a clean picture; no extra port | T3.1 |
-| P7 | How a liked build is kept (open B98) | each build writes a new numbered file in `output/`, never overwriting | simple, and nothing is lost; old files are deleted by hand | T2.6 |
-| P8 | Which tool draws the frames in the renderer | Pillow for frames, ffmpeg for the video | teachvid already uses both successfully | T2.4 |
-| P9 | Numbers as words: a library or own rules | own rules per language, driven by a table of examples | Bangla needs spoken forms like «সাড়ে তিনশো টাকা» that no library gives, and the same test table works for English | T2.1 |
+| P7 | How a liked build is kept (open B98) | **decided 8 Dec (README 38):** each build writes a new numbered file in `output/`, never overwriting | simple, and nothing is lost; old files are deleted by hand | T2.6 |
+| P8 | Which tool draws the frames in the renderer | **decided 8 Dec (README 39):** Pillow for frames, ffmpeg for the video | teachvid already uses both successfully | T2.4 |
+| P9 | Numbers as words: a library or own rules | **decided 8 Dec (README 40):** own rules per language, driven by a table of examples | Bangla needs spoken forms like «সাড়ে তিনশো টাকা» that no library gives, and the same test table works for English | T2.1 |
 | P10 | The brief format had no way to write a timing cue, several labels in a scene, or a soft dissolve | **decided 8 Dec (README 22, 23, 24):** repeated `- Text:` lines (also `- Sound:` and `- Must show:`); a cue `@ word` or `@ 0.2s` ending a Text or Sound line; `- Transition: dissolve` | the reader and the domain scene must know every field | T1.3 |
 
 ---
@@ -312,7 +312,7 @@ No real tool is called in this step.
 - **Done when:** the build-order "done when" for step 1 holds.
 
 ### Owner gate 1
-- **Status:** waiting for the owner
+- **Status:** passed 8 Dec (the owner left the open choices to the manager)
 The owner runs `reel check` and `reel make` on the sample brief, sees the report, and forces a failure.
 Then the owner says whether step 2 may start.
 
@@ -323,7 +323,7 @@ Then the owner says whether step 2 may start.
 **Goal:** a brief with your own images becomes a watchable video with a real voice.
 
 ### T2.1 English text normalizer
-- **Status:** todo
+- **Status:** doing
 - **Needs:** gate 1, P9
 - **Do:**
   - Turn every number in a line into words the way people say it: years (`2028` → "twenty twenty-eight"), percents, money, ranges, decimals, units. Driven by a table of examples kept as test data.
