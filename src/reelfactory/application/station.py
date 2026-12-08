@@ -1,0 +1,25 @@
+"""The shape every station follows (architecture section 5).
+
+A station is built with the ports it needs, the profile, and the video's folder. It takes the
+job and returns a new job, and it never calls another station. It also names the tools it
+used, so the pipeline can release them once the station is done; the station never releases
+them itself.
+"""
+
+from typing import Protocol
+
+from reelfactory.domain.job import Job
+from reelfactory.ports.tool import Tool
+
+
+class StationRunner(Protocol):
+    """What the pipeline needs from a station: run it, then ask which tools it used."""
+
+    @property
+    def tools_used(self) -> tuple[Tool, ...]:
+        """The tool ports this station worked with, to be released after it."""
+        ...
+
+    def run(self, job: Job) -> Job:
+        """Return a new job holding this station's records. Raises the domain's error kinds."""
+        ...

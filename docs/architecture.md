@@ -48,7 +48,7 @@ Inside `videos/<id>/`:
 | `brief.md` | studio |
 | `input/`: images and clips you supply | you or the studio |
 | `pictures/`: every generated option, and the chosen ones | engine |
-| `voice/`: audio and word timings | engine |
+| `voice/`: the audio of each line (its word timings are kept in the job state) | engine |
 | `clips/`: motion clips | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete |
 | `output/`: final video and thumbnail | engine |

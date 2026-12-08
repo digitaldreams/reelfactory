@@ -11,6 +11,13 @@ THEME_FOLDER = "theme"
 SHARED_FOLDER = "shared"
 VIDEOS_FOLDER = "videos"
 
+# Inside one video's folder `videos/<id>/`: what each station writes, by folder.
+PICTURES_FOLDER = "pictures"
+VOICE_FOLDER = "voice"
+CLIPS_FOLDER = "clips"
+WORK_FOLDER = "work"
+OUTPUT_FOLDER = "output"
+
 
 def profile_folder(profile_name: str) -> Path:
     """The profile's folder, relative to the project's root."""
@@ -37,6 +44,15 @@ def asset_places_as_text(video_id: str, profile_name: str) -> tuple[str, ...]:
     """
     places = asset_places(Path(), Path(VIDEOS_FOLDER) / video_id, profile_name)
     return tuple(f"{place.as_posix()}/" for place in places)
+
+
+def image_not_found_message(scene_number: int, name: str, video_id: str, profile_name: str) -> str:
+    """The one wording for a supplied image the lookup cannot find.
+
+    One shared wording means every place that reports it agrees.
+    """
+    places = ", ".join(asset_places_as_text(video_id, profile_name))
+    return f"scene {scene_number}: image '{name}' was not found in any of: {places}"
 
 
 def check_writable(root: Path, video_folder: Path, path: Path) -> None:

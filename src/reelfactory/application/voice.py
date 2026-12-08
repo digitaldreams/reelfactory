@@ -1,0 +1,83 @@
+"""The Voice station: each scene's line is turned into spoken words, spoken, and timed.
+
+The normalizer writes numbers as words first, so the synthesizer never receives a digit.
+The word timings are kept in the scene's record, so later stations need no audio analysis.
+Skipping and flagging an option starts when a scene has more than one option.
+"""
+
+from pathlib import Path
+
+from reelfactory.application.made_from import adapter_text, is_up_to_date
+from reelfactory.domain.brief import Scene
+from reelfactory.domain.errors import NothingUsableError
+from reelfactory.domain.job import Job, Station, StationRecord
+from reelfactory.domain.media import WordTiming
+from reelfactory.domain.profile import Profile, ToolPort
+from reelfactory.domain.project_layout import VOICE_FOLDER
+from reelfactory.ports.aligner import Aligner
+from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
+from reelfactory.ports.text_normalizer import TextNormalizer
+from reelfactory.ports.tool import Tool
+
+
+class VoiceStation:
+    """Makes the voice audio and word timings of each scene's line."""
+
+    def __init__(
+        self,
+        text_normalizer: TextNormalizer,
+        speech_synthesizer: SpeechSynthesizer,
+        aligner: Aligner,
+        profile: Profile,
+        video_folder: Path,
+    ) -> None:
+        self._text_normalizer = text_normalizer
+        self._speech_synthesizer = speech_synthesizer
+        self._aligner = aligner
+        self._profile = profile
+        self._video_folder = video_folder
+
+    @property
+    def tools_used(self) -> tuple[Tool, ...]:
+        return (self._text_normalizer, self._speech_synthesizer, self._aligner)
+
+    def run(self, job: Job) -> Job:
+        for scene in job.brief.scenes:
+            job = self._voice_for(job, scene)
+        return job
+
+    def _voice_for(self, job: Job, scene: Scene) -> Job:
+        made_from = {
+            "scene.line": scene.line,
+            "scene.mood": scene.mood or "",
+            "language": self._profile.settings.language,
+            "adapter.text_normalizer": adapter_text(self._profile, ToolPort.TEXT_NORMALIZER),
+            "adapter.speech_synthesizer": adapter_text(self._profile, ToolPort.SPEECH_SYNTHESIZER),
+            "adapter.aligner": adapter_text(self._profile, ToolPort.ALIGNER),
+        }
+        if is_up_to_date(job, scene.number, Station.VOICE, made_from):
+            return job
+        result = f"{VOICE_FOLDER}/scene-{scene.number}.wav"
+        audio_path = self._video_folder / result
+        spoken_text = self._text_normalizer.to_spoken(scene.line)
+        if not self._speech_synthesizer.speak(spoken_text, scene.mood, audio_path):
+            raise NothingUsableError(f"scene {scene.number}: the voice made no audio")
+        word_timings = self._aligner.align(audio_path, spoken_text)
+        return self._record(job, scene, result, made_from, word_timings)
+
+    def _record(
+        self,
+        job: Job,
+        scene: Scene,
+        result: str,
+        made_from: dict[str, str],
+        word_timings: tuple[WordTiming, ...],
+    ) -> Job:
+        record = StationRecord(
+            scene_number=scene.number,
+            station=Station.VOICE,
+            result=result,
+            made_from=made_from,
+            word_timings=word_timings,
+        )
+        return job.with_record(record)

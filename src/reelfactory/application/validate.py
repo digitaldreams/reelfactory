@@ -11,7 +11,7 @@ from reelfactory.application.checks import run_checks
 from reelfactory.domain.brief import Brief, Fact, Scene
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import Profile
-from reelfactory.domain.project_layout import asset_places_as_text
+from reelfactory.domain.project_layout import image_not_found_message
 from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.project_files import ProjectFiles
 
@@ -46,13 +46,11 @@ def _image_problems(
     name = scene.image
     if name is None:
         return []
-    where = f"scene {scene.number}"
     path = PurePath(name)
     if path.is_absolute() or ".." in path.parts:
-        return [f"{where}: image '{name}' leaves the project folders"]
+        return [f"scene {scene.number}: image '{name}' leaves the project folders"]
     if files.find_asset(name, video_folder, profile.name) is None:
-        places = ", ".join(asset_places_as_text(video_folder.name, profile.name))
-        return [f"{where}: image '{name}' was not found in any of: {places}"]
+        return [image_not_found_message(scene.number, name, video_folder.name, profile.name)]
     return []
 
 

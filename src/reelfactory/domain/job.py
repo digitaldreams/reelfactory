@@ -6,6 +6,7 @@ from typing import Self
 from pydantic import BaseModel, ConfigDict, Field
 
 from reelfactory.domain.brief import Brief
+from reelfactory.domain.media import WordTiming
 
 
 class Station(StrEnum):
@@ -40,9 +41,12 @@ class StationRecord(BaseModel):
     """What one station made, what it was made from, and its flags.
 
     `scene_number` is None for a whole-video result (render, check, review, report).
-    `result` is the file the station made, relative to the video's folder `videos/<id>/`.
+    `result` is a name the asset lookup finds: a generated file relative to the video's folder
+    `videos/<id>/` (`pictures/scene-1.png`), or a supplied image by the name the brief gives.
     `made_from` maps an input name (a scene field, a profile setting, an adapter option, a file)
     to a text value or fingerprint, so a rerun can compare it with the current inputs.
+
+    `word_timings` is filled by the Voice station only; the job is saved as JSON, so they live here.
 
     Frozen only blocks assigning a field: the `made_from` dict itself can still be changed in
     place, so treat it as read-only.
@@ -55,6 +59,7 @@ class StationRecord(BaseModel):
     result: str
     made_from: dict[str, str] = Field(default_factory=dict)
     flags: tuple[WeakResultFlag, ...] = ()
+    word_timings: tuple[WordTiming, ...] = ()
 
 
 class Job(BaseModel):

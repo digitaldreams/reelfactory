@@ -198,19 +198,45 @@ No real tool is called in this step.
   - Each check has a sample brief that triggers it.
   - Changing a limit in the profile changes the result of that check.
 
-### T1.9 Stations, pipeline and resume
-- **Status:** todo
+### T1.9a Pictures and Voice stations, and "made from"
+- **Status:** done
 - **Needs:** T1.7b, T1.8b
 - **Do:**
-  - The remaining stations as thin stations on the ports: Pictures, Voice, Motion, Render, Check, Review, Report. In this step they do the simplest correct thing with the fakes (a supplied image is used as it is; a description makes one picture; a line is normalized then spoken). Their full rules come in their own steps.
-  - Each station does one job, receives its ports, never calls another station, and shares only the job.
-  - The pipeline starts each station after the last one finishes, and releases the adapters a station used when it is done (B97).
-  - The job records, per scene and per station, what each result was made from: the scene's fields, the profile settings and prompts used, the adapter and its options, the fingerprints of files read. A rerun redoes only results whose inputs changed, and what depends on them (B90). A scene no longer in the brief is ignored and blocks nothing (B91).
-  - The job store saves the job as JSON in the video's folder.
-- **Behaviours:** B23, B90, B91, B92, B97
-- **Note from T1.6 review:** Check and Review have no ports in step 1 (see T4.2, T4.3); in this step they are stubs that record they ran.
+  - The shape every later station follows: a station is given its ports, the profile and the video's folder, takes the job and returns a new job, and can name the tools it used (so the pipeline can release them in T1.9c). It never calls another station.
+  - What a result was made from: per scene and station, the scene's fields used, the profile settings and prompts used, the adapter and its options, and the fingerprints of files read; a result that depends on another one also holds a short digest of that one's "made from". A result whose "made from" is unchanged is skipped (B90, station side).
+  - Pictures, the simplest correct thing: a supplied image is used as it is, with no generation and no check (B23); a description makes one picture. Voice: the line is turned into spoken words, spoken, and timed.
+  - A result is always recorded as a name the asset lookup finds (a generated picture `pictures/scene-1.png` is found in the video's folder; a supplied image keeps its brief name). Word timings are kept in the voice record of the job.
+  - A tool that makes nothing (README 32) is flagged; with one option per scene in this step, that scene then has nothing usable, which is the "nothing usable" error naming the scene.
+- **Behaviours:** B23, B90 (station side)
 - **Done when:**
   - A brief with only supplied images makes no image generator call (B23).
+  - Run a station twice on the same job: the second run calls no tool. Change one scene's line: only that line is respoken.
+
+### T1.9b Motion, Render and the stub stations
+- **Status:** todo
+- **Needs:** T1.9a
+- **Do:**
+  - Motion, the simplest correct thing: a scene whose brief asks for motion gets one clip.
+  - Render: builds the timeline from the brief's scenes and their picture and voice records (only scenes in the current brief, B91), renders, then finishes the video into `output/`.
+  - Check, Review and Report are stubs that record they ran (Check and Review have no ports in step 1, see T4.2, T4.3; the report itself is T1.11).
+  - Each follows the station shape and the "made from" rule from T1.9a.
+- **Behaviours:** B91 (render side)
+- **Done when:**
+  - A brief with one motion scene makes exactly one clip.
+  - Render uses only scenes in the current brief; an old record of a removed scene is ignored.
+  - A finished video file appears in the video's output folder (fake).
+
+### T1.9c Pipeline, release, and the job on disk
+- **Status:** todo
+- **Needs:** T1.9b
+- **Do:**
+  - The pipeline starts each station after the last one finishes, saves the job after each station, and releases the tools a station used when it is done (B97).
+  - Intake's copy of the brief is what every station reads (B92).
+  - A rerun loads the saved job and redoes only results whose inputs changed, and what depends on them (B90). A scene no longer in the brief is ignored and blocks nothing (B91).
+  - The job store adapter saves the job as JSON in the video's folder, and passes the job store contract tests the fake passes.
+- **Behaviours:** B90, B91, B92, B97
+- **Note from T1.9a review:** release a station's tools also when the station raises (B97 must hold on errors too).
+- **Done when:**
   - Change one scene's line: only that line is respoken, and only what depends on it is redone.
   - Remove a scene: its old state blocks nothing.
   - Every fake records being released after its station.
@@ -218,7 +244,7 @@ No real tool is called in this step.
 
 ### T1.10 Manager: deciding on errors
 - **Status:** todo
-- **Needs:** T1.9
+- **Needs:** T1.9c
 - **Do:**
   - The manager runs the pipeline and is the only place that decides what happens on an error, exactly as the table in `docs/architecture.md` section 7.
   - Temporary error: wait and retry a limited number of times; a usage limit waits until the time the error names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours (B93). Uses the clock port.
@@ -233,7 +259,7 @@ No real tool is called in this step.
 
 ### T1.11 Report station and exit codes
 - **Status:** todo
-- **Needs:** T1.9
+- **Needs:** T1.9c
 - **Do:**
   - `report.md` in the video's folder, written through the project files port (README 33), with three parts: Done, Look at, For a human; and the run time (B80).
   - It lists every rewritten spoken line (written and spoken side by side), and every weak result flag.

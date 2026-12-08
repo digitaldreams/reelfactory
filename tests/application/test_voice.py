@@ -1,0 +1,111 @@
+"""Tests for the Voice station: spoken text without digits, word timings, and B90 (station side)."""
+
+from pathlib import Path
+
+import pytest
+
+from reelfactory.adapters.fakes import FakeAligner, FakeSpeechSynthesizer, FakeTextNormalizer
+from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.profile_loader import load_profile
+from reelfactory.application.station import StationRunner
+from reelfactory.application.voice import VoiceStation
+from reelfactory.domain.errors import NothingUsableError
+from reelfactory.domain.job import Job, Station
+from reelfactory.domain.profile import PROFILE_FILES
+
+SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
+FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n\n'
+
+
+def job_with_lines(*lines: str) -> Job:
+    text = FRONT + "".join(
+        f"## Scene {number}\n- Line: {line}\n- Picture: A ship\n\n"
+        for number, line in enumerate(lines, start=1)
+    )
+    return Job(brief=read_brief(text))
+
+
+class Setup:
+    """The fake voice tools and a station built from them."""
+
+    def __init__(self, root: Path) -> None:
+        texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
+        self.video_folder = root / "videos" / "demo"
+        self.normalizer = FakeTextNormalizer()
+        self.synthesizer = FakeSpeechSynthesizer()
+        self.aligner = FakeAligner()
+        self.station = VoiceStation(
+            self.normalizer,
+            self.synthesizer,
+            self.aligner,
+            load_profile("sample", texts),
+            self.video_folder,
+        )
+
+    def spoken_texts(self) -> list[object]:
+        return [call.arguments[0] for call in self.synthesizer.calls]
+
+
+@pytest.fixture
+def setup(tmp_path: Path) -> Setup:
+    return Setup(tmp_path)
+
+
+def test_the_voice_receives_no_digits_and_the_timings_land_in_the_record(setup: Setup) -> None:
+    result = setup.station.run(job_with_lines("It costs 350 dollars."))
+
+    assert setup.spoken_texts() == ["It costs three hundred fifty dollars."]
+    record = result.record_for(1, Station.VOICE)
+    assert record is not None
+    assert record.result == "voice/scene-1.wav"
+    assert [timing.word for timing in record.word_timings] == [
+        "It",
+        "costs",
+        "three",
+        "hundred",
+        "fifty",
+        "dollars.",
+    ]
+    assert (setup.video_folder / record.result).is_file()
+
+
+def test_b90_station_side_the_second_run_on_the_same_job_calls_no_tool(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines("One line.", "Two lines."))
+    calls = len(setup.synthesizer.calls)
+
+    second = setup.station.run(first)
+
+    assert len(setup.synthesizer.calls) == calls == 2
+    assert len(setup.normalizer.calls) == 2
+    assert len(setup.aligner.calls) == 2
+    assert second == first
+
+
+def test_b90_station_side_changing_one_line_respeaks_only_that_line(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines("One line.", "Two lines."))
+    changed = job_with_lines("One line.", "Three lines.").model_copy(
+        update={"records": first.records}
+    )
+
+    second = setup.station.run(changed)
+
+    assert setup.spoken_texts() == ["One line.", "Two lines.", "Three lines."]
+    assert second.record_for(1, Station.VOICE) == first.record_for(1, Station.VOICE)
+    assert second.record_for(2, Station.VOICE) != first.record_for(2, Station.VOICE)
+
+
+def test_a_voice_that_makes_nothing_leaves_the_scene_with_nothing_usable(
+    setup: Setup,
+) -> None:
+    setup.synthesizer.make_nothing_next()
+    with pytest.raises(NothingUsableError, match="scene 1"):
+        setup.station.run(job_with_lines("One line."))
+    assert setup.aligner.calls == []
+
+
+def test_the_station_names_the_tools_it_used_and_releases_none(setup: Setup) -> None:
+    station: StationRunner = setup.station
+    station.run(job_with_lines("One line."))
+
+    assert station.tools_used == (setup.normalizer, setup.synthesizer, setup.aligner)
+    assert setup.synthesizer.release_count == 0
