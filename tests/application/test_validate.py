@@ -1,0 +1,156 @@
+"""Tests for the Validate station's errors (B02, B03, B04) and for finding the brief's profile."""
+
+from pathlib import Path
+
+import pytest
+
+from reelfactory.adapters.fakes.project_files import FakeProjectFiles
+from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
+from reelfactory.application.validate import run_validate
+from reelfactory.domain.brief import Brief
+from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.profile import PROFILE_FILES, Profile
+
+ROOT = Path("/project")
+SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
+FACT = (
+    "## Facts and sources\n| Claim | Source | Sure? |\n|---|---|---|\n"
+    "| Coffee grows in hills. | https://example.com/coffee | yes |\n"
+)
+FACT_HEAD = "## Facts and sources\n| Claim | Source | Sure? |\n|---|---|---|\n"
+
+
+def brief_text(
+    brief_id: str = "demo", scene_lines: str = "- Picture: A ship\n", facts: str = FACT
+) -> str:
+    front = f'+++\nschema = 1\nid = "{brief_id}"\nprofile = "sample"\ntitle = "T"\n+++\n'
+    scene = f"## Scene 1\n- Line: Most coffee comes from abroad.\n{scene_lines}"
+    return f"{front}\n{scene}\n{facts}"
+
+
+def image_brief(name: str) -> Brief:
+    return read_brief(brief_text(scene_lines=f"- Image: {name}\n"))
+
+
+@pytest.fixture
+def files() -> FakeProjectFiles:
+    """A project with the sample profile, one `shared/` file and one file in the video's input."""
+    project = {
+        ROOT / "profiles" / "sample" / path: (SAMPLE / path).read_bytes() for path in PROFILE_FILES
+    }
+    project[ROOT / "shared" / "logo.png"] = b"logo"
+    project[ROOT / "videos" / "demo" / "input" / "ship.jpg"] = b"ship"
+    return FakeProjectFiles(ROOT, project)
+
+
+@pytest.fixture
+def video_folder() -> Path:
+    return ROOT / "videos" / "demo"
+
+
+def profile_with_facts(files: FakeProjectFiles, required: bool) -> Profile:
+    texts = dict(files.read_profile("sample"))
+    wanted = f"required = {str(required).lower()}"
+    texts["settings.toml"] = texts["settings.toml"].replace("required = true", wanted)
+    return load_profile("sample", texts)
+
+
+def problems_of(
+    brief: Brief, profile: Profile, folder: Path, files: FakeProjectFiles
+) -> tuple[str, ...]:
+    with pytest.raises(BriefWrongError) as caught:
+        run_validate(brief, profile, folder, files)
+    return caught.value.problems
+
+
+def test_a_good_brief_passes_with_no_warnings(files: FakeProjectFiles, video_folder: Path) -> None:
+    brief = read_brief(brief_text())
+    profile = load_profile_named_by_brief(brief, files)
+    assert run_validate(brief, profile, video_folder, files) == ()
+
+
+def test_b02_an_id_that_differs_from_the_folder_name_fails(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(brief_id="other"))
+    profile = load_profile_named_by_brief(brief, files)
+    (problem,) = problems_of(brief, profile, video_folder, files)
+    assert "'other'" in problem
+    assert "'demo'" in problem
+
+
+def test_b03_an_image_that_is_nowhere_fails_naming_the_scene(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    profile = load_profile_named_by_brief(image_brief("missing.png"), files)
+    (problem,) = problems_of(image_brief("missing.png"), profile, video_folder, files)
+    assert "scene 1" in problem
+    assert "missing.png" in problem
+
+
+@pytest.mark.parametrize("name", ["logo.png", "input/ship.jpg"])
+def test_b03_an_image_in_shared_or_the_video_folder_passes(
+    files: FakeProjectFiles, video_folder: Path, name: str
+) -> None:
+    brief = image_brief(name)
+    profile = load_profile_named_by_brief(brief, files)
+    assert run_validate(brief, profile, video_folder, files) == ()
+
+
+@pytest.mark.parametrize("name", ["../secret.png", "/etc/passwd"])
+def test_b03_an_image_that_leaves_the_project_folders_fails(
+    files: FakeProjectFiles, video_folder: Path, name: str
+) -> None:
+    files.files[ROOT / "secret.png"] = b"secret"
+    brief = image_brief(name)
+    profile = load_profile_named_by_brief(brief, files)
+    (problem,) = problems_of(brief, profile, video_folder, files)
+    assert "scene 1" in problem
+    assert name in problem
+    assert "leaves the project folders" in problem
+
+
+def test_b04_facts_without_a_link_fail_when_the_profile_asks_for_facts(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    facts = FACT_HEAD + "| Coffee grows in hills. | a book | yes |\n"
+    brief = read_brief(brief_text(facts=facts))
+    profile = profile_with_facts(files, required=True)
+    (problem,) = problems_of(brief, profile, video_folder, files)
+    assert "Coffee grows in hills." in problem
+
+
+def test_b04_a_brief_without_facts_fails_when_the_profile_asks_for_facts(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(facts=""))
+    profile = profile_with_facts(files, required=True)
+    (problem,) = problems_of(brief, profile, video_folder, files)
+    assert "facts" in problem
+
+
+def test_b04_a_fiction_profile_accepts_no_facts_and_facts_without_a_link(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    fiction = profile_with_facts(files, required=False)
+    no_facts = read_brief(brief_text(facts=""))
+    no_link = read_brief(brief_text(facts=FACT_HEAD + "| A dragon lives here. | | |\n"))
+    assert run_validate(no_facts, fiction, video_folder, files) == ()
+    assert run_validate(no_link, fiction, video_folder, files) == ()
+
+
+def test_a_profile_that_does_not_exist_is_a_brief_error_naming_it(files: FakeProjectFiles) -> None:
+    brief = read_brief(brief_text().replace('profile = "sample"', 'profile = "coffee-bd"'))
+    with pytest.raises(BriefWrongError) as caught:
+        load_profile_named_by_brief(brief, files)
+    (problem,) = caught.value.problems
+    assert "coffee-bd" in problem
+    assert "profiles/coffee-bd/" in problem
+
+
+def test_several_problems_come_back_at_once(files: FakeProjectFiles, video_folder: Path) -> None:
+    text = brief_text(brief_id="other", scene_lines="- Image: missing.png\n", facts="")
+    brief = read_brief(text)
+    profile = load_profile_named_by_brief(brief, files)
+    assert len(problems_of(brief, profile, video_folder, files)) == 3

@@ -11,7 +11,8 @@ from collections.abc import Mapping
 from pydantic import ValidationError
 
 from reelfactory.application.validation_messages import plain_problems
-from reelfactory.domain.errors import ProfileWrongError
+from reelfactory.domain.brief import Brief
+from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.profile import (
     GUIDE_FILE,
     PICTURE_CHECK_FILE,
@@ -24,6 +25,7 @@ from reelfactory.domain.profile import (
     ToolPort,
 )
 from reelfactory.domain.project_layout import profile_folder
+from reelfactory.ports.project_files import ProjectFiles
 
 # Our own wording for the Pydantic error types a settings file can cause.
 SETTING_REASONS = {
@@ -86,3 +88,20 @@ def _missing_file_problems(name: str, files: Mapping[str, str]) -> list[str]:
     return [
         f"missing file {profile_folder(name) / path}" for path in PROFILE_FILES if path not in files
     ]
+
+
+def load_profile_named_by_brief(brief: Brief, files: ProjectFiles) -> Profile:
+    """Read the profile the brief names; a profile that does not exist is a brief error.
+
+    The port returns nothing for a missing profile folder, which is told apart here from a
+    broken profile (that one raises ProfileWrongError from `load_profile`).
+    """
+    texts = files.read_profile(brief.profile)
+    if not texts:
+        raise BriefWrongError(
+            [
+                f"the brief names profile '{brief.profile}', "
+                f"but {profile_folder(brief.profile)}/ does not exist"
+            ]
+        )
+    return load_profile(brief.profile, texts)

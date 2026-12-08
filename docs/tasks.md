@@ -172,25 +172,35 @@ No real tool is called in this step.
 - **Done when:**
   - Every listed port's contract tests pass against its fake.
 
-### T1.8 Validate station and the check framework
-- **Status:** todo
+### T1.8a Validate station: errors
+- **Status:** done
 - **Needs:** T1.3, T1.4, T1.5
 - **Do:**
-  - The Validate station: errors stop the run, warnings never do.
-  - Errors: the brief's id matches its folder name (B02); every named image exists, through the asset lookup (B03); every fact has a source link when the profile asks for facts (B04); a missing or unknown profile; everything listed in `docs/brief-format.md` "What validation rejects".
-  - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit.
-  - In this task, only checks the brief alone can judge: words in one voice line, words in the title, shots in a video, labels in one scene, must-show questions per picture, a generated picture without a backup description, words the profile flags. Checks that need timings come in step 2.
-- **Behaviours:** B02, B03, B04, B07 (brief-only checks)
-- **Note from T1.5:** asset lookup does not stop a name that leaves the project folders (`../x`, an absolute path). Validation rejects such an image name, naming the scene.
-- **Note from T1.4 review:** a profile check today has only on, min and max. The "words the profile flags" check needs a list of words (language content, so it belongs in the profile); plan where that list lives.
+  - Loading the profile a brief names: a profile that does not exist is a brief error naming it. (The profile is loaded before the stations run, because it chooses the adapters.)
+  - The Validate station: errors stop the run, warnings never do. In this task it finds errors only; T1.8b adds the warnings.
+  - Errors: the brief's id matches its folder name (B02); every named image exists, through the asset lookup (B03); every fact has a source link when the profile asks for facts, and a brief without facts fails then (B04); everything else in `docs/brief-format.md` "What validation rejects" that the reader (T1.3) does not already reject.
+  - An image name that leaves the project folders (`../x`, an absolute path) is an error naming the scene. (Note from T1.5.)
+- **Behaviours:** B02, B03, B04
 - **Done when:**
-  - Each error and each check has a sample brief that triggers it.
-  - Changing a limit in the profile changes the result of that check.
+  - Each error has a sample brief that triggers it.
   - A fiction profile with facts switched off accepts a brief without facts.
+
+### T1.8b Check framework and the brief-only checks
+- **Status:** todo
+- **Needs:** T1.8a
+- **Do:**
+  - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit. A check name in the profile that the engine does not know is a profile error.
+  - In this task, only checks the brief alone can judge: words in one voice line, words in the title, shots in a video, labels in one scene, must-show questions per picture, a generated picture without a backup description, words the profile flags. Checks that need timings come in step 2.
+  - **Note from T1.4 review:** a profile check today has only on, min and max. The "words the profile flags" check needs a list of words (language content, so it belongs in the profile); plan where that list lives.
+- **Behaviours:** B07 (brief-only checks)
+- **Small fixes left from the T1.8a review (same files):** in `tests/application/test_validate.py` drop the no-effect `secret.png` setup line, build the missing-image brief once, and make `profile_with_facts` assert its replace changed the text; in `application/validate.py` drop the needless `strip()` on the fact source and take the places named in the not-found message from `project_layout` (one place knows the order); the missing-profile message should say the folder does not exist or has none of its files, and its test belongs in `test_profile_loader.py`.
+- **Done when:**
+  - Each check has a sample brief that triggers it.
+  - Changing a limit in the profile changes the result of that check.
 
 ### T1.9 Stations, pipeline and resume
 - **Status:** todo
-- **Needs:** T1.7b, T1.8
+- **Needs:** T1.7b, T1.8b
 - **Do:**
   - The remaining stations as thin stations on the ports: Pictures, Voice, Motion, Render, Check, Review, Report. In this step they do the simplest correct thing with the fakes (a supplied image is used as it is; a description makes one picture; a line is normalized then spoken). Their full rules come in their own steps.
   - Each station does one job, receives its ports, never calls another station, and shares only the job.
