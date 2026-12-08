@@ -101,3 +101,10 @@ The same engine serves any business or story page: coffee, products or tales, in
 45. (8 Dec 2026) The English normalizer speaks British English: "one hundred and forty", "kilometres". Decades are
     said as people say them (`1990s` → "nineteen nineties", `1900s` → "nineteen hundreds", `2000s` → "two
     thousands"); `$5 million` → "five million dollars"; a range takes its unit (`1–2 km` → "one to two kilometres").
+46. (8 Dec 2026) A voice adapter's moods are its options in the profile: a default `voice`, `mood_voices` (which voice
+    speaks a mood, `"curious = Hugh"`) and `nearest_moods` (a mood it lacks borrows another, `"softly = warmly"`).
+    A mood with no match uses the default voice: it is mapped, never rejected (B33).
+47. (8 Dec 2026) Adapters that talk to a local server (Ollama) use Python's built-in web client, so there is no
+    HTTP library dependency.
+48. (8 Dec 2026) Asking a tool whether it is ready stays light: it asks the server and checks the model is there,
+    and never loads the model. So `reel doctor` has nothing to release.

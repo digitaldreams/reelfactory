@@ -345,7 +345,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** the example table passes; contract tests pass against the fake and the English adapter; the report shows each rewritten line.
 
 ### T2.2 Speech synthesizer: Ollama phonon
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T2.1b
 - **Do:**
   - Rewrite teachvid's phonon voice behind the speech synthesizer port. Read teachvid's code first (`~/Sites/advanced_python/teachvid/src`).
@@ -357,7 +357,7 @@ Then the owner says whether step 2 may start.
 - **Note from T1.7b review (first real adapter):** contract test inputs (pictures, audio) are placeholder bytes today; when the first real adapter joins, put its inputs behind one fixture backed by small supplied sample files, so only that fixture changes.
 - **Small fixes left from the T2.1b review:** in `adapters/english/numbers.py`, the module docstring says "as a sign or a word" with the `1850 taka` example (decision 43); the spoken-name set leaves out words that are not units on their own ("degree", "Celsius", "Fahrenheit"), so "In 2020 Fahrenheit ..." stays a year; add a table row for it.
 - **Note from the T2.1a review:** the domain's voice line type (written text, spoken text, mood) is used by no code and overlaps the spoken line; use it in the Voice station's work or remove it here.
-- **Open before this task (from T1.12b review):** `reel doctor` asks each tool `check_ready` but never releases it. Decide whether `check_ready` may load a model (then doctor releases it, B97) or must stay light.
+- **Decided before this task (from T1.12b review):** `check_ready` stays light and loads no model (decision 48).
 - **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
 
 ### T2.3 Aligner: word timings from pauses

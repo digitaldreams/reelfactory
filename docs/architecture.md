@@ -86,7 +86,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Image generator | description → picture | Draw Things | OpenAI images |
 | Vision model | picture + questions → answers | Strata | Ollama, Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English | Bangla |
-| Speech synthesizer | line → audio | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
+| Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
 | Renderer | timeline + media → frames | new small renderer, drawing with Pillow (decision 39) | |
@@ -99,6 +99,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 There is no text model port: the studio does all the writing.
 
 A voice model with heavy libraries runs as a separate program, so they do not become engine dependencies.
+Adapters reach a local server with Python's built-in web client (decision 47). Asking a tool whether it is ready never loads its model (decision 48).
 
 ## 6. The factory line
 
