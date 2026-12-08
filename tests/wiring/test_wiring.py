@@ -1,0 +1,125 @@
+"""The wiring picks adapters from the profile and builds the stations in running order."""
+
+from pathlib import Path
+
+import pytest
+from sample_project import SAMPLE_PROFILE, build_project, sample_settings
+
+from reelfactory.adapters.fakes import FakeImageGenerator, FakeNotifier
+from reelfactory.adapters.local_disk import LocalDiskJobStore
+from reelfactory.adapters.system import SystemClock
+from reelfactory.application.profile_loader import load_profile
+from reelfactory.domain.errors import ProfileWrongError
+from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
+from reelfactory.wiring import prepare_run
+from reelfactory.wiring.adapters import build_tools, check_choices
+
+MAKES_NOTHING = "\n[adapters.image_generator.options]\nmake_nothing = true\n"
+
+
+def profile_with(settings: str) -> Profile:
+    texts = {path: (SAMPLE_PROFILE / path).read_text(encoding="utf-8") for path in PROFILE_FILES}
+    return load_profile("sample", {**texts, SETTINGS_FILE: settings})
+
+
+def test_an_unknown_adapter_name_names_the_port_and_the_known_names() -> None:
+    settings = sample_settings().replace(
+        '[adapters.aligner]\nuse = "fake"', '[adapters.aligner]\nuse = "magic"'
+    )
+
+    with pytest.raises(ProfileWrongError) as raised:
+        build_tools(profile_with(settings))
+
+    message = str(raised.value)
+    assert "adapters.aligner" in message
+    assert "unknown adapter 'magic'" in message
+    assert "the known ones are: fake" in message
+
+
+def test_an_unknown_option_names_the_port_the_adapter_and_the_option() -> None:
+    settings = sample_settings() + "\n[adapters.renderer.options]\nspeed = 3\n"
+
+    with pytest.raises(ProfileWrongError) as raised:
+        build_tools(profile_with(settings))
+
+    message = str(raised.value)
+    assert "adapters.renderer" in message
+    assert "adapter 'fake'" in message
+    assert "no option 'speed'" in message
+
+
+def test_an_option_of_the_wrong_kind_is_a_profile_error() -> None:
+    settings = sample_settings() + '\n[adapters.image_generator.options]\nmake_nothing = "yes"\n'
+
+    with pytest.raises(ProfileWrongError, match="must be true or false"):
+        build_tools(profile_with(settings))
+
+
+def test_the_make_nothing_option_reaches_the_fake() -> None:
+    tools = build_tools(profile_with(sample_settings() + MAKES_NOTHING))
+
+    assert tools.image_generator.generate("a ship", "style", Path("unused.png")) is False
+
+
+def test_stations_come_in_running_order_with_the_profiles_adapters(tmp_path: Path) -> None:
+    brief = build_project(tmp_path)
+
+    prepared = prepare_run(brief)
+
+    names = [type(station).__name__ for station in prepared.stations]
+    assert names == [
+        "ValidateStation",
+        "PicturesStation",
+        "VoiceStation",
+        "MotionStation",
+        "RenderStation",
+        "CheckStation",
+        "ReviewStation",
+        "ReportStation",
+    ]
+    assert isinstance(prepared.stations[1].tools_used[0], FakeImageGenerator)
+    assert isinstance(prepared.notifier, FakeNotifier)
+
+
+def test_the_fixed_adapters_are_the_real_ones(tmp_path: Path) -> None:
+    prepared = prepare_run(build_project(tmp_path))
+
+    assert isinstance(prepared.clock, SystemClock)
+    assert isinstance(prepared.job_store, LocalDiskJobStore)
+
+
+def test_the_project_folder_is_found_from_a_relative_brief_path(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    build_project(tmp_path)
+    monkeypatch.chdir(tmp_path)
+
+    prepared = prepare_run(Path("videos/demo/brief.md"))
+
+    assert prepared.project.place.root == tmp_path.resolve()
+    assert prepared.project.place.video_folder == tmp_path.resolve() / "videos" / "demo"
+
+
+def test_b92_a_retry_uses_the_brief_text_read_at_the_start(tmp_path: Path) -> None:
+    brief = build_project(tmp_path)
+    prepared = prepare_run(brief)
+    prepared.run_once()
+
+    # The manager may wait hours before it retries; the human edits the brief meanwhile.
+    edited = brief.read_text(encoding="utf-8").replace("Coffee hills", "Edited title")
+    brief.write_text(edited, encoding="utf-8")
+    retried = prepared.run_once()
+
+    assert retried.brief.title == "Coffee hills"
+
+
+@pytest.mark.parametrize("port", list(ToolPort))
+def test_check_choices_builds_nothing_and_names_the_wrong_port(port: ToolPort) -> None:
+    """A port missing from `check_choices` would let `reel check` pass where `reel make` fails."""
+    before = f'[adapters.{port}]\nuse = "fake"'
+    settings = sample_settings()
+    assert before in settings
+    settings = settings.replace(before, f'[adapters.{port}]\nuse = "magic"')
+
+    with pytest.raises(ProfileWrongError, match=rf"adapters\.{port}"):
+        check_choices(profile_with(settings))

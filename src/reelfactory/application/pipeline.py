@@ -1,8 +1,9 @@
 """The pipeline: runs the stations one after the other and keeps the job on disk.
 
 The order of things (architecture section 6):
-1. Read `brief.md` once and take its copy into a new job (Intake, B92). Every station reads
-   that copy, so editing `brief.md` during the run changes only the next run.
+1. Take the brief text the caller read once into a new job (Intake, B92). Every station reads
+   that copy, so editing `brief.md` during the run changes only the next run. A retry after a
+   temporary error is the same run: the caller passes the same text again.
 2. Load the job saved by an earlier run. Its records are kept, so each station can skip what is
    still up to date and redo only what changed (B90). Records of a scene that is no longer in
    the brief stay in the job, but no station reads them (B91).
@@ -20,30 +21,26 @@ from reelfactory.application.station import StationRunner
 from reelfactory.domain.job import Job
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.job_store import JobStore
-from reelfactory.ports.project_files import ProjectFiles
 
 
 def run_pipeline(
-    brief_path: Path,
+    brief_text: str,
     video_folder: Path,
-    files: ProjectFiles,
     job_store: JobStore,
     stations: list[StationRunner],
     clock: Clock,
 ) -> Job:
     """Run every station in order and return the final job."""
-    job = _start_job(brief_path, video_folder, files, job_store, clock)
+    job = _start_job(brief_text, video_folder, job_store, clock)
     for station in stations:
         job = _run_one(station, job)
         job_store.save(video_folder, job)
     return job
 
 
-def _start_job(
-    brief_path: Path, video_folder: Path, files: ProjectFiles, job_store: JobStore, clock: Clock
-) -> Job:
+def _start_job(brief_text: str, video_folder: Path, job_store: JobStore, clock: Clock) -> Job:
     """The job of this run: its brief copy and start time, with the saved job's records."""
-    job = run_intake(files.read_brief(brief_path))
+    job = run_intake(brief_text)
     job = job.model_copy(update={"started_at": clock.now()})
     saved_job = job_store.load(video_folder)
     if saved_job is None:

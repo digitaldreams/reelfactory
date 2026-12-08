@@ -7,11 +7,13 @@ import pytest
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
-from reelfactory.application.validate import ValidateStation, run_validate
+from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import PROFILE_FILES, Profile
+from reelfactory.domain.validation import ValidationWarning
 
 ROOT = Path("/project")
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
@@ -191,3 +193,14 @@ def test_the_validate_station_raises_on_errors(files: FakeProjectFiles, video_fo
 
     with pytest.raises(BriefWrongError):
         ValidateStation(profile, video_folder, files).run(Job(brief=brief))
+
+
+def test_check_outcome_means_ready_or_ready_with_things_to_look_at() -> None:
+    warning = ValidationWarning(check="words_in_title", scene_number=None, message="too long")
+
+    clean = check_outcome(())
+    with_warning = check_outcome((warning,))
+
+    assert (clean.exit_code, clean.message) == (ExitCode.BUILT_CLEAN, "The brief is ready.")
+    assert with_warning.exit_code == ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT
+    assert "- words_in_title, whole video: too long" in with_warning.message

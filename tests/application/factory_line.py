@@ -115,11 +115,10 @@ class FactoryLine:
         self.files.write_text(self.video_folder, self.brief_path, brief_text_of(*scenes))
 
     def run(self, stations: list[StationRunner] | None = None) -> Job:
-        """One run of the pipeline over `brief.md`, with the same job store every time."""
+        """One run of the pipeline over `brief.md`, read at its start, with the same job store."""
         return run_pipeline(
-            self.brief_path,
+            self.files.read_brief(self.brief_path),
             self.video_folder,
-            self.files,
             self.job_store,
             self.stations() if stations is None else stations,
             self.clock,

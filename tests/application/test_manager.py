@@ -9,7 +9,8 @@ from factory_line import RUN_START, SAMPLE, FactoryLine, job_of
 from reelfactory.adapters.fakes import FakeClock
 from reelfactory.adapters.fakes.notifier import FakeNotifier
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
-from reelfactory.application.manager import RunOutcome, run_managed
+from reelfactory.application.manager import run_managed, run_setup
+from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import (
     BriefWrongError,
@@ -217,3 +218,34 @@ def test_b93_a_limit_in_a_later_station_waits_once_and_the_rerun_skips_finished_
     assert factory.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]
     assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
     assert len(factory.painter.calls) == 2
+
+
+def test_setup_returns_what_it_built() -> None:
+    assert run_setup(lambda: "built") == "built"
+
+
+@pytest.mark.parametrize("error_kind", [BriefWrongError, ProfileWrongError])
+def test_b83_setup_with_a_wrong_brief_or_profile_is_brief_wrong_with_every_problem(
+    error_kind: type[BriefWrongError],
+) -> None:
+    def setup() -> str:
+        raise error_kind(["first problem", "second problem"])
+
+    outcome = run_setup(setup)
+
+    assert isinstance(outcome, RunOutcome)
+    assert outcome.exit_code == ExitCode.BRIEF_WRONG
+    assert "- first problem\n- second problem" in outcome.message
+
+
+def test_b83_setup_with_any_other_error_stops_with_a_plain_message() -> None:
+    def setup() -> str:
+        raise OSError("disk gone")
+
+    outcome = run_setup(setup)
+
+    assert isinstance(outcome, RunOutcome)
+    assert outcome.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "OSError: disk gone" in outcome.message
+    assert "Traceback" in outcome.message
+    assert "in setup" in outcome.message  # the trace names where the error came from

@@ -52,6 +52,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Python 3.14 with uv, as an installable package with one `reel` command.
 - Typer, Pydantic, pytest, ruff, pyright, import-linter.
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
+  The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.
 - A contract test for every port, run against the fake and the real adapter.
 - Tests that call a real tool are marked `real` and run only when asked.

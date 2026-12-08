@@ -74,3 +74,5 @@ The same engine serves any business or story page: coffee, products or tales, in
 36. (8 Dec 2026) The manager's waiting numbers live in the profile, in a `[waiting]` table: how many times a
     temporary error is retried (3), the minutes added to the time a usage limit names (2), the minutes to wait
     when it names none (30), and the hours after which waiting gives up (6).
+37. (8 Dec 2026) The CLI reaches the tools only through the wiring. The layer rules allow exactly that one path
+    (the CLI importing the wiring); the CLI never imports an adapter itself, and the wiring never imports the CLI.

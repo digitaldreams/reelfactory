@@ -5,11 +5,14 @@ the human can fix them all in one go. Warnings (the taste checks) never stop a r
 The station only asks the project files port; it opens no file itself.
 """
 
+from collections.abc import Sequence
 from pathlib import Path, PurePath
 
 from reelfactory.application.checks import run_checks
+from reelfactory.application.outcome import RunOutcome
 from reelfactory.domain.brief import Brief, Fact, Scene
 from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import Profile
 from reelfactory.domain.project_layout import image_not_found_message
@@ -53,6 +56,24 @@ def run_validate(
     if problems:
         raise BriefWrongError(problems)
     return run_checks(brief, profile.settings.checks)
+
+
+def check_outcome(warnings: Sequence[ValidationWarning]) -> RunOutcome:
+    """The outcome of `reel check` on a brief with no errors.
+
+    Nothing is built, so the codes mean: BUILT_CLEAN is "ready", BUILT_WITH_THINGS_TO_LOOK_AT is
+    "ready with things to look at", and BRIEF_WRONG (from `run_setup`) is "wrong".
+    """
+    if not warnings:
+        return RunOutcome(ExitCode.BUILT_CLEAN, "The brief is ready.")
+    lines = [_warning_line(warning) for warning in warnings]
+    message = "The brief is ready, with things to look at:\n" + "\n".join(lines)
+    return RunOutcome(ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT, message)
+
+
+def _warning_line(warning: ValidationWarning) -> str:
+    where = "whole video" if warning.scene_number is None else f"scene {warning.scene_number}"
+    return f"- {warning.check}, {where}: {warning.message}"
 
 
 def _id_problems(brief: Brief, video_folder: Path) -> list[str]:

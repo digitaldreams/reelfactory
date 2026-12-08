@@ -270,26 +270,40 @@ No real tool is called in this step.
 - **Behaviours:** B80, B82, B83
 - **Done when:** the sample run's report has the three parts and the last line; each ending gives its own exit code.
 
-### T1.12 Wiring and CLI
-- **Status:** todo
+### T1.12a Wiring, `reel check` and `reel make`
+- **Status:** done
 - **Needs:** T1.10, T1.11
 - **Do:**
-  - The wiring reads the profile and builds the adapters it names. It is the only code that knows concrete adapters.
-  - Commands: `reel check <brief>`, `reel make <brief>`, `reel status`, `reel doctor`. The CLI only parses, calls, and prints; no business logic.
-  - `reel doctor` and the start of `reel make` ask every adapter the profile needs whether it is ready. A tool that is not ready is named with its fix, and nothing is made (B95).
-  - `reel check` runs intake and validate only, and is fast (B06).
-- **Behaviours:** B06, B95
+  - The wiring reads the profile and builds the adapters it names, from one list per port of the adapters the engine has (in step 1: the fakes). It is the only code that knows concrete adapters. Project files, job store and clock are fixed (decision 29); the system clock adapter is added here.
+  - A brief lives at `<project>/videos/<id>/brief.md`; the project folder is found from the brief's path (resolved, absolute).
+  - Loading the profile goes through one small manager step (note from T1.10 review below).
+  - `reel make <brief>` builds the stations and runs them through the manager; it prints the manager's message and exits with its code (B83).
+  - `reel check <brief>` runs intake and validate only, prints errors or warnings, and is fast (B06).
+  - The CLI only parses, calls, and prints; no business logic.
 - **Note from T1.5 review:** the project files port promises full paths; build its disk adapter with the resolved (absolute) project root.
 - **Note from T1.10 review:** the profile chooses the notifier and holds the waiting numbers, so it is loaded before the manager's run starts. Loading it (and a wrong or missing profile) still goes through the manager: one small manager step loads the profile and turns a wrong profile into the "brief wrong" outcome, printed only, since there is no notifier yet. The CLI decides nothing.
 - **Note from T1.11:** the four exit codes and the rule for a finished job live in `domain/exit_codes.py`; here the CLI exits with them, and a test shows each real ending (brief wrong, stopped by an error, built clean, built with things to look at) gives its own code (B83).
+- **Behaviours:** B06, B83 (each real ending)
 - **Done when:**
   - `reel check` on a 12-scene brief finishes in under 5 seconds.
-  - A fake set to "not ready" is named with its fix by `reel doctor`, and `reel make` exits before any work.
+  - `reel make` on a brief with fakes ends with its exit code; a wrong brief, a wrong profile, an error and a clean build each give their own code.
   - import-linter confirms the CLI does not import adapters.
+
+### T1.12b `reel doctor` and `reel status`
+- **Status:** todo
+- **Needs:** T1.12a
+- **Do:**
+  - `reel doctor` and the start of `reel make` ask every adapter the profile needs whether it is ready. A tool that is not ready is named with its fix, and nothing is made (B95).
+  - `reel status`: where each video's job is (which stations are done) and what was flagged.
+- **Behaviours:** B95
+- **Small fix left from the T1.12a review:** in `domain/project_layout.py` `locate_brief`, drop the leftover `resolved = brief_path` alias and use `brief_path`.
+- **Done when:**
+  - A fake set to "not ready" is named with its fix by `reel doctor`, and `reel make` exits before any work.
+  - `reel status` lists each video with a saved job.
 
 ### T1.13 Sample brief and the end-to-end run
 - **Status:** todo
-- **Needs:** T1.12
+- **Needs:** T1.12b
 - **Do:**
   - `videos/sample/brief.md` (English, a few scenes, one supplied image from `input/`, one description, a number in a line, facts).
   - An end-to-end test: `reel make` runs every station with fakes and writes the report.

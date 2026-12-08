@@ -115,6 +115,7 @@ type = "forbidden"
 source_modules = ["reelfactory.wiring"]
 forbidden_modules = ["reelfactory.cli"]
 
+# README 37: the CLI reaches the adapters only through the wiring.
 [[tool.importlinter.contracts]]
 name = "Only the wiring imports adapters"
 type = "forbidden"
@@ -125,9 +126,12 @@ source_modules = [
     "reelfactory.cli",
 ]
 forbidden_modules = ["reelfactory.adapters"]
+ignore_imports = ["reelfactory.cli -> reelfactory.wiring"]
 
+# README 37: the CLI reaches the adapters only through the wiring.
 [[tool.importlinter.contracts]]
 name = "The CLI does not import adapters"
 type = "forbidden"
 source_modules = ["reelfactory.cli"]
 forbidden_modules = ["reelfactory.adapters"]
+ignore_imports = ["reelfactory.cli -> reelfactory.wiring"]

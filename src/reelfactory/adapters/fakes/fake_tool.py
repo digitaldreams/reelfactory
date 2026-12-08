@@ -49,10 +49,16 @@ class FakeTool:
 
 
 class FakeMaker(FakeTool):
-    """A fake tool whose answer can be "I made nothing" (README 32): voice and image generator."""
+    """A fake tool whose answer can be "I made nothing" (README 32): voice and image generator.
 
-    def __init__(self) -> None:
+    `make_nothing=True` (a profile option) makes every call make nothing, to force a failure.
+    """
+
+    def __init__(self, make_nothing: bool = False) -> None:
         super().__init__()
+        if not isinstance(make_nothing, bool):
+            raise ValueError("option 'make_nothing' must be true or false")
+        self._always_makes_nothing = make_nothing
         self._makes_nothing_for = 0
 
     def make_nothing_next(self, times: int = 1) -> None:
@@ -61,6 +67,8 @@ class FakeMaker(FakeTool):
 
     def _makes_nothing_now(self) -> bool:
         """True when this call must make nothing; counts the call off."""
+        if self._always_makes_nothing:
+            return True
         if self._makes_nothing_for <= 0:
             return False
         self._makes_nothing_for -= 1

@@ -4,7 +4,10 @@ This is the one place that knows where things live, so the profile loader's mess
 every project files adapter agree, and the order is written once.
 """
 
+from dataclasses import dataclass
 from pathlib import Path
+
+from reelfactory.domain.errors import BriefWrongError
 
 PROFILES_FOLDER = "profiles"
 THEME_FOLDER = "theme"
@@ -20,8 +23,37 @@ FRAMES_FOLDER = "frames"  # inside the work folder
 AUDIO_FILE = "audio.wav"  # inside the work folder
 OUTPUT_FOLDER = "output"
 JOB_FILE = "job.json"  # directly in the video's folder: the saved job
+BRIEF_FILE = "brief.md"  # directly in the video's folder: the brief the human wrote
 ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
+
+
+@dataclass(frozen=True)
+class BriefPlace:
+    """Where one brief lives: its file, its video's folder and the project folder around them."""
+
+    root: Path
+    video_folder: Path
+    brief_path: Path
+
+
+def locate_brief(brief_path: Path) -> BriefPlace:
+    """Find the project folder from a brief's absolute path: `<project>/videos/<id>/brief.md`.
+
+    Only the shape of the path is checked, so the caller makes it absolute first (the domain
+    does not look at the machine). Any other place is a wrong brief, because every other
+    file is found from this one.
+    """
+    resolved = brief_path
+    video_folder = resolved.parent
+    if resolved.name != BRIEF_FILE or video_folder.parent.name != VIDEOS_FOLDER:
+        raise BriefWrongError(
+            [
+                f"a brief lives at <project>/{VIDEOS_FOLDER}/<id>/{BRIEF_FILE}, "
+                f"but this one is at {resolved}"
+            ]
+        )
+    return BriefPlace(video_folder.parent.parent, video_folder, resolved)
 
 
 def profile_folder(profile_name: str) -> Path:

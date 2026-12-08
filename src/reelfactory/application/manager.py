@@ -8,10 +8,10 @@ message and the CLI prints it.
 
 import traceback
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from reelfactory.application.outcome import RunOutcome
 from reelfactory.domain.errors import (
     BriefWrongError,
     NothingUsableError,
@@ -27,13 +27,27 @@ from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.project_files import ProjectFiles
 
 
-@dataclass(frozen=True)
-class RunOutcome:
-    """How a managed run ended: the exit code, what to tell the human, and the job if built."""
+def run_setup[Built](setup: Callable[[], Built]) -> Built | RunOutcome:
+    """Run the setup (load the profile, build the adapters), or return the outcome to stop with.
 
-    exit_code: ExitCode
-    message: str
-    job: Job | None = None
+    The profile chooses the notifier, so a failing setup has nobody to notify: its outcome is
+    only printed. A wrong brief or profile is "brief wrong"; any other error stops the run.
+    The caller checks which of the two it got back. `reel check` uses this too, to wrap its
+    whole validation.
+    """
+    try:
+        return setup()
+    except BriefWrongError as error:  # also catches ProfileWrongError
+        return RunOutcome(ExitCode.BRIEF_WRONG, _brief_wrong_message(error))
+    except Exception as error:  # the second catch-all, by design: setup has no log folder yet
+        trace = "".join(traceback.format_exception(error))
+        message = f"The run could not be set up: {type(error).__name__}: {error}\n{trace}"
+        return RunOutcome(ExitCode.STOPPED_BY_ERROR, message)
+
+
+def _brief_wrong_message(error: BriefWrongError) -> str:
+    problems = "\n".join(f"- {problem}" for problem in error.problems)
+    return f"The brief or the profile is wrong:\n{problems}"
 
 
 def run_managed(
@@ -66,9 +80,7 @@ def run_managed(
             message = f"A tool is not ready: {error}\nHow to fix it: {error.fix_hint}"
             return RunOutcome(ExitCode.STOPPED_BY_ERROR, message)
         except BriefWrongError as error:
-            problems = "\n".join(f"- {problem}" for problem in error.problems)
-            message = f"The brief or the profile is wrong:\n{problems}"
-            return _notified(notifier, ExitCode.BRIEF_WRONG, message)
+            return _notified(notifier, ExitCode.BRIEF_WRONG, _brief_wrong_message(error))
         except NothingUsableError as error:
             message = f"Nothing usable was made, so the run stopped: {error}"
             return _notified(notifier, ExitCode.STOPPED_BY_ERROR, message)

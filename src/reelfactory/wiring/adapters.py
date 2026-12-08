@@ -1,0 +1,155 @@
+"""The adapters the engine has, one table per tool port, and the code that picks from them.
+
+This is the only place that knows which concrete adapter a name in the profile means. A new
+adapter is one new line in its port's table (step 1 has only the fakes).
+"""
+
+from collections.abc import Callable, Mapping
+from dataclasses import dataclass
+
+from reelfactory.adapters.fakes import (
+    FakeAligner,
+    FakeImageGenerator,
+    FakeMotionGenerator,
+    FakeNotifier,
+    FakeRenderer,
+    FakeSpeechSynthesizer,
+    FakeTextNormalizer,
+    FakeVideoFinisher,
+    FakeVisionModel,
+)
+from reelfactory.domain.errors import ProfileWrongError
+from reelfactory.domain.profile import Profile, ToolPort
+from reelfactory.ports.aligner import Aligner
+from reelfactory.ports.image_generator import ImageGenerator
+from reelfactory.ports.motion_generator import MotionGenerator
+from reelfactory.ports.notifier import Notifier
+from reelfactory.ports.renderer import Renderer
+from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
+from reelfactory.ports.text_normalizer import TextNormalizer
+from reelfactory.ports.video_finisher import VideoFinisher
+from reelfactory.ports.vision_model import VisionModel
+
+
+@dataclass(frozen=True)
+class AdapterRecipe[Adapter]:
+    """How to build one adapter: what to call, and the option names the profile may give it."""
+
+    build: Callable[..., Adapter]
+    option_names: tuple[str, ...] = ()
+
+
+# `make_nothing = true` makes the fake produce nothing, to force a failure (README 32).
+MAKES_NOTHING = ("make_nothing",)
+
+IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
+    "fake": AdapterRecipe(FakeImageGenerator, MAKES_NOTHING),
+}
+VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {"fake": AdapterRecipe(FakeVisionModel)}
+TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
+    "fake": AdapterRecipe(FakeTextNormalizer)
+}
+SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
+    "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKES_NOTHING),
+}
+ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {"fake": AdapterRecipe(FakeAligner)}
+MOTION_GENERATORS: dict[str, AdapterRecipe[MotionGenerator]] = {
+    "fake": AdapterRecipe(FakeMotionGenerator)
+}
+RENDERERS: dict[str, AdapterRecipe[Renderer]] = {"fake": AdapterRecipe(FakeRenderer)}
+VIDEO_FINISHERS: dict[str, AdapterRecipe[VideoFinisher]] = {
+    "fake": AdapterRecipe(FakeVideoFinisher)
+}
+NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {"fake": AdapterRecipe(FakeNotifier)}
+
+
+@dataclass(frozen=True)
+class Tools:
+    """One adapter for each tool port, as the profile chose them."""
+
+    image_generator: ImageGenerator
+    vision_model: VisionModel
+    text_normalizer: TextNormalizer
+    speech_synthesizer: SpeechSynthesizer
+    aligner: Aligner
+    motion_generator: MotionGenerator
+    renderer: Renderer
+    video_finisher: VideoFinisher
+    notifier: Notifier
+
+
+def build_tools(profile: Profile) -> Tools:
+    """Build the adapter the profile names for every tool port.
+
+    Raises ProfileWrongError for an unknown adapter name or option.
+    """
+    return Tools(
+        image_generator=_build(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS),
+        vision_model=_build(profile, ToolPort.VISION_MODEL, VISION_MODELS),
+        text_normalizer=_build(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS),
+        speech_synthesizer=_build(profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS),
+        aligner=_build(profile, ToolPort.ALIGNER, ALIGNERS),
+        motion_generator=_build(profile, ToolPort.MOTION_GENERATOR, MOTION_GENERATORS),
+        renderer=_build(profile, ToolPort.RENDERER, RENDERERS),
+        video_finisher=_build(profile, ToolPort.VIDEO_FINISHER, VIDEO_FINISHERS),
+        notifier=_build(profile, ToolPort.NOTIFIER, NOTIFIERS),
+    )
+
+
+def check_choices(profile: Profile) -> None:
+    """Check that every adapter name and option in the profile is one the engine knows.
+
+    Builds nothing, so `reel check` can promise `reel make` will not call the profile wrong.
+    Raises ProfileWrongError for the first port that is wrong.
+    """
+    _find_recipe(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS)
+    _find_recipe(profile, ToolPort.VISION_MODEL, VISION_MODELS)
+    _find_recipe(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS)
+    _find_recipe(profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS)
+    _find_recipe(profile, ToolPort.ALIGNER, ALIGNERS)
+    _find_recipe(profile, ToolPort.MOTION_GENERATOR, MOTION_GENERATORS)
+    _find_recipe(profile, ToolPort.RENDERER, RENDERERS)
+    _find_recipe(profile, ToolPort.VIDEO_FINISHER, VIDEO_FINISHERS)
+    _find_recipe(profile, ToolPort.NOTIFIER, NOTIFIERS)
+
+
+def _find_recipe[Adapter](
+    profile: Profile, port: ToolPort, table: Mapping[str, AdapterRecipe[Adapter]]
+) -> AdapterRecipe[Adapter]:
+    """The recipe the profile names for this port, once its adapter name and options are known."""
+    chosen = profile.settings.adapters[port]
+    where = _where(profile, port)
+    recipe = table.get(chosen.use)
+    if recipe is None:
+        known = ", ".join(table)
+        raise ProfileWrongError(
+            [f"{where}: unknown adapter '{chosen.use}', the known ones are: {known}"]
+        )
+    unknown_options = [name for name in chosen.options if name not in recipe.option_names]
+    if unknown_options:
+        allowed = ", ".join(recipe.option_names) or "none"
+        raise ProfileWrongError(
+            [
+                f"{where}: adapter '{chosen.use}' has no option '{name}', "
+                f"its options are: {allowed}"
+                for name in unknown_options
+            ]
+        )
+    return recipe
+
+
+def _build[Adapter](
+    profile: Profile, port: ToolPort, table: Mapping[str, AdapterRecipe[Adapter]]
+) -> Adapter:
+    recipe = _find_recipe(profile, port, table)
+    chosen = profile.settings.adapters[port]
+    try:
+        return recipe.build(**chosen.options)
+    except ValueError as error:
+        raise ProfileWrongError(
+            [f"{_where(profile, port)}: adapter '{chosen.use}': {error}"]
+        ) from error
+
+
+def _where(profile: Profile, port: ToolPort) -> str:
+    return f"profile '{profile.name}': settings.toml: adapters.{port.value}"

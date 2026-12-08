@@ -77,6 +77,7 @@ Rules:
 | CLI | commands and output, like a controller | no business logic |
 
 Dependencies point inward. import-linter checks this on every `make check`, so a wrong import fails the build.
+The CLI calls the wiring, and that is its only way to the adapters: the rules allow that one path and no other (decision 37).
 
 ## 5. Ports
 
@@ -200,8 +201,8 @@ so each language has its own normalizer. The report shows every rewritten line.
 
 | Command | Does |
 |---|---|
-| `reel check <brief>` | validate only, in seconds |
-| `reel make <brief>` | run the whole line for one brief |
+| `reel check <brief>` | validate only, in seconds; exits 0 ready, 1 ready with things to look at, 2 wrong |
+| `reel make <brief>` | run the whole line for one brief; exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
 | `reel status` | where each job is and what failed |
 | `reel doctor` | are the tools the profile needs ready? |
 
