@@ -1,12 +1,13 @@
 """The adapters the engine has, one table per tool port, and the code that picks from them.
 
 This is the only place that knows which concrete adapter a name in the profile means. A new
-adapter is one new line in its port's table (step 1 has only the fakes).
+adapter is one new line in its port's table.
 """
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
     FakeImageGenerator,
@@ -53,7 +54,8 @@ VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
     "fake": AdapterRecipe(FakeVisionModel, NOT_READY)
 }
 TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
-    "fake": AdapterRecipe(FakeTextNormalizer, NOT_READY)
+    "fake": AdapterRecipe(FakeTextNormalizer, NOT_READY),
+    "english": AdapterRecipe(EnglishTextNormalizer, ("pronounce",)),
 }
 SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
     "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKER_OPTIONS),

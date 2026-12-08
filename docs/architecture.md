@@ -179,7 +179,7 @@ Voices read digits badly, so a line is rewritten for speech before it reaches an
 - `2021` as a year → "twenty twenty-one"
 - `5%` → "five percent", `৳250` → "two hundred and fifty taka"
 - ranges, decimals and units the same way
-- a pronunciation list in the profile, for names and unusual words
+- a pronunciation list in the profile, for names and unusual words (decision 44)
 
 In Bangla: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা». Tested with the old
 local Bangla voice: digits sounded bad, words sounded right.

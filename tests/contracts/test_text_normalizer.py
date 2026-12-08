@@ -2,13 +2,17 @@
 
 import pytest
 
+from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import FakeTextNormalizer
 from reelfactory.domain.errors import NumberCannotBeSaidError
 from reelfactory.domain.spoken import written_words
 from reelfactory.ports.text_normalizer import TextNormalizer
 
+# Past every adapter's range, so each must raise instead of guessing.
+TOO_BIG = "1" + "0" * 15
 
-@pytest.fixture(params=[FakeTextNormalizer], ids=["fake"])
+
+@pytest.fixture(params=[FakeTextNormalizer, EnglishTextNormalizer], ids=["fake", "english"])
 def normalizer(request: pytest.FixtureRequest) -> TextNormalizer:
     return request.param()
 
@@ -44,8 +48,8 @@ def test_a_line_without_numbers_is_unchanged(normalizer: TextNormalizer) -> None
 def test_a_number_it_cannot_say_raises_the_named_error_naming_it(
     normalizer: TextNormalizer,
 ) -> None:
-    with pytest.raises(NumberCannotBeSaidError, match="1000000"):
-        normalizer.to_spoken("we sold 1000000 cups")
+    with pytest.raises(NumberCannotBeSaidError, match=TOO_BIG):
+        normalizer.to_spoken(f"we sold {TOO_BIG} cups")
 
 
 def test_bangla_digits_never_come_back_as_digits(normalizer: TextNormalizer) -> None:

@@ -2,6 +2,7 @@
 
 import pytest
 
+from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
     FakeImageGenerator,
@@ -29,6 +30,7 @@ from reelfactory.ports.tool import Tool
         FakeRenderer,
         FakeVideoFinisher,
         TerminalNotifier,
+        EnglishTextNormalizer,
     ],
     ids=lambda adapter: adapter.__name__,
 )

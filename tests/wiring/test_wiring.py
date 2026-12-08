@@ -152,3 +152,25 @@ def test_check_choices_builds_nothing_and_names_the_wrong_port(port: ToolPort) -
 
     with pytest.raises(ProfileWrongError, match=rf"adapters\.{port}"):
         check_choices(profile_with(settings))
+
+
+def english_settings(options: str = "") -> str:
+    english = '[adapters.text_normalizer]\nuse = "english"'
+    return all_fake_settings().replace(
+        '[adapters.text_normalizer]\nuse = "fake"', english + options
+    )
+
+
+def test_the_english_normalizer_is_built_with_the_profile_pronunciation_list() -> None:
+    settings = english_settings('\noptions.pronounce = ["Chittagong = Chit-ta-gong"]')
+
+    tools = build_tools(profile_with(settings))
+
+    assert tools.text_normalizer.to_spoken("Chittagong").text == "Chit-ta-gong"
+
+
+def test_a_wrong_pronunciation_option_is_a_profile_error() -> None:
+    settings = english_settings('\noptions.pronounce = "Chittagong"')
+
+    with pytest.raises(ProfileWrongError, match="pronounce"):
+        build_tools(profile_with(settings))

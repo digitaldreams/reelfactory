@@ -4,6 +4,7 @@ from pathlib import Path
 
 import pytest
 
+from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import FakeAligner, FakeSpeechSynthesizer, FakeTextNormalizer
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile
@@ -113,3 +114,27 @@ def test_the_station_names_the_tools_it_used_and_releases_none(setup: Setup) -> 
 
     assert station.tools_used == (setup.normalizer, setup.synthesizer, setup.aligner)
     assert setup.synthesizer.release_count == 0
+
+
+def test_b32_the_voice_gets_the_rewritten_word_and_the_screen_keeps_the_spelling(
+    tmp_path: Path,
+) -> None:
+    """The label never passes through the normalizer, so it keeps its spelling and digits."""
+    text = FRONT + (
+        "## Scene 1\n- Line: The ships left Chittagong in 2028.\n- Picture: A ship\n"
+        "- Text: Chittagong 2028\n\n"
+    )
+    job = Job(brief=read_brief(text))
+    setup = Setup(tmp_path)
+    station = VoiceStation(
+        EnglishTextNormalizer(["Chittagong = Chit-ta-gong"]),
+        setup.synthesizer,
+        setup.aligner,
+        load_profile("sample", {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}),
+        setup.video_folder,
+    )
+
+    result = station.run(job)
+
+    assert setup.spoken_texts() == ["The ships left Chit-ta-gong in twenty twenty-eight."]
+    assert result.brief.scenes[0].labels[0].text == "Chittagong 2028"

@@ -45,6 +45,7 @@ def test_the_sample_profile_loads() -> None:
     assert set(profile.settings.adapters) == set(ToolPort)
     uses = {port: adapter.use for port, adapter in profile.settings.adapters.items()}
     assert uses.pop(ToolPort.NOTIFIER) == "terminal"
+    assert uses.pop(ToolPort.TEXT_NORMALIZER) == "english"
     assert set(uses.values()) == {"fake"}
     assert "sample profile" in profile.review
     assert (SAMPLE_FOLDER / "theme").is_dir()

@@ -25,9 +25,11 @@ def all_fake_settings() -> str:
     Then a test can add fake-only options, such as `not_ready`, to any port.
     """
     text = (SAMPLE_PROFILE / "settings.toml").read_text(encoding="utf-8")
-    terminal_notifier = '[adapters.notifier]\nuse = "terminal"'
-    assert terminal_notifier in text  # the replace finds its place, or this helper does nothing
-    return text.replace(terminal_notifier, '[adapters.notifier]\nuse = "fake"')
+    for port, real in (("notifier", "terminal"), ("text_normalizer", "english")):
+        real_choice = f'[adapters.{port}]\nuse = "{real}"'
+        assert real_choice in text  # the replace finds its place, or this helper does nothing
+        text = text.replace(real_choice, f'[adapters.{port}]\nuse = "fake"')
+    return text
 
 
 def brief_text(lines: list[str], front: str = FRONT) -> str:

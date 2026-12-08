@@ -91,4 +91,13 @@ The same engine serves any business or story page: coffee, products or tales, in
     number. `reel check` does not find it, because it builds no tool.
 43. (8 Dec 2026) English years: a four-digit number from 1100 to 2099 written without a comma is read as a year
     (`1885` → "eighteen eighty-five", `2005` → "two thousand five"); a count that size is written with a comma
-    (`1,500`). Other languages have their own rules.
+    (`1,500`). A number with a unit, a percent or a currency, as a sign or a word, is an amount, never a year
+    (`1500 km`, `2001-2005 km`, `1850 taka`).
+    Other languages have their own rules.
+44. (8 Dec 2026) The pronunciation list is an option of the text normalizer in the profile, written as a list of
+    `"word = how to say it"` entries (`pronounce = ["Chittagong = Chit-ta-gong"]`). A word matches whole and with
+    the same capitals; a possessive `'s` stays after the rewritten word. It changes only what the voice says; the
+    screen keeps the spelling (B32).
+45. (8 Dec 2026) The English normalizer speaks British English: "one hundred and forty", "kilometres". Decades are
+    said as people say them (`1990s` → "nineteen nineties", `1900s` → "nineteen hundreds", `2000s` → "two
+    thousands"); `$5 million` → "five million dollars"; a range takes its unit (`1–2 km` → "one to two kilometres").
