@@ -7,9 +7,10 @@ import pytest
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
-from reelfactory.application.validate import run_validate
+from reelfactory.application.validate import ValidateStation, run_validate
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.job import Job
 from reelfactory.domain.profile import PROFILE_FILES, Profile
 
 ROOT = Path("/project")
@@ -169,3 +170,24 @@ def test_b07_errors_still_raise_when_there_are_warnings_too(
     brief = read_brief(brief_text(brief_id="other", line="Too short."))
     profile = load_profile_named_by_brief(brief, files)
     assert len(problems_of(brief, profile, video_folder, files)) == 1
+
+
+def test_the_validate_station_keeps_warnings_in_the_job_and_uses_no_tool(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(line="Too short."))
+    profile = load_profile_named_by_brief(brief, files)
+    station = ValidateStation(profile, video_folder, files)
+
+    job = station.run(Job(brief=brief))
+
+    assert [warning.check for warning in job.warnings] == ["words_per_voice_line"]
+    assert station.tools_used == ()
+
+
+def test_the_validate_station_raises_on_errors(files: FakeProjectFiles, video_folder: Path) -> None:
+    brief = read_brief(brief_text(brief_id="other"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    with pytest.raises(BriefWrongError):
+        ValidateStation(profile, video_folder, files).run(Job(brief=brief))

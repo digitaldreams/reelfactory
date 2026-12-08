@@ -1,12 +1,17 @@
 """Contract tests for the job store port."""
 
+from collections.abc import Callable
 from pathlib import Path
+from typing import NamedTuple
 
 import pytest
 
 from reelfactory.adapters.fakes import FakeJobStore
+from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.domain.brief import Brief, Scene
+from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station, StationRecord
+from reelfactory.domain.project_layout import JOB_FILE
 from reelfactory.ports.job_store import JobStore
 
 
@@ -24,9 +29,37 @@ def make_job() -> Job:
     return Job(brief=brief, records=(record,))
 
 
-@pytest.fixture(params=[FakeJobStore], ids=["fake"])
-def store(request: pytest.FixtureRequest) -> JobStore:
-    return request.param()
+def break_fake_job(store: JobStore, folder: Path) -> None:
+    """The fake keeps the job as text in memory."""
+    assert isinstance(store, FakeJobStore)
+    store.texts[folder] = "{not json"
+
+
+def break_disk_job(store: JobStore, folder: Path) -> None:
+    """The disk store keeps the job as a file."""
+    folder.mkdir(parents=True)
+    (folder / JOB_FILE).write_text("{not json", encoding="utf-8")
+
+
+class StoreCase(NamedTuple):
+    """A store to test, with the way to put broken text where that store keeps its job."""
+
+    store: JobStore
+    break_saved_job: Callable[[JobStore, Path], None]
+
+
+@pytest.fixture(
+    params=[(FakeJobStore, break_fake_job), (LocalDiskJobStore, break_disk_job)],
+    ids=["fake", "disk"],
+)
+def case(request: pytest.FixtureRequest) -> StoreCase:
+    store_class, break_saved_job = request.param
+    return StoreCase(store_class(), break_saved_job)
+
+
+@pytest.fixture
+def store(case: StoreCase) -> JobStore:
+    return case.store
 
 
 def test_save_then_load_gives_an_equal_job(store: JobStore, folder: Path) -> None:
@@ -48,3 +81,24 @@ def test_saving_again_replaces_the_job(store: JobStore, folder: Path) -> None:
 def test_each_video_has_its_own_job(store: JobStore, folder: Path) -> None:
     store.save(folder, make_job())
     assert store.load(folder.parent / "other") is None
+
+
+def test_a_broken_job_raises_unknown_error(case: StoreCase, folder: Path) -> None:
+    case.break_saved_job(case.store, folder)
+    store = case.store
+    with pytest.raises(UnknownError, match="broken"):
+        store.load(folder)
+
+
+def test_text_in_other_scripts_survives(store: JobStore, folder: Path) -> None:
+    job = make_job()
+    bangla = job.brief.scenes[0].model_copy(update={"line": "আমি ভাত খাই"})
+    job = job.model_copy(update={"brief": job.brief.model_copy(update={"scenes": (bangla,)})})
+    store.save(folder, job)
+    assert store.load(folder) == job
+
+
+def test_the_disk_store_leaves_no_temporary_file_behind(folder: Path) -> None:
+    LocalDiskJobStore().save(folder, make_job())
+    LocalDiskJobStore().save(folder, make_job())
+    assert [path.name for path in folder.iterdir()] == [JOB_FILE]

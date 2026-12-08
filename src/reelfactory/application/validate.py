@@ -10,12 +10,35 @@ from pathlib import Path, PurePath
 from reelfactory.application.checks import run_checks
 from reelfactory.domain.brief import Brief, Fact, Scene
 from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.job import Job
 from reelfactory.domain.profile import Profile
 from reelfactory.domain.project_layout import image_not_found_message
 from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.project_files import ProjectFiles
+from reelfactory.ports.tool import Tool
 
 LINK_STARTS = ("http://", "https://")
+
+
+class ValidateStation:
+    """Validate in the station shape, so the pipeline runs it like the others.
+
+    It is fast and uses no tool, so it always runs and has no "made from" to compare.
+    """
+
+    def __init__(self, profile: Profile, video_folder: Path, files: ProjectFiles) -> None:
+        self._profile = profile
+        self._video_folder = video_folder
+        self._files = files
+
+    @property
+    def tools_used(self) -> tuple[Tool, ...]:
+        return ()
+
+    def run(self, job: Job) -> Job:
+        """Raise BriefWrongError on errors; otherwise keep the warnings in the job."""
+        warnings = run_validate(job.brief, self._profile, self._video_folder, self._files)
+        return job.model_copy(update={"warnings": warnings})
 
 
 def run_validate(

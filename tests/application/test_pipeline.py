@@ -1,0 +1,180 @@
+"""Tests for the pipeline: B90, B91, B92 and B97 across a whole run, and saving the job."""
+
+from collections.abc import Callable
+
+import pytest
+from factory_line import FactoryLine
+
+from reelfactory.adapters.fakes.fake_tool import FakeTool
+from reelfactory.application.station import StationRunner
+from reelfactory.domain.errors import UnknownError
+from reelfactory.domain.job import Job, Station
+from reelfactory.domain.media import Timeline
+from reelfactory.ports.tool import Tool
+
+SCENE_ONE = "One two three.|A ship|Slow zoom"
+SCENE_TWO = "Four five.|A sea"
+
+
+class Spy:
+    """A test station that does one action, uses the given tools and changes nothing in the job."""
+
+    def __init__(self, action: Callable[[], None], tools: tuple[Tool, ...] = ()) -> None:
+        self._action = action
+        self._tools = tools
+
+    @property
+    def tools_used(self) -> tuple[Tool, ...]:
+        return self._tools
+
+    def run(self, job: Job) -> Job:
+        self._action()
+        return job
+
+
+class Probe:
+    """Wraps a real station and notes how often each fake was released when the station started."""
+
+    def __init__(self, station: StationRunner, fakes: tuple[FakeTool, ...]) -> None:
+        self._station = station
+        self._fakes = fakes
+        self.release_counts_at_start: list[int] = []
+
+    @property
+    def tools_used(self) -> tuple[Tool, ...]:
+        return self._station.tools_used
+
+    def run(self, job: Job) -> Job:
+        self.release_counts_at_start = [fake.release_count for fake in self._fakes]
+        return self._station.run(job)
+
+
+def fail() -> None:
+    raise UnknownError("boom")
+
+
+def total_calls(factory: FactoryLine) -> int:
+    fakes = (factory.painter, factory.synthesizer, factory.animator, factory.renderer)
+    return sum(len(fake.calls) for fake in (*fakes, factory.finisher))
+
+
+def test_b90_a_changed_line_respeaks_only_that_scene_and_renders_again(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    factory.run()
+    first_spoken = len(factory.synthesizer.calls)
+
+    factory.write_brief(SCENE_ONE, "Six seven eight.|A sea")
+    factory.run()
+
+    assert first_spoken == 2
+    assert len(factory.synthesizer.calls) == 3
+    assert factory.synthesizer.calls[-1].arguments[0] == "Six seven eight."
+    assert len(factory.painter.calls) == 2
+    assert len(factory.animator.calls) == 1
+    assert len(factory.renderer.calls) == 2
+
+
+def test_b90_a_changed_description_makes_that_picture_and_its_clip_again(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    factory.run()
+
+    factory.write_brief("One two three.|A harbour|Slow zoom", SCENE_TWO)
+    factory.run()
+
+    assert len(factory.painter.calls) == 3
+    assert len(factory.animator.calls) == 2
+    assert len(factory.renderer.calls) == 2
+    assert len(factory.synthesizer.calls) == 2
+
+
+def test_b90_a_second_run_with_nothing_changed_calls_no_tool(factory: FactoryLine) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    first = factory.run()
+    calls_before = total_calls(factory)
+
+    second = factory.run()
+
+    assert total_calls(factory) == calls_before
+    assert second.records == first.records
+
+
+def test_b91_a_removed_scene_blocks_nothing_and_no_tool_works_for_it(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    factory.run()
+    calls_before = total_calls(factory)
+
+    factory.write_brief(SCENE_ONE)
+    job = factory.run()
+
+    assert len(factory.synthesizer.calls) == 2
+    assert len(factory.painter.calls) == 2
+    assert len(factory.renderer.calls) == 2  # the video changed, so it is made again
+    timeline = factory.renderer.calls[-1].arguments[0]
+    assert isinstance(timeline, Timeline)
+    assert [entry.scene_number for entry in timeline.entries] == [1]
+    assert total_calls(factory) == calls_before + 2  # the render and the finish only
+    assert job.record_for(2, Station.VOICE) is not None  # kept, but nobody reads it
+
+
+def test_b92_the_run_uses_the_brief_copy_taken_at_the_start(factory: FactoryLine) -> None:
+    factory.write_brief(SCENE_ONE)
+
+    def edit_the_brief() -> None:
+        factory.write_brief("Edited line.|A different picture")
+
+    stations = factory.stations()
+    stations.insert(1, Spy(edit_the_brief))  # after Validate, before Pictures
+    job = factory.run(stations)
+
+    assert job.brief.scenes[0].line == "One two three."
+    assert factory.synthesizer.calls[0].arguments[0] == "One two three."
+    assert "different" not in str(factory.painter.calls[0].arguments)
+    assert "Edited line." in factory.brief_path.read_text(encoding="utf-8")
+
+
+def test_b97_each_tool_is_released_right_after_its_station_and_not_before(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE)
+    probes = [Probe(station, factory.tool_fakes) for station in factory.stations()]
+
+    factory.run(list(probes))
+
+    released_so_far: list[Tool] = []
+    for probe in probes:
+        expected = [1 if fake in released_so_far else 0 for fake in factory.tool_fakes]
+        assert probe.release_counts_at_start == expected
+        released_so_far.extend(probe.tools_used)
+    assert len(released_so_far) == len(factory.tool_fakes)  # every fake belongs to a station
+    assert [fake.release_count for fake in factory.tool_fakes] == [1] * len(factory.tool_fakes)
+
+
+def test_b97_tools_are_released_when_their_station_raises(factory: FactoryLine) -> None:
+    factory.write_brief(SCENE_ONE)
+    stations: list[StationRunner] = [Spy(fail, tools=(factory.painter,))]
+
+    with pytest.raises(UnknownError):
+        factory.run(stations)
+
+    assert factory.painter.release_count == 1
+
+
+def test_the_job_is_saved_after_each_station(factory: FactoryLine) -> None:
+    factory.write_brief(SCENE_ONE)
+    stations = factory.stations()[:3]  # Validate, Pictures, Voice
+    stations.append(Spy(fail))
+
+    with pytest.raises(UnknownError):
+        factory.run(stations)
+
+    saved = factory.job_store.load(factory.video_folder)
+    assert saved is not None
+    assert saved.record_for(1, Station.PICTURES) is not None
+    assert saved.record_for(1, Station.VOICE) is not None
+    assert saved.record_for(None, Station.RENDER) is None

@@ -19,6 +19,7 @@ WORK_FOLDER = "work"
 FRAMES_FOLDER = "frames"  # inside the work folder
 AUDIO_FILE = "audio.wav"  # inside the work folder
 OUTPUT_FOLDER = "output"
+JOB_FILE = "job.json"  # directly in the video's folder: the saved job
 
 
 def profile_folder(profile_name: str) -> Path:

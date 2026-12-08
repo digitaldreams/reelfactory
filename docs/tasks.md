@@ -228,7 +228,7 @@ No real tool is called in this step.
   - A finished video file appears in the video's output folder (fake).
 
 ### T1.9c Pipeline, release, and the job on disk
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.9b
 - **Do:**
   - The pipeline starts each station after the last one finishes, saves the job after each station, and releases the tools a station used when it is done (B97).
@@ -254,6 +254,7 @@ No real tool is called in this step.
   - Unknown: keep the log, notify, exit.
   - One failed option or line never stops the run unless nothing usable is left (B94, skeleton part).
 - **Behaviours:** B93, B94
+- **Open before this task (from T1.9c review):** the job is saved after each station, so when a station raises, the results it already made inside that station (say 8 of 10 pictures) are not recorded, and a rerun or retry makes them again. Take to the owner: keep it (simplest), or let a station record each result as it goes.
 - **Done when:**
   - A fake limit reply makes the manager wait exactly the right time on the fake clock.
   - Each kind of error gives its own outcome, and the notifier fake records the message where the table says to notify.

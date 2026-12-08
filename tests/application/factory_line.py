@@ -1,4 +1,4 @@
-"""A small shared setup for the station tests: fakes, a profile and the stations before Render.
+"""A small shared setup for the tests: the fakes, a profile, every station and the pipeline run.
 
 Fakes write real files under `tmp_path`, so the asset lookup is the real disk one.
 Tests import this module by its plain name: pytest puts the test folder on the path.
@@ -9,18 +9,26 @@ from pathlib import Path
 from reelfactory.adapters.fakes import (
     FakeAligner,
     FakeImageGenerator,
+    FakeJobStore,
     FakeMotionGenerator,
     FakeRenderer,
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
     FakeVideoFinisher,
 )
+from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.check import CheckStation
 from reelfactory.application.motion import MotionStation
 from reelfactory.application.pictures import PicturesStation
+from reelfactory.application.pipeline import run_pipeline
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.render import RenderStation
+from reelfactory.application.report import ReportStation
+from reelfactory.application.review import ReviewStation
+from reelfactory.application.station import StationRunner
+from reelfactory.application.validate import ValidateStation
 from reelfactory.application.voice import VoiceStation
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import PROFILE_FILES
@@ -29,14 +37,25 @@ SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
 FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n\n'
 
 
-def job_of(*scenes: str) -> Job:
-    """A job for a brief whose scenes are given as `Line | Picture | Motion` (motion optional)."""
+FACTS = (
+    "## Facts and sources\n| Claim | Source | Sure? |\n|---|---|---|\n"
+    "| Coffee grows in hills. | https://example.com/coffee | yes |\n"
+)
+
+
+def brief_text_of(*scenes: str) -> str:
+    """Brief text whose scenes are given as `Line | Picture | Motion` (motion optional)."""
     text = FRONT
     for number, scene in enumerate(scenes, start=1):
         line, picture, *motion = (part.strip() for part in scene.split("|"))
         text += f"## Scene {number}\n- Line: {line}\n- Picture: {picture}\n"
         text += "".join(f"- Motion: {part}\n" for part in motion) + "\n"
-    return Job(brief=read_brief(text))
+    return text + FACTS
+
+
+def job_of(*scenes: str) -> Job:
+    """A job for a brief whose scenes are given as in `brief_text_of`."""
+    return Job(brief=read_brief(brief_text_of(*scenes)))
 
 
 class FactoryLine:
@@ -46,6 +65,8 @@ class FactoryLine:
         texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
         profile = load_profile("sample", texts)
         files = LocalDiskProjectFiles(root)
+        self.files = files
+        self.job_store = FakeJobStore()
         folder = root / "videos" / "demo"
         self.video_folder = folder
         self.painter = FakeImageGenerator()
@@ -53,12 +74,50 @@ class FactoryLine:
         self.animator = FakeMotionGenerator()
         self.renderer = FakeRenderer()
         self.finisher = FakeVideoFinisher()
-        self.pictures = PicturesStation(self.painter, profile, folder, files)
-        self.voice = VoiceStation(
-            FakeTextNormalizer(), self.synthesizer, FakeAligner(), profile, folder
+        self.normalizer = FakeTextNormalizer()
+        self.aligner = FakeAligner()
+        self.tool_fakes: tuple[FakeTool, ...] = (
+            self.painter,
+            self.normalizer,
+            self.synthesizer,
+            self.aligner,
+            self.animator,
+            self.renderer,
+            self.finisher,
         )
+        self.pictures = PicturesStation(self.painter, profile, folder, files)
+        self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
         self.motion = MotionStation(self.animator, profile, folder, files)
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)
+        self.validate = ValidateStation(profile, folder, files)
+        self.brief_path = folder / "brief.md"
+
+    def stations(self) -> list[StationRunner]:
+        """Every station after Intake, in running order."""
+        return [
+            self.validate,
+            self.pictures,
+            self.voice,
+            self.motion,
+            self.render,
+            CheckStation(),
+            ReviewStation(),
+            ReportStation(),
+        ]
+
+    def write_brief(self, *scenes: str) -> None:
+        """Write `brief.md` into the video's folder, as the studio would edit it."""
+        self.files.write_text(self.video_folder, self.brief_path, brief_text_of(*scenes))
+
+    def run(self, stations: list[StationRunner] | None = None) -> Job:
+        """One run of the pipeline over `brief.md`, with the same job store every time."""
+        return run_pipeline(
+            self.brief_path,
+            self.video_folder,
+            self.files,
+            self.job_store,
+            self.stations() if stations is None else stations,
+        )
 
     def made_before_motion(self, job: Job) -> Job:
         """Run Pictures and Voice, as the pipeline does before Motion."""

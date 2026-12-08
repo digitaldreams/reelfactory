@@ -7,6 +7,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.media import WordTiming
+from reelfactory.domain.validation import ValidationWarning
 
 
 class Station(StrEnum):
@@ -63,12 +64,16 @@ class StationRecord(BaseModel):
 
 
 class Job(BaseModel):
-    """One run: the brief copy taken at intake and one record per scene and station."""
+    """One run: the brief copy taken at intake, what each station made, and the warnings.
+
+    The warnings belong to this run only: they come from Validate and are not carried over.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     brief: Brief
     records: tuple[StationRecord, ...] = ()
+    warnings: tuple[ValidationWarning, ...] = ()
 
     def record_for(self, scene_number: int | None, station: Station) -> StationRecord | None:
         """Find the record of a station for one scene, or for the whole video when None."""
