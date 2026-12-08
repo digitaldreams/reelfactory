@@ -135,15 +135,15 @@ No real tool is called in this step.
   - A file in `shared/` is found; the same name in the theme wins over it; the same name in the video wins over both.
 
 ### T1.6 Ports
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.2, P4, P5
 - **Do:**
   - One small interface per port: image generator, vision model, text normalizer, speech synthesizer, aligner, motion generator, renderer, video finisher, job store, notifier, clock (plus the project files port from T1.5).
   - Every port that talks to a tool can say whether it is ready (with a fix hint when not) and can release its model when its station is done.
   - Ports describe the job, not the tool: no Draw Things, Strata or phonon words in a port.
   - No implementation in this layer.
+  - A tool that makes nothing says so as its answer, not as an error (README 32). The project files port gains writing a text file in the video's folder (README 33).
 - **Behaviours:** groundwork for B95 and B97
-- **Polish left from T1.4 review (optional, do if touching these files):** in `domain/profile.py` cast the options table once and note that `_is_plain_value` must match `OptionValue`; move the `ProfileWrongError` test to `tests/domain/test_errors.py`; the empty-problems message in `domain/errors.py` should name the actual class.
 - **Done when:**
   - pyright strict passes on the ports.
   - The reviewer agrees each port does one job (interface segregation).
@@ -155,6 +155,7 @@ No real tool is called in this step.
   - A fake adapter for every port. A fake can be told to fail in a chosen way (temporary error, not ready, nothing usable) and records what it was asked and whether it was released.
   - The fake text normalizer still turns digits into words for simple whole numbers, so the "no digits reach a voice" rule is tested from the start. The fake speech synthesizer rejects any line that contains a digit.
   - One contract test file per port. It runs against the fake now; each real adapter joins the same tests in its step.
+  - Small test fixes left from the T1.6 review: parametrize `test_picture_and_voice_are_both_required` in `tests/domain/test_media.py` (and drop or strengthen `test_voice_path_is_kept`); `check_writable` must also refuse writing to the video folder itself, with that case in the refusal contract test; each refusal case should match its own path.
 - **Done when:**
   - Every port's contract tests pass against its fake.
   - The fake voice refusing digits has its own test.
@@ -185,6 +186,7 @@ No real tool is called in this step.
   - The job records, per scene and per station, what each result was made from: the scene's fields, the profile settings and prompts used, the adapter and its options, the fingerprints of files read. A rerun redoes only results whose inputs changed, and what depends on them (B90). A scene no longer in the brief is ignored and blocks nothing (B91).
   - The job store saves the job as JSON in the video's folder.
 - **Behaviours:** B23, B90, B91, B92, B97
+- **Note from T1.6 review:** Check and Review have no ports in step 1 (see T4.2, T4.3); in this step they are stubs that record they ran.
 - **Done when:**
   - A brief with only supplied images makes no image generator call (B23).
   - Change one scene's line: only that line is respoken, and only what depends on it is redone.
@@ -211,7 +213,7 @@ No real tool is called in this step.
 - **Status:** todo
 - **Needs:** T1.9
 - **Do:**
-  - `report.md` in the video's folder with three parts: Done, Look at, For a human; and the run time (B80).
+  - `report.md` in the video's folder, written through the project files port (README 33), with three parts: Done, Look at, For a human; and the run time (B80).
   - It lists every rewritten spoken line (written and spoken side by side), and every weak result flag.
   - It always ends with "watch it, then post it yourself" (B82). Nothing is ever posted.
   - Exit codes: brief wrong, built with things to look at, built clean, stopped by an error (B83). Define them in one place.
@@ -262,6 +264,7 @@ Then the owner says whether step 2 may start.
   - Text on screen keeps its digits.
   - The language comes from the profile; nothing outside this adapter knows English.
 - **Behaviours:** B32
+- **Open before this task (from T1.6 review):** the text normalizer returns only the spoken text, but a cue on a number must still match after conversion, and in Bangla the spoken form depends on the neighbours (`৩৫০ টাকা` → «সাড়ে তিনশো টাকা»). Decide with the owner whether the port also says which spoken words came from which written word.
 - **Done when:** the example table passes; contract tests pass against the fake and the English adapter; the report shows each rewritten line.
 
 ### T2.2 Speech synthesizer: Ollama phonon
@@ -338,6 +341,7 @@ The owner watches the video. Then says whether step 3 may start.
 - **Needs:** gate 2
 - **Do:** answers yes/no questions about a picture, and ranks pictures; the thinking level comes from the profile (checks low, facts medium) (B21); readiness names the fix; releases its model when done (about 11 GB of 16) (B97).
 - **Behaviours:** B21, B97
+- **Open before this task (from T1.6 review):** the vision port's yes/no method should also receive the picture's description (B17) and whether the questions are checks or facts (B21 thinking level). The ranking text for `rank` (B12) has no prompt file yet (README 30 lists three); decide with the owner: a new fixed prompt or the picture-check prompt, and whether "a strong model" means a different model.
 - **Done when:** contract tests pass on fake and real; the request carries the profile's level.
 
 ### T3.3 Pictures station: full rules
@@ -380,6 +384,7 @@ The owner runs a descriptions-only brief and watches the video.
   - Validation: a moving scene has no people, no camera move and no timing cues (B43).
   - Clips are reused on a rebuild (B44).
 - **Behaviours:** B40, B41, B42, B43, B44
+- **Open before this task (from T1.6 review):** the motion port returns nothing, so under README 32 a motion tool that makes nothing cannot say so. Decide whether it returns made/not made like the image generator and voice.
 - **Done when:** a clip keeps the still's sharpness; a rebuild makes no motion call; a breaking brief fails `reel check`.
 
 ### T4.2 Check station
@@ -387,6 +392,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Needs:** T4.1
 - **Do:** the technical check of the finished video by time and scene, every fault listed in B60, from the coffee project's `check_reel.py`; a contact sheet of every scene change and flagged moment (B61); every scene still checked by the vision model, problems listed, never stopping the build (B62); the hook checks: full first frame, readable title, motion within the first second, voice at once (B54).
 - **Behaviours:** B54, B60, B61, B62
+- **Open before this task (from T1.6 review):** inspecting the finished video (B60, B61) has no port yet; decide it with the owner.
 - **Done when:** a sample video with each fault is reported at the right time.
 
 ### T4.3 Review station
@@ -394,6 +400,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Needs:** T4.2
 - **Do:** a frame sheet (one frame every 1.5 s) scored next to the sheet of the profile's approved reference video (B70, B74); scores 1 to 10 on the profile's parts, ready = the profile's bar, every fix names a time, a scene and a lesson (B71); a broken answer is asked once more and the raw answer kept (B73); the review only advises and never starts a rebuild (B72). Which adapter answers the review is set in the profile.
 - **Behaviours:** B70, B71, B72, B73, B74
+- **Open before this task (from T1.6 review):** the review answer (B70 to B74) has no port in README 29, though this task says the profile chooses its adapter; decide it with the owner.
 - **Done when:** fake answers give the right verdict; a "not ready" review ends the job normally.
 
 ### T4.4 Report lists everything

@@ -3,7 +3,8 @@
 A path given to the port or returned by it is a full path under the project's root, clean
 (no `..`), so the rest of the engine can open it directly. Both adapters are built with the
 root. `fingerprint` expects a file that exists, for example one `find_asset` returned.
-The port only reads. The engine never writes into `shared/` or a profile.
+The port reads everything, and writes one kind of file only: a text file in a video's own
+folder (README 33). The engine never writes into `shared/` or a profile.
 """
 
 from collections.abc import Mapping
@@ -12,7 +13,7 @@ from typing import Protocol
 
 
 class ProjectFiles(Protocol):
-    """Reads the brief and the profile, finds assets by name and fingerprints files."""
+    """Reads the brief and the profile, finds assets, fingerprints files, writes text reports."""
 
     def read_brief(self, path: Path) -> str:
         """Return the brief's text, so the brief reader can work on text only.
@@ -42,5 +43,14 @@ class ProjectFiles(Protocol):
 
         Used to notice that an input changed since the last run. Raises FileNotFoundError when
         the file does not exist.
+        """
+        ...
+
+    def write_text(self, video_folder: Path, path: Path, text: str) -> None:
+        """Write `text` (UTF-8) to `path`, which must be inside `video_folder`, such as a report.
+
+        Creates the folders on the way. Raises ValueError naming the path when `video_folder`
+        is not a video's folder under `videos/` or `path` is not inside it, so `shared/` and
+        the profiles stay read-only.
         """
         ...

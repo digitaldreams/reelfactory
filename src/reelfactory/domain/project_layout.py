@@ -9,6 +9,7 @@ from pathlib import Path
 PROFILES_FOLDER = "profiles"
 THEME_FOLDER = "theme"
 SHARED_FOLDER = "shared"
+VIDEOS_FOLDER = "videos"
 
 
 def profile_folder(profile_name: str) -> Path:
@@ -26,3 +27,15 @@ def asset_places(root: Path, video_folder: Path, profile_name: str) -> tuple[Pat
         root / profile_folder(profile_name) / THEME_FOLDER,
         root / SHARED_FOLDER,
     )
+
+
+def check_writable(root: Path, video_folder: Path, path: Path) -> None:
+    """Refuse any write that is not inside one video's own folder (README 33).
+
+    This keeps `shared/` and the profiles read-only. A refused write is a programming mistake,
+    not a problem of the run, so it raises a plain ValueError.
+    """
+    is_a_video_folder = video_folder.parent == root / VIDEOS_FOLDER
+    is_inside = path.is_relative_to(video_folder) and ".." not in path.parts
+    if not (is_a_video_folder and is_inside):
+        raise ValueError(f"refusing to write outside the video's folder {video_folder}: {path}")

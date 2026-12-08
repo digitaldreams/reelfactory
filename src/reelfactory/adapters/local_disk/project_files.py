@@ -1,4 +1,4 @@
-"""Project files read from the local disk. It only reads: nothing is written or copied."""
+"""Project files on the local disk. It writes only text files inside a video's folder."""
 
 import hashlib
 from collections.abc import Mapping
@@ -6,7 +6,7 @@ from pathlib import Path
 
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
-from reelfactory.domain.project_layout import asset_places, profile_folder
+from reelfactory.domain.project_layout import asset_places, check_writable, profile_folder
 
 
 class LocalDiskProjectFiles:
@@ -34,6 +34,11 @@ class LocalDiskProjectFiles:
 
     def fingerprint(self, path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def write_text(self, video_folder: Path, path: Path, text: str) -> None:
+        check_writable(self._root, video_folder, path)
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
 
 
 def _read_text(path: Path) -> str:

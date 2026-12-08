@@ -2,6 +2,7 @@
 
 from enum import StrEnum
 from itertools import pairwise
+from pathlib import Path
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -58,13 +59,19 @@ class WordTiming(BaseModel):
 
 
 class TimelineEntry(BaseModel):
-    """One scene placed on the timeline, with the timings of its words."""
+    """One scene placed on the timeline, with the files the renderer needs and its word timings.
+
+    Both locations are full paths: an entry is built for one render and never stored, while the
+    job stores paths relative to the video folder.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     scene_number: int = Field(ge=1)
     start: float = Field(ge=0)
     length: float = Field(gt=0)
+    picture_path: Path
+    voice_path: Path
     word_timings: tuple[WordTiming, ...] = ()
 
     @property

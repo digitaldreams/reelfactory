@@ -62,3 +62,8 @@ The same engine serves any business or story page: coffee, products or tales, in
     `prompts/picture-check.md`, `prompts/review.md` and `guide.md`. A missing one is an error naming its path.
 31. (8 Dec 2026) Readable code first: simple, plain code that a Python learner can follow, never at the cost of
     the layers and ports.
+32. (8 Dec 2026) A tool that makes nothing, even after its own retries, says so as its answer, not as an error.
+    The station skips that option or line and flags it. Only when a scene has nothing usable left does the station
+    raise the "nothing usable" error, and the manager stops the run and notifies you.
+33. (8 Dec 2026) The project files port may write one kind of file: a text file in the video's own folder (such as
+    `report.md`). It refuses any other place, so `shared/` and the profiles stay read-only.

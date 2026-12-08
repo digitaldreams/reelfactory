@@ -92,7 +92,7 @@ Dependencies point inward. import-linter checks this on every `make check`, so a
 | Video finisher | frames + audio → video file | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
-| Project files | read the brief and the profile, find an asset by name, fingerprint a file | the local disk | |
+| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder | the local disk | |
 | Clock | tell the time, wait until a time | the system clock | |
 
 There is no text model port: the studio does all the writing.
@@ -133,6 +133,9 @@ Stations meet two kinds of problems.
 
 - **A weak result:** something was made but is not good enough, such as a picture that misses its check.
   The station deals with it itself: the backup description, then the closest picture, flagged for the report.
+  A tool that makes nothing, even after its own retries, is a weak result too: the tool says so as its answer,
+  and the station skips that option or line and flags it. Only when a scene has nothing usable left does the
+  station raise the "nothing usable" error.
 - **An error:** a tool is broken or down, or the brief or the profile is wrong. Only the manager decides what happens.
 
 | Error | Manager does |

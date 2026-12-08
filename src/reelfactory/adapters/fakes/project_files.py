@@ -6,7 +6,7 @@ from pathlib import Path
 
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
-from reelfactory.domain.project_layout import asset_places, profile_folder
+from reelfactory.domain.project_layout import asset_places, check_writable, profile_folder
 
 
 class FakeProjectFiles:
@@ -39,3 +39,7 @@ class FakeProjectFiles:
         if path not in self.files:
             raise FileNotFoundError(path)
         return hashlib.sha256(self.files[path]).hexdigest()
+
+    def write_text(self, video_folder: Path, path: Path, text: str) -> None:
+        check_writable(self._root, video_folder, path)
+        self.files[path] = text.encode("utf-8")

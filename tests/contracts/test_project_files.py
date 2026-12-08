@@ -22,6 +22,7 @@ class Project:
     root: Path
     files: ProjectFiles
     write: Callable[[str, str], None]
+    read: Callable[[str], str]
 
 
 def make_fake() -> Project:
@@ -31,7 +32,10 @@ def make_fake() -> Project:
     def write(path: str, text: str) -> None:
         fake.files[root / path] = text.encode("utf-8")
 
-    return Project(root, fake, write)
+    def read(path: str) -> str:
+        return fake.files[root / path].decode("utf-8")
+
+    return Project(root, fake, write, read)
 
 
 def make_disk(root: Path) -> Project:
@@ -39,7 +43,10 @@ def make_disk(root: Path) -> Project:
         (root / path).parent.mkdir(parents=True, exist_ok=True)
         (root / path).write_text(text, encoding="utf-8")
 
-    return Project(root, LocalDiskProjectFiles(root), write)
+    def read(path: str) -> str:
+        return (root / path).read_bytes().decode("utf-8")
+
+    return Project(root, LocalDiskProjectFiles(root), write, read)
 
 
 @pytest.fixture(params=["fake", "disk"])
@@ -117,3 +124,36 @@ def test_the_sample_profile_loads_through_the_disk_adapter() -> None:
 def test_the_fingerprint_of_a_missing_file_is_an_error(project: Project) -> None:
     with pytest.raises(FileNotFoundError):
         project.files.fingerprint(project.root / "videos/demo/none.txt")
+
+
+def test_write_text_makes_a_report_in_the_video_folder(project: Project) -> None:
+    video = project.root / "videos/demo"
+    project.files.write_text(video, video / "reports/report.md", "Zażółć ✓\nline two")
+    assert project.read("videos/demo/reports/report.md") == "Zażółć ✓\nline two"
+
+
+def test_write_text_replaces_an_earlier_text(project: Project) -> None:
+    video = project.root / "videos/demo"
+    project.files.write_text(video, video / "report.md", "first")
+    project.files.write_text(video, video / "report.md", "second")
+    assert project.read("videos/demo/report.md") == "second"
+
+
+@pytest.mark.parametrize(
+    "outside",
+    [
+        "shared/logo.txt",
+        "profiles/page/settings.toml",
+        "videos/other/report.md",
+        "videos/demo/../other/report.md",
+    ],
+)
+def test_write_text_refuses_a_path_outside_the_video_folder(project: Project, outside: str) -> None:
+    video = project.root / "videos/demo"
+    with pytest.raises(ValueError, match=r"report\.md|logo\.txt|settings\.toml"):
+        project.files.write_text(video, project.root / outside, "no")
+
+
+def test_write_text_refuses_a_folder_that_is_not_a_video_folder(project: Project) -> None:
+    with pytest.raises(ValueError, match="shared"):
+        project.files.write_text(project.root / "shared", project.root / "shared/x.txt", "no")
