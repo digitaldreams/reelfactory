@@ -40,8 +40,8 @@ Each has a recommendation. The manager asks the owner in the numbered format (pr
 
 | # | Point | Recommendation | Why | Needed by |
 |---|---|---|---|---|
-| P1 | Format of the profile's settings file | TOML, read with Python's built-in reader | no extra dependency, comments allowed, strict types | T1.4 |
-| P2 | How the brief is read | a small strict reader written for the brief format, no YAML library | the front matter has four flat fields; a strict reader is what catches typos (B01) | T1.3 |
+| P1 | Format of the profile's settings file | **decided 8 Dec (README 20):** `settings.toml`, read with Python's built-in TOML reader | same format as the brief's front matter; no extra dependency, comments allowed, strict types | T1.4 |
+| P2 | How the brief is read | **decided 8 Dec (README 20, 21):** front matter is TOML between `+++` lines, read with the built-in TOML reader; the scenes and facts stay Markdown, read by a small strict reader | one standard format for settings; the Markdown body stays easy to read and edit, and the strict reader catches typos (B01) | T1.3 |
 | P3 | Reading the brief and profile, and finding assets on disk, has no port in the architecture | add one small port for project files: read a brief, read a profile, find an asset by name (video, then theme, then `shared/`), fingerprint a file. First adapter: the local disk | the application layer may not touch files; without a port, validation (B03) and resume fingerprints (B90) would break the layer rule | T1.5 |
 | P4 | B34 names an aligner port that is not in the architecture's port table | add the aligner port: audio and spoken line in, word timings out. First adapter: pauses in the audio | word timing is its own job, and the old project already proved the pause method | T1.6 |
 | P5 | The manager must wait up to 6 hours for a usage limit (B93), which a test cannot do | a clock port (what time is it, wait until) with a fake that moves time instantly | B93 becomes a fast, exact test | T1.6 |
@@ -93,7 +93,7 @@ No real tool is called in this step.
 - **Status:** todo
 - **Needs:** T1.2, P2
 - **Do:**
-  - A reader that turns the text of a `brief.md` into a brief object: front matter, `## Scene N` sections with `- Field: value` lines, the "Facts and sources" table.
+  - A reader that turns the text of a `brief.md` into a brief object: TOML front matter between `+++` lines (built-in TOML reader), `## Scene N` sections with `- Field: value` lines, the "Facts and sources" table.
   - It works on text, not on a path. Reading the file happens through the project files port (T1.5).
   - An unknown field is an error that names the field and the scene (B01). Field names are English; values may be in any language.
   - A field with an empty value (for example `- Picture:` with nothing after it) is an error that names the field and the scene, like a missing field. (Found in review of T1.2: the domain accepts an empty picture or image name.)
@@ -108,7 +108,7 @@ No real tool is called in this step.
 - **Status:** todo
 - **Needs:** T1.2, P1
 - **Do:**
-  - Load a profile folder `profiles/<page>/`: settings (language, video size, checks on/off with their limits, which adapter fills each port, that adapter's options), prompt files (`.md`), studio guide (`.md`), theme folder.
+  - Load a profile folder `profiles/<page>/`: settings in `settings.toml` (language, video size, checks on/off with their limits, which adapter fills each port, that adapter's options), prompt files (`.md`), studio guide (`.md`), theme folder.
   - Settings are validated by Pydantic; an unknown setting is an error, like an unknown brief field.
   - Create `profiles/sample/`: English, 1080×1920, every port filled by its fake adapter, a few checks on.
   - Prompts are `.md` files read from the profile, never strings in code.

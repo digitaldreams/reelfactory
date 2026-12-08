@@ -7,6 +7,9 @@ It describes **this video**. How the page looks and sounds belongs to the profil
 
 ### Whole video (front matter)
 
+The front matter is TOML between two `+++` lines, read with Python's built-in TOML reader.
+Text values are in quotes. Everything below it is Markdown, read by a small strict reader.
+
 | Field | Required | Meaning |
 |---|---|---|
 | `schema` | yes | version of this format |
@@ -37,12 +40,12 @@ Each factual claim, its link, and how sure it is. A profile can switch this off,
 ## Example
 
 ```markdown
----
-schema: 1
-id: 11-hill-coffee
-profile: coffee-bd
-title: Coffee in our own hills
----
++++
+schema = 1
+id = "11-hill-coffee"
+profile = "coffee-bd"
+title = "Coffee in our own hills"
++++
 
 ## Scene 1
 - Line: Did you know it is coffee picking season in the hills?

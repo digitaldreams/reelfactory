@@ -21,7 +21,7 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings | language, video size, which checks are on and their limits, which adapter fills each port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size, which checks are on and their limits, which adapter fills each port (one per port), that adapter's options |
 | Prompts (`.md`) | picture style, picture checking, review |
 | Studio guide (`.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |

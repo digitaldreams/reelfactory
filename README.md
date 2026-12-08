@@ -39,3 +39,7 @@ The same engine serves any business or story page: coffee, products or tales, in
 18. A run works from a copy of the brief taken when it starts. Editing `brief.md` during a run changes only the next run.
 19. The job records, per scene, what each result was made from. A rerun redoes only what changed, and a scene
     no longer in the brief is ignored.
+20. (8 Dec 2026) One standard format for settings: TOML. A profile's settings are `settings.toml`, and the brief's
+    front matter is TOML between two `+++` lines. Both are read with Python's built-in TOML reader, no extra library.
+21. (8 Dec 2026) The brief stays Markdown below its front matter: `## Scene N` sections with `- Field: value` lines
+    and the facts table, read by a small strict reader that names every unknown field and its scene.

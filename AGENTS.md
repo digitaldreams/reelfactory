@@ -43,6 +43,8 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Assets of one page: `profiles/<page>/theme/`.
 - Everything made or supplied for one video: `videos/<id>/`.
 - Lookup order by name: video, page theme, `shared/`.
+- Settings use TOML: a profile's `settings.toml`, and the brief's front matter between `+++` lines. The rest of
+  the brief is Markdown (`## Scene N`, `- Field: value`, the facts table).
 
 ## Code (when it starts)
 
