@@ -83,3 +83,12 @@ The same engine serves any business or story page: coffee, products or tales, in
     tool. Pillow is a dependency of that adapter only, never of the engine (P8).
 40. (8 Dec 2026) Numbers become words by our own rules, one normalizer per language, each driven by a table of
     examples kept as test data. No number library: none gives Bangla spoken forms like «সাড়ে তিনশো টাকা» (P9).
+41. (8 Dec 2026) The text normalizer gives the spoken line in pieces: each piece is a part of the written line and
+    the words it becomes when spoken (a word that does not change is its own piece). The job keeps the pieces with
+    the voice result. A cue that points at a number takes the time of the first spoken word of the piece that holds
+    it. Converting the cue word alone cannot work: in Bangla «৩৫০ টাকা» is spoken as a whole, «সাড়ে তিনশো টাকা».
+42. (8 Dec 2026) A number the normalizer cannot say is a wrong brief: the run stops with exit 2 and names the
+    number. `reel check` does not find it, because it builds no tool.
+43. (8 Dec 2026) English years: a four-digit number from 1100 to 2099 written without a comma is read as a year
+    (`1885` → "eighteen eighty-five", `2005` → "two thousand five"); a count that size is written with a comma
+    (`1,500`). Other languages have their own rules.

@@ -85,7 +85,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 |---|---|---|---|
 | Image generator | description → picture | Draw Things | OpenAI images |
 | Vision model | picture + questions → answers | Strata | Ollama, Claude |
-| Text normalizer | written line → line as spoken (numbers in words) | English | Bangla |
+| Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English | Bangla |
 | Speech synthesizer | line → audio | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
@@ -144,7 +144,7 @@ Stations meet two kinds of problems.
 |---|---|
 | Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile) |
 | A tool is not running or not ready | checked before any work: prints every tool that is not ready, each with how to fix it, and exits |
-| The brief or the profile is wrong, or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
+| The brief or the profile is wrong (including a number the voice cannot say, decision 42), or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
 | Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits |
 
 When the run finishes, the manager tells you the video is built and where the report is.

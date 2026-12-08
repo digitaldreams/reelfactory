@@ -43,7 +43,9 @@ A Text or Sound line may end with a cue that says when it starts:
 - no cue: when the scene starts
 
 A cue word must be in the scene's line, or the brief is rejected. A cue on a number is written as the line
-writes it (`@ 350`); the engine matches it to the spoken words after numbers become words.
+writes it (`@ 350`); the engine matches it to the spoken words after numbers become words (decision 41).
+In English a four-digit number from 1100 to 2099 without a comma is read as a year (`1885`); write a count
+with a comma (`1,500`) (decision 43). A number the engine cannot say stops `reel make` as a wrong brief (decision 42).
 A cue that looks like seconds but is also a word of the line (`@ 1990s` with "the 1990s" in the line) is rejected
 as ambiguous: cue a neighbouring word instead, or write a time such as `@ 2s`.
 

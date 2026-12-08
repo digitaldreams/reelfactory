@@ -322,24 +322,31 @@ Then the owner says whether step 2 may start.
 
 **Goal:** a brief with your own images becomes a watchable video with a real voice.
 
-### T2.1 English text normalizer
+### T2.1a Spoken pieces and the number that cannot be said
 - **Status:** doing
 - **Needs:** gate 1, P9
 - **Do:**
-  - Turn every number in a line into words the way people say it: years (`2028` → "twenty twenty-eight"), percents, money, ranges, decimals, units. Driven by a table of examples kept as test data.
-  - The profile's pronunciation list rewrites names and odd words in the spoken text only (B32).
-  - A timing cue that points at a number still matches the spoken words after conversion.
-  - Text on screen keeps its digits.
-  - The language comes from the profile; nothing outside this adapter knows English.
-- **Open from the T1.13 review (decide in this task):** a number the normalizer cannot say raises a plain error that no station names, so `reel check` passes and `reel make` stops with "unexpected error". Decide whether `reel check` finds it (brief wrong) or the voice station raises a named error.
+  - The text normalizer port returns the spoken line in pieces (decision 41): each piece is a part of the written line and its spoken words; joined, the spoken parts are the spoken line. The fake does the same.
+  - The Voice station keeps the pieces in the job with the voice result; the report still shows each rewritten line.
+  - One plain domain function finds the spoken words a cue points at, through the pieces (decision 41), ready for the renderer in T2.4.
+  - A number the normalizer cannot say raises a named brief error, so the run stops with exit 2 and names the number (decision 42).
 - **Small fix left from the T1.13 review:** in `tests/test_end_to_end.py` the comment on the "one hundred forty years ago" assert calls it B80; say instead that it checks the spoken line, with the number in words, reaches the report.
+- **Done when:** a cue on a number finds its spoken words in an English and a Bangla example (`৩৫০ টাকা` as one piece); a number the fake cannot say ends `reel make` with exit 2 naming it; the contract tests pass against the fake.
+
+### T2.1b English text normalizer
+- **Status:** todo
+- **Needs:** T2.1a
+- **Do:**
+  - Turn every number in a line into words the way people say it: years (decision 43), percents, money, ranges, decimals, units. Driven by a table of examples kept as test data. Own rules, no number library (decision 40).
+  - The profile's pronunciation list (an option of the adapter) rewrites names and odd words in the spoken text only (B32).
+  - Text on screen keeps its digits.
+  - The language comes from the profile; nothing outside this adapter knows English. The sample profile uses it.
 - **Behaviours:** B32
-- **Open before this task (from T1.6 review):** the text normalizer returns only the spoken text, but a cue on a number must still match after conversion, and in Bangla the spoken form depends on the neighbours (`৩৫০ টাকা` → «সাড়ে তিনশো টাকা»). Decide with the owner whether the port also says which spoken words came from which written word.
 - **Done when:** the example table passes; contract tests pass against the fake and the English adapter; the report shows each rewritten line.
 
 ### T2.2 Speech synthesizer: Ollama phonon
 - **Status:** todo
-- **Needs:** T2.1
+- **Needs:** T2.1b
 - **Do:**
   - Rewrite teachvid's phonon voice behind the speech synthesizer port. Read teachvid's code first (`~/Sites/advanced_python/teachvid/src`).
   - Heavy voice libraries run as a separate program, never as engine dependencies (B35).
