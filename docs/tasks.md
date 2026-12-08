@@ -371,21 +371,37 @@ Then the owner says whether step 2 may start.
 - **Decided before this task (decision 49):** plain Python with the built-in `wave` module, no number library; the method's numbers are adapter options; accuracy is proven on a test WAV built from known parts (tone for speech, silence for pauses), so "hand-marked" timings are exact. The brief has no way yet to write a laugh or a gasp, so that part of B34 waits for T6.2 (noted there).
 - **Done when:** a sample WAV gives timings within 0.2 s of hand-marked ones.
 
-### T2.4 Renderer
-- **Status:** todo
+### T2.4a The timeline
+- **Status:** doing
 - **Needs:** T2.3, P8
 - **Do:**
-  - Build the timeline from the brief, the profile defaults and the word timings.
-  - Compose only, never draw illustrations: one full-screen picture per scene, slow gentle camera moves (B52), hard cuts by default and a soft dissolve only where the brief asks (B51), title, labels, year, stamp, end card from the profile, text fading out in the last 0.28 s of a scene (B53), sound effects at the profile's levels and no music for coffee (B55).
-  - Size and frame rate from the profile, 1080×1920 at 30 fps for the sample (B50).
-  - Preview sheets (a still at 30% and 85% of each scene) before the full render (B57), and a look sheet of 4×3 frames after (B58).
+  - The Render station builds the full timeline (decision 50) from the brief, the profile and the word timings: each scene's start, length, picture, voice, camera move, cut or dissolve, labels with their times (a word cue through the spoken pieces, decision 41; a seconds cue; no cue at the scene start), sound effects with their times and level; the title and the optional end card.
+  - The profile gains the settings decision 50 names; the sample profile sets them (1080×1920 at 30 fps, a slow push in of 1.1 to 1.2 over about 3 s, text fade 0.28 s, sound effects at 0.3, no music).
+  - A brief `Camera` the profile does not name is a wrong brief, found by `reel check`.
+- **Behaviours:** B50 (the timeline has the profile's size and rate), B51, B52, B55 (proven on the timeline: no music track, effects at the profile's level)
+- **Done when:** each behaviour is shown on the timeline built for a sample brief; the fake renderer receives it.
+
+### T2.4b Pillow renderer: frames and mix
+- **Status:** todo
+- **Needs:** T2.4a
+- **Do:**
+  - The renderer adapter draws the timeline's frames with Pillow (decisions 39, 51): one full-screen picture per scene with its camera move, cuts and dissolves, title, labels and end card, text fading out in the last 0.28 s of a scene (B53); it mixes the voice and the sound effects into one WAV at the timeline's levels.
+  - Text style (fonts, colours, sizes) comes from the profile and its theme; nothing is drawn but text and supplied pictures.
   - Render one line of Bangla text in a test, so font problems show up now (build order note).
-- **Behaviours:** B50, B51, B52, B53, B55, B57, B58
-- **Done when:** each behaviour is measured on rendered frames or the timeline; the Bangla line renders correctly with the profile font.
+  - Pillow joins the dependencies; the B35 test's allowed set and a new layer rule follow decision 51.
+- **Behaviours:** B50 (frames have the profile's size), B53
+- **Done when:** B53 is measured on rendered frames; the Bangla line renders with the profile font; frames and mix are made from a small sample timeline.
+
+### T2.4c Preview and look sheets
+- **Status:** todo
+- **Needs:** T2.4b
+- **Do:** the renderer port also makes the preview sheet before the full render (a still at 30% and 85% of each scene, B57) and the look sheet after it (4×3 frames, B58); the Render station asks for both and never draws (decision 51).
+- **Behaviours:** B57, B58
+- **Done when:** the preview image appears before the video; one 4×3 look sheet lies next to the video.
 
 ### T2.5 Font warning and timing checks
 - **Status:** todo
-- **Needs:** T2.4
+- **Needs:** T2.4c
 - **Do:**
   - A warning when the profile font cannot draw a character of the on-screen text (B05).
   - The taste checks that need timings (B07): a label on screen long enough and never cued in the last part of a line, one picture held at most this long, nothing changing at most this long, the same picture too often or in a row, camera moves and moving scenes per video, sound effects per scene and loudest effect, a short scene with a hard cut.
@@ -396,7 +412,7 @@ Then the owner says whether step 2 may start.
 
 ### T2.6 Video finisher: ffmpeg
 - **Status:** todo
-- **Needs:** T2.4, P7
+- **Needs:** T2.4c, P7
 - **Do:** frames and audio into the final video at the profile's loudness (−14 LUFS), true peak (−1.5 dBTP) and size limit (under 80 MB) (B56). Each build is kept as agreed in P7 (B98). Readiness checks that ffmpeg is installed.
 - **Behaviours:** B56, B98
 - **Done when:** the finished sample passes the platform check; a rebuild keeps the earlier video.

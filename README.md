@@ -80,7 +80,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     file in `output/` (`<id>-1.mp4`, `<id>-2.mp4`, ...). A rerun that changes nothing makes no new file. The report
     names the newest. Old files are deleted by hand (P7, B98).
 39. (8 Dec 2026) The renderer adapter draws frames with Pillow; the video finisher adapter uses ffmpeg, an installed
-    tool. Pillow is a dependency of that adapter only, never of the engine (P8).
+    tool. Pillow is a dependency of that adapter only, never of the engine (P8; made exact by 51).
 40. (8 Dec 2026) Numbers become words by our own rules, one normalizer per language, each driven by a table of
     examples kept as test data. No number library: none gives Bangla spoken forms like «সাড়ে তিনশো টাকা» (P9).
 41. (8 Dec 2026) The text normalizer gives the spoken line in pieces: each piece is a part of the written line and
@@ -112,3 +112,13 @@ The same engine serves any business or story page: coffee, products or tales, in
     Python, so it needs no number library. Its numbers (the sentence punctuation, the loudness level, the shortest
     pause of 120 ms, how far a split may move to reach a pause) are its options in the profile, with plain defaults.
     Its accuracy is proven on a test WAV built from known parts, so the right timings are known exactly.
+50. (8 Dec 2026) The renderer gets a full timeline and decides nothing: per scene its start, length, picture, voice,
+    camera move, how it comes in (cut or dissolve), its labels with their times, and its sound effects with their
+    times and level; plus the title and the optional end card. The numbers come from the profile: the frame rate
+    in `[video]`, the camera moves by name in `[camera]` (the brief's `Camera` names one; left out, the profile's
+    default), the dissolve length, the text fade-out (0.28 s), how long the title shows, the sound effect level,
+    and the end card file and length. A `Camera` the profile does not name is a wrong brief.
+51. (8 Dec 2026) Pillow is installed with the package but imported only by the renderer adapter; a layer rule keeps
+    it out of the domain, the ports and the application (this replaces the "adapter only" wording of 39). The
+    renderer port also makes the preview sheet (a still at 30% and 85% of each scene, B57) and the look sheet
+    (4×3 frames, B58), so the Render station never draws.

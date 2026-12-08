@@ -21,7 +21,7 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size, which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
 | Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md`, `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
@@ -89,7 +89,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
-| Renderer | timeline + media → frames | new small renderer, drawing with Pillow (decision 39) | |
+| Renderer | timeline + media → frames and mixed audio; preview and look sheets (decisions 50, 51) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
