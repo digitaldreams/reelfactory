@@ -16,6 +16,7 @@ PICTURE_CHECK_FILE = "prompts/picture-check.md"
 REVIEW_FILE = "prompts/review.md"
 GUIDE_FILE = "guide.md"
 TEXT_FILES = (PICTURE_STYLE_FILE, PICTURE_CHECK_FILE, REVIEW_FILE, GUIDE_FILE)
+PROFILE_FILES = (SETTINGS_FILE, *TEXT_FILES)
 
 type OptionValue = str | int | float | bool | list[str | int | float | bool]
 
@@ -38,6 +39,7 @@ class ToolPort(StrEnum):
 
 
 def _is_plain_value(value: object) -> bool:
+    """True for what `OptionValue` allows; keep the two in step."""
     if isinstance(value, list):
         items = cast("list[object]", value)
         return all(isinstance(item, str | int | float | bool) for item in items)
@@ -83,10 +85,11 @@ class AdapterSettings(_Setting):
         """Say it in one plain line when an option is a table or anything else not allowed."""
         if not isinstance(options, dict):
             return options  # Pydantic reports that it is not a table
-        for key, value in cast("dict[str, object]", options).items():
+        table = cast("dict[str, object]", options)
+        for key, value in table.items():
             if not _is_plain_value(value):
                 raise ValueError(f"'{key}' must be text, a number, true/false or a list of them")
-        return cast("dict[str, object]", options)
+        return table
 
 
 class ProfileSettings(_Setting):

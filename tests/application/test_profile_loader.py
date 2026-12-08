@@ -5,8 +5,8 @@ from pathlib import Path
 import pytest
 
 from reelfactory.application.profile_loader import load_profile
-from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
-from reelfactory.domain.profile import TEXT_FILES, ToolPort
+from reelfactory.domain.errors import ProfileWrongError
+from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, ToolPort
 
 SAMPLE_FOLDER = Path(__file__).parents[2] / "profiles" / "sample"
 
@@ -16,17 +16,25 @@ def sample_settings() -> str:
 
 
 def sample_files() -> dict[str, str]:
-    return {path: (SAMPLE_FOLDER / path).read_text(encoding="utf-8") for path in TEXT_FILES}
+    return {path: (SAMPLE_FOLDER / path).read_text(encoding="utf-8") for path in PROFILE_FILES}
 
 
-def problems_of(settings_text: str, files: dict[str, str] | None = None) -> tuple[str, ...]:
+def with_settings(settings_text: str) -> dict[str, str]:
+    return {**sample_files(), SETTINGS_FILE: settings_text}
+
+
+def problems_of_files(files: dict[str, str]) -> tuple[str, ...]:
     with pytest.raises(ProfileWrongError) as caught:
-        load_profile("sample", settings_text, sample_files() if files is None else files)
+        load_profile("sample", files)
     return caught.value.problems
 
 
+def problems_of(settings_text: str) -> tuple[str, ...]:
+    return problems_of_files(with_settings(settings_text))
+
+
 def test_the_sample_profile_loads() -> None:
-    profile = load_profile("sample", sample_settings(), sample_files())
+    profile = load_profile("sample", sample_files())
     assert profile.name == "sample"
     assert profile.settings.language == "en"
     assert (profile.settings.video.width, profile.settings.video.height) == (1080, 1920)
@@ -40,12 +48,12 @@ def test_the_sample_profile_loads() -> None:
 
 def test_adapter_options_are_kept() -> None:
     text = sample_settings() + '\n[adapters.notifier.options]\nchannel = "x"\nretries = 3\n'
-    profile = load_profile("sample", text, sample_files())
+    profile = load_profile("sample", with_settings(text))
     assert profile.settings.adapters[ToolPort.NOTIFIER].options == {"channel": "x", "retries": 3}
 
 
 def test_a_check_without_limits_is_on() -> None:
-    profile = load_profile("sample", sample_settings() + "\n[checks.plain]\n", sample_files())
+    profile = load_profile("sample", with_settings(sample_settings() + "\n[checks.plain]\n"))
     assert profile.settings.checks["plain"].on is True
 
 
@@ -81,7 +89,7 @@ def test_a_bad_setting_is_named(old: str, new: str, expected: str) -> None:
 
 def test_a_list_option_is_kept_but_a_list_of_tables_is_not() -> None:
     good = sample_settings() + '\n[adapters.notifier.options]\nto = ["a", "b"]\n'
-    profile = load_profile("sample", good, sample_files())
+    profile = load_profile("sample", with_settings(good))
     assert profile.settings.adapters[ToolPort.NOTIFIER].options == {"to": ["a", "b"]}
     bad = sample_settings() + "\n[adapters.notifier.options]\nto = [[1]]\n"
     assert any("'to' must be text" in problem for problem in problems_of(bad))
@@ -102,23 +110,17 @@ def test_a_nested_table_in_options_is_one_plain_problem() -> None:
     )
 
 
-def test_a_profile_error_is_a_brief_error_with_its_problems() -> None:
-    error = ProfileWrongError(["one", "two"])
-    assert isinstance(error, BriefWrongError)
-    assert error.problems == ("one", "two")
-
-
 def test_malformed_toml_is_reported() -> None:
     problems = problems_of("language = ")
     assert len(problems) == 1
     assert "settings.toml is not valid TOML" in problems[0]
 
 
-@pytest.mark.parametrize("path", TEXT_FILES)
+@pytest.mark.parametrize("path", PROFILE_FILES)
 def test_a_missing_text_file_fails_with_its_path(path: str) -> None:
     files = sample_files()
     del files[path]
-    problems = problems_of(sample_settings(), files)
+    problems = problems_of_files(files)
     assert problems == (f"profile 'sample': missing file profiles/sample/{path}",)
 
 
@@ -126,7 +128,8 @@ def test_every_problem_is_reported_at_once() -> None:
     files = sample_files()
     del files["guide.md"]
     del files["prompts/review.md"]
-    problems = problems_of(sample_settings().replace("width = 1080", "widht = 1080"), files)
+    files[SETTINGS_FILE] = sample_settings().replace("width = 1080", "widht = 1080")
+    problems = problems_of_files(files)
     assert len(problems) == 4
     joined = "\n".join(problems)
     assert "video.widht" in joined

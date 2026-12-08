@@ -1,0 +1,119 @@
+"""Contract tests for the project files port: the fake and the disk adapter must agree."""
+
+from collections.abc import Callable
+from dataclasses import dataclass
+from pathlib import Path
+
+import pytest
+
+from reelfactory.adapters.fakes import FakeProjectFiles
+from reelfactory.adapters.local_disk import LocalDiskProjectFiles
+from reelfactory.application.profile_loader import load_profile
+from reelfactory.domain.errors import BriefWrongError
+from reelfactory.ports.project_files import ProjectFiles
+
+REPO_ROOT = Path(__file__).parents[2]
+
+
+@dataclass(frozen=True)
+class Project:
+    """A project under test: the adapter, and a way to put a file into its folders."""
+
+    root: Path
+    files: ProjectFiles
+    write: Callable[[str, str], None]
+
+
+def make_fake() -> Project:
+    root = Path("/project")
+    fake = FakeProjectFiles(root)
+
+    def write(path: str, text: str) -> None:
+        fake.files[root / path] = text.encode("utf-8")
+
+    return Project(root, fake, write)
+
+
+def make_disk(root: Path) -> Project:
+    def write(path: str, text: str) -> None:
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_text(text, encoding="utf-8")
+
+    return Project(root, LocalDiskProjectFiles(root), write)
+
+
+@pytest.fixture(params=["fake", "disk"])
+def project(request: pytest.FixtureRequest, tmp_path: Path) -> Project:
+    if request.param == "fake":
+        return make_fake()
+    return make_disk(tmp_path)
+
+
+def test_read_a_brief(project: Project) -> None:
+    project.write("videos/demo/brief.md", "Zażółć ✓")
+    assert project.files.read_brief(project.root / "videos/demo/brief.md") == "Zażółć ✓"
+
+
+def test_a_missing_brief_names_its_path(project: Project) -> None:
+    with pytest.raises(BriefWrongError, match=r"videos/demo/brief\.md"):
+        project.files.read_brief(project.root / "videos/demo/brief.md")
+
+
+def test_read_a_profile_returns_only_the_fixed_files_that_exist(project: Project) -> None:
+    project.write("profiles/page/settings.toml", "language = 'en'")
+    project.write("profiles/page/prompts/review.md", "review")
+    project.write("profiles/page/notes.txt", "not a fixed file")
+    assert project.files.read_profile("page") == {
+        "settings.toml": "language = 'en'",
+        "prompts/review.md": "review",
+    }
+
+
+def test_a_missing_profile_is_an_empty_mapping(project: Project) -> None:
+    assert project.files.read_profile("nobody") == {}
+
+
+def test_b03_a_file_only_in_shared_is_found(project: Project) -> None:
+    project.write("shared/music/calm.mp3", "shared")
+    found = project.files.find_asset("music/calm.mp3", project.root / "videos/demo", "page")
+    assert found == project.root / "shared/music/calm.mp3"
+
+
+def test_b03_the_theme_wins_over_shared(project: Project) -> None:
+    project.write("shared/logo.png", "shared")
+    project.write("profiles/page/theme/logo.png", "theme")
+    found = project.files.find_asset("logo.png", project.root / "videos/demo", "page")
+    assert found == project.root / "profiles/page/theme/logo.png"
+
+
+def test_b03_the_video_wins_over_theme_and_shared(project: Project) -> None:
+    project.write("shared/logo.png", "shared")
+    project.write("profiles/page/theme/logo.png", "theme")
+    project.write("videos/demo/logo.png", "video")
+    found = project.files.find_asset("logo.png", project.root / "videos/demo", "page")
+    assert found == project.root / "videos/demo/logo.png"
+
+
+def test_b03_a_name_found_nowhere_is_none(project: Project) -> None:
+    project.write("profiles/other/theme/logo.png", "another page's theme")
+    assert project.files.find_asset("logo.png", project.root / "videos/demo", "page") is None
+
+
+def test_the_fingerprint_follows_the_content(project: Project) -> None:
+    project.write("videos/demo/a.txt", "same")
+    project.write("videos/demo/b.txt", "same")
+    first = project.files.fingerprint(project.root / "videos/demo/a.txt")
+    assert project.files.fingerprint(project.root / "videos/demo/b.txt") == first
+    project.write("videos/demo/a.txt", "changed")
+    assert project.files.fingerprint(project.root / "videos/demo/a.txt") != first
+
+
+def test_the_sample_profile_loads_through_the_disk_adapter() -> None:
+    files = LocalDiskProjectFiles(REPO_ROOT).read_profile("sample")
+    profile = load_profile("sample", files)
+    assert profile.name == "sample"
+
+
+def test_the_fingerprint_of_a_missing_file_is_an_error(project: Project) -> None:
+    with pytest.raises(FileNotFoundError):
+        project.files.fingerprint(project.root / "videos/demo/none.txt")

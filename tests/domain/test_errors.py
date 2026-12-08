@@ -7,6 +7,7 @@ import pytest
 from reelfactory.domain.errors import (
     BriefWrongError,
     NothingUsableError,
+    ProfileWrongError,
     ReelfactoryError,
     TemporaryError,
     ToolNotReadyError,
@@ -19,6 +20,7 @@ def test_every_kind_is_a_domain_error() -> None:
         TemporaryError("busy"),
         ToolNotReadyError("down", "start it"),
         BriefWrongError(["a"]),
+        ProfileWrongError(["a"]),
         NothingUsableError("none"),
         UnknownError("?"),
     ]
@@ -49,3 +51,14 @@ def test_brief_wrong_carries_every_problem() -> None:
 def test_brief_wrong_needs_a_problem() -> None:
     with pytest.raises(ValueError, match="at least one"):
         BriefWrongError([])
+
+
+def test_a_profile_error_is_a_brief_error_with_its_problems() -> None:
+    error = ProfileWrongError(["one", "two"])
+    assert isinstance(error, BriefWrongError)
+    assert error.problems == ("one", "two")
+
+
+def test_an_empty_profile_error_names_its_own_class() -> None:
+    with pytest.raises(ValueError, match="ProfileWrongError needs"):
+        ProfileWrongError([])

@@ -1,0 +1,41 @@
+"""Project files kept in memory. The test fills `files` (full path under the root -> bytes)."""
+
+import hashlib
+from collections.abc import Mapping
+from pathlib import Path
+
+from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.profile import PROFILE_FILES
+from reelfactory.domain.project_layout import asset_places, profile_folder
+
+
+class FakeProjectFiles:
+    """Behaves like the disk adapter, so the same contract tests pass for both."""
+
+    def __init__(self, root: Path, files: dict[Path, bytes] | None = None) -> None:
+        self._root = root
+        self.files: dict[Path, bytes] = {} if files is None else files
+
+    def read_brief(self, path: Path) -> str:
+        if path not in self.files:
+            raise BriefWrongError([f"brief not found: {path}"])
+        return self.files[path].decode("utf-8")
+
+    def read_profile(self, name: str) -> Mapping[str, str]:
+        folder = self._root / profile_folder(name)
+        return {
+            file: self.files[folder / file].decode("utf-8")
+            for file in PROFILE_FILES
+            if folder / file in self.files
+        }
+
+    def find_asset(self, name: str, video_folder: Path, profile_name: str) -> Path | None:
+        for place in asset_places(self._root, video_folder, profile_name):
+            if place / name in self.files:
+                return place / name
+        return None
+
+    def fingerprint(self, path: Path) -> str:
+        if path not in self.files:
+            raise FileNotFoundError(path)
+        return hashlib.sha256(self.files[path]).hexdigest()

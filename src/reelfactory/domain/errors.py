@@ -33,7 +33,7 @@ class BriefWrongError(ReelfactoryError):
 
     def __init__(self, problems: list[str]) -> None:
         if not problems:
-            raise ValueError("BriefWrongError needs at least one problem")
+            raise ValueError(f"{type(self).__name__} needs at least one problem")
         super().__init__("; ".join(problems))
         self.problems = tuple(problems)
 

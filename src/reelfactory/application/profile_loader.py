@@ -16,15 +16,14 @@ from reelfactory.domain.profile import (
     GUIDE_FILE,
     PICTURE_CHECK_FILE,
     PICTURE_STYLE_FILE,
+    PROFILE_FILES,
     REVIEW_FILE,
     SETTINGS_FILE,
-    TEXT_FILES,
     Profile,
     ProfileSettings,
     ToolPort,
 )
-
-PROFILES_FOLDER = "profiles"
+from reelfactory.domain.project_layout import profile_folder
 
 # Our own wording for the Pydantic error types a settings file can cause.
 SETTING_REASONS = {
@@ -34,13 +33,14 @@ SETTING_REASONS = {
 }
 
 
-def load_profile(name: str, settings_text: str, files: Mapping[str, str]) -> Profile:
+def load_profile(name: str, files: Mapping[str, str]) -> Profile:
     """Turn a profile's texts into a Profile, or raise ProfileWrongError with every problem.
 
-    `files` maps a path inside the profile folder (for example `prompts/review.md`) to its text.
-    A file that does not exist is simply absent from it.
+    `files` is what the project files port returns: a path inside the profile folder (for
+    example `settings.toml` or `prompts/review.md`) mapped to its text. A file that does not
+    exist is simply absent from it.
     """
-    settings, problems = _read_settings(settings_text)
+    settings, problems = _read_settings(files)
     problems += _missing_file_problems(name, files)
     if settings is None or problems:
         # `settings is None` always comes with a problem; it is here so the type checker knows
@@ -56,8 +56,14 @@ def load_profile(name: str, settings_text: str, files: Mapping[str, str]) -> Pro
     )
 
 
-def _read_settings(settings_text: str) -> tuple[ProfileSettings | None, list[str]]:
-    """Parse and validate `settings.toml`; return the settings, or None and what is wrong."""
+def _read_settings(files: Mapping[str, str]) -> tuple[ProfileSettings | None, list[str]]:
+    """Parse and validate `settings.toml`; return the settings, or None and what is wrong.
+
+    A missing settings file is reported by `_missing_file_problems`, not here.
+    """
+    if SETTINGS_FILE not in files:
+        return None, []
+    settings_text = files[SETTINGS_FILE]
     try:
         values = tomllib.loads(settings_text)
     except tomllib.TOMLDecodeError as error:
@@ -78,5 +84,5 @@ def _plain_messages(error: ValidationError) -> list[str]:
 
 def _missing_file_problems(name: str, files: Mapping[str, str]) -> list[str]:
     return [
-        f"missing file {PROFILES_FOLDER}/{name}/{path}" for path in TEXT_FILES if path not in files
+        f"missing file {profile_folder(name) / path}" for path in PROFILE_FILES if path not in files
     ]

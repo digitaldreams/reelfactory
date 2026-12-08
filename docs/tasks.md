@@ -121,7 +121,7 @@ No real tool is called in this step.
   - A missing prompt file fails with its path.
 
 ### T1.5 Project files port and asset lookup
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.3, T1.4, P3
 - **Do:**
   - The port agreed in P3, with a local disk adapter and a fake.
@@ -168,6 +168,7 @@ No real tool is called in this step.
   - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit.
   - In this task, only checks the brief alone can judge: words in one voice line, words in the title, shots in a video, labels in one scene, must-show questions per picture, a generated picture without a backup description, words the profile flags. Checks that need timings come in step 2.
 - **Behaviours:** B02, B03, B04, B07 (brief-only checks)
+- **Note from T1.5:** asset lookup does not stop a name that leaves the project folders (`../x`, an absolute path). Validation rejects such an image name, naming the scene.
 - **Note from T1.4 review:** a profile check today has only on, min and max. The "words the profile flags" check needs a list of words (language content, so it belongs in the profile); plan where that list lives.
 - **Done when:**
   - Each error and each check has a sample brief that triggers it.
@@ -226,6 +227,7 @@ No real tool is called in this step.
   - `reel doctor` and the start of `reel make` ask every adapter the profile needs whether it is ready. A tool that is not ready is named with its fix, and nothing is made (B95).
   - `reel check` runs intake and validate only, and is fast (B06).
 - **Behaviours:** B06, B95
+- **Note from T1.5 review:** the project files port promises full paths; build its disk adapter with the resolved (absolute) project root.
 - **Done when:**
   - `reel check` on a 12-scene brief finishes in under 5 seconds.
   - A fake set to "not ready" is named with its fix by `reel doctor`, and `reel make` exits before any work.
