@@ -244,17 +244,17 @@ No real tool is called in this step.
   - B92: with fakes, `brief.md` is edited between two stations; the later stations still see the values from the start of the run.
 
 ### T1.10 Manager: deciding on errors
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.9c
 - **Do:**
   - The manager runs the pipeline and is the only place that decides what happens on an error, exactly as the table in `docs/architecture.md` section 7.
-  - Temporary error: wait and retry a limited number of times; a usage limit waits until the time the error names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours (B93). Uses the clock port.
+  - Temporary error: wait and retry a limited number of times; a usage limit waits until the time the error names plus the profile's extra minutes, the profile's default minutes when it names none, giving up after the profile's hours (B93). Uses the clock port.
   - Tool not ready: print the error and its fix, exit.
   - Brief wrong, or nothing usable: print, notify, exit.
   - Unknown: keep the log, notify, exit.
   - One failed option or line never stops the run unless nothing usable is left (B94, skeleton part).
 - **Behaviours:** B93, B94
-- **Open before this task (from T1.9c review):** the job is saved after each station, so when a station raises, the results it already made inside that station (say 8 of 10 pictures) are not recorded, and a rerun or retry makes them again. Take to the owner: keep it (simplest), or let a station record each result as it goes.
+- **Decided (README 35, 36):** the job stays saved after each station only; a retry reruns the pipeline, which skips finished work. The waiting numbers come from a new `[waiting]` table in the profile's settings (retries 3, extra minutes 2, minutes when no time is named 30, give up after 6 hours); add it to the settings model and the sample profile.
 - **Done when:**
   - A fake limit reply makes the manager wait exactly the right time on the fake clock.
   - Each kind of error gives its own outcome, and the notifier fake records the message where the table says to notify.
@@ -280,6 +280,7 @@ No real tool is called in this step.
   - `reel check` runs intake and validate only, and is fast (B06).
 - **Behaviours:** B06, B95
 - **Note from T1.5 review:** the project files port promises full paths; build its disk adapter with the resolved (absolute) project root.
+- **Note from T1.10 review:** the profile chooses the notifier and holds the waiting numbers, so it is loaded before the manager's run starts. Loading it (and a wrong or missing profile) still goes through the manager: one small manager step loads the profile and turns a wrong profile into the "brief wrong" outcome, printed only, since there is no notifier yet. The CLI decides nothing.
 - **Note from T1.11:** the four exit codes and the rule for a finished job live in `domain/exit_codes.py`; here the CLI exits with them, and a test shows each real ending (brief wrong, stopped by an error, built clean, built with things to look at) gives its own code (B83).
 - **Done when:**
   - `reel check` on a 12-scene brief finishes in under 5 seconds.

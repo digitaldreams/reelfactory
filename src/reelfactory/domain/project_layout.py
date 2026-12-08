@@ -20,6 +20,7 @@ FRAMES_FOLDER = "frames"  # inside the work folder
 AUDIO_FILE = "audio.wav"  # inside the work folder
 OUTPUT_FOLDER = "output"
 JOB_FILE = "job.json"  # directly in the video's folder: the saved job
+ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
 
 

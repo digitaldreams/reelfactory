@@ -143,8 +143,10 @@ Stations meet two kinds of problems.
 |---|---|
 | Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile) |
 | A tool is not running or not ready | prints the error and how to fix it, and exits |
-| The brief or the profile is wrong, or nothing usable came out | prints the error, notifies you, and exits |
-| Unknown error | keeps the log, notifies you, and exits |
+| The brief or the profile is wrong, or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
+| Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits |
+
+When the run finishes, the manager tells you the video is built and where the report is.
 
 Each port has exactly one adapter. The profile chooses it for the tool ports; project files, job store and clock
 have one fixed adapter, set in the wiring. There are no fallback adapters:

@@ -8,7 +8,7 @@ from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
-from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, ToolPort
+from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, ToolPort, WaitingSettings
 
 SAMPLE_FOLDER = Path(__file__).parents[2] / "profiles" / "sample"
 
@@ -193,3 +193,16 @@ def test_b07_flagged_words_come_from_the_profile() -> None:
     text = settings_with('[checks.flagged_words]\nwords = ["neon", "নীল"]\n')
     profile = load_profile("sample", with_settings(text))
     assert profile.settings.checks["flagged_words"].words == ["neon", "নীল"]
+
+
+def test_the_sample_profile_has_its_waiting_numbers() -> None:
+    profile = load_profile("sample", sample_files())
+    assert profile.settings.waiting == WaitingSettings(
+        retries=3, extra_minutes=2, default_minutes=30, give_up_after_hours=6
+    )
+
+
+def test_a_profile_without_a_waiting_table_is_a_profile_error() -> None:
+    files = {**sample_files(), SETTINGS_FILE: sample_settings().replace("[waiting]", "[other]")}
+    problems = problems_of_files(files)
+    assert any("waiting: missing setting" in problem for problem in problems)

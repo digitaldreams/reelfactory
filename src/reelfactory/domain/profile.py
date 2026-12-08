@@ -65,6 +65,15 @@ class FactsSettings(_Setting):
     required: bool = Field(strict=True)
 
 
+class WaitingSettings(_Setting):
+    """How the manager waits and retries after a temporary error (B93)."""
+
+    retries: int = Field(ge=0, strict=True)  # how many temporary errors it waits out
+    extra_minutes: float = Field(ge=0, strict=True)  # added to the time a usage limit names
+    default_minutes: float = Field(gt=0, strict=True)  # the wait when the error names no time
+    give_up_after_hours: float = Field(gt=0, strict=True)  # the longest the run may be waiting
+
+
 class CheckSettings(_Setting):
     """One named check: switched on or off, with optional limits and, for one check, words."""
 
@@ -99,6 +108,7 @@ class ProfileSettings(_Setting):
     language: str = Field(min_length=1)
     video: VideoSettings
     facts: FactsSettings
+    waiting: WaitingSettings
     checks: dict[str, CheckSettings] = Field(default_factory=dict)
     adapters: dict[ToolPort, AdapterSettings]
 

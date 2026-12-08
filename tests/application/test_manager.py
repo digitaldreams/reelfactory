@@ -1,0 +1,219 @@
+"""Tests for the manager (T1.10): B93 waiting, B94 skeleton part, and one outcome per error kind."""
+
+from datetime import UTC, datetime, timedelta
+from pathlib import Path
+
+import pytest
+from factory_line import RUN_START, SAMPLE, FactoryLine, job_of
+
+from reelfactory.adapters.fakes import FakeClock
+from reelfactory.adapters.fakes.notifier import FakeNotifier
+from reelfactory.adapters.fakes.project_files import FakeProjectFiles
+from reelfactory.application.manager import RunOutcome, run_managed
+from reelfactory.application.profile_loader import load_profile
+from reelfactory.domain.errors import (
+    BriefWrongError,
+    NothingUsableError,
+    ProfileWrongError,
+    ReelfactoryError,
+    TemporaryError,
+    ToolNotReadyError,
+    UnknownError,
+)
+from reelfactory.domain.exit_codes import ExitCode
+from reelfactory.domain.job import Job
+from reelfactory.domain.profile import PROFILE_FILES, WaitingSettings
+
+ROOT = Path("/project")
+VIDEO_FOLDER = ROOT / "videos" / "demo"
+FINISHED_JOB = job_of("One two three.|A ship")
+LIMIT_TIME = datetime(2026, 12, 8, 11, 0, tzinfo=UTC)
+
+
+def sample_waiting() -> WaitingSettings:
+    texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
+    return load_profile("sample", texts).settings.waiting
+
+
+class Attempts:
+    """A `run_once` that raises the given errors one by one, then returns the finished job."""
+
+    def __init__(self, *errors: Exception) -> None:
+        self._errors = list(errors)
+        self.count = 0
+
+    def __call__(self) -> Job:
+        self.count += 1
+        if self._errors:
+            raise self._errors.pop(0)
+        return FINISHED_JOB
+
+
+class Managed:
+    """One managed run with fakes, so each test only says what goes wrong."""
+
+    def __init__(self, waiting: WaitingSettings | None = None) -> None:
+        self.waiting = sample_waiting() if waiting is None else waiting
+        self.clock = FakeClock(RUN_START)
+        self.notifier = FakeNotifier()
+        self.files = FakeProjectFiles(ROOT)
+
+    def run(self, *errors: Exception) -> tuple[RunOutcome, Attempts]:
+        attempts = Attempts(*errors)
+        outcome = run_managed(
+            attempts, self.waiting, self.clock, self.notifier, self.files, VIDEO_FOLDER
+        )
+        return outcome, attempts
+
+
+def test_b93_a_limit_reply_naming_a_time_waits_until_it_plus_the_extra_minutes() -> None:
+    managed = Managed()
+    outcome, attempts = managed.run(TemporaryError("usage limit", retry_at=LIMIT_TIME))
+    assert managed.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]
+    assert attempts.count == 2
+    assert outcome.exit_code is ExitCode.BUILT_CLEAN
+    assert outcome.job == FINISHED_JOB
+
+
+def test_b93_a_reply_naming_no_time_waits_the_default_minutes_from_now() -> None:
+    managed = Managed()
+    managed.run(TemporaryError("server busy"))
+    assert managed.clock.waits == [RUN_START + timedelta(minutes=30)]
+
+
+def test_b93_each_wait_counts_from_the_clock_at_that_moment() -> None:
+    managed = Managed()
+    managed.run(TemporaryError("busy"), TemporaryError("busy"))
+    assert managed.clock.waits == [
+        RUN_START + timedelta(minutes=30),
+        RUN_START + timedelta(minutes=60),
+    ]
+
+
+def test_b93_the_waiting_numbers_come_from_the_profile() -> None:
+    waiting = WaitingSettings(retries=2, extra_minutes=10, default_minutes=5, give_up_after_hours=3)
+    managed = Managed(waiting)
+    managed.run(TemporaryError("limit", retry_at=LIMIT_TIME), TemporaryError("busy"))
+    after_limit = LIMIT_TIME + timedelta(minutes=10)
+    assert managed.clock.waits == [after_limit, after_limit + timedelta(minutes=5)]
+
+
+def test_b93_a_wait_past_the_give_up_hours_gives_up_without_waiting() -> None:
+    managed = Managed()
+    too_late = RUN_START + timedelta(hours=6, minutes=1)
+    outcome, attempts = managed.run(TemporaryError("usage limit", retry_at=too_late))
+    assert managed.clock.waits == []
+    assert attempts.count == 1
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "Gave up" in outcome.message
+    assert managed.notifier.messages == [outcome.message]
+
+
+def test_b93_more_temporary_errors_than_the_retries_gives_up() -> None:
+    managed = Managed()
+    errors = [TemporaryError("busy") for _ in range(4)]
+    outcome, attempts = managed.run(*errors)
+    assert len(managed.clock.waits) == 3
+    assert attempts.count == 4
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "Gave up after 3 retries" in outcome.message
+    assert managed.notifier.messages == [outcome.message]
+
+
+def test_b93_the_retries_may_be_exactly_used_up_and_the_run_still_finishes() -> None:
+    managed = Managed()
+    outcome, _ = managed.run(*[TemporaryError("busy") for _ in range(3)])
+    assert outcome.exit_code is ExitCode.BUILT_CLEAN
+
+
+def test_a_finished_run_names_the_video_and_report_and_notifies() -> None:
+    managed = Managed()
+    outcome, _ = managed.run()
+    assert outcome.exit_code is ExitCode.BUILT_CLEAN
+    assert "report.md" in outcome.message
+    assert "'T'" in outcome.message
+    assert managed.notifier.messages == [outcome.message]
+
+
+def test_a_tool_that_is_not_ready_prints_its_fix_and_does_not_notify() -> None:
+    managed = Managed()
+    outcome, attempts = managed.run(ToolNotReadyError("Ollama is down", "run: ollama serve"))
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "Ollama is down" in outcome.message
+    assert "run: ollama serve" in outcome.message
+    assert attempts.count == 1
+    assert managed.notifier.messages == []
+
+
+@pytest.mark.parametrize("error_type", [BriefWrongError, ProfileWrongError])
+def test_a_wrong_brief_or_profile_lists_every_problem_and_notifies(
+    error_type: type[BriefWrongError],
+) -> None:
+    managed = Managed()
+    outcome, _ = managed.run(error_type(["first problem", "second problem"]))
+    assert outcome.exit_code is ExitCode.BRIEF_WRONG
+    assert outcome.message.startswith("The brief or the profile is wrong:")
+    assert "first problem" in outcome.message
+    assert "second problem" in outcome.message
+    assert managed.notifier.messages == [outcome.message]
+
+
+def test_b94_skeleton_part_nothing_usable_stops_the_run_prints_and_notifies() -> None:
+    """Only the skeleton part of B94: the full proof (one failed option is skipped) needs
+    scenes with more than one option, which come in step 3."""
+    managed = Managed()
+    outcome, attempts = managed.run(NothingUsableError("no picture passed"))
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "no picture passed" in outcome.message
+    assert attempts.count == 1
+    assert managed.notifier.messages == [outcome.message]
+
+
+@pytest.mark.parametrize("error", [UnknownError("odd"), RuntimeError("odd")])
+def test_an_unknown_error_or_a_bug_keeps_the_log_and_notifies(error: Exception) -> None:
+    managed = Managed()
+    outcome, _ = managed.run(error)
+    log = managed.files.files[VIDEO_FOLDER / "error.log"].decode("utf-8")
+    assert "Traceback" in log
+    assert "odd" in log
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "error.log" in outcome.message
+    assert managed.notifier.messages == [outcome.message]
+
+
+def test_every_error_kind_is_one_the_manager_knows() -> None:
+    """Guard: a new error kind added to the domain needs a decision here too."""
+    kinds = set(ReelfactoryError.__subclasses__())
+    assert kinds == {
+        TemporaryError,
+        ToolNotReadyError,
+        BriefWrongError,
+        NothingUsableError,
+        UnknownError,
+    }
+
+
+def test_the_manager_fits_around_the_real_pipeline(factory: FactoryLine) -> None:
+    factory.write_brief("One two three.|A ship|Slow zoom", "Four five.|A sea")
+    notifier = FakeNotifier()
+    outcome = run_managed(
+        factory.run, sample_waiting(), factory.clock, notifier, factory.files, factory.video_folder
+    )
+    assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
+    assert (factory.video_folder / "report.md").exists()
+    assert notifier.messages == [outcome.message]
+
+
+def test_b93_a_limit_in_a_later_station_waits_once_and_the_rerun_skips_finished_work(
+    factory: FactoryLine,
+) -> None:
+    """The fake limit reply comes from the voice; the pictures made before it are not redone."""
+    factory.write_brief("One two three.|A ship", "Four five.|A sea")
+    factory.synthesizer.fail_next(TemporaryError("usage limit", retry_at=LIMIT_TIME))
+    notifier = FakeNotifier()
+    outcome = run_managed(
+        factory.run, sample_waiting(), factory.clock, notifier, factory.files, factory.video_folder
+    )
+    assert factory.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]
+    assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
+    assert len(factory.painter.calls) == 2
