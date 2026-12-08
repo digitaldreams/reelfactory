@@ -149,6 +149,9 @@ def test_b33_an_unknown_mood_or_no_mood_uses_the_default_voice(
         (lambda: PhononSpeechSynthesizer(url=cast("str", 5)), "'url' must be text"),
         (lambda: PhononSpeechSynthesizer(model=cast("str", 5)), "'model' must be text"),
         (lambda: PhononSpeechSynthesizer(voice=cast("str", None)), "'voice' must be text"),
+        (lambda: PhononSpeechSynthesizer(url="  "), "'url' must be text that is not empty"),
+        (lambda: PhononSpeechSynthesizer(model=""), "'model' must be text that is not empty"),
+        (lambda: PhononSpeechSynthesizer(voice=" "), "'voice' must be text that is not empty"),
         (lambda: PhononSpeechSynthesizer(timeout_seconds=0), "'timeout_seconds' must be"),
         (lambda: PhononSpeechSynthesizer(ready_timeout_seconds=0), "'ready_timeout_seconds'"),
         (

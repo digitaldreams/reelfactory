@@ -361,7 +361,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
 
 ### T2.3 Aligner: word timings from pauses
-- **Status:** doing
+- **Status:** done
 - **Needs:** T2.2
 - **Do:** split the spoken line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words. Port the method from the coffee project's `engine.py`.
 - **Behaviours:** B34

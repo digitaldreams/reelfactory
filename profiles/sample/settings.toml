@@ -63,6 +63,13 @@ use = "fake"
 
 [adapters.aligner]
 use = "fake"
+# The real aligner is pure code (`use = "pauses"`) but reads a real WAV, which the fake voice does
+# not write. Every option below is optional:
+# [adapters.aligner.options]
+# sentence_punctuation = ".,!?…।"          # where a phrase ends
+# loudness_level = 0.012                   # quieter than this (0 to 1) is silence
+# shortest_pause_seconds = 0.12            # a shorter quiet stretch is not a pause
+# snap_within_seconds = 0.8                # how far a phrase end may move to reach a pause
 
 [adapters.motion_generator]
 use = "fake"

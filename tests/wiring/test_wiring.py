@@ -9,13 +9,14 @@ from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
+from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.system import SystemClock
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import ProfileWrongError, ToolNotReadyError
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
 from reelfactory.wiring import prepare_run
-from reelfactory.wiring.adapters import SPEECH_SYNTHESIZERS, build_tools, check_choices
+from reelfactory.wiring.adapters import ALIGNERS, SPEECH_SYNTHESIZERS, build_tools, check_choices
 
 MAKES_NOTHING = "\n[adapters.image_generator.options]\nmake_nothing = true\n"
 
@@ -211,4 +212,35 @@ def test_a_bad_phonon_option_is_a_profile_error_naming_the_entry() -> None:
     )
 
     with pytest.raises(ProfileWrongError, match="'curious' must look like"):
+        build_tools(profile_with(settings))
+
+
+def test_the_pause_aligner_is_chosen_with_its_options_from_the_profile() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.aligner]\nuse = "fake"',
+        '[adapters.aligner]\nuse = "pauses"\n\n'
+        "[adapters.aligner.options]\n"
+        'sentence_punctuation = ";"\nloudness_level = 0.02\n'
+        "shortest_pause_seconds = 0.2\nsnap_within_seconds = 1\n",
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.aligner, PauseAligner)
+
+
+def test_the_pause_aligner_recipe_offers_every_option_the_aligner_takes() -> None:
+    """Guards against a new constructor option the profile cannot set."""
+    constructor_options = set(inspect.signature(PauseAligner).parameters)
+
+    assert set(ALIGNERS["pauses"].option_names) == constructor_options
+
+
+def test_a_bad_pause_aligner_option_is_a_profile_error_naming_the_option() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.aligner]\nuse = "fake"',
+        '[adapters.aligner]\nuse = "pauses"\n\n[adapters.aligner.options]\nloudness_level = 5\n',
+    )
+
+    with pytest.raises(ProfileWrongError, match="'loudness_level' must be"):
         build_tools(profile_with(settings))

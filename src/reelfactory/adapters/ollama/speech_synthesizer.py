@@ -43,10 +43,10 @@ def _with_real_lengths(wav: bytes) -> bytes | None:
         (size,) = struct.unpack_from("<I", wav, position + 4)
         audio_start = position + CHUNK_HEADER_SIZE
         if name == b"data":
-            struct.pack_into("<I", fixed, 4, len(wav) - RIFF_HEADER_SIZE)
-            struct.pack_into("<I", fixed, position + 4, len(wav) - audio_start)
             if len(wav) == audio_start:
                 return None  # a data chunk with no sound in it
+            struct.pack_into("<I", fixed, 4, len(wav) - RIFF_HEADER_SIZE)
+            struct.pack_into("<I", fixed, position + 4, len(wav) - audio_start)
             return bytes(fixed)
         position = audio_start + size + size % 2  # chunks start on even positions
     return None
@@ -85,7 +85,7 @@ class PhononSpeechSynthesizer:
     ) -> None:
         for option, text in (("url", url), ("model", model), ("voice", voice)):
             if not isinstance(text, str) or not text.strip():
-                raise ValueError(f"option '{option}' must be text")
+                raise ValueError(f"option '{option}' must be text that is not empty")
         if not url.startswith(("http://", "https://")):
             raise ValueError("option 'url' must start with http:// or https://")
         for option, seconds in (
