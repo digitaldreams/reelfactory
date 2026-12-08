@@ -58,7 +58,7 @@ def test_the_fake_voice_refuses_a_digit_of_any_script(text: str, tmp_path: Path)
     assert not output.exists()
 
 
-def test_the_fake_voice_records_the_text_and_mood(tmp_path: Path) -> None:
+def test_the_fake_voice_records_everything_it_was_asked(tmp_path: Path) -> None:
     voice = FakeSpeechSynthesizer()
     output = tmp_path / "a.wav"
     voice.speak("hello", "warm", output)

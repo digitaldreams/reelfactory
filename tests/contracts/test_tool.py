@@ -1,21 +1,33 @@
-"""Contract tests for the tool port: what every tool fake (and later every real tool) promises.
-
-Part 2 of the fakes (T1.7b) adds the picture-side fakes to this list.
-"""
+"""Contract tests for the tool port: what every tool fake (and later every real tool) promises."""
 
 import pytest
 
 from reelfactory.adapters.fakes import (
     FakeAligner,
+    FakeImageGenerator,
+    FakeMotionGenerator,
     FakeNotifier,
+    FakeRenderer,
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
+    FakeVideoFinisher,
+    FakeVisionModel,
 )
 from reelfactory.ports.tool import Tool
 
 
 @pytest.fixture(
-    params=[FakeTextNormalizer, FakeSpeechSynthesizer, FakeAligner, FakeNotifier],
+    params=[
+        FakeTextNormalizer,
+        FakeSpeechSynthesizer,
+        FakeAligner,
+        FakeNotifier,
+        FakeImageGenerator,
+        FakeVisionModel,
+        FakeMotionGenerator,
+        FakeRenderer,
+        FakeVideoFinisher,
+    ],
     ids=lambda adapter: adapter.__name__,
 )
 def tool(request: pytest.FixtureRequest) -> Tool:

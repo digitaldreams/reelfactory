@@ -163,7 +163,7 @@ No real tool is called in this step.
   - The fake voice refusing digits has its own test.
 
 ### T1.7b Fakes, part 2: the picture side
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.7a
 - **Do:**
   - Fakes and contract tests for: image generator, vision model, motion generator, renderer, video finisher, using the shared fake behaviour from T1.7a.
@@ -289,6 +289,7 @@ Then the owner says whether step 2 may start.
   - A mood the voice lacks is mapped to the nearest one it has, from the adapter options in the profile (B33).
   - Readiness: names the fix when Ollama is not running or the model is missing.
 - **Behaviours:** B30, B31, B33, B35
+- **Note from T1.7b review (first real adapter):** contract test inputs (pictures, audio) are placeholder bytes today; when the first real adapter joins, put its inputs behind one fixture backed by small supplied sample files, so only that fixture changes.
 - **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
 
 ### T2.3 Aligner: word timings from pauses
@@ -370,6 +371,7 @@ The owner watches the video. Then says whether step 3 may start.
   - Every option and every answer is kept; the chosen one is marked (B22).
   - One failed option never stops the run unless nothing usable is left (B94).
 - **Behaviours:** B11, B12, B13, B14, B15, B16, B17, B22, B24, B94
+- **Open before this task (from T1.7b review):** each fake keeps its own call list, so no test can yet see the order across fakes that B24 needs (all paints before all checks); decide how (simplest: one optional shared call list several fakes append to). The fake vision model is scripted as one answer tuple per picture; with checks and facts asked separately (B17, B21), script by question instead ("say no to this question for this picture").
 - **Done when:** fakes drive every path, including the three near-pass paths, and the call order shows all paints before all checks.
 
 ### T3.4 Picture checks in validation

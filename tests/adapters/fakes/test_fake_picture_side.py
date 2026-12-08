@@ -1,0 +1,127 @@
+"""What is special to the picture-side fakes: make-nothing, the vision scripts, call records."""
+
+from pathlib import Path
+
+import pytest
+
+from reelfactory.adapters.fakes import (
+    FakeImageGenerator,
+    FakeMotionGenerator,
+    FakeRenderer,
+    FakeVideoFinisher,
+    FakeVisionModel,
+)
+from reelfactory.adapters.fakes.fake_tool import Call
+from reelfactory.domain.media import Timeline, TimelineEntry
+
+
+def test_b94_groundwork_the_fake_image_generator_can_make_nothing(tmp_path: Path) -> None:
+    """Groundwork only: the full proof of this behaviour comes in T1.9 or T1.10."""
+    painter = FakeImageGenerator()
+    painter.make_nothing_next(2)
+    first, second, third = (tmp_path / f"{name}.png" for name in "abc")
+    assert painter.generate("boat", "flat", first) is False
+    assert painter.generate("boat", "flat", second) is False
+    assert not first.exists()
+    assert not second.exists()
+    assert painter.generate("boat", "flat", third) is True
+    assert third.is_file()
+
+
+def test_the_fake_image_generator_records_everything_it_was_asked(tmp_path: Path) -> None:
+    """Groundwork for B23: T1.9 checks that `calls` stays empty when a picture is supplied."""
+    painter = FakeImageGenerator()
+    output = tmp_path / "a.png"
+    painter.generate("boat", "flat", output)
+    assert painter.calls == [Call("generate", ("boat", "flat", output))]
+
+
+def test_the_fake_vision_model_follows_its_yes_no_script(tmp_path: Path) -> None:
+    vision = FakeVisionModel()
+    picture = tmp_path / "a.png"
+    vision.answer_for(picture, (True, False))
+    assert vision.answer_yes_no(picture, ["one?", "two?"], "check") == (True, False)
+
+
+def test_the_fake_vision_model_says_yes_to_a_picture_without_a_script(tmp_path: Path) -> None:
+    vision = FakeVisionModel()
+    assert vision.answer_yes_no(tmp_path / "b.png", ["one?", "two?"], "check") == (True, True)
+
+
+def test_the_fake_vision_model_refuses_a_script_of_the_wrong_length(tmp_path: Path) -> None:
+    vision = FakeVisionModel()
+    picture = tmp_path / "a.png"
+    vision.answer_for(picture, (True,))
+    with pytest.raises(ValueError, match="1 answers for 2 questions"):
+        vision.answer_yes_no(picture, ["one?", "two?"], "check")
+
+
+def test_the_fake_vision_model_follows_its_ranking_script(tmp_path: Path) -> None:
+    vision = FakeVisionModel()
+    vision.rank_as((2, 0, 1))
+    pictures = [tmp_path / f"{number}.png" for number in range(3)]
+    assert vision.rank(pictures, "clearest") == (2, 0, 1)
+
+
+def test_the_fake_vision_model_keeps_the_given_order_without_a_script(tmp_path: Path) -> None:
+    pictures = [tmp_path / f"{number}.png" for number in range(3)]
+    assert FakeVisionModel().rank(pictures, "clearest") == (0, 1, 2)
+
+
+@pytest.mark.parametrize("script", [(0, 0, 1), (0, 1), (0, 1, 3)])
+def test_the_fake_vision_model_refuses_a_ranking_that_is_not_one_of_each(
+    tmp_path: Path, script: tuple[int, ...]
+) -> None:
+    vision = FakeVisionModel()
+    vision.rank_as(script)
+    pictures = [tmp_path / f"{number}.png" for number in range(3)]
+    with pytest.raises(ValueError, match="not one of each"):
+        vision.rank(pictures, "clearest")
+
+
+def test_the_fake_vision_model_records_its_calls_in_order(tmp_path: Path) -> None:
+    """The calls come back in the order they were made."""
+    vision = FakeVisionModel()
+    picture = tmp_path / "a.png"
+    vision.answer_yes_no(picture, ["one?"], "check")
+    vision.rank([picture], "clearest")
+    assert vision.calls == [
+        Call("answer_yes_no", (picture, ("one?",), "check")),
+        Call("rank", ((picture,), "clearest")),
+    ]
+
+
+def test_the_fake_motion_generator_records_everything_it_was_asked(tmp_path: Path) -> None:
+    motion = FakeMotionGenerator()
+    picture, output = tmp_path / "a.png", tmp_path / "a.mp4"
+    motion.animate(picture, "zoom", output)
+    assert motion.calls == [Call("animate", (picture, "zoom", output))]
+
+
+def test_the_fake_renderer_writes_one_frame_per_scene_and_records_the_call(
+    tmp_path: Path,
+) -> None:
+    """The timeline and both paths are recorded."""
+    entries = tuple(
+        TimelineEntry(
+            scene_number=number,
+            start=float(number - 1),
+            length=1,
+            picture_path=tmp_path / f"{number}.png",
+            voice_path=tmp_path / f"{number}.wav",
+        )
+        for number in (1, 2)
+    )
+    timeline = Timeline(entries=entries)
+    frames, audio = tmp_path / "frames", tmp_path / "audio.wav"
+    renderer = FakeRenderer()
+    renderer.render(timeline, frames, audio)
+    assert len(list(frames.iterdir())) == 2
+    assert renderer.calls == [Call("render", (timeline, frames, audio))]
+
+
+def test_the_fake_finisher_records_everything_it_was_asked(tmp_path: Path) -> None:
+    finisher = FakeVideoFinisher()
+    frames, audio, output = tmp_path / "frames", tmp_path / "a.wav", tmp_path / "v.mp4"
+    finisher.finish(frames, audio, output)
+    assert finisher.calls == [Call("finish", (frames, audio, output))]

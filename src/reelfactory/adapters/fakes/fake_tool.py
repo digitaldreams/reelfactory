@@ -46,3 +46,22 @@ class FakeTool:
         self.calls.append(Call(method, arguments))
         if self._queued_failures:
             raise self._queued_failures.pop(0)
+
+
+class FakeMaker(FakeTool):
+    """A fake tool whose answer can be "I made nothing" (README 32): voice and image generator."""
+
+    def __init__(self) -> None:
+        super().__init__()
+        self._makes_nothing_for = 0
+
+    def make_nothing_next(self, times: int = 1) -> None:
+        """For the next `times` calls write nothing and answer False."""
+        self._makes_nothing_for = times
+
+    def _makes_nothing_now(self) -> bool:
+        """True when this call must make nothing; counts the call off."""
+        if self._makes_nothing_for <= 0:
+            return False
+        self._makes_nothing_for -= 1
+        return True
