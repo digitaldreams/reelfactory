@@ -90,7 +90,7 @@ No real tool is called in this step.
   - pyright strict passes on the domain.
 
 ### T1.3 Intake: read the brief
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.2, P2
 - **Do:**
   - A reader that turns the text of a `brief.md` into a brief object: TOML front matter between `+++` lines (built-in TOML reader), `## Scene N` sections with `- Field: value` lines, the "Facts and sources" table.
@@ -105,7 +105,7 @@ No real tool is called in this step.
 - **Done when:**
   - A brief with `Lien:` fails with a message naming `Lien` and its scene.
   - The example brief in `docs/brief-format.md` reads correctly, including a Bangla value.
-  - A test edits the brief after intake and shows the run still uses the copy.
+  - The job's copy of the brief cannot be changed after intake. (The mid-run proof of B92 needs the pipeline and is part of T1.9.)
 
 ### T1.4 Profile loading and the sample profile
 - **Status:** todo
@@ -180,12 +180,13 @@ No real tool is called in this step.
   - The pipeline starts each station after the last one finishes, and releases the adapters a station used when it is done (B97).
   - The job records, per scene and per station, what each result was made from: the scene's fields, the profile settings and prompts used, the adapter and its options, the fingerprints of files read. A rerun redoes only results whose inputs changed, and what depends on them (B90). A scene no longer in the brief is ignored and blocks nothing (B91).
   - The job store saves the job as JSON in the video's folder.
-- **Behaviours:** B23, B90, B91, B97
+- **Behaviours:** B23, B90, B91, B92, B97
 - **Done when:**
   - A brief with only supplied images makes no image generator call (B23).
   - Change one scene's line: only that line is respoken, and only what depends on it is redone.
   - Remove a scene: its old state blocks nothing.
   - Every fake records being released after its station.
+  - B92: with fakes, `brief.md` is edited between two stations; the later stations still see the values from the start of the run.
 
 ### T1.10 Manager: deciding on errors
 - **Status:** todo

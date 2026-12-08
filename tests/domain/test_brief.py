@@ -3,7 +3,7 @@
 import pytest
 from pydantic import ValidationError
 
-from reelfactory.domain.brief import Brief, Fact, Scene
+from reelfactory.domain.brief import Brief, Fact, Scene, TimedItem, Transition
 
 
 def make_scene(number: int = 1, **fields: object) -> Scene:
@@ -30,10 +30,12 @@ class TestScene:
             must_show=("Is there a branch?",),
             camera="slow push in",
             motion="mist drifts",
-            text="Mostly imported",
-            sound="leaves",
+            labels=(TimedItem(text="Mostly imported", cue_word="abroad"),),
+            sounds=(TimedItem(text="leaves"),),
         )
         assert scene.must_show == ("Is there a branch?",)
+        assert scene.labels[0].cue_word == "abroad"
+        assert scene.transition is Transition.CUT
 
     def test_image_scene(self) -> None:
         scene = make_scene(picture=None, image="input/ship.jpg")
@@ -71,6 +73,27 @@ class TestScene:
         scene = make_scene()
         with pytest.raises(ValidationError):
             scene.line = "changed"
+
+    @pytest.mark.parametrize("field", ["mood", "picture", "image", "backup", "camera", "motion"])
+    def test_an_empty_optional_text_field_is_rejected(self, field: str) -> None:
+        with pytest.raises(ValidationError):
+            make_scene(1, **{field: ""})
+
+    def test_dissolve_transition(self) -> None:
+        assert make_scene(transition="dissolve").transition is Transition.DISSOLVE
+
+
+class TestTimedItem:
+    def test_seconds_cue(self) -> None:
+        assert TimedItem(text="1880", cue_seconds=0.2).cue_seconds == 0.2
+
+    def test_negative_seconds_are_rejected(self) -> None:
+        with pytest.raises(ValidationError):
+            TimedItem(text="1880", cue_seconds=-1)
+
+    def test_word_and_seconds_together_are_rejected(self) -> None:
+        with pytest.raises(ValidationError, match="not both"):
+            TimedItem(text="x", cue_word="abroad", cue_seconds=1)
 
 
 class TestFact:

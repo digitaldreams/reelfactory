@@ -3,6 +3,7 @@
 Values may be in any language and are kept exactly as written.
 """
 
+from enum import StrEnum
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -18,6 +19,34 @@ class Fact(BaseModel):
     sure: str = ""
 
 
+class Transition(StrEnum):
+    """How a scene joins the one before it. A hard cut unless the brief asks for a dissolve."""
+
+    CUT = "cut"
+    DISSOLVE = "dissolve"
+
+
+class TimedItem(BaseModel):
+    """A label or a sound effect, with an optional cue saying when it starts.
+
+    The cue is a word the voice says (kept as written in the brief) or seconds into the scene.
+    With no cue the item starts with the scene. Whether the cue word is in the scene's line is
+    checked when the brief is read, because only the whole scene can say that.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    text: str = Field(min_length=1)
+    cue_word: str | None = Field(default=None, min_length=1)
+    cue_seconds: float | None = Field(default=None, ge=0)
+
+    @model_validator(mode="after")
+    def _at_most_one_cue(self) -> Self:
+        if self.cue_word is not None and self.cue_seconds is not None:
+            raise ValueError("a cue is either a word or seconds, not both")
+        return self
+
+
 class Scene(BaseModel):
     """One scene. It has a picture description or an image file, never both and never neither."""
 
@@ -25,15 +54,16 @@ class Scene(BaseModel):
 
     number: int = Field(ge=1)
     line: str = Field(min_length=1)
-    mood: str | None = None
-    picture: str | None = None
-    image: str | None = None
-    backup: str | None = None
+    mood: str | None = Field(default=None, min_length=1)
+    picture: str | None = Field(default=None, min_length=1)
+    image: str | None = Field(default=None, min_length=1)
+    backup: str | None = Field(default=None, min_length=1)
     must_show: tuple[str, ...] = ()
-    camera: str | None = None
-    motion: str | None = None
-    text: str | None = None
-    sound: str | None = None
+    camera: str | None = Field(default=None, min_length=1)
+    motion: str | None = Field(default=None, min_length=1)
+    labels: tuple[TimedItem, ...] = ()
+    sounds: tuple[TimedItem, ...] = ()
+    transition: Transition = Transition.CUT
 
     @model_validator(mode="after")
     def _exactly_one_of_picture_or_image(self) -> Self:

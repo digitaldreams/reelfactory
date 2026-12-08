@@ -44,6 +44,8 @@ A Text or Sound line may end with a cue that says when it starts:
 
 A cue word must be in the scene's line, or the brief is rejected. A cue on a number is written as the line
 writes it (`@ 350`); the engine matches it to the spoken words after numbers become words.
+A cue that looks like seconds but is also a word of the line (`@ 1990s` with "the 1990s" in the line) is rejected
+as ambiguous: cue a neighbouring word instead, or write a time such as `@ 2s`.
 
 ### Facts and sources
 
@@ -87,6 +89,8 @@ title = "Coffee in our own hills"
 - a scene with both a picture and an image, or with neither
 - a field with an empty value
 - a cue word that is not in the scene's line, or a cue that is neither a word nor seconds
+- a cue that could be read both as seconds and as a word of the line
+- a Transition other than `dissolve`
 - an image file that is not in the video's folder, the page theme or `shared/`
 - a profile that does not exist
 - no facts, when the profile requires them
