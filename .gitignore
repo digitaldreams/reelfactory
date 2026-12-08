@@ -13,3 +13,10 @@ dist/
 
 # Engine output: temporary frames and mixes, safe to delete
 videos/*/work/
+videos/*/pictures/
+videos/*/voice/
+videos/*/clips/
+videos/*/output/
+videos/*/job.json
+videos/*/report.md
+videos/*/error.log

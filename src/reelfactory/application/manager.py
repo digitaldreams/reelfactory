@@ -40,7 +40,7 @@ def run_setup[Built](setup: Callable[[], Built]) -> Built | RunOutcome:
         return setup()
     except BriefWrongError as error:  # also catches ProfileWrongError
         return RunOutcome(ExitCode.BRIEF_WRONG, _brief_wrong_message(error))
-    except Exception as error:  # the second catch-all, by design: setup has no log folder yet
+    except Exception as error:  # one of the two catch-alls, by design: setup has no log folder yet
         trace = "".join(traceback.format_exception(error))
         message = f"The run could not be set up: {type(error).__name__}: {error}\n{trace}"
         return RunOutcome(ExitCode.STOPPED_BY_ERROR, message)
@@ -113,7 +113,7 @@ def run_managed(
         except NothingUsableError as error:
             message = f"Nothing usable was made, so the run stopped: {error}"
             return _notified(notifier, ExitCode.STOPPED_BY_ERROR, message)
-        except Exception as error:  # the one catch-all, by design
+        except Exception as error:  # one of the two catch-alls, by design: the run has a log folder
             return _unknown_error_outcome(error, notifier, files, video_folder)
         else:
             return _finished_outcome(job, notifier, video_folder)

@@ -43,7 +43,9 @@ def test_the_sample_profile_loads() -> None:
     assert profile.settings.facts.required is True
     assert profile.settings.checks["words_in_title"].max == 5
     assert set(profile.settings.adapters) == set(ToolPort)
-    assert all(adapter.use == "fake" for adapter in profile.settings.adapters.values())
+    uses = {port: adapter.use for port, adapter in profile.settings.adapters.items()}
+    assert uses.pop(ToolPort.NOTIFIER) == "terminal"
+    assert set(uses.values()) == {"fake"}
     assert "sample profile" in profile.review
     assert (SAMPLE_FOLDER / "theme").is_dir()
 
@@ -75,13 +77,13 @@ def test_a_check_without_limits_is_on() -> None:
         ("max = 22", 'max = "22"', "checks.words_per_voice_line.max: Input should be a valid"),
         ("max = 22", "max = true", "checks.words_per_voice_line.max: Input should be a valid"),
         ("min = 8", 'min = "8"', "checks.words_per_voice_line.min: Input should be a valid"),
-        ('[adapters.notifier]\nuse = "fake"', "", "no adapter chosen for: notifier"),
+        ('[adapters.notifier]\nuse = "terminal"', "", "no adapter chosen for: notifier"),
         (
-            '[adapters.notifier]\nuse = "fake"',
+            '[adapters.notifier]\nuse = "terminal"',
             '[adapters.mailer]\nuse = "fake"',
             "adapters.mailer: unknown tool port, the known ones are: image_generator",
         ),
-        ('[adapters.notifier]\nuse = "fake"', "[adapters.notifier]", "adapters.notifier.use"),
+        ('[adapters.notifier]\nuse = "terminal"', "[adapters.notifier]", "adapters.notifier.use"),
     ],
 )
 def test_a_bad_setting_is_named(old: str, new: str, expected: str) -> None:
@@ -100,7 +102,7 @@ def test_a_list_option_is_kept_but_a_list_of_tables_is_not() -> None:
 
 
 def test_options_that_are_not_a_table_are_reported() -> None:
-    old = '[adapters.notifier]\nuse = "fake"'
+    old = '[adapters.notifier]\nuse = "terminal"'
     problems = problems_of(sample_settings().replace(old, old + "\noptions = 5"))
     assert any("adapters.notifier.options" in problem for problem in problems)
 

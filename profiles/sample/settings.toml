@@ -1,4 +1,5 @@
-# The sample profile: English, vertical video, every tool replaced by its fake adapter.
+# The sample profile: English, vertical video, every tool is a fake adapter
+# except the notifier, which prints to the terminal.
 
 # The language of the voice and the on-screen text. The engine never assumes one.
 language = "en"
@@ -62,4 +63,4 @@ use = "fake"
 use = "fake"
 
 [adapters.notifier]
-use = "fake"
+use = "terminal"

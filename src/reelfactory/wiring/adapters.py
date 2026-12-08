@@ -18,6 +18,7 @@ from reelfactory.adapters.fakes import (
     FakeVideoFinisher,
     FakeVisionModel,
 )
+from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.domain.errors import ProfileWrongError
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.ports.aligner import Aligner
@@ -65,7 +66,10 @@ RENDERERS: dict[str, AdapterRecipe[Renderer]] = {"fake": AdapterRecipe(FakeRende
 VIDEO_FINISHERS: dict[str, AdapterRecipe[VideoFinisher]] = {
     "fake": AdapterRecipe(FakeVideoFinisher, NOT_READY)
 }
-NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {"fake": AdapterRecipe(FakeNotifier, NOT_READY)}
+NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {
+    "fake": AdapterRecipe(FakeNotifier, NOT_READY),
+    "terminal": AdapterRecipe(TerminalNotifier),
+}
 
 
 @dataclass(frozen=True)

@@ -5,7 +5,7 @@ from importlib.metadata import version
 from pathlib import Path
 
 import pytest
-from sample_project import FRONT, GOOD_LINE, SHORT_LINE, build_project, sample_settings
+from sample_project import FRONT, GOOD_LINE, SHORT_LINE, all_fake_settings, build_project
 from typer.testing import CliRunner
 
 from reelfactory.cli import app
@@ -15,7 +15,7 @@ from reelfactory.domain.profile import Profile, ToolPort
 runner = CliRunner()
 
 MAKES_NOTHING = "\n[adapters.image_generator.options]\nmake_nothing = true\n"
-UNKNOWN_RENDERER = sample_settings().replace(
+UNKNOWN_RENDERER = all_fake_settings().replace(
     '[adapters.renderer]\nuse = "fake"', '[adapters.renderer]\nuse = "magic"'
 )
 assert "magic" in UNKNOWN_RENDERER  # the replace found its place, or these tests prove nothing
@@ -69,7 +69,7 @@ def test_b83_make_with_a_wrong_profile_exits_2_and_builds_nothing(tmp_path: Path
 
 def test_b83_make_with_nothing_usable_exits_3(tmp_path: Path) -> None:
     # Scene 2 has a description to paint, and the fake painter is set to make nothing.
-    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], sample_settings() + MAKES_NOTHING)
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], all_fake_settings() + MAKES_NOTHING)
 
     result = runner.invoke(app, ["make", str(brief)])
 
@@ -169,7 +169,7 @@ def not_ready(port: str, fix: str) -> str:
 
 
 def test_b95_doctor_names_a_tool_that_is_not_ready_with_its_fix(tmp_path: Path) -> None:
-    settings = sample_settings() + not_ready("speech_synthesizer", "run ollama serve")
+    settings = all_fake_settings() + not_ready("speech_synthesizer", "run ollama serve")
     brief = build_project(tmp_path, settings=settings)
 
     result = runner.invoke(app, ["doctor", str(brief)])
@@ -181,7 +181,7 @@ def test_b95_doctor_names_a_tool_that_is_not_ready_with_its_fix(tmp_path: Path) 
 
 def test_b95_doctor_names_every_tool_that_is_not_ready(tmp_path: Path) -> None:
     settings = (
-        sample_settings()
+        all_fake_settings()
         + not_ready("speech_synthesizer", "run ollama serve")
         + not_ready("renderer", "install ffmpeg")
     )
@@ -205,7 +205,7 @@ def test_b95_doctor_on_a_clean_profile_lists_every_port_as_ready(tmp_path: Path)
 
 
 def test_b95_make_with_a_tool_not_ready_makes_nothing(tmp_path: Path) -> None:
-    settings = sample_settings() + not_ready("speech_synthesizer", "run ollama serve")
+    settings = all_fake_settings() + not_ready("speech_synthesizer", "run ollama serve")
     brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], settings)
     video = tmp_path / "videos" / "demo"
 

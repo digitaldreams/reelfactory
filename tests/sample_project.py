@@ -19,8 +19,15 @@ FACTS = (
 )
 
 
-def sample_settings() -> str:
-    return (SAMPLE_PROFILE / "settings.toml").read_text(encoding="utf-8")
+def all_fake_settings() -> str:
+    """The sample profile's settings with every port on its fake.
+
+    Then a test can add fake-only options, such as `not_ready`, to any port.
+    """
+    text = (SAMPLE_PROFILE / "settings.toml").read_text(encoding="utf-8")
+    terminal_notifier = '[adapters.notifier]\nuse = "terminal"'
+    assert terminal_notifier in text  # the replace finds its place, or this helper does nothing
+    return text.replace(terminal_notifier, '[adapters.notifier]\nuse = "fake"')
 
 
 def brief_text(lines: list[str], front: str = FRONT) -> str:

@@ -1,0 +1,106 @@
+"""Step 1 "done when": `reel make` runs every station on the sample, and a failure notifies.
+
+Every test works on a copy of the repo's real sample profile and sample video under `tmp_path`,
+so the repository itself is never written to.
+"""
+
+import json
+from pathlib import Path
+from shutil import copytree
+
+from sample_project import SAMPLE_PROFILE
+from typer.testing import CliRunner
+
+from reelfactory.cli import app
+from reelfactory.domain.exit_codes import ExitCode
+
+REPO = SAMPLE_PROFILE.parents[1]
+NOTIFICATION_MARK = "[reelfactory notification]"
+
+runner = CliRunner()
+
+
+def copy_sample_project(root: Path, extra_settings: str = "") -> Path:
+    """Copy the real sample profile and video into `root` and return the brief's path.
+
+    `extra_settings` is added at the end of the profile's settings.toml.
+    """
+    copytree(SAMPLE_PROFILE, root / "profiles" / "sample")
+    copytree(REPO / "videos" / "sample", root / "videos" / "sample")
+    settings = root / "profiles" / "sample" / "settings.toml"
+    settings.write_text(settings.read_text(encoding="utf-8") + extra_settings, encoding="utf-8")
+    return root / "videos" / "sample" / "brief.md"
+
+
+def test_check_says_the_sample_brief_is_ready(tmp_path: Path) -> None:
+    brief = copy_sample_project(tmp_path)
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert "The brief is ready." in result.output
+
+
+def test_b80_b82_make_runs_every_station_and_writes_the_three_part_report(tmp_path: Path) -> None:
+    brief = copy_sample_project(tmp_path)
+    video = brief.parent
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    job = json.loads((video / "job.json").read_text(encoding="utf-8"))
+    stations = {record["station"] for record in job["records"]}
+    assert stations == {"pictures", "voice", "motion", "render", "check", "review", "report"}
+    assert (video / "output" / "sample.mp4").is_file()
+    report = (video / "report.md").read_text(encoding="utf-8")
+    for part in ("## Done", "## Look at", "## For a human", "Run time:"):
+        assert part in report
+    assert "one hundred forty years ago" in report  # B80: the rewritten spoken line
+    assert report.rstrip().endswith("Watch it, then post it yourself.")  # B82
+
+
+def made_file_times(video: Path) -> dict[Path, int]:
+    """Modification time of every file the stations made, to see whether a rerun touched any."""
+    folders = ("pictures", "voice", "clips", "output")
+    return {
+        path: path.stat().st_mtime_ns
+        for folder in folders
+        for path in sorted((video / folder).rglob("*"))
+        if path.is_file()
+    }
+
+
+def test_a_second_make_makes_nothing_new_and_still_exits_0(tmp_path: Path) -> None:
+    brief = copy_sample_project(tmp_path)
+    runner.invoke(app, ["make", str(brief)])
+    first_times = made_file_times(brief.parent)
+    assert first_times  # the first run made something to compare
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert made_file_times(brief.parent) == first_times
+
+
+def test_step_1_done_when_a_forced_failure_notifies_you(tmp_path: Path) -> None:
+    makes_nothing = "\n[adapters.image_generator.options]\nmake_nothing = true\n"
+    brief = copy_sample_project(tmp_path, extra_settings=makes_nothing)
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "Nothing usable was made" in result.output
+    assert NOTIFICATION_MARK in result.stderr
+    assert "Nothing usable was made" in result.stderr
+
+
+def test_b95_a_tool_that_is_not_ready_stops_the_run_and_only_prints(tmp_path: Path) -> None:
+    not_ready = '\n[adapters.renderer.options]\nnot_ready = "install the renderer"\n'
+    brief = copy_sample_project(tmp_path, extra_settings=not_ready)
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "install the renderer" in result.output
+    assert NOTIFICATION_MARK not in result.stderr
+    assert not (brief.parent / "job.json").exists()  # B95: nothing is made

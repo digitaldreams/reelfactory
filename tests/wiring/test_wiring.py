@@ -3,11 +3,12 @@
 from pathlib import Path
 
 import pytest
-from sample_project import SAMPLE_PROFILE, build_project, sample_settings
+from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
-from reelfactory.adapters.fakes import FakeImageGenerator, FakeNotifier
+from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.system import SystemClock
+from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import ProfileWrongError, ToolNotReadyError
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
@@ -23,7 +24,7 @@ def profile_with(settings: str) -> Profile:
 
 
 def test_an_unknown_adapter_name_names_the_port_and_the_known_names() -> None:
-    settings = sample_settings().replace(
+    settings = all_fake_settings().replace(
         '[adapters.aligner]\nuse = "fake"', '[adapters.aligner]\nuse = "magic"'
     )
 
@@ -37,7 +38,7 @@ def test_an_unknown_adapter_name_names_the_port_and_the_known_names() -> None:
 
 
 def test_an_unknown_option_names_the_port_the_adapter_and_the_option() -> None:
-    settings = sample_settings() + "\n[adapters.renderer.options]\nspeed = 3\n"
+    settings = all_fake_settings() + "\n[adapters.renderer.options]\nspeed = 3\n"
 
     with pytest.raises(ProfileWrongError) as raised:
         build_tools(profile_with(settings))
@@ -49,20 +50,20 @@ def test_an_unknown_option_names_the_port_the_adapter_and_the_option() -> None:
 
 
 def test_an_option_of_the_wrong_kind_is_a_profile_error() -> None:
-    settings = sample_settings() + '\n[adapters.image_generator.options]\nmake_nothing = "yes"\n'
+    settings = all_fake_settings() + '\n[adapters.image_generator.options]\nmake_nothing = "yes"\n'
 
     with pytest.raises(ProfileWrongError, match="must be true or false"):
         build_tools(profile_with(settings))
 
 
 def test_the_make_nothing_option_reaches_the_fake() -> None:
-    tools = build_tools(profile_with(sample_settings() + MAKES_NOTHING))
+    tools = build_tools(profile_with(all_fake_settings() + MAKES_NOTHING))
 
     assert tools.image_generator.generate("a ship", "style", Path("unused.png")) is False
 
 
 def test_the_not_ready_option_reaches_the_fake() -> None:
-    settings = sample_settings() + '\n[adapters.renderer.options]\nnot_ready = "install ffmpeg"\n'
+    settings = all_fake_settings() + '\n[adapters.renderer.options]\nnot_ready = "install ffmpeg"\n'
     tools = build_tools(profile_with(settings))
 
     with pytest.raises(ToolNotReadyError) as raised:
@@ -74,7 +75,7 @@ def test_the_not_ready_option_reaches_the_fake() -> None:
 
 @pytest.mark.parametrize("port", list(ToolPort))
 def test_every_port_accepts_the_not_ready_option(port: ToolPort) -> None:
-    settings = sample_settings() + f'\n[adapters.{port.value}.options]\nnot_ready = "fix it"\n'
+    settings = all_fake_settings() + f'\n[adapters.{port.value}.options]\nnot_ready = "fix it"\n'
     tools = build_tools(profile_with(settings))
 
     with pytest.raises(ToolNotReadyError) as raised:
@@ -84,7 +85,7 @@ def test_every_port_accepts_the_not_ready_option(port: ToolPort) -> None:
 
 
 def test_tools_are_listed_by_port_in_the_order_of_the_profiles_ports() -> None:
-    tools = build_tools(profile_with(sample_settings()))
+    tools = build_tools(profile_with(all_fake_settings()))
 
     assert list(tools.by_port()) == [port.value for port in ToolPort]
 
@@ -106,7 +107,7 @@ def test_stations_come_in_running_order_with_the_profiles_adapters(tmp_path: Pat
         "ReportStation",
     ]
     assert isinstance(prepared.stations[1].tools_used[0], FakeImageGenerator)
-    assert isinstance(prepared.notifier, FakeNotifier)
+    assert isinstance(prepared.notifier, TerminalNotifier)
 
 
 def test_the_fixed_adapters_are_the_real_ones(tmp_path: Path) -> None:
@@ -145,7 +146,7 @@ def test_b92_a_retry_uses_the_brief_text_read_at_the_start(tmp_path: Path) -> No
 def test_check_choices_builds_nothing_and_names_the_wrong_port(port: ToolPort) -> None:
     """A port missing from `check_choices` would let `reel check` pass where `reel make` fails."""
     before = f'[adapters.{port}]\nuse = "fake"'
-    settings = sample_settings()
+    settings = all_fake_settings()
     assert before in settings
     settings = settings.replace(before, f'[adapters.{port}]\nuse = "magic"')
 

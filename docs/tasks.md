@@ -302,7 +302,7 @@ No real tool is called in this step.
   - `reel status` lists each video with a saved job.
 
 ### T1.13 Sample brief and the end-to-end run
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.12b
 - **Do:**
   - `videos/sample/brief.md` (English, a few scenes, one supplied image from `input/`, one description, a number in a line, facts).
@@ -312,6 +312,7 @@ No real tool is called in this step.
 - **Done when:** the build-order "done when" for step 1 holds.
 
 ### Owner gate 1
+- **Status:** waiting for the owner
 The owner runs `reel check` and `reel make` on the sample brief, sees the report, and forces a failure.
 Then the owner says whether step 2 may start.
 
@@ -330,6 +331,8 @@ Then the owner says whether step 2 may start.
   - A timing cue that points at a number still matches the spoken words after conversion.
   - Text on screen keeps its digits.
   - The language comes from the profile; nothing outside this adapter knows English.
+- **Open from the T1.13 review (decide in this task):** a number the normalizer cannot say raises a plain error that no station names, so `reel check` passes and `reel make` stops with "unexpected error". Decide whether `reel check` finds it (brief wrong) or the voice station raises a named error.
+- **Small fix left from the T1.13 review:** in `tests/test_end_to_end.py` the comment on the "one hundred forty years ago" assert calls it B80; say instead that it checks the spoken line, with the number in words, reaches the report.
 - **Behaviours:** B32
 - **Open before this task (from T1.6 review):** the text normalizer returns only the spoken text, but a cue on a number must still match after conversion, and in Bangla the spoken form depends on the neighbours (`৩৫০ টাকা` → «সাড়ে তিনশো টাকা»). Decide with the owner whether the port also says which spoken words came from which written word.
 - **Done when:** the example table passes; contract tests pass against the fake and the English adapter; the report shows each rewritten line.

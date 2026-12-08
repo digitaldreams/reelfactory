@@ -42,11 +42,12 @@ class TestExampleBrief:
         assert first.mood == "curious"
         assert first.picture == "A coffee branch heavy with red cherries, a misty valley behind"
         assert first.backup == "Red coffee cherries on one branch, plain green background"
-        assert first.camera == "slow push in"
+        assert first.camera is None
         assert first.motion == "mist drifts"
         assert first.must_show == ("Is there a branch with red cherries?",)
         assert first.sounds[0].text == "leaves"
         assert first.transition is Transition.CUT
+        assert second.camera == "slow push in"
         assert second.image == "input/ship.jpg"
         assert second.labels[0].text == "Mostly imported"
         assert second.labels[0].cue_word == "abroad"

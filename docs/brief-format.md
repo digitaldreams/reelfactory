@@ -67,13 +67,13 @@ title = "Coffee in our own hills"
 - Picture: A coffee branch heavy with red cherries, a misty valley behind
 - Backup: Red coffee cherries on one branch, plain green background
 - Must show: Is there a branch with red cherries?
-- Camera: slow push in
 - Motion: mist drifts
 - Sound: leaves
 
 ## Scene 2
 - Line: Most of the coffee we drink still comes from abroad.
 - Image: input/ship.jpg
+- Camera: slow push in
 - Text: Mostly imported @ abroad
 - Transition: dissolve
 

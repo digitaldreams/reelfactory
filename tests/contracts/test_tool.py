@@ -13,6 +13,7 @@ from reelfactory.adapters.fakes import (
     FakeVideoFinisher,
     FakeVisionModel,
 )
+from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.ports.tool import Tool
 
 
@@ -27,6 +28,7 @@ from reelfactory.ports.tool import Tool
         FakeMotionGenerator,
         FakeRenderer,
         FakeVideoFinisher,
+        TerminalNotifier,
     ],
     ids=lambda adapter: adapter.__name__,
 )

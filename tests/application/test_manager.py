@@ -180,7 +180,6 @@ def test_b95_another_error_while_asking_is_a_setup_style_stop() -> None:
     outcome = run_setup(lambda: check_tools_ready({"aligner": BrokenTool()}))
 
     assert isinstance(outcome, RunOutcome)
-
     assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
     assert "odd failure" in outcome.message
     assert "Traceback" in outcome.message
