@@ -67,3 +67,5 @@ The same engine serves any business or story page: coffee, products or tales, in
     raise the "nothing usable" error, and the manager stops the run and notifies you.
 33. (8 Dec 2026) The project files port may write one kind of file: a text file in the video's own folder (such as
     `report.md`). It refuses any other place, so `shared/` and the profiles stay read-only.
+34. (8 Dec 2026) A check in the profile has `on`, an optional `min` and `max`, and, for the check of words the
+    profile flags (B07), a list of `words`. The words are language content, so they live in the profile.

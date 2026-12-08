@@ -186,12 +186,12 @@ No real tool is called in this step.
   - A fiction profile with facts switched off accepts a brief without facts.
 
 ### T1.8b Check framework and the brief-only checks
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T1.8a
 - **Do:**
   - The check framework (B07): each taste check is named in the engine; the profile turns it on and sets its limit; the result is a warning naming the check, the scene and the limit. A check name in the profile that the engine does not know is a profile error.
   - In this task, only checks the brief alone can judge: words in one voice line, words in the title, shots in a video, labels in one scene, must-show questions per picture, a generated picture without a backup description, words the profile flags. Checks that need timings come in step 2.
-  - **Note from T1.4 review:** a profile check today has only on, min and max. The "words the profile flags" check needs a list of words (language content, so it belongs in the profile); plan where that list lives.
+  - The "words the profile flags" check reads its words from a `words` list in its profile settings (README 34).
 - **Behaviours:** B07 (brief-only checks)
 - **Small fixes left from the T1.8a review (same files):** in `tests/application/test_validate.py` drop the no-effect `secret.png` setup line, build the missing-image brief once, and make `profile_with_facts` assert its replace changed the text; in `application/validate.py` drop the needless `strip()` on the fact source and take the places named in the not-found message from `project_layout` (one place knows the order); the missing-profile message should say the folder does not exist or has none of its files, and its test belongs in `test_profile_loader.py`.
 - **Done when:**
