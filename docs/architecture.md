@@ -185,6 +185,8 @@ In Bangla: `২০২৮` → «দুই হাজার আটাশ», `৩�
 local Bangla voice: digits sounded bad, words sounded right.
 
 A timing cue that points at a number must still match the spoken words after conversion.
+The engine splits a line into words at spaces, which holds for English and Bangla; a language written without
+spaces would need its own word splitting.
 
 Only the spoken text changes. Text on screen keeps its digits. The rules differ per language,
 so each language has its own normalizer, built on our own rules and a table of examples, with no number library (decision 40). The report shows every rewritten line.

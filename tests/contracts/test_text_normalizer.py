@@ -3,6 +3,8 @@
 import pytest
 
 from reelfactory.adapters.fakes import FakeTextNormalizer
+from reelfactory.domain.errors import NumberCannotBeSaidError
+from reelfactory.domain.spoken import written_words
 from reelfactory.ports.text_normalizer import TextNormalizer
 
 
@@ -12,25 +14,44 @@ def normalizer(request: pytest.FixtureRequest) -> TextNormalizer:
 
 
 @pytest.mark.parametrize("written", ["in 28 we left", "page 7", "no numbers here"])
-def test_no_digit_of_any_script_survives(normalizer: TextNormalizer, written: str) -> None:
-    assert not any(character.isdigit() for character in normalizer.to_spoken(written))
+def test_no_digit_of_any_script_survives_in_any_spoken_part(
+    normalizer: TextNormalizer, written: str
+) -> None:
+    line = normalizer.to_spoken(written)
+    assert not any(character.isdigit() for piece in line.pieces for character in piece.spoken)
 
 
-def test_the_words_around_a_number_are_kept(normalizer: TextNormalizer) -> None:
-    spoken = normalizer.to_spoken("we left in 42 by boat")
-    assert spoken.startswith("we left in ")
-    assert spoken.endswith(" by boat")
-    assert spoken != "we left in  by boat"
+def test_the_spoken_parts_joined_are_the_spoken_line(normalizer: TextNormalizer) -> None:
+    line = normalizer.to_spoken("we left in 42 by boat")
+    assert line.text.startswith("we left in ")
+    assert line.text.endswith(" by boat")
+    assert line.text != "we left in  by boat"
+
+
+def test_the_written_parts_give_back_the_words_of_the_line_in_order(
+    normalizer: TextNormalizer,
+) -> None:
+    written = "Did you know, 42 boats left?"
+    line = normalizer.to_spoken(written)
+    joined = " ".join(piece.written for piece in line.pieces)
+    assert written_words(joined) == written_words(written)
 
 
 def test_a_line_without_numbers_is_unchanged(normalizer: TextNormalizer) -> None:
-    assert normalizer.to_spoken("Hello, world.") == "Hello, world."
+    assert normalizer.to_spoken("Hello, world.").text == "Hello, world."
+
+
+def test_a_number_it_cannot_say_raises_the_named_error_naming_it(
+    normalizer: TextNormalizer,
+) -> None:
+    with pytest.raises(NumberCannotBeSaidError, match="1000000"):
+        normalizer.to_spoken("we sold 1000000 cups")
 
 
 def test_bangla_digits_never_come_back_as_digits(normalizer: TextNormalizer) -> None:
-    """An adapter may speak the number or raise ValueError; it must not return a digit."""
+    """An adapter may speak the number or raise the named error; it must not return a digit."""
     try:
-        spoken = normalizer.to_spoken("৩৫০ টাকা")
-    except ValueError:
+        line = normalizer.to_spoken("৩৫০ টাকা")
+    except NumberCannotBeSaidError:
         return
-    assert not any(character.isdigit() for character in spoken)
+    assert not any(character.isdigit() for character in line.text)

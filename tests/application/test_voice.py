@@ -67,6 +67,9 @@ def test_the_voice_receives_no_digits_and_the_timings_land_in_the_record(setup: 
         "dollars.",
     ]
     assert record.spoken_text == "It costs three hundred fifty dollars."
+    assert record.spoken_line is not None
+    number_piece = record.spoken_line.pieces[2]
+    assert (number_piece.written, number_piece.spoken) == ("350", "three hundred fifty")
     assert (setup.video_folder / record.result).is_file()
 
 

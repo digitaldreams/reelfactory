@@ -323,7 +323,7 @@ Then the owner says whether step 2 may start.
 **Goal:** a brief with your own images becomes a watchable video with a real voice.
 
 ### T2.1a Spoken pieces and the number that cannot be said
-- **Status:** doing
+- **Status:** done
 - **Needs:** gate 1, P9
 - **Do:**
   - The text normalizer port returns the spoken line in pieces (decision 41): each piece is a part of the written line and its spoken words; joined, the spoken parts are the spoken line. The fake does the same.
@@ -334,7 +334,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** a cue on a number finds its spoken words in an English and a Bangla example (`৩৫০ টাকা` as one piece); a number the fake cannot say ends `reel make` with exit 2 naming it; the contract tests pass against the fake.
 
 ### T2.1b English text normalizer
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T2.1a
 - **Do:**
   - Turn every number in a line into words the way people say it: years (decision 43), percents, money, ranges, decimals, units. Driven by a table of examples kept as test data. Own rules, no number library (decision 40).
@@ -355,6 +355,7 @@ Then the owner says whether step 2 may start.
   - Readiness: names the fix when Ollama is not running or the model is missing.
 - **Behaviours:** B30, B31, B33, B35
 - **Note from T1.7b review (first real adapter):** contract test inputs (pictures, audio) are placeholder bytes today; when the first real adapter joins, put its inputs behind one fixture backed by small supplied sample files, so only that fixture changes.
+- **Note from the T2.1a review:** the domain's voice line type (written text, spoken text, mood) is used by no code and overlaps the spoken line; use it in the Voice station's work or remove it here.
 - **Open before this task (from T1.12b review):** `reel doctor` asks each tool `check_ready` but never releases it. Decide whether `check_ready` may load a model (then doctor releases it, B97) or must stay light.
 - **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
 

@@ -8,6 +8,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.media import WordTiming
+from reelfactory.domain.spoken import SpokenLine
 from reelfactory.domain.validation import ValidationWarning
 
 
@@ -48,8 +49,10 @@ class StationRecord(BaseModel):
     `made_from` maps an input name (a scene field, a profile setting, an adapter option, a file)
     to a text value or fingerprint, so a rerun can compare it with the current inputs.
 
-    `word_timings` and `spoken_text` are filled by the Voice station only; the job is saved as
-    JSON, so they live here. `spoken_text` is the line as the voice received it (numbers in words).
+    `word_timings` and `spoken_line` are filled by the Voice station only; the job is saved as
+    JSON, so they live here. `spoken_line` is the line as the voice received it (numbers in
+    words), kept in pieces so a cue on a number can find its spoken words. `spoken_text` is the
+    same line as one text.
 
     Frozen only blocks assigning a field: the `made_from` dict itself can still be changed in
     place, so treat it as read-only.
@@ -63,7 +66,11 @@ class StationRecord(BaseModel):
     made_from: dict[str, str] = Field(default_factory=dict)
     flags: tuple[WeakResultFlag, ...] = ()
     word_timings: tuple[WordTiming, ...] = ()
-    spoken_text: str | None = None
+    spoken_line: SpokenLine | None = None
+
+    @property
+    def spoken_text(self) -> str | None:
+        return None if self.spoken_line is None else self.spoken_line.text
 
 
 class Job(BaseModel):

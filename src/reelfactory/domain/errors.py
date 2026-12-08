@@ -42,6 +42,13 @@ class ProfileWrongError(BriefWrongError):
     """The profile is wrong: the manager handles it like a wrong brief (architecture section 7)."""
 
 
+class NumberCannotBeSaidError(BriefWrongError):
+    """The text normalizer cannot say a number in a line, so the brief must change (decision 42)."""
+
+    def __init__(self, number: str, written_text: str) -> None:
+        super().__init__([f"the voice cannot say the number {number} in the line: {written_text}"])
+
+
 class NothingUsableError(ReelfactoryError):
     """Work ran but nothing usable came out, so there is nothing to carry on with."""
 

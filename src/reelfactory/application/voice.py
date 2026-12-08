@@ -1,7 +1,8 @@
 """The Voice station: each scene's line is turned into spoken words, spoken, and timed.
 
 The normalizer writes numbers as words first, so the synthesizer never receives a digit.
-The word timings are kept in the scene's record, so later stations need no audio analysis.
+The spoken line (in pieces) and the word timings are kept in the scene's record,
+so later stations need no audio analysis.
 Skipping and flagging an option starts when a scene has more than one option.
 """
 
@@ -14,6 +15,7 @@ from reelfactory.domain.job import Job, Station, StationRecord
 from reelfactory.domain.media import WordTiming
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import VOICE_FOLDER
+from reelfactory.domain.spoken import SpokenLine
 from reelfactory.ports.aligner import Aligner
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
 from reelfactory.ports.text_normalizer import TextNormalizer
@@ -59,11 +61,12 @@ class VoiceStation:
             return job
         result = f"{VOICE_FOLDER}/scene-{scene.number}.wav"
         audio_path = self._video_folder / result
-        spoken_text = self._text_normalizer.to_spoken(scene.line)
+        spoken_line = self._text_normalizer.to_spoken(scene.line)
+        spoken_text = spoken_line.text
         if not self._speech_synthesizer.speak(spoken_text, scene.mood, audio_path):
             raise NothingUsableError(f"scene {scene.number}: the voice made no audio")
         word_timings = self._aligner.align(audio_path, spoken_text)
-        return self._record(job, scene, result, made_from, spoken_text, word_timings)
+        return self._record(job, scene, result, made_from, spoken_line, word_timings)
 
     def _record(
         self,
@@ -71,7 +74,7 @@ class VoiceStation:
         scene: Scene,
         result: str,
         made_from: dict[str, str],
-        spoken_text: str,
+        spoken_line: SpokenLine,
         word_timings: tuple[WordTiming, ...],
     ) -> Job:
         record = StationRecord(
@@ -80,6 +83,6 @@ class VoiceStation:
             result=result,
             made_from=made_from,
             word_timings=word_timings,
-            spoken_text=spoken_text,
+            spoken_line=spoken_line,
         )
         return job.with_record(record)

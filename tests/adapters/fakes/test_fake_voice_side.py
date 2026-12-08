@@ -12,7 +12,7 @@ from reelfactory.adapters.fakes import (
     FakeTextNormalizer,
 )
 from reelfactory.adapters.fakes.fake_tool import Call
-from reelfactory.domain.errors import UnknownError
+from reelfactory.domain.errors import NumberCannotBeSaidError, UnknownError
 
 START = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
 
@@ -29,19 +29,28 @@ START = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
     ],
 )
 def test_the_fake_normalizer_spells_simple_whole_numbers(written: str, spoken: str) -> None:
-    assert FakeTextNormalizer().to_spoken(written) == spoken
+    assert FakeTextNormalizer().to_spoken(written).text == spoken
 
 
 @pytest.mark.parametrize("unknown", ["1000", "3.5", "1,000", "২০২৮"])
 def test_the_fake_normalizer_refuses_a_number_it_does_not_know(unknown: str) -> None:
-    with pytest.raises(ValueError, match=unknown):
+    with pytest.raises(NumberCannotBeSaidError, match=unknown):
         FakeTextNormalizer().to_spoken(f"in {unknown} we left")
 
 
 @pytest.mark.parametrize("written", ["x²", "step ①"])
 def test_the_fake_normalizer_refuses_digits_its_number_finder_misses(written: str) -> None:
-    with pytest.raises(ValueError, match="cannot say a digit"):
+    with pytest.raises(NumberCannotBeSaidError):
         FakeTextNormalizer().to_spoken(written)
+
+
+def test_the_fake_normalizer_makes_a_number_with_its_punctuation_one_piece() -> None:
+    line = FakeTextNormalizer().to_spoken("in 999. Go")
+    assert [(piece.written, piece.spoken) for piece in line.pieces] == [
+        ("in", "in"),
+        ("999.", "nine hundred ninety-nine."),
+        ("Go", "Go"),
+    ]
 
 
 def test_the_fake_normalizer_records_the_lines_it_was_asked() -> None:

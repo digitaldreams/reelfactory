@@ -7,7 +7,6 @@ is the project files port's job. Field names are English and exact; values may b
 
 import re
 import tomllib
-import unicodedata
 from dataclasses import dataclass, field
 
 from pydantic import ValidationError
@@ -15,6 +14,7 @@ from pydantic import ValidationError
 from reelfactory.application.validation_messages import plain_problems
 from reelfactory.domain.brief import Brief, Scene, Transition
 from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.spoken import written_words
 
 FRONT_MATTER_FENCE = "+++"
 SUPPORTED_SCHEMA = 1
@@ -309,23 +309,9 @@ def _words_in(line: str, cue: str) -> bool:
     Unicode NFC form first, so letters typed as one code point or as letter plus nukta (Bangla
     ড় and য়) compare equal.
     """
-    line_words = _words(line)
-    cue_words = _words(cue)
+    line_words = written_words(line)
+    cue_words = written_words(cue)
     if not cue_words:
         return False
     size = len(cue_words)
     return any(line_words[start : start + size] == cue_words for start in range(len(line_words)))
-
-
-def _words(text: str) -> list[str]:
-    stripped = (_strip_punctuation(token) for token in unicodedata.normalize("NFC", text).split())
-    return [word for word in stripped if word]
-
-
-def _strip_punctuation(token: str) -> str:
-    start, end = 0, len(token)
-    while start < end and unicodedata.category(token[start]).startswith("P"):
-        start += 1
-    while end > start and unicodedata.category(token[end - 1]).startswith("P"):
-        end -= 1
-    return token[start:end]

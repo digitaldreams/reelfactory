@@ -55,7 +55,8 @@ def test_b80_b82_make_runs_every_station_and_writes_the_three_part_report(tmp_pa
     report = (video / "report.md").read_text(encoding="utf-8")
     for part in ("## Done", "## Look at", "## For a human", "Run time:"):
         assert part in report
-    assert "one hundred forty years ago" in report  # B80: the rewritten spoken line
+    # The spoken line, with the number in words, reaches the report.
+    assert "one hundred forty years ago" in report
     assert report.rstrip().endswith("Watch it, then post it yourself.")  # B82
 
 
@@ -104,3 +105,30 @@ def test_b95_a_tool_that_is_not_ready_stops_the_run_and_only_prints(tmp_path: Pa
     assert "install the renderer" in result.output
     assert NOTIFICATION_MARK not in result.stderr
     assert not (brief.parent / "job.json").exists()  # B95: nothing is made
+
+
+def copy_sample_project_with_unsayable_number(tmp_path: Path) -> Path:
+    """The sample project, with a year in a line that the fake normalizer cannot say."""
+    brief = copy_sample_project(tmp_path)
+    text = brief.read_text(encoding="utf-8")
+    brief.write_text(text.replace("140 years ago, brought", "1886, brought"), encoding="utf-8")
+    return brief
+
+
+def test_a_number_the_fake_cannot_say_ends_make_with_exit_2_naming_it(tmp_path: Path) -> None:
+    brief = copy_sample_project_with_unsayable_number(tmp_path)
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert "1886" in result.output
+
+
+def test_check_does_not_find_a_number_the_voice_cannot_say(tmp_path: Path) -> None:
+    """Decision 42: `reel check` builds no tool, so it cannot know."""
+    brief = copy_sample_project_with_unsayable_number(tmp_path)
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert "The brief is ready." in result.output

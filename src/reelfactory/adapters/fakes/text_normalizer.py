@@ -2,11 +2,17 @@
 
 It is a fake. The real number rules per language come in step 2 (T2.1) and step 6. It uses
 English words only because the sample profile is English.
+
+Every word of the line (a run of characters between spaces) is one piece. A number keeps the
+punctuation stuck to it: `999.` is spoken `nine hundred ninety-nine.`. A number it cannot say
+raises NumberCannotBeSaidError.
 """
 
 import re
 
 from reelfactory.adapters.fakes.fake_tool import FakeTool
+from reelfactory.domain.errors import NumberCannotBeSaidError
+from reelfactory.domain.spoken import SpokenLine, SpokenPiece
 
 # `\d` matches a digit of any script, so Bangla digits are found too.
 _NUMBER = re.compile(r"\d+(?:[.,]\d+)*")
@@ -47,18 +53,26 @@ def _words_for(number: int) -> str:
     return start if rest == 0 else f"{start} {_words_for(rest)}"
 
 
-def _spell_number(match: re.Match[str]) -> str:
-    written = match.group()
+def _spell_number(written: str, written_text: str) -> str:
     if not written.isdigit() or int(written) > 999:
-        raise ValueError(f"the fake normalizer cannot say this number: {written}")
+        raise NumberCannotBeSaidError(written, written_text)
     return _words_for(int(written))
 
 
+def _spoken_word(word: str, written_text: str) -> str:
+    spoken = _NUMBER.sub(lambda match: _spell_number(match.group(), written_text), word)
+    # `\d` misses digits such as "²" or "①" that `str.isdigit()` counts, so check again.
+    for character in spoken:
+        if character.isdigit():
+            raise NumberCannotBeSaidError(word, written_text)
+    return spoken
+
+
 class FakeTextNormalizer(FakeTool):
-    def to_spoken(self, written_text: str) -> str:
+    def to_spoken(self, written_text: str) -> SpokenLine:
         self._start_work("to_spoken", written_text)
-        spoken_text = _NUMBER.sub(_spell_number, written_text)
-        # `\d` misses digits such as "²" or "①" that `str.isdigit()` counts, so check again.
-        if any(character.isdigit() for character in spoken_text):
-            raise ValueError(f"the fake normalizer cannot say a digit in: {written_text!r}")
-        return spoken_text
+        pieces = tuple(
+            SpokenPiece(written=word, spoken=_spoken_word(word, written_text))
+            for word in written_text.split()
+        )
+        return SpokenLine(pieces=pieces)
