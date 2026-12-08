@@ -86,11 +86,14 @@ Dependencies point inward. import-linter checks this on every `make check`, so a
 | Vision model | picture + questions → answers | Strata | Ollama, Claude |
 | Text normalizer | written line → line as spoken (numbers in words) | English | Bangla |
 | Speech synthesizer | line → audio | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
+| Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
 | Renderer | timeline + media → frames | new small renderer | |
 | Video finisher | frames + audio → video file | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
+| Project files | read the brief and the profile, find an asset by name, fingerprint a file | the local disk | |
+| Clock | tell the time, wait until a time | the system clock | |
 
 There is no text model port: the studio does all the writing.
 

@@ -35,7 +35,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
   English: `2028` → "twenty twenty-eight". Bangla: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা».
 - Text on screen (labels, years, titles) keeps digits.
 - The conversion is the engine's job, per language (the text normalizer port). Briefs write numbers normally.
-- A timing cue on a number must still match after conversion.
+- A timing cue on a number must still match after conversion. Cues are written `@ word` or `@ 0.2s` (see `docs/brief-format.md`).
 
 ## Files
 

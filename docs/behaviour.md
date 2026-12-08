@@ -94,7 +94,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
 | B50 | Vertical 1080×1920 at 30 fps | engine.py | profile | the output has the profile's size and rate |
-| B51 | Hard cut by default; a soft dissolve only between calm, different places | L05 | profile default + brief | default scenes join with cuts |
+| B51 | Hard cut by default; a soft dissolve only between calm, different places | L05 | profile default + brief (`Transition: dissolve`) | default scenes join with cuts |
 | B52 | Camera moves are slow and gentle: zoom 1.1 to 1.2 over 2 to 4 s | L14 | profile default | the timeline shows the profile's values |
 | B53 | Text fades out in the last 0.28 s of a scene | story.py | Renderer | measured on rendered frames |
 | B54 | The hook: a full first frame, the title readable on a calm area of contrasting colour, motion within the first second, voice at once | L16, L20 | Renderer + Check | Check reports an empty or popping first frame |

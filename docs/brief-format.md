@@ -25,13 +25,25 @@ Text values are in quotes. Everything below it is Markdown, read by a small stri
 | Mood | no | how the line is said, for example: curious. The voice uses the nearest mood it has |
 | Picture **or** Image | yes, one of them | a description to generate, or a file from the video or the shared folder |
 | Backup | no | a simpler description, if the first one fails |
-| Must show | no | up to 3 yes/no questions the picture must pass |
+| Must show | no | a yes/no question the picture must pass; repeat the line for more (the profile sets how many) |
 | Camera | no | for example: slow push in |
 | Motion | no | what moves, for example: mist drifts |
-| Text | no | label, year or stamp on screen |
-| Sound | no | for example: birds |
+| Text | no | a label, year or stamp on screen, with an optional cue; repeat the line for more labels, shown in order |
+| Sound | no | a sound effect, for example: birds, with an optional cue; repeat the line for more |
+| Transition | no | `dissolve` for a soft dissolve into this scene; left out, the scene comes in with a hard cut |
 
 Anything left out comes from the profile's defaults.
+
+### Timing cues
+
+A Text or Sound line may end with a cue that says when it starts:
+
+- `- Text: Mostly imported @ abroad`: when the voice says "abroad" (the first time the line says it)
+- `- Text: 1880 @ 0.2s`: 0.2 seconds into the scene
+- no cue: when the scene starts
+
+A cue word must be in the scene's line, or the brief is rejected. A cue on a number is written as the line
+writes it (`@ 350`); the engine matches it to the spoken words after numbers become words.
 
 ### Facts and sources
 
@@ -60,7 +72,8 @@ title = "Coffee in our own hills"
 ## Scene 2
 - Line: Most of the coffee we drink still comes from abroad.
 - Image: input/ship.jpg
-- Text: Mostly imported
+- Text: Mostly imported @ abroad
+- Transition: dissolve
 
 ## Facts and sources
 | Claim | Source | Sure? |
@@ -72,6 +85,8 @@ title = "Coffee in our own hills"
 
 - a missing required field, or an unknown field (so typos are caught)
 - a scene with both a picture and an image, or with neither
+- a field with an empty value
+- a cue word that is not in the scene's line, or a cue that is neither a word nor seconds
 - an image file that is not in the video's folder, the page theme or `shared/`
 - a profile that does not exist
 - no facts, when the profile requires them

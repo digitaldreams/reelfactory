@@ -43,3 +43,13 @@ The same engine serves any business or story page: coffee, products or tales, in
     front matter is TOML between two `+++` lines. Both are read with Python's built-in TOML reader, no extra library.
 21. (8 Dec 2026) The brief stays Markdown below its front matter: `## Scene N` sections with `- Field: value` lines
     and the facts table, read by a small strict reader that names every unknown field and its scene.
+22. (8 Dec 2026) A scene may repeat a `- Text:` line, one per label, shown in order. `- Sound:` and `- Must show:`
+    repeat the same way, one item per line.
+23. (8 Dec 2026) A timing cue ends a Text or Sound line: `@ abroad` starts it when the voice says that word,
+    `@ 0.2s` starts it 0.2 seconds into the scene, no cue starts it with the scene. A cue word that is not in the
+    line is an error. A cue on a number is written as in the line and still matches after numbers become words.
+24. (8 Dec 2026) A scene joins the one before with a hard cut, unless it says `- Transition: dissolve`.
+25. (8 Dec 2026) A project files port reads the brief and the profile, finds an asset by name (video, then theme,
+    then `shared/`) and fingerprints a file. First adapter: the local disk.
+26. (8 Dec 2026) An aligner port turns audio and the spoken line into word timings. First adapter: pauses in the audio.
+27. (8 Dec 2026) A clock port tells the time and waits until a time, so waiting out a usage limit is testable with a fake clock.
