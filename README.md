@@ -69,3 +69,8 @@ The same engine serves any business or story page: coffee, products or tales, in
     `report.md`). It refuses any other place, so `shared/` and the profiles stay read-only.
 34. (8 Dec 2026) A check in the profile has `on`, an optional `min` and `max`, and, for the check of words the
     profile flags (B07), a list of `words`. The words are language content, so they live in the profile.
+35. (8 Dec 2026) The job is saved after each station finishes. When a station stops with an error, what it made
+    inside that run is not recorded and is made again on the next run. Simplest; revisit if it costs too much.
+36. (8 Dec 2026) The manager's waiting numbers live in the profile, in a `[waiting]` table: how many times a
+    temporary error is retried (3), the minutes added to the time a usage limit names (2), the minutes to wait
+    when it names none (30), and the hours after which waiting gives up (6).

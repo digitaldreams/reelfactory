@@ -21,7 +21,7 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size, which checks are on and their limits (and the flagged words), which adapter fills each tool port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size, which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
 | Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md`, `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
@@ -122,6 +122,7 @@ Rules:
 - The job records, per scene and per station, what each result was made from: the scene's fields, the
   profile settings and prompts used, the adapter and its options, and the files read. A rerun redoes only
   the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
+- The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35).
 - One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
 - Pictures are made in rounds over all scenes: paint one option for every scene, then check them all,
   then paint the failures again with the backup description. Only one big model is loaded at a time.
@@ -140,7 +141,7 @@ Stations meet two kinds of problems.
 
 | Error | Manager does |
 |---|---|
-| Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names |
+| Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile) |
 | A tool is not running or not ready | prints the error and how to fix it, and exits |
 | The brief or the profile is wrong, or nothing usable came out | prints the error, notifies you, and exits |
 | Unknown error | keeps the log, notifies you, and exits |
