@@ -7,8 +7,8 @@ from reelfactory.adapters.fakes.fake_tool import FakeTool
 
 
 class FakeVisionModel(FakeTool):
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, not_ready: str | None = None) -> None:
+        super().__init__(not_ready)
         self._answers: dict[Path, tuple[bool, ...]] = {}
         self._ranking: tuple[int, ...] | None = None
 

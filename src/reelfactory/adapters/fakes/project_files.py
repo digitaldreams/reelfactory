@@ -6,7 +6,12 @@ from pathlib import Path
 
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
-from reelfactory.domain.project_layout import asset_places, check_writable, profile_folder
+from reelfactory.domain.project_layout import (
+    VIDEOS_FOLDER,
+    asset_places,
+    check_writable,
+    profile_folder,
+)
 
 
 class FakeProjectFiles:
@@ -39,6 +44,16 @@ class FakeProjectFiles:
         if path not in self.files:
             raise FileNotFoundError(path)
         return hashlib.sha256(self.files[path]).hexdigest()
+
+    def list_video_folders(self) -> list[Path]:
+        videos = self._root / VIDEOS_FOLDER
+        # a file directly under videos/ is not a video folder; only files inside one count
+        folders = {
+            videos / path.relative_to(videos).parts[0]
+            for path in self.files
+            if path.is_relative_to(videos) and len(path.relative_to(videos).parts) >= 2
+        }
+        return sorted(folders)
 
     def write_text(self, video_folder: Path, path: Path, text: str) -> None:
         check_writable(self._root, video_folder, path)

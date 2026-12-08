@@ -7,7 +7,7 @@ message and the CLI prints it.
 """
 
 import traceback
-from collections.abc import Callable
+from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta
 from pathlib import Path
 
@@ -25,6 +25,7 @@ from reelfactory.domain.project_layout import ERROR_LOG_FILE, REPORT_FILE
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.project_files import ProjectFiles
+from reelfactory.ports.tool import Tool
 
 
 def run_setup[Built](setup: Callable[[], Built]) -> Built | RunOutcome:
@@ -48,6 +49,34 @@ def run_setup[Built](setup: Callable[[], Built]) -> Built | RunOutcome:
 def _brief_wrong_message(error: BriefWrongError) -> str:
     problems = "\n".join(f"- {problem}" for problem in error.problems)
     return f"The brief or the profile is wrong:\n{problems}"
+
+
+def check_tools_ready(tools: Mapping[str, Tool]) -> RunOutcome:
+    """Ask every tool (keyed by its port's name) whether it is ready, and say so (B95).
+
+    Every tool is asked, so the human sees all that are not ready in one go. Nobody is
+    notified: the human is at the screen. For `reel doctor` the code 0 means "all ready".
+    Another error from a tool is not caught here: the caller wraps this in `run_setup`.
+    """
+    problems = [
+        f"- {name}: {error}\n  How to fix it: {error.fix_hint}"
+        for name, error in _not_ready_tools(tools)
+    ]
+    if problems:
+        message = "Not ready, nothing was made:\n" + "\n".join(problems)
+        return RunOutcome(ExitCode.STOPPED_BY_ERROR, message)
+    ready = "\n".join(f"- {name}: ready" for name in tools)
+    return RunOutcome(ExitCode.BUILT_CLEAN, f"Every tool is ready:\n{ready}")
+
+
+def _not_ready_tools(tools: Mapping[str, Tool]) -> list[tuple[str, ToolNotReadyError]]:
+    not_ready: list[tuple[str, ToolNotReadyError]] = []
+    for name, tool in tools.items():
+        try:
+            tool.check_ready()
+        except ToolNotReadyError as error:
+            not_ready.append((name, error))
+    return not_ready
 
 
 def run_managed(

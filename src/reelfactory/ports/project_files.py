@@ -46,6 +46,13 @@ class ProjectFiles(Protocol):
         """
         ...
 
+    def list_video_folders(self) -> list[Path]:
+        """Return the full path of every folder under `videos/`, sorted by name.
+
+        Empty when there is no `videos/` folder. Used by `reel status` to find the videos.
+        """
+        ...
+
     def write_text(self, video_folder: Path, path: Path, text: str) -> None:
         """Write `text` (UTF-8) to `path`, which must be inside `video_folder`, such as a report.
 

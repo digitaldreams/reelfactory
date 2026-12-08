@@ -7,7 +7,7 @@ from typing import Annotated
 import typer
 
 from reelfactory.application.outcome import RunOutcome
-from reelfactory.wiring import check_brief, make_video
+from reelfactory.wiring import check_brief, check_tools, make_video, show_status
 
 app = typer.Typer(help="reelfactory: brief.md in, video and report out.", no_args_is_help=True)
 
@@ -50,3 +50,19 @@ def check(brief: BriefArgument) -> None:
 def make(brief: BriefArgument) -> None:
     """Build the video of the brief and write its report."""
     _print_and_exit(make_video(brief))
+
+
+@app.command()
+def doctor(brief: BriefArgument) -> None:
+    """Ask every tool the brief's profile needs if it is ready. Exit 0 means all are ready."""
+    _print_and_exit(check_tools(brief))
+
+
+@app.command()
+def status(
+    project: Annotated[
+        Path, typer.Argument(help="The project folder (default: this one)")
+    ] = Path(),
+) -> None:
+    """Show where each video's job is and what was flagged."""
+    _print_and_exit(show_status(project))

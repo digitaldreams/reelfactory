@@ -6,10 +6,10 @@ from pathlib import Path
 import pytest
 from factory_line import RUN_START, SAMPLE, FactoryLine, job_of
 
-from reelfactory.adapters.fakes import FakeClock
+from reelfactory.adapters.fakes import FakeAligner, FakeClock, FakeRenderer
 from reelfactory.adapters.fakes.notifier import FakeNotifier
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
-from reelfactory.application.manager import run_managed, run_setup
+from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
 from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import (
@@ -144,6 +144,46 @@ def test_a_tool_that_is_not_ready_prints_its_fix_and_does_not_notify() -> None:
     assert "run: ollama serve" in outcome.message
     assert attempts.count == 1
     assert managed.notifier.messages == []
+
+
+def test_b95_every_tool_ready_is_listed_as_ready() -> None:
+    outcome = check_tools_ready({"renderer": FakeRenderer(), "aligner": FakeAligner()})
+
+    assert outcome.exit_code is ExitCode.BUILT_CLEAN
+    assert "- renderer: ready" in outcome.message
+    assert "- aligner: ready" in outcome.message
+
+
+def test_b95_every_tool_not_ready_is_named_with_its_fix() -> None:
+    outcome = check_tools_ready(
+        {
+            "renderer": FakeRenderer(not_ready="install ffmpeg"),
+            "aligner": FakeAligner(),
+            "notifier": FakeNotifier(not_ready="start the notifier"),
+        }
+    )
+
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "renderer" in outcome.message
+    assert "install ffmpeg" in outcome.message
+    assert "notifier" in outcome.message
+    assert "start the notifier" in outcome.message
+    assert "aligner" not in outcome.message
+
+
+class BrokenTool(FakeAligner):
+    def check_ready(self) -> None:
+        raise RuntimeError("odd failure")
+
+
+def test_b95_another_error_while_asking_is_a_setup_style_stop() -> None:
+    outcome = run_setup(lambda: check_tools_ready({"aligner": BrokenTool()}))
+
+    assert isinstance(outcome, RunOutcome)
+
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "odd failure" in outcome.message
+    assert "Traceback" in outcome.message
 
 
 @pytest.mark.parametrize("error_type", [BriefWrongError, ProfileWrongError])

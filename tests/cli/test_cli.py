@@ -10,7 +10,7 @@ from typer.testing import CliRunner
 
 from reelfactory.cli import app
 from reelfactory.domain.exit_codes import ExitCode
-from reelfactory.domain.profile import Profile
+from reelfactory.domain.profile import Profile, ToolPort
 
 runner = CliRunner()
 
@@ -162,3 +162,104 @@ def test_b06_check_on_a_12_scene_brief_is_fast_and_builds_no_tool(
     assert result.exit_code == ExitCode.BUILT_CLEAN
     assert built == []
     assert seconds < 5
+
+
+def not_ready(port: str, fix: str) -> str:
+    return f'\n[adapters.{port}.options]\nnot_ready = "{fix}"\n'
+
+
+def test_b95_doctor_names_a_tool_that_is_not_ready_with_its_fix(tmp_path: Path) -> None:
+    settings = sample_settings() + not_ready("speech_synthesizer", "run ollama serve")
+    brief = build_project(tmp_path, settings=settings)
+
+    result = runner.invoke(app, ["doctor", str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "speech_synthesizer" in result.output
+    assert "run ollama serve" in result.output
+
+
+def test_b95_doctor_names_every_tool_that_is_not_ready(tmp_path: Path) -> None:
+    settings = (
+        sample_settings()
+        + not_ready("speech_synthesizer", "run ollama serve")
+        + not_ready("renderer", "install ffmpeg")
+    )
+    brief = build_project(tmp_path, settings=settings)
+
+    result = runner.invoke(app, ["doctor", str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "run ollama serve" in result.output
+    assert "install ffmpeg" in result.output
+
+
+def test_b95_doctor_on_a_clean_profile_lists_every_port_as_ready(tmp_path: Path) -> None:
+    brief = build_project(tmp_path)
+
+    result = runner.invoke(app, ["doctor", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    for port in ToolPort:
+        assert f"{port.value}: ready" in result.output
+
+
+def test_b95_make_with_a_tool_not_ready_makes_nothing(tmp_path: Path) -> None:
+    settings = sample_settings() + not_ready("speech_synthesizer", "run ollama serve")
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], settings)
+    video = tmp_path / "videos" / "demo"
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "speech_synthesizer" in result.output
+    assert "run ollama serve" in result.output
+    assert not (video / "job.json").exists()
+    assert not (video / "pictures").exists()
+    assert not (video / "voice").exists()
+    assert not (video / "report.md").exists()
+
+
+def test_doctor_with_a_wrong_brief_exits_2(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["doctor", str(tmp_path / "videos" / "demo" / "brief.md")])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert "brief not found" in result.output
+
+
+def test_status_lists_built_unstarted_and_broken_videos(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, SHORT_LINE])
+    runner.invoke(app, ["make", str(brief)])
+    (tmp_path / "videos" / "idle").mkdir()
+    broken = tmp_path / "videos" / "zebra"
+    broken.mkdir()
+    (broken / "job.json").write_text("{not json", encoding="utf-8")
+
+    result = runner.invoke(app, ["status", str(tmp_path)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    demo, idle, zebra = result.output.strip().split("\n\n")
+    assert demo.startswith("demo\n")
+    assert "done: pictures, voice, motion, render, check, review, report" in demo
+    assert "warnings: 1" in demo
+    assert idle == "idle\n  not started"
+    assert zebra.startswith("zebra\n  broken: the job file")
+
+
+def test_status_defaults_to_the_current_folder(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    runner.invoke(app, ["make", str(build_project(tmp_path))])
+    monkeypatch.chdir(tmp_path)
+
+    result = runner.invoke(app, ["status"])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert result.output.startswith("demo\n")
+
+
+def test_status_of_an_empty_project_says_so(tmp_path: Path) -> None:
+    result = runner.invoke(app, ["status", str(tmp_path)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert "No videos found" in result.output

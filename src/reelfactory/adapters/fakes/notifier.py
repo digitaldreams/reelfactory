@@ -4,8 +4,8 @@ from reelfactory.adapters.fakes.fake_tool import FakeTool
 
 
 class FakeNotifier(FakeTool):
-    def __init__(self) -> None:
-        super().__init__()
+    def __init__(self, not_ready: str | None = None) -> None:
+        super().__init__(not_ready)
         self.messages: list[str] = []
 
     def notify(self, message: str) -> None:

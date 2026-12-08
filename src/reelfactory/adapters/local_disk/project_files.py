@@ -6,7 +6,12 @@ from pathlib import Path
 
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
-from reelfactory.domain.project_layout import asset_places, check_writable, profile_folder
+from reelfactory.domain.project_layout import (
+    VIDEOS_FOLDER,
+    asset_places,
+    check_writable,
+    profile_folder,
+)
 
 
 class LocalDiskProjectFiles:
@@ -34,6 +39,12 @@ class LocalDiskProjectFiles:
 
     def fingerprint(self, path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()
+
+    def list_video_folders(self) -> list[Path]:
+        videos = self._root / VIDEOS_FOLDER
+        if not videos.is_dir():
+            return []
+        return sorted(path for path in videos.iterdir() if path.is_dir())
 
     def write_text(self, video_folder: Path, path: Path, text: str) -> None:
         check_writable(self._root, video_folder, path)

@@ -18,12 +18,16 @@ class FakeTool:
 
     `calls` holds the work calls in order (not `check_ready` or `release`).
     `release_count` counts how many times `release()` was called.
+    `not_ready` (a profile option) is a fix hint: the fake then starts out not ready, so a
+    profile can show `reel doctor` a stopped tool.
     """
 
-    def __init__(self) -> None:
+    def __init__(self, not_ready: str | None = None) -> None:
+        if not_ready is not None and not isinstance(not_ready, str):
+            raise ValueError("option 'not_ready' must be text, the fix hint")
         self.calls: list[Call] = []
         self.release_count = 0
-        self._fix_hint: str | None = None
+        self._fix_hint: str | None = not_ready
         self._queued_failures: list[TemporaryError | ToolNotReadyError] = []
 
     def set_not_ready(self, fix_hint: str) -> None:
@@ -54,8 +58,8 @@ class FakeMaker(FakeTool):
     `make_nothing=True` (a profile option) makes every call make nothing, to force a failure.
     """
 
-    def __init__(self, make_nothing: bool = False) -> None:
-        super().__init__()
+    def __init__(self, make_nothing: bool = False, not_ready: str | None = None) -> None:
+        super().__init__(not_ready)
         if not isinstance(make_nothing, bool):
             raise ValueError("option 'make_nothing' must be true or false")
         self._always_makes_nothing = make_nothing

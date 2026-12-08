@@ -27,6 +27,7 @@ from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
 from reelfactory.ports.text_normalizer import TextNormalizer
+from reelfactory.ports.tool import Tool
 from reelfactory.ports.video_finisher import VideoFinisher
 from reelfactory.ports.vision_model import VisionModel
 
@@ -39,28 +40,32 @@ class AdapterRecipe[Adapter]:
     option_names: tuple[str, ...] = ()
 
 
+# `not_ready = "fix hint"` makes a fake say it is not ready, to show `reel doctor` a stopped tool.
+NOT_READY = ("not_ready",)
 # `make_nothing = true` makes the fake produce nothing, to force a failure (README 32).
-MAKES_NOTHING = ("make_nothing",)
+MAKER_OPTIONS = ("make_nothing", *NOT_READY)
 
 IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
-    "fake": AdapterRecipe(FakeImageGenerator, MAKES_NOTHING),
+    "fake": AdapterRecipe(FakeImageGenerator, MAKER_OPTIONS),
 }
-VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {"fake": AdapterRecipe(FakeVisionModel)}
+VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
+    "fake": AdapterRecipe(FakeVisionModel, NOT_READY)
+}
 TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
-    "fake": AdapterRecipe(FakeTextNormalizer)
+    "fake": AdapterRecipe(FakeTextNormalizer, NOT_READY)
 }
 SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
-    "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKES_NOTHING),
+    "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKER_OPTIONS),
 }
-ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {"fake": AdapterRecipe(FakeAligner)}
+ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {"fake": AdapterRecipe(FakeAligner, NOT_READY)}
 MOTION_GENERATORS: dict[str, AdapterRecipe[MotionGenerator]] = {
-    "fake": AdapterRecipe(FakeMotionGenerator)
+    "fake": AdapterRecipe(FakeMotionGenerator, NOT_READY)
 }
-RENDERERS: dict[str, AdapterRecipe[Renderer]] = {"fake": AdapterRecipe(FakeRenderer)}
+RENDERERS: dict[str, AdapterRecipe[Renderer]] = {"fake": AdapterRecipe(FakeRenderer, NOT_READY)}
 VIDEO_FINISHERS: dict[str, AdapterRecipe[VideoFinisher]] = {
-    "fake": AdapterRecipe(FakeVideoFinisher)
+    "fake": AdapterRecipe(FakeVideoFinisher, NOT_READY)
 }
-NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {"fake": AdapterRecipe(FakeNotifier)}
+NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {"fake": AdapterRecipe(FakeNotifier, NOT_READY)}
 
 
 @dataclass(frozen=True)
@@ -76,6 +81,20 @@ class Tools:
     renderer: Renderer
     video_finisher: VideoFinisher
     notifier: Notifier
+
+    def by_port(self) -> dict[str, Tool]:
+        """Every tool under the name of its port, in the order of the profile's ports."""
+        return {
+            ToolPort.IMAGE_GENERATOR.value: self.image_generator,
+            ToolPort.VISION_MODEL.value: self.vision_model,
+            ToolPort.TEXT_NORMALIZER.value: self.text_normalizer,
+            ToolPort.SPEECH_SYNTHESIZER.value: self.speech_synthesizer,
+            ToolPort.ALIGNER.value: self.aligner,
+            ToolPort.MOTION_GENERATOR.value: self.motion_generator,
+            ToolPort.RENDERER.value: self.renderer,
+            ToolPort.VIDEO_FINISHER.value: self.video_finisher,
+            ToolPort.NOTIFIER.value: self.notifier,
+        }
 
 
 def build_tools(profile: Profile) -> Tools:

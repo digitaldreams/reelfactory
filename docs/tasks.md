@@ -290,7 +290,7 @@ No real tool is called in this step.
   - import-linter confirms the CLI does not import adapters.
 
 ### T1.12b `reel doctor` and `reel status`
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.12a
 - **Do:**
   - `reel doctor` and the start of `reel make` ask every adapter the profile needs whether it is ready. A tool that is not ready is named with its fix, and nothing is made (B95).
@@ -308,6 +308,7 @@ No real tool is called in this step.
   - `videos/sample/brief.md` (English, a few scenes, one supplied image from `input/`, one description, a number in a line, facts).
   - An end-to-end test: `reel make` runs every station with fakes and writes the report.
   - A forced failure (a profile or test setting that makes one fake fail) notifies you.
+- **Small fixes left from the T1.12b review:** in `application/manager.py` the comment on `run_managed`'s catch-all calls it "the one catch-all" while `run_setup` has the other: make the two comments agree; in `tests/application/test_manager.py` remove the stray blank line between the asserts of the readiness test.
 - **Done when:** the build-order "done when" for step 1 holds.
 
 ### Owner gate 1
@@ -344,6 +345,7 @@ Then the owner says whether step 2 may start.
   - Readiness: names the fix when Ollama is not running or the model is missing.
 - **Behaviours:** B30, B31, B33, B35
 - **Note from T1.7b review (first real adapter):** contract test inputs (pictures, audio) are placeholder bytes today; when the first real adapter joins, put its inputs behind one fixture backed by small supplied sample files, so only that fixture changes.
+- **Open before this task (from T1.12b review):** `reel doctor` asks each tool `check_ready` but never releases it. Decide whether `check_ready` may load a model (then doctor releases it, B97) or must stay light.
 - **Done when:** contract tests pass on the fake; real tests (marked `real`) pass when asked; editing one line respeaks one file.
 
 ### T2.3 Aligner: word timings from pauses

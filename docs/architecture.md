@@ -93,7 +93,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Video finisher | frames + audio → video file | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
-| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder | the local disk | |
+| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders | the local disk | |
 | Clock | tell the time, wait until a time | the system clock | |
 
 There is no text model port: the studio does all the writing.
@@ -143,7 +143,7 @@ Stations meet two kinds of problems.
 | Error | Manager does |
 |---|---|
 | Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile) |
-| A tool is not running or not ready | prints the error and how to fix it, and exits |
+| A tool is not running or not ready | checked before any work: prints every tool that is not ready, each with how to fix it, and exits |
 | The brief or the profile is wrong, or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
 | Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits |
 
@@ -202,9 +202,9 @@ so each language has its own normalizer. The report shows every rewritten line.
 | Command | Does |
 |---|---|
 | `reel check <brief>` | validate only, in seconds; exits 0 ready, 1 ready with things to look at, 2 wrong |
-| `reel make <brief>` | run the whole line for one brief; exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
-| `reel status` | where each job is and what failed |
-| `reel doctor` | are the tools the profile needs ready? |
+| `reel make <brief>` | ask every tool whether it is ready, then run the whole line for one brief; exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
+| `reel status [project folder]` | where each video's job is (stations done) and what was flagged; the folder defaults to the current one; exits 0 |
+| `reel doctor <brief>` | are the tools the profile needs ready? exits 0 all ready, 2 brief or profile wrong, 3 a tool not ready |
 
 ## 12. Risks
 

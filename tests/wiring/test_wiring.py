@@ -9,7 +9,7 @@ from reelfactory.adapters.fakes import FakeImageGenerator, FakeNotifier
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.system import SystemClock
 from reelfactory.application.profile_loader import load_profile
-from reelfactory.domain.errors import ProfileWrongError
+from reelfactory.domain.errors import ProfileWrongError, ToolNotReadyError
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
 from reelfactory.wiring import prepare_run
 from reelfactory.wiring.adapters import build_tools, check_choices
@@ -59,6 +59,34 @@ def test_the_make_nothing_option_reaches_the_fake() -> None:
     tools = build_tools(profile_with(sample_settings() + MAKES_NOTHING))
 
     assert tools.image_generator.generate("a ship", "style", Path("unused.png")) is False
+
+
+def test_the_not_ready_option_reaches_the_fake() -> None:
+    settings = sample_settings() + '\n[adapters.renderer.options]\nnot_ready = "install ffmpeg"\n'
+    tools = build_tools(profile_with(settings))
+
+    with pytest.raises(ToolNotReadyError) as raised:
+        tools.renderer.check_ready()
+
+    assert raised.value.fix_hint == "install ffmpeg"
+    tools.image_generator.check_ready()
+
+
+@pytest.mark.parametrize("port", list(ToolPort))
+def test_every_port_accepts_the_not_ready_option(port: ToolPort) -> None:
+    settings = sample_settings() + f'\n[adapters.{port.value}.options]\nnot_ready = "fix it"\n'
+    tools = build_tools(profile_with(settings))
+
+    with pytest.raises(ToolNotReadyError) as raised:
+        tools.by_port()[port.value].check_ready()
+
+    assert raised.value.fix_hint == "fix it"
+
+
+def test_tools_are_listed_by_port_in_the_order_of_the_profiles_ports() -> None:
+    tools = build_tools(profile_with(sample_settings()))
+
+    assert list(tools.by_port()) == [port.value for port in ToolPort]
 
 
 def test_stations_come_in_running_order_with_the_profiles_adapters(tmp_path: Path) -> None:

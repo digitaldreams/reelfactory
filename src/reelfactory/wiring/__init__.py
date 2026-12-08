@@ -1,8 +1,8 @@
 """The wiring: the only code that creates concrete adapters and joins the parts into a run.
 
-It gives the CLI two plain functions, `make_video` and `check_brief`. Each returns the outcome
-to print and the exit code, and prints nothing itself. What an error means is the manager's
-decision: the wiring only hands it the setup and the pipeline to run.
+It gives the CLI plain functions (`make_video`, `check_brief`, `check_tools`, `show_status`).
+Each returns the outcome to print and the exit code, and prints nothing itself. What an
+error means is the manager's decision: the wiring only hands it the setup and the pipeline to run.
 """
 
 from dataclasses import dataclass
@@ -12,7 +12,7 @@ from reelfactory.adapters.local_disk import LocalDiskJobStore, LocalDiskProjectF
 from reelfactory.adapters.system import SystemClock
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.check import CheckStation
-from reelfactory.application.manager import run_managed, run_setup
+from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
 from reelfactory.application.motion import MotionStation
 from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.pictures import PicturesStation
@@ -22,9 +22,11 @@ from reelfactory.application.render import RenderStation
 from reelfactory.application.report import ReportStation
 from reelfactory.application.review import ReviewStation
 from reelfactory.application.station import StationRunner
+from reelfactory.application.status import describe_videos
 from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
 from reelfactory.application.voice import VoiceStation
 from reelfactory.domain.brief import Brief
+from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import Profile
 from reelfactory.domain.project_layout import BriefPlace, locate_brief
@@ -33,6 +35,7 @@ from reelfactory.ports.clock import Clock
 from reelfactory.ports.job_store import JobStore
 from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.project_files import ProjectFiles
+from reelfactory.ports.tool import Tool
 from reelfactory.wiring.adapters import build_tools, check_choices
 
 
@@ -56,6 +59,7 @@ class PreparedRun:
     clock: Clock
     notifier: Notifier
     stations: list[StationRunner]
+    tools: dict[str, Tool]
 
     def run_once(self) -> Job:
         """One run of the pipeline; the manager may call it again after a temporary error.
@@ -76,6 +80,9 @@ def make_video(brief_path: Path) -> RunOutcome:
     prepared = run_setup(lambda: prepare_run(brief_path))
     if isinstance(prepared, RunOutcome):
         return prepared
+    readiness = run_setup(lambda: check_tools_ready(prepared.tools))
+    if readiness.exit_code is not ExitCode.BUILT_CLEAN:
+        return readiness  # a tool is not ready: nothing is made, no job is saved
     return run_managed(
         prepared.run_once,
         prepared.project.profile.settings.waiting,
@@ -84,6 +91,29 @@ def make_video(brief_path: Path) -> RunOutcome:
         prepared.project.files,
         prepared.project.place.video_folder,
     )
+
+
+def check_tools(brief_path: Path) -> RunOutcome:
+    """`reel doctor`: build the profile's tools and ask each one if it is ready (B95).
+
+    The exit code 0 means "all ready"; 3 means at least one tool is not ready. No work is done.
+    """
+    prepared = run_setup(lambda: prepare_run(brief_path))
+    if isinstance(prepared, RunOutcome):
+        return prepared
+    return run_setup(lambda: check_tools_ready(prepared.tools))
+
+
+def show_status(project_folder: Path) -> RunOutcome:
+    """`reel status`: where each video's saved job is, for the project in this folder."""
+    text = run_setup(
+        lambda: describe_videos(
+            LocalDiskProjectFiles(project_folder.resolve()), LocalDiskJobStore()
+        )
+    )
+    if isinstance(text, RunOutcome):
+        return text
+    return RunOutcome(ExitCode.BUILT_CLEAN, text)
 
 
 def check_brief(brief_path: Path) -> RunOutcome:
@@ -129,4 +159,6 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         ReviewStation(),
         ReportStation(folder, files, clock),
     ]
-    return PreparedRun(project, LocalDiskJobStore(), clock, tools.notifier, stations)
+    return PreparedRun(
+        project, LocalDiskJobStore(), clock, tools.notifier, stations, tools.by_port()
+    )

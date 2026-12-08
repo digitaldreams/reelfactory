@@ -160,3 +160,28 @@ def test_write_text_refuses_a_path_outside_the_video_folder(
 def test_write_text_refuses_a_folder_that_is_not_a_video_folder(project: Project) -> None:
     with pytest.raises(ValueError, match="shared"):
         project.files.write_text(project.root / "shared", project.root / "shared/x.txt", "no")
+
+
+def test_list_video_folders_gives_full_paths_sorted_by_name(project: Project) -> None:
+    project.write("videos/zebra/brief.md", "z")
+    project.write("videos/demo/input/ship.png", "a")
+    project.write("videos/demo/brief.md", "d")
+    project.write("profiles/sample/settings.toml", "not a video")
+
+    assert project.files.list_video_folders() == [
+        project.root / "videos/demo",
+        project.root / "videos/zebra",
+    ]
+
+
+def test_list_video_folders_skips_a_loose_file_under_videos(project: Project) -> None:
+    project.write("videos/.DS_Store", "x")
+    project.write("videos/demo/brief.md", "d")
+
+    assert project.files.list_video_folders() == [project.root / "videos/demo"]
+
+
+def test_list_video_folders_is_empty_without_a_videos_folder(project: Project) -> None:
+    project.write("profiles/sample/settings.toml", "x")
+
+    assert project.files.list_video_folders() == []

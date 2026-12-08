@@ -44,16 +44,15 @@ def locate_brief(brief_path: Path) -> BriefPlace:
     does not look at the machine). Any other place is a wrong brief, because every other
     file is found from this one.
     """
-    resolved = brief_path
-    video_folder = resolved.parent
-    if resolved.name != BRIEF_FILE or video_folder.parent.name != VIDEOS_FOLDER:
+    video_folder = brief_path.parent
+    if brief_path.name != BRIEF_FILE or video_folder.parent.name != VIDEOS_FOLDER:
         raise BriefWrongError(
             [
                 f"a brief lives at <project>/{VIDEOS_FOLDER}/<id>/{BRIEF_FILE}, "
-                f"but this one is at {resolved}"
+                f"but this one is at {brief_path}"
             ]
         )
-    return BriefPlace(video_folder.parent.parent, video_folder, resolved)
+    return BriefPlace(video_folder.parent.parent, video_folder, brief_path)
 
 
 def profile_folder(profile_name: str) -> Path:
