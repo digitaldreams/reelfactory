@@ -16,6 +16,8 @@ PICTURES_FOLDER = "pictures"
 VOICE_FOLDER = "voice"
 CLIPS_FOLDER = "clips"
 WORK_FOLDER = "work"
+FRAMES_FOLDER = "frames"  # inside the work folder
+AUDIO_FILE = "audio.wav"  # inside the work folder
 OUTPUT_FOLDER = "output"
 
 

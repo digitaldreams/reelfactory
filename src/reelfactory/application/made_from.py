@@ -10,6 +10,7 @@ The keys are plain and readable:
   `adapter.image_generator`
 - `language`: the profile's language
 - `file.<name>`: the fingerprint of a file that was read
+- `brief.scene_order`: the scene numbers in brief order, for a result laid out in that order
 - `depends.<station>`: a short digest of another result's `made_from` (used from T1.9b)
 """
 

@@ -213,11 +213,12 @@ No real tool is called in this step.
   - Run a station twice on the same job: the second run calls no tool. Change one scene's line: only that line is respoken.
 
 ### T1.9b Motion, Render and the stub stations
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.9a
 - **Do:**
   - Motion, the simplest correct thing: a scene whose brief asks for motion gets one clip.
   - Render: builds the timeline from the brief's scenes and their picture and voice records (only scenes in the current brief, B91), renders, then finishes the video into `output/`.
+  - In this step the timeline holds each scene's picture and voice; a scene's length is where its last spoken word ends. Clips join the timeline in T4.1.
   - Check, Review and Report are stubs that record they ran (Check and Review have no ports in step 1, see T4.2, T4.3; the report itself is T1.11).
   - Each follows the station shape and the "made from" rule from T1.9a.
 - **Behaviours:** B91 (render side)
@@ -434,6 +435,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Do:**
   - Motion applied to the sharp picture: the video model makes the motion, optical flow bends the original (B40). A thing stays fixed at its base, motion grows towards its top, the background moves less, settings in the profile (B41). Port the method from the coffee project's `move.py`.
   - The renderer plays a clip forward then backward so it loops without a jump (B42).
+  - Clips join the timeline here (in step 1 the timeline holds only pictures and voice; see T1.9b).
   - Validation: a moving scene has no people, no camera move and no timing cues (B43).
   - Clips are reused on a rebuild (B44).
 - **Behaviours:** B40, B41, B42, B43, B44
