@@ -14,6 +14,7 @@ from reelfactory.adapters.fakes import (
     FakeVideoFinisher,
     FakeVisionModel,
 )
+from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.ports.tool import Tool
 
@@ -31,6 +32,7 @@ from reelfactory.ports.tool import Tool
         FakeVideoFinisher,
         TerminalNotifier,
         EnglishTextNormalizer,
+        pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
     ],
     ids=lambda adapter: adapter.__name__,
 )

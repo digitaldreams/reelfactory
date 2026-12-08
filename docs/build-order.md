@@ -36,7 +36,7 @@ Not taken: the local Bangla voice (poor sound), the code drawings, the old looks
 Set up before the first feature. The `pyproject.toml` of `teachvid` is the starting point.
 
 - uv, installable package (src layout, uv build backend), one `reel` command, `uv.lock` committed
-- Python 3.14, Typer, Pydantic, pydantic-settings, httpx
+- Python 3.14, Typer, Pydantic, pydantic-settings (no HTTP library: decision 47)
 - dev tools in a dev group, never as dependencies; heavy voice libraries as optional extras or a separate program
 - **layers enforced by import-linter:** the domain imports nothing from the project; the application imports only
   the domain and the ports; adapters never import each other; only the wiring imports adapters

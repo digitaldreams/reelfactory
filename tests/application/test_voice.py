@@ -12,7 +12,7 @@ from reelfactory.application.station import StationRunner
 from reelfactory.application.voice import VoiceStation
 from reelfactory.domain.errors import NothingUsableError
 from reelfactory.domain.job import Job, Station
-from reelfactory.domain.profile import PROFILE_FILES
+from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE
 
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
 FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n\n'
@@ -29,8 +29,9 @@ def job_with_lines(*lines: str) -> Job:
 class Setup:
     """The fake voice tools and a station built from them."""
 
-    def __init__(self, root: Path) -> None:
+    def __init__(self, root: Path, voice_choice: str = "") -> None:
         texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
+        texts[SETTINGS_FILE] += voice_choice
         self.video_folder = root / "videos" / "demo"
         self.normalizer = FakeTextNormalizer()
         self.synthesizer = FakeSpeechSynthesizer()
@@ -138,3 +139,34 @@ def test_b32_the_voice_gets_the_rewritten_word_and_the_screen_keeps_the_spelling
 
     assert setup.spoken_texts() == ["The ships left Chit-ta-gong in twenty twenty-eight."]
     assert result.brief.scenes[0].labels[0].text == "Chittagong 2028"
+
+
+def test_b30_each_scene_gets_one_audio_file_in_the_voice_folder(setup: Setup) -> None:
+    setup.station.run(job_with_lines("One line.", "Two lines.", "Three lines."))
+
+    files = sorted(path.name for path in (setup.video_folder / "voice").iterdir())
+    assert files == ["scene-1.wav", "scene-2.wav", "scene-3.wav"]
+
+
+def test_b31_editing_one_line_respeaks_one_file(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines("One line.", "Two lines.", "Three lines."))
+    changed = job_with_lines("One line.", "Two lines.", "Four lines.").model_copy(
+        update={"records": first.records}
+    )
+
+    setup.station.run(changed)
+
+    assert setup.spoken_texts()[3:] == ["Four lines."]
+
+
+def test_b31_changing_a_voice_option_respeaks_every_file(tmp_path: Path) -> None:
+    """The voice's options are part of what a file was made from."""
+    options = '\n[adapters.speech_synthesizer.options]\nvoice = "{voice}"\n'
+    old_voice = Setup(tmp_path / "old", options.format(voice="Hugh"))
+    first = old_voice.station.run(job_with_lines("One line.", "Two lines."))
+    new_voice = Setup(tmp_path / "new", options.format(voice="Imogen"))
+
+    second = new_voice.station.run(first)
+
+    assert new_voice.spoken_texts() == ["One line.", "Two lines."]
+    assert second.record_for(1, Station.VOICE) != first.record_for(1, Station.VOICE)

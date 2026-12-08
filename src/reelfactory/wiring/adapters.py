@@ -19,6 +19,7 @@ from reelfactory.adapters.fakes import (
     FakeVideoFinisher,
     FakeVisionModel,
 )
+from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.domain.errors import ProfileWrongError
 from reelfactory.domain.profile import Profile, ToolPort
@@ -59,6 +60,18 @@ TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
 }
 SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
     "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKER_OPTIONS),
+    "phonon": AdapterRecipe(
+        PhononSpeechSynthesizer,
+        (
+            "url",
+            "model",
+            "voice",
+            "mood_voices",
+            "nearest_moods",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
+    ),
 }
 ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {"fake": AdapterRecipe(FakeAligner, NOT_READY)}
 MOTION_GENERATORS: dict[str, AdapterRecipe[MotionGenerator]] = {

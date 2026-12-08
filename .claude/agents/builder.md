@@ -54,7 +54,7 @@ The owner is learning professional Python from this code, so it must be a good e
 - Clear names over comments. A short docstring on each public module, class and function that says *why*,
   not what the line does.
 - Catch narrow exceptions only; never a bare `except`. Never swallow an error.
-- `pathlib` for paths, `httpx` for HTTP. No `print` outside the CLI.
+- `pathlib` for paths, Python's built-in web client (`urllib.request`) for HTTP (decision 47). No `print` outside the CLI.
 - Small functions, no clever one-liners.
 
 ## Never

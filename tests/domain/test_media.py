@@ -1,4 +1,4 @@
-"""Unit tests for what the stations make: pictures, voice lines, timings, timeline."""
+"""Unit tests for what the stations make: pictures, word timings, the timeline."""
 
 from pathlib import Path
 
@@ -10,7 +10,6 @@ from reelfactory.domain.media import (
     PictureOrigin,
     Timeline,
     TimelineEntry,
-    VoiceLine,
     WordTiming,
 )
 
@@ -46,13 +45,6 @@ class TestPicture:
     def test_scene_number_must_be_at_least_one(self) -> None:
         with pytest.raises(ValidationError):
             Picture(scene_number=0, origin=PictureOrigin.SUPPLIED, file_name="a.png")
-
-
-class TestVoiceLine:
-    def test_keeps_written_and_spoken_text(self) -> None:
-        line = VoiceLine(written_text="৩৫০ টাকা", spoken_text="সাড়ে তিনশো টাকা", mood="warm")
-        assert line.spoken_text == "সাড়ে তিনশো টাকা"
-        assert line.mood == "warm"
 
 
 class TestWordTiming:

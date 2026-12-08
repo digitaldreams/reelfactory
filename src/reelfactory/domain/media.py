@@ -1,4 +1,4 @@
-"""What the stations make: pictures, voice lines, word timings and the timeline."""
+"""What the stations make: pictures, word timings and the timeline."""
 
 from enum import StrEnum
 from itertools import pairwise
@@ -30,16 +30,6 @@ class Picture(BaseModel):
         if (self.origin is PictureOrigin.GENERATED) != (self.description is not None):
             raise ValueError("only a generated picture has a description")
         return self
-
-
-class VoiceLine(BaseModel):
-    """A line as written and as spoken (numbers as words). Mood is free text from the brief."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    written_text: str = Field(min_length=1)
-    spoken_text: str = Field(min_length=1)
-    mood: str | None = None
 
 
 class WordTiming(BaseModel):

@@ -63,7 +63,7 @@ No real tool is called in this step.
 - **Needs:** owner said "start"
 - **Do:**
   - Create the package with uv: src layout, uv build backend, Python 3.14, one command `reel` that prints its version. Commit `uv.lock`.
-  - Start from teachvid's `pyproject.toml` (`~/Sites/advanced_python/teachvid/pyproject.toml`). Dependencies: Typer, Pydantic, pydantic-settings, httpx. Dev group only: pytest, pytest-cov, ruff, pyright, import-linter.
+  - Start from teachvid's `pyproject.toml` (`~/Sites/advanced_python/teachvid/pyproject.toml`). Dependencies: Typer, Pydantic, pydantic-settings (httpx was later removed by decision 47). Dev group only: pytest, pytest-cov, ruff, pyright, import-linter.
   - Folders for the six layers under `src/reelfactory/`: `domain`, `ports`, `application`, `adapters`, `wiring`, `cli`.
   - ruff: teachvid's rules plus `RUF`, `N`, `PT`, line length 100.
   - pyright: strict for `domain` and `ports`, standard elsewhere.
@@ -345,7 +345,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** the example table passes; contract tests pass against the fake and the English adapter; the report shows each rewritten line.
 
 ### T2.2 Speech synthesizer: Ollama phonon
-- **Status:** doing
+- **Status:** done
 - **Needs:** T2.1b
 - **Do:**
   - Rewrite teachvid's phonon voice behind the speech synthesizer port. Read teachvid's code first (`~/Sites/advanced_python/teachvid/src`).
@@ -366,6 +366,8 @@ Then the owner says whether step 2 may start.
 - **Do:** split the spoken line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words. Port the method from the coffee project's `engine.py`.
 - **Behaviours:** B34
 - **Note from T1.7a review:** the aligner contract test uses a made-up audio path; the real aligner needs a real audio file of the same words, so let the test fixture hand out a matching aligner and audio file.
+- **Small fixes left from the T2.2 review:** in `adapters/ollama/speech_synthesizer.py`, `_with_real_lengths` checks for an empty `data` chunk before it patches the sizes; a blank `voice`, `url` or `model` gets the message "must be text that is not empty".
+- **Note from the T2.2 review (for the owner, no change yet):** every voice adapter option counts in "made from", so changing `timeout_seconds` or `url` re-speaks every line.
 - **Done when:** a sample WAV gives timings within 0.2 s of hand-marked ones.
 
 ### T2.4 Renderer

@@ -5,7 +5,9 @@ British style (decision 45): `one hundred and forty`, `kilometres`, `pence`.
 Year rule (decision 43): a bare four-digit number from 1100 to 2099 is a year (`1885` is
 "eighteen eighty-five", `2005` "two thousand five"); anything else is an amount (`2,005` is
 "two thousand and five"). A number with a unit, a percent or a currency is an amount, never a
-year (`1500 km`, `2001-2005 km`, `10-20%`).
+year (`1500 km`, `2001-2005 km`, `10-20%`), whether the unit is a sign or a written word
+(`1850 taka`, `1990 degrees`), but not a word that is no unit alone (`2020 Fahrenheit`
+is a year).
 Only digits 0-9 are read; a digit of another script cannot be said.
 
 `say_written_word` is the way in: it reads one written word. It knows nothing about lines,
@@ -262,7 +264,12 @@ def _all_spoken_names() -> frozenset[str]:
             names.append(currency.small)
     words = {"percent"}
     for name in names:
-        words.update(f"{name.one} {name.many}".lower().split())
+        # A one-word name adds both forms; a two-word name adds only its first plural word
+        # ("degrees" of "degrees Celsius"), as "Celsius" or "degree" alone is not a unit.
+        plural_words = name.many.lower().split()
+        if len(plural_words) == 1:
+            words.add(name.one.lower())
+        words.add(plural_words[0])
     return frozenset(words)
 
 

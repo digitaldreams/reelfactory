@@ -1,5 +1,6 @@
 """The wiring picks adapters from the profile and builds the stations in running order."""
 
+import inspect
 from pathlib import Path
 
 import pytest
@@ -7,13 +8,14 @@ from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.local_disk import LocalDiskJobStore
+from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.system import SystemClock
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import ProfileWrongError, ToolNotReadyError
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
 from reelfactory.wiring import prepare_run
-from reelfactory.wiring.adapters import build_tools, check_choices
+from reelfactory.wiring.adapters import SPEECH_SYNTHESIZERS, build_tools, check_choices
 
 MAKES_NOTHING = "\n[adapters.image_generator.options]\nmake_nothing = true\n"
 
@@ -173,4 +175,40 @@ def test_a_wrong_pronunciation_option_is_a_profile_error() -> None:
     settings = english_settings('\noptions.pronounce = "Chittagong"')
 
     with pytest.raises(ProfileWrongError, match="pronounce"):
+        build_tools(profile_with(settings))
+
+
+def test_the_phonon_voice_is_chosen_with_its_options_from_the_profile() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"',
+        '[adapters.speech_synthesizer]\nuse = "phonon"\n\n'
+        "[adapters.speech_synthesizer.options]\n"
+        'url = "http://127.0.0.1:1234"\nmodel = "phonon"\nvoice = "Imogen"\n'
+        'mood_voices = ["curious = Bryony"]\nnearest_moods = ["softly = curious"]\n'
+        "timeout_seconds = 60\nready_timeout_seconds = 5\n",
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.speech_synthesizer, PhononSpeechSynthesizer)
+    assert tools.speech_synthesizer.voice_for_mood("curious") == "Bryony"
+    assert tools.speech_synthesizer.voice_for_mood(None) == "Imogen"
+    assert tools.speech_synthesizer.voice_for_mood("softly") == "Bryony"
+
+
+def test_the_phonon_recipe_offers_every_option_the_voice_takes() -> None:
+    """Guards against a new constructor option the profile cannot set."""
+    constructor_options = set(inspect.signature(PhononSpeechSynthesizer).parameters)
+
+    assert set(SPEECH_SYNTHESIZERS["phonon"].option_names) == constructor_options
+
+
+def test_a_bad_phonon_option_is_a_profile_error_naming_the_entry() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"',
+        '[adapters.speech_synthesizer]\nuse = "phonon"\n\n'
+        '[adapters.speech_synthesizer.options]\nmood_voices = ["curious"]\n',
+    )
+
+    with pytest.raises(ProfileWrongError, match="'curious' must look like"):
         build_tools(profile_with(settings))

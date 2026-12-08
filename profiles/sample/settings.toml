@@ -51,6 +51,15 @@ use = "english"
 
 [adapters.speech_synthesizer]
 use = "fake"
+# The real voice is Ollama's phonon model (`use = "phonon"`). Every option below is optional:
+# [adapters.speech_synthesizer.options]
+# url = "http://127.0.0.1:11434"
+# model = "phonon"
+# voice = "Hugh"                           # speaks any mood without a voice of its own
+# mood_voices = ["curious = Bryony"]       # which voice speaks a mood
+# nearest_moods = ["softly = curious"]     # a mood without a voice borrows this mood's voice
+# timeout_seconds = 180                    # one spoken line
+# ready_timeout_seconds = 10               # each answer in `reel doctor`
 
 [adapters.aligner]
 use = "fake"

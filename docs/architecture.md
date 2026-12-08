@@ -69,7 +69,7 @@ Rules:
 
 | Layer | Holds | Rule |
 |---|---|---|
-| Domain | Brief, Scene, Picture, Voice line, Timeline, Job, errors | no files, no network, no tool names |
+| Domain | Brief, Scene, Picture, Spoken line, Timeline, Job, errors | no files, no network, no tool names |
 | Ports | interfaces the engine needs | no implementation |
 | Application | the stations, the pipeline, the manager | depends only on domain and ports |
 | Adapters | the real tools | depend on ports, never on each other |
