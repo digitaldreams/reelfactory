@@ -1,9 +1,10 @@
 """Tests for the pipeline: B90, B91, B92 and B97 across a whole run, and saving the job."""
 
 from collections.abc import Callable
+from datetime import timedelta
 
 import pytest
-from factory_line import FactoryLine
+from factory_line import RUN_START, FactoryLine
 
 from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.application.station import StationRunner
@@ -163,6 +164,17 @@ def test_b97_tools_are_released_when_their_station_raises(factory: FactoryLine) 
         factory.run(stations)
 
     assert factory.painter.release_count == 1
+
+
+def test_the_job_gets_this_runs_start_time_from_the_clock(factory: FactoryLine) -> None:
+    factory.write_brief(SCENE_ONE)
+    first = factory.run()
+    factory.clock.wait_until(factory.clock.now() + timedelta(hours=1))
+
+    second = factory.run()
+
+    assert first.started_at == RUN_START
+    assert second.started_at == RUN_START + timedelta(hours=1)
 
 
 def test_the_job_is_saved_after_each_station(factory: FactoryLine) -> None:

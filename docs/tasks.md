@@ -260,7 +260,7 @@ No real tool is called in this step.
   - Each kind of error gives its own outcome, and the notifier fake records the message where the table says to notify.
 
 ### T1.11 Report station and exit codes
-- **Status:** todo
+- **Status:** done
 - **Needs:** T1.9c
 - **Do:**
   - `report.md` in the video's folder, written through the project files port (README 33), with three parts: Done, Look at, For a human; and the run time (B80).
@@ -280,6 +280,7 @@ No real tool is called in this step.
   - `reel check` runs intake and validate only, and is fast (B06).
 - **Behaviours:** B06, B95
 - **Note from T1.5 review:** the project files port promises full paths; build its disk adapter with the resolved (absolute) project root.
+- **Note from T1.11:** the four exit codes and the rule for a finished job live in `domain/exit_codes.py`; here the CLI exits with them, and a test shows each real ending (brief wrong, stopped by an error, built clean, built with things to look at) gives its own code (B83).
 - **Done when:**
   - `reel check` on a 12-scene brief finishes in under 5 seconds.
   - A fake set to "not ready" is named with its fix by `reel doctor`, and `reel make` exits before any work.

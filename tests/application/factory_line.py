@@ -4,10 +4,12 @@ Fakes write real files under `tmp_path`, so the asset lookup is the real disk on
 Tests import this module by its plain name: pytest puts the test folder on the path.
 """
 
+from datetime import UTC, datetime
 from pathlib import Path
 
 from reelfactory.adapters.fakes import (
     FakeAligner,
+    FakeClock,
     FakeImageGenerator,
     FakeJobStore,
     FakeMotionGenerator,
@@ -33,6 +35,7 @@ from reelfactory.application.voice import VoiceStation
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import PROFILE_FILES
 
+RUN_START = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
 FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n\n'
 
@@ -91,6 +94,8 @@ class FactoryLine:
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)
         self.validate = ValidateStation(profile, folder, files)
         self.brief_path = folder / "brief.md"
+        self.clock = FakeClock(RUN_START)
+        self.report = ReportStation(folder, files, self.clock)
 
     def stations(self) -> list[StationRunner]:
         """Every station after Intake, in running order."""
@@ -102,7 +107,7 @@ class FactoryLine:
             self.render,
             CheckStation(),
             ReviewStation(),
-            ReportStation(),
+            self.report,
         ]
 
     def write_brief(self, *scenes: str) -> None:
@@ -117,6 +122,7 @@ class FactoryLine:
             self.files,
             self.job_store,
             self.stations() if stations is None else stations,
+            self.clock,
         )
 
     def made_before_motion(self, job: Job) -> Job:

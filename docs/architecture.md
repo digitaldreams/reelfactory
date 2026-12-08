@@ -48,11 +48,11 @@ Inside `videos/<id>/`:
 | `brief.md` | studio |
 | `input/`: images and clips you supply | you or the studio |
 | `pictures/`: every generated option, and the chosen ones | engine |
-| `voice/`: the audio of each line (its word timings are kept in the job state) | engine |
+| `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
 | `clips/`: motion clips | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete |
 | `output/`: final video and thumbnail | engine |
-| `report.md`, job state, logs | engine |
+| `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
 
 Rules:
 

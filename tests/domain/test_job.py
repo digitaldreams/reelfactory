@@ -92,3 +92,18 @@ def test_scene_number_must_be_at_least_one_when_given() -> None:
 
 def test_there_are_nine_stations() -> None:
     assert len(Station) == 9
+
+
+def test_b91_flags_of_a_scene_no_longer_in_the_brief_are_ignored() -> None:
+    gone = WeakResultFlag(scene_number=2, station=Station.PICTURES, what="picture")
+    whole = WeakResultFlag(station=Station.RENDER, what="video")
+    records = (
+        StationRecord(scene_number=1, station=Station.PICTURES, result="a", flags=(make_flag(),)),
+        StationRecord(scene_number=2, station=Station.PICTURES, result="b", flags=(gone,)),
+        StationRecord(station=Station.RENDER, result="c", flags=(whole,)),
+    )
+    job = make_job()
+    for record in records:
+        job = job.with_record(record)
+
+    assert job.flags == (make_flag(), whole)

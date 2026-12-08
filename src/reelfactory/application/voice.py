@@ -63,7 +63,7 @@ class VoiceStation:
         if not self._speech_synthesizer.speak(spoken_text, scene.mood, audio_path):
             raise NothingUsableError(f"scene {scene.number}: the voice made no audio")
         word_timings = self._aligner.align(audio_path, spoken_text)
-        return self._record(job, scene, result, made_from, word_timings)
+        return self._record(job, scene, result, made_from, spoken_text, word_timings)
 
     def _record(
         self,
@@ -71,6 +71,7 @@ class VoiceStation:
         scene: Scene,
         result: str,
         made_from: dict[str, str],
+        spoken_text: str,
         word_timings: tuple[WordTiming, ...],
     ) -> Job:
         record = StationRecord(
@@ -79,5 +80,6 @@ class VoiceStation:
             result=result,
             made_from=made_from,
             word_timings=word_timings,
+            spoken_text=spoken_text,
         )
         return job.with_record(record)

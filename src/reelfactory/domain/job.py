@@ -1,5 +1,6 @@
 """The job: the one thing stations share. It holds the brief copy and what each station made."""
 
+from datetime import datetime
 from enum import StrEnum
 from typing import Self
 
@@ -47,7 +48,8 @@ class StationRecord(BaseModel):
     `made_from` maps an input name (a scene field, a profile setting, an adapter option, a file)
     to a text value or fingerprint, so a rerun can compare it with the current inputs.
 
-    `word_timings` is filled by the Voice station only; the job is saved as JSON, so they live here.
+    `word_timings` and `spoken_text` are filled by the Voice station only; the job is saved as
+    JSON, so they live here. `spoken_text` is the line as the voice received it (numbers in words).
 
     Frozen only blocks assigning a field: the `made_from` dict itself can still be changed in
     place, so treat it as read-only.
@@ -61,12 +63,15 @@ class StationRecord(BaseModel):
     made_from: dict[str, str] = Field(default_factory=dict)
     flags: tuple[WeakResultFlag, ...] = ()
     word_timings: tuple[WordTiming, ...] = ()
+    spoken_text: str | None = None
 
 
 class Job(BaseModel):
     """One run: the brief copy taken at intake, what each station made, and the warnings.
 
     The warnings belong to this run only: they come from Validate and are not carried over.
+    `started_at` is taken from the clock at this run's start (timezone-aware); the value stored
+    in a saved job is not reused.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -74,6 +79,7 @@ class Job(BaseModel):
     brief: Brief
     records: tuple[StationRecord, ...] = ()
     warnings: tuple[ValidationWarning, ...] = ()
+    started_at: datetime | None = None
 
     def record_for(self, scene_number: int | None, station: Station) -> StationRecord | None:
         """Find the record of a station for one scene, or for the whole video when None."""
@@ -93,4 +99,15 @@ class Job(BaseModel):
 
     @property
     def flags(self) -> tuple[WeakResultFlag, ...]:
-        return tuple(flag for record in self.records for flag in record.flags)
+        """The weak-result flags of the scenes in the brief, and of the whole video.
+
+        Records of a scene no longer in the brief are kept on disk but ignored here (B91), so
+        they never reach the report or the exit code.
+        """
+        scene_numbers = {scene.number for scene in self.brief.scenes}
+        return tuple(
+            flag
+            for record in self.records
+            if record.scene_number is None or record.scene_number in scene_numbers
+            for flag in record.flags
+        )

@@ -1,10 +1,9 @@
-"""Tests for the stub stations Check, Review and Report: they only record that they ran."""
+"""Tests for the stub stations Check and Review: they only record that they ran."""
 
 import pytest
 from factory_line import FactoryLine, job_of
 
 from reelfactory.application.check import CheckStation
-from reelfactory.application.report import ReportStation
 from reelfactory.application.review import ReviewStation
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
@@ -13,7 +12,6 @@ from reelfactory.domain.job import Job, Station
 STUBS: list[tuple[StationRunner, Station]] = [
     (CheckStation(), Station.CHECK),
     (ReviewStation(), Station.REVIEW),
-    (ReportStation(), Station.REPORT),
 ]
 STATIONS = [station for station, _ in STUBS]
 
