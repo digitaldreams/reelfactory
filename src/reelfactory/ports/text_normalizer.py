@@ -8,6 +8,9 @@ from reelfactory.ports.tool import Tool
 class TextNormalizer(Tool, Protocol):
     """Writes numbers as words so a voice never receives digits.
 
+    An adapter never returns a digit: it returns the line with every number spoken, or raises
+    ValueError because it cannot speak one of the numbers.
+
     The language and the pronunciation list are options of the adapter, taken from the profile.
     """
 

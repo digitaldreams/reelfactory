@@ -36,6 +36,7 @@ def check_writable(root: Path, video_folder: Path, path: Path) -> None:
     not a problem of the run, so it raises a plain ValueError.
     """
     is_a_video_folder = video_folder.parent == root / VIDEOS_FOLDER
-    is_inside = path.is_relative_to(video_folder) and ".." not in path.parts
-    if not (is_a_video_folder and is_inside):
+    is_below_video_folder = path.is_relative_to(video_folder) and path != video_folder
+    has_no_parent_steps = ".." not in path.parts
+    if not (is_a_video_folder and is_below_video_folder and has_no_parent_steps):
         raise ValueError(f"refusing to write outside the video's folder {video_folder}: {path}")

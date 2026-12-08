@@ -1,0 +1,48 @@
+"""What every tool fake shares: it records its calls, can fail on demand, and counts releases."""
+
+from dataclasses import dataclass
+
+from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
+
+
+@dataclass(frozen=True)
+class Call:
+    """One work call a fake was asked: the method name and the arguments that matter."""
+
+    method: str
+    arguments: tuple[object, ...]
+
+
+class FakeTool:
+    """Base of the tool fakes, so a test can set up a failure and then check what happened.
+
+    `calls` holds the work calls in order (not `check_ready` or `release`).
+    `release_count` counts how many times `release()` was called.
+    """
+
+    def __init__(self) -> None:
+        self.calls: list[Call] = []
+        self.release_count = 0
+        self._fix_hint: str | None = None
+        self._queued_failures: list[TemporaryError | ToolNotReadyError] = []
+
+    def set_not_ready(self, fix_hint: str) -> None:
+        """From now on `check_ready` raises ToolNotReadyError with this hint."""
+        self._fix_hint = fix_hint
+
+    def fail_next(self, error: TemporaryError | ToolNotReadyError) -> None:
+        """Queue an error for the next work call. Several queued errors come out in order."""
+        self._queued_failures.append(error)
+
+    def check_ready(self) -> None:
+        if self._fix_hint is not None:
+            raise ToolNotReadyError("the fake tool is not ready", self._fix_hint)
+
+    def release(self) -> None:
+        self.release_count += 1
+
+    def _start_work(self, method: str, *arguments: object) -> None:
+        """Record the call, then raise the next queued error if there is one."""
+        self.calls.append(Call(method, arguments))
+        if self._queued_failures:
+            raise self._queued_failures.pop(0)

@@ -148,17 +148,29 @@ No real tool is called in this step.
   - pyright strict passes on the ports.
   - The reviewer agrees each port does one job (interface segregation).
 
-### T1.7 Fake adapters and contract tests
-- **Status:** todo
+### T1.7a Fakes, part 1: shared fake behaviour and the voice side
+- **Status:** done
 - **Needs:** T1.6
 - **Do:**
-  - A fake adapter for every port. A fake can be told to fail in a chosen way (temporary error, not ready, nothing usable) and records what it was asked and whether it was released.
-  - The fake text normalizer still turns digits into words for simple whole numbers, so the "no digits reach a voice" rule is tested from the start. The fake speech synthesizer rejects any line that contains a digit.
+  - The behaviour every fake shares: it can be told to fail in a chosen way (temporary error, not ready), it records what it was asked, and it records whether it was released.
+  - Fakes and contract tests for: text normalizer, speech synthesizer, aligner, notifier, clock, job store.
+  - The fake text normalizer still turns digits into words for simple whole numbers, so the "no digits reach a voice" rule is tested from the start. The fake speech synthesizer rejects any line that contains a digit, and can be told to make nothing (README 32).
+  - The fake clock moves time instantly when asked to wait, and records the waits (for B93 in T1.10).
   - One contract test file per port. It runs against the fake now; each real adapter joins the same tests in its step.
   - Small test fixes left from the T1.6 review: parametrize `test_picture_and_voice_are_both_required` in `tests/domain/test_media.py` (and drop or strengthen `test_voice_path_is_kept`); `check_writable` must also refuse writing to the video folder itself, with that case in the refusal contract test; each refusal case should match its own path.
 - **Done when:**
-  - Every port's contract tests pass against its fake.
+  - Every listed port's contract tests pass against its fake.
   - The fake voice refusing digits has its own test.
+
+### T1.7b Fakes, part 2: the picture side
+- **Status:** todo
+- **Needs:** T1.7a
+- **Do:**
+  - Fakes and contract tests for: image generator, vision model, motion generator, renderer, video finisher, using the shared fake behaviour from T1.7a.
+  - The fake image generator can be told to make nothing (README 32). The fake vision model answers from a script the test gives it.
+  - Small fix left from the T1.7a review: rename `test_the_fake_voice_records_the_text_and_mood` to say it records everything it was asked (text, mood, output path). Add the new tool fakes to `tests/contracts/test_tool.py`.
+- **Done when:**
+  - Every listed port's contract tests pass against its fake.
 
 ### T1.8 Validate station and the check framework
 - **Status:** todo
@@ -178,7 +190,7 @@ No real tool is called in this step.
 
 ### T1.9 Stations, pipeline and resume
 - **Status:** todo
-- **Needs:** T1.7, T1.8
+- **Needs:** T1.7b, T1.8
 - **Do:**
   - The remaining stations as thin stations on the ports: Pictures, Voice, Motion, Render, Check, Review, Report. In this step they do the simplest correct thing with the fakes (a supplied image is used as it is; a description makes one picture; a line is normalized then spoken). Their full rules come in their own steps.
   - Each station does one job, receives its ports, never calls another station, and shares only the job.
@@ -284,6 +296,7 @@ Then the owner says whether step 2 may start.
 - **Needs:** T2.2
 - **Do:** split the spoken line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words. Port the method from the coffee project's `engine.py`.
 - **Behaviours:** B34
+- **Note from T1.7a review:** the aligner contract test uses a made-up audio path; the real aligner needs a real audio file of the same words, so let the test fixture hand out a matching aligner and audio file.
 - **Done when:** a sample WAV gives timings within 0.2 s of hand-marked ones.
 
 ### T2.4 Renderer

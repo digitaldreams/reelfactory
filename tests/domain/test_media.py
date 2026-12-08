@@ -114,16 +114,15 @@ class TestTimeline:
 
 
 class TestTimelineEntryFiles:
-    def test_picture_and_voice_are_both_required(self) -> None:
-        for missing in ("picture_path", "voice_path"):
-            files = {"picture_path": PICTURE, "voice_path": VOICE}
-            del files[missing]
-            with pytest.raises(ValidationError):
-                TimelineEntry.model_validate({"scene_number": 1, "start": 0, "length": 2, **files})
+    @pytest.mark.parametrize("missing", ["picture_path", "voice_path"])
+    def test_picture_and_voice_are_both_required(self, missing: str) -> None:
+        files = {"picture_path": PICTURE, "voice_path": VOICE}
+        del files[missing]
+        with pytest.raises(ValidationError, match=missing):
+            TimelineEntry.model_validate({"scene_number": 1, "start": 0, "length": 2, **files})
 
-    def test_voice_path_is_kept(self) -> None:
-        voice = Path("/videos/demo/voice/scene-1.wav")
+    def test_both_files_are_kept(self) -> None:
         entry = TimelineEntry(
-            scene_number=1, start=0, length=2, picture_path=PICTURE, voice_path=voice
+            scene_number=1, start=0, length=2, picture_path=PICTURE, voice_path=VOICE
         )
-        assert entry.voice_path == voice
+        assert (entry.picture_path, entry.voice_path) == (PICTURE, VOICE)

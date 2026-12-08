@@ -140,17 +140,20 @@ def test_write_text_replaces_an_earlier_text(project: Project) -> None:
 
 
 @pytest.mark.parametrize(
-    "outside",
+    ("outside", "named"),
     [
-        "shared/logo.txt",
-        "profiles/page/settings.toml",
-        "videos/other/report.md",
-        "videos/demo/../other/report.md",
+        ("shared/logo.txt", r"logo\.txt"),
+        ("profiles/page/settings.toml", r"settings\.toml"),
+        ("videos/other/report.md", r"other/report\.md"),
+        ("videos/demo/../other/report.md", r"\.\./other/report\.md"),
+        ("videos/demo", r"videos/demo$"),
     ],
 )
-def test_write_text_refuses_a_path_outside_the_video_folder(project: Project, outside: str) -> None:
+def test_write_text_refuses_a_path_outside_the_video_folder(
+    project: Project, outside: str, named: str
+) -> None:
     video = project.root / "videos/demo"
-    with pytest.raises(ValueError, match=r"report\.md|logo\.txt|settings\.toml"):
+    with pytest.raises(ValueError, match=named):
         project.files.write_text(video, project.root / outside, "no")
 
 
