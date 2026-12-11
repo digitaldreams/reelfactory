@@ -1,5 +1,8 @@
 """The Render station: puts the scenes on a timeline, renders it and finishes the video.
 
+The preview sheet comes before the full render, so a bad look is seen early; the look sheet
+comes after it, made from the drawn frames (README decision 59). The station never draws.
+
 Only the scenes in the current brief are used (B91): the job may still hold records of a scene
 the studio removed, and they are ignored. A scene lasts until its last spoken word ends.
 The timeline is built by `application/timeline.py`; clips join it in T4.1.
@@ -20,7 +23,9 @@ from reelfactory.domain.project_layout import (
     AUDIO_FILE,
     FRAMES_FOLDER,
     OUTPUT_FOLDER,
+    PREVIEW_FILE,
     WORK_FOLDER,
+    look_sheet_file,
     sound_file_name,
 )
 from reelfactory.ports.project_files import ProjectFiles
@@ -59,8 +64,11 @@ class RenderStation:
         frames_folder = self._video_folder / WORK_FOLDER / FRAMES_FOLDER
         audio_path = self._video_folder / WORK_FOLDER / AUDIO_FILE
         result = f"{OUTPUT_FOLDER}/{job.brief.id}.mp4"
+        self._renderer.make_preview_sheet(timeline, self._video_folder / PREVIEW_FILE)
         self._renderer.render(timeline, frames_folder, audio_path)
         self._video_finisher.finish(frames_folder, audio_path, self._video_folder / result)
+        look_sheet = self._video_folder / look_sheet_file(job.brief.id)
+        self._renderer.make_look_sheet(timeline, frames_folder, look_sheet)
         record = StationRecord(
             scene_number=None, station=Station.RENDER, result=result, made_from=made_from
         )
@@ -75,6 +83,7 @@ class RenderStation:
             "video.size": f"{video.width}x{video.height}@{video.fps}",
             "timing": settings.timing.model_dump_json(),
             "text": settings.text.model_dump_json(),
+            "sheets": settings.sheets.model_dump_json(),
             f"file.{settings.text.font}": self._fingerprint_of(settings.text.font),
             "sound.effects_level": str(settings.sound.effects_level),
             "end_card": self._end_card_text(),

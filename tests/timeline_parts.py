@@ -5,7 +5,14 @@ Tests import this module by its plain name: pytest puts the `tests` folder on th
 
 from pathlib import Path
 
-from reelfactory.domain.timeline import CameraMove, TextStyle, Timeline, TimelineEntry, Title
+from reelfactory.domain.timeline import (
+    CameraMove,
+    SheetLook,
+    TextStyle,
+    Timeline,
+    TimelineEntry,
+    Title,
+)
 
 STILL = CameraMove(zoom_from=1, zoom_to=1, seconds=1)
 FONTS = Path(__file__).parents[1] / "shared" / "fonts"
@@ -30,6 +37,11 @@ def style_of(font_name: str = "InterDisplay-Bold.ttf") -> TextStyle:
     )
 
 
+def sheets_of() -> SheetLook:
+    """Sheet numbers like the sample profile's."""
+    return SheetLook(preview_moments=(0.3, 0.85), look_columns=4, look_rows=3, picture_width=270)
+
+
 def entry_of(number: int, start: float, length: float, folder: Path) -> TimelineEntry:
     """A cut-in scene with no labels or sounds, its files named under `folder`."""
     return TimelineEntry(
@@ -48,6 +60,7 @@ def timeline_of(*entries: TimelineEntry) -> Timeline:
         height=1920,
         fps=30,
         text_style=style_of(),
+        sheets=sheets_of(),
         title=Title(text="Title", seconds=2, fade_out_seconds=0),
         entries=entries,
     )

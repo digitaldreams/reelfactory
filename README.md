@@ -151,3 +151,8 @@ The same engine serves any business or story page: coffee, products or tales, in
     Pillow looks for it (`sudo mkdir -p /usr/local/lib && sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib
     /usr/local/lib/libfribidi.dylib`). An environment variable cannot do it: macOS strips it from `make`.
     No fallback to plain layout (13).
+59. (11 Dec 2026) The preview and look sheets take their numbers from a `[sheets]` table in the profile: the moments
+    of each scene in the preview (0.3 and 0.85, B57), the look sheet's columns and rows (4 × 3, B58), and the width
+    of each small picture. The Render station asks the renderer for the preview before the full render and writes
+    it to `preview.png` in the video's folder; after the render it asks for the look sheet, made from the drawn
+    frames spread evenly over the video, and writes it next to the video in `output/` (`<id>-look.png`).

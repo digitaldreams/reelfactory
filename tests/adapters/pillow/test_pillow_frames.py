@@ -8,7 +8,7 @@ from pathlib import Path
 
 import pytest
 from PIL import Image, ImageDraw, ImageFont
-from timeline_parts import STILL, style_of
+from timeline_parts import STILL, sheets_of, style_of
 
 from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.pillow.renderer import RAQM_FIX_HINT
@@ -76,6 +76,7 @@ def timeline_of(*entries: TimelineEntry, end_card: EndCard | None = None) -> Tim
         height=HEIGHT,
         fps=FPS,
         text_style=small_style(),
+        sheets=sheets_of(),
         title=Title(text="Coffee", seconds=TITLE_SECONDS, fade_out_seconds=FADE),
         entries=entries,
         end_card=end_card,

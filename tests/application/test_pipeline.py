@@ -74,7 +74,7 @@ def test_b90_a_changed_line_respeaks_only_that_scene_and_renders_again(
     assert factory.synthesizer.calls[-1].arguments[0] == "Six seven eight."
     assert len(factory.painter.calls) == 2
     assert len(factory.animator.calls) == 1
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
 
 
 def test_b90_a_changed_description_makes_that_picture_and_its_clip_again(
@@ -88,7 +88,7 @@ def test_b90_a_changed_description_makes_that_picture_and_its_clip_again(
 
     assert len(factory.painter.calls) == 3
     assert len(factory.animator.calls) == 2
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
     assert len(factory.synthesizer.calls) == 2
 
 
@@ -115,11 +115,11 @@ def test_b91_a_removed_scene_blocks_nothing_and_no_tool_works_for_it(
 
     assert len(factory.synthesizer.calls) == 2
     assert len(factory.painter.calls) == 2
-    assert len(factory.renderer.calls) == 2  # the video changed, so it is made again
+    assert len(factory.renders) == 2  # the video changed, so it is made again
     timeline = factory.renderer.calls[-1].arguments[0]
     assert isinstance(timeline, Timeline)
     assert [entry.scene_number for entry in timeline.entries] == [1]
-    assert total_calls(factory) == calls_before + 2  # the render and the finish only
+    assert total_calls(factory) == calls_before + 4  # preview, render, finish, look sheet only
     assert job.record_for(2, Station.VOICE) is not None  # kept, but nobody reads it
 
 

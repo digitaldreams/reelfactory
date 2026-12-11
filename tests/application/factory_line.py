@@ -18,7 +18,7 @@ from reelfactory.adapters.fakes import (
     FakeTextNormalizer,
     FakeVideoFinisher,
 )
-from reelfactory.adapters.fakes.fake_tool import FakeTool
+from reelfactory.adapters.fakes.fake_tool import Call, FakeTool
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.check import CheckStation
@@ -99,6 +99,11 @@ class FactoryLine:
         self.brief_path = folder / "brief.md"
         self.clock = FakeClock(RUN_START)
         self.report = ReportStation(folder, files, self.clock)
+
+    @property
+    def renders(self) -> list[Call]:
+        """The renderer's full renders; its sheet calls are counted separately."""
+        return [call for call in self.renderer.calls if call.method == "render"]
 
     def stations(self) -> list[StationRunner]:
         """Every station after Intake, in running order."""

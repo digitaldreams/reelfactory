@@ -75,6 +75,7 @@ class TimelineBuilder:
             height=settings.video.height,
             fps=settings.video.fps,
             text_style=self._text_style(),
+            sheets=settings.sheets,
             title=Title(
                 text=job.brief.title,
                 seconds=settings.timing.title_seconds,

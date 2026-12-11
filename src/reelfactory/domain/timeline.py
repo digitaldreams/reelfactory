@@ -131,6 +131,25 @@ class TextStyle(TextLook):
     font_path: Path
 
 
+class SheetLook(_TimelinePart):
+    """What the preview sheet and the look sheet show (README decision 59, B57, B58).
+
+    Written once here: the profile's `[sheets]` table is this, and the timeline carries it so the
+    renderer decides nothing.
+
+    - `preview_moments`: where in each scene the preview takes a still, from 0 (its start) to 1
+    - `look_columns` and `look_rows`: the look sheet has this many small pictures across and down
+    - `picture_width`: pixels across one small picture; its height follows the video's shape
+    """
+
+    preview_moments: tuple[Annotated[float, Field(ge=0, le=1, strict=True)], ...] = Field(
+        min_length=1
+    )
+    look_columns: int = Field(gt=0, strict=True)
+    look_rows: int = Field(gt=0, strict=True)
+    picture_width: int = Field(gt=0, strict=True)
+
+
 class EndCard(_TimelinePart):
     """The closing picture, shown after the last scene."""
 
@@ -140,7 +159,7 @@ class EndCard(_TimelinePart):
 
 
 class Timeline(_TimelinePart):
-    """The whole video: size, rate, text style, title, the scenes in order and the end card.
+    """The whole video: size, rate, text style, sheets, title, the scenes in order and the end card.
 
     Entries may touch but never overlap.
     """
@@ -149,6 +168,7 @@ class Timeline(_TimelinePart):
     height: int = Field(gt=0)
     fps: int = Field(gt=0)
     text_style: TextStyle
+    sheets: SheetLook
     title: Title
     entries: tuple[TimelineEntry, ...] = Field(min_length=1)
     end_card: EndCard | None = None

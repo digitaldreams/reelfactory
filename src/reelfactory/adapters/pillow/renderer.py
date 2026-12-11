@@ -7,12 +7,14 @@ ends where the end card ends, or where the last scene ends when there is no end 
 The sound mix is in `mix.py`.
 """
 
+from collections.abc import Iterator
 from pathlib import Path
 
 from PIL import Image, features
 
 from reelfactory.adapters.pillow.mix import write_mix
 from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
+from reelfactory.adapters.pillow.sheets import grid_sheet
 from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.timeline import Timeline, TimelineEntry
@@ -69,12 +71,62 @@ class PillowRenderer:
                 compress_level=PNG_COMPRESSION,
             )
 
+    def make_preview_sheet(self, timeline: Timeline, sheet_path: Path) -> None:
+        """One row for each scene, one still for each preview moment, drawn like a video frame.
+
+        Only those stills are drawn, so it takes seconds even for a long video.
+        """
+        drawing = _Drawing(timeline)
+        sheets = timeline.sheets
+        stills = (
+            drawing.frame_at(_moment_in(entry, moment, timeline.fps))
+            for entry in timeline.entries
+            for moment in sheets.preview_moments
+        )
+        sheet = grid_sheet(
+            stills, len(sheets.preview_moments), len(timeline.entries), sheets.picture_width
+        )
+        _save_sheet(sheet, sheet_path)
+
+    def make_look_sheet(self, timeline: Timeline, frames_folder: Path, sheet_path: Path) -> None:
+        """Frames spread evenly over the drawn video, left to right and top to bottom."""
+        sheets = timeline.sheets
+        frame_files = sorted(frames_folder.glob(FRAME_PATTERN))
+        picked = _spread_evenly(frame_files, sheets.look_columns * sheets.look_rows)
+        sheet = grid_sheet(
+            _open_all(picked), sheets.look_columns, sheets.look_rows, sheets.picture_width
+        )
+        _save_sheet(sheet, sheet_path)
+
 
 def video_seconds(timeline: Timeline) -> float:
     """Where the video ends: the end card's end, else the last scene's end."""
     if timeline.end_card is not None:
         return timeline.end_card.start + timeline.end_card.seconds
     return timeline.entries[-1].end
+
+
+def _moment_in(entry: TimelineEntry, moment: float, fps: int) -> float:
+    """The second of the video at `moment` (0 to 1) of the scene, a frame before its end at most."""
+    last_frame_start = entry.end - 1 / fps
+    return min(entry.start + moment * entry.length, last_frame_start)
+
+
+def _spread_evenly(files: list[Path], wanted: int) -> list[Path]:
+    """`wanted` files spread evenly over the list; all of them when there are fewer."""
+    count = min(wanted, len(files))
+    return [files[index * len(files) // count] for index in range(count)]
+
+
+def _open_all(files: list[Path]) -> Iterator[Image.Image]:
+    for file in files:
+        with Image.open(file) as frame:
+            yield frame.convert("RGB")
+
+
+def _save_sheet(sheet: Image.Image, sheet_path: Path) -> None:
+    sheet_path.parent.mkdir(parents=True, exist_ok=True)
+    sheet.save(sheet_path, format="PNG")
 
 
 def frame_count(timeline: Timeline) -> int:

@@ -292,6 +292,10 @@ def test_b50_b52_b55_the_timeline_shows_the_profiles_values_not_fixed_ones(
         ('label_colour = "#FFFFFF"', 'label_colour = "#EEEEEE"'),
         ("label_gap = 20", "label_gap = 24"),
         ("widest_line = 960", "widest_line = 900"),
+        ("preview_moments = [0.3, 0.85]", "preview_moments = [0.3, 0.9]"),
+        ("look_columns = 4", "look_columns = 5"),
+        ("look_rows = 3", "look_rows = 2"),
+        ("picture_width = 270", "picture_width = 300"),
         ("InterDisplay-Bold.ttf", "Inter-Medium.ttf"),
     ],
 )
@@ -304,7 +308,7 @@ def test_a_changed_timeline_setting_renders_again(
 
     station_with(factory, change).run(first)
 
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
 
 
 @pytest.mark.parametrize(
@@ -321,7 +325,7 @@ def test_a_changed_label_camera_transition_or_sound_renders_again(
 
     factory.render.run(changed)
 
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
 
 
 def test_a_changed_font_file_renders_again(factory: FactoryLine) -> None:
@@ -332,7 +336,7 @@ def test_a_changed_font_file_renders_again(factory: FactoryLine) -> None:
 
     factory.render.run(first)
 
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
 
 
 def test_a_changed_end_card_file_renders_again(factory: FactoryLine) -> None:
@@ -343,7 +347,7 @@ def test_a_changed_end_card_file_renders_again(factory: FactoryLine) -> None:
 
     station.run(first)
 
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
 
 
 def with_voice_record_changed(job: Job, **changes: object) -> Job:

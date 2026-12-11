@@ -409,23 +409,35 @@ Then the owner says whether step 2 may start.
 - **Done when:** the mix of a small sample timeline has the voice where the timeline puts it and an effect at the measured level.
 
 ### T2.4d Preview and look sheets
-- **Status:** todo
+- **Status:** done (approved in review round 2, 11 Dec)
 - **Needs:** T2.4c
 - **Small fix left from the T2.4c review:** in `tests/adapters/pillow/test_pillow_mix.py`, `test_b55_voice_and_effect_add_up_...` builds the scene and then overwrites `1.wav` at loudness 0.9; pass `voice_loudness=0.9` to `scene()` and drop the second write.
 - **Do:** the renderer port also makes the preview sheet before the full render (a still at 30% and 85% of each scene, B57) and the look sheet after it (4×3 frames, B58); the Render station asks for both and never draws (decision 51).
+  - The numbers come from a new `[sheets]` table (README 59); preview at `preview.png` in the video's folder, look sheet at `output/<id>-look.png`, made from the drawn frames.
 - **Behaviours:** B57, B58
 - **Done when:** the preview image appears before the video; one 4×3 look sheet lies next to the video.
 
-### T2.5 Font warning and timing checks
+### T2.5a Font warning
 - **Status:** todo
-- **Needs:** T2.4d, P12, P13
+- **Needs:** T2.4d, P12
+- **Split (11 Dec):** the font warning here, the timing checks in T2.5b.
 - **Do:**
-  - A warning when the profile font cannot draw a character of the on-screen text (B05). Validate asks the renderer port which characters the `[text]` font cannot draw (README 54).
-  - The taste checks that need timings (B07): a label on screen long enough and never cued in the last part of a line, one picture held at most this long, nothing changing at most this long, the same picture too often or in a row, camera moves and moving scenes per video, sound effects per scene and loudest effect, a short scene with a hard cut.
-- **Behaviours:** B05, B07 (timing checks)
-- **Decided (README 55):** the timing checks run in the Render station right after it builds the timeline, as warnings in the report; their names join the one list in `application/checks.py`, so an unknown check name is still a profile error.
-- **Small fixes left from the T1.8b review (same file, `application/checks.py`):** the words-on-the-wrong-check message names `flagged_words` outside the table; make it neutral ("this check takes no list of words"); rename `_needs_of` to say what it returns.
-- **Done when:** an en dash with Hind Siliguri warns; each check has a sample that triggers it and a profile limit that changes it.
+  - The renderer port answers which characters of a text a font cannot draw (README 54); the fake and the Pillow renderer answer it, with contract tests.
+  - Validate asks it for every on-screen text (the title and every label) with the `[text]` font, and warns per character: the character, its Unicode name, and where it is (B05). Always on (README 60).
+  - `reel check` builds the renderer the profile names for this one question (README 60).
+- **Small fixes left from the T2.4d review:** in `tests/application/test_render.py` (~144), use the `preview` variable in both asserts; in `adapters/pillow/sheets.py`, name the sheet's cell height `cell_height` (not a second `height`); in `tests/adapters/pillow/test_pillow_sheets.py` (~80), merge the two `model_copy` calls.
+- **Small fixes left from the T1.8b review (`application/checks.py`):** the words-on-the-wrong-check message names `flagged_words` outside the table; make it neutral ("this check takes no list of words"); rename `_needs_of` to say what it returns.
+- **Behaviours:** B05
+- **Done when:** an en dash with Hind Siliguri warns in `reel check`; the same text with Inter does not.
+
+### T2.5b Timing checks
+- **Status:** todo
+- **Needs:** T2.5a, P13
+- **Do:**
+  - The taste checks that need timings (B07), run in the Render station on its timeline on every run (README 55, 61), as warnings in the report: a label on screen long enough, and never cued in the last part of its line; one picture held at most this long; nothing changing at most this long; the same picture too often in a video or in a row; camera moves and moving scenes per video; sound effects per scene and the loudest effect; a short scene coming in with a hard cut.
+  - Their names join the one list in `application/checks.py`, so an unknown check name is still a profile error. The sample profile switches on a few with the coffee limits from `docs/behaviour.md`.
+- **Behaviours:** B07 (timing checks)
+- **Done when:** each check has a sample that triggers it and a profile limit that changes it; the warnings appear in the report.
 
 ### T2.6 Video finisher: ffmpeg
 - **Status:** todo
@@ -436,7 +448,7 @@ Then the owner says whether step 2 may start.
 
 ### T2.7 Real sample video
 - **Status:** todo
-- **Needs:** T2.5, T2.6
+- **Needs:** T2.5b, T2.6
 - **Do:** a sample profile and brief that use the real voice, renderer and ffmpeg with supplied images only. Real end-to-end test marked `real`.
   - A short "Getting started" in `README.md` (owner, 11 Dec: the product must be clean and easy to follow and run): what to install once (uv, Ollama with phonon, ffmpeg, fribidi and its link; fribidi comes before the first `make check`, whose Bangla test needs it), then `reel doctor`, `reel check`, `reel make` on the sample, and where the video and report appear. Every step copy-pasteable; `reel doctor` names any missing piece with its fix.
 - **Done when:** `reel make` turns it into a watchable video.

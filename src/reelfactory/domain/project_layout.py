@@ -27,6 +27,7 @@ OUTPUT_FOLDER = "output"
 JOB_FILE = "job.json"  # directly in the video's folder: the saved job
 BRIEF_FILE = "brief.md"  # directly in the video's folder: the brief the human wrote
 ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
+PREVIEW_FILE = "preview.png"  # directly in the video's folder: the still pictures before rendering
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
 
 
@@ -82,6 +83,11 @@ def asset_places_as_text(video_id: str, profile_name: str) -> tuple[str, ...]:
     """
     places = asset_places(Path(), Path(VIDEOS_FOLDER) / video_id, profile_name)
     return tuple(f"{place.as_posix()}/" for place in places)
+
+
+def look_sheet_file(video_id: str) -> str:
+    """Where the look sheet lies, next to the video, relative to the video's folder."""
+    return f"{OUTPUT_FOLDER}/{video_id}-look.png"
 
 
 def sound_file_name(sound_name: str) -> str:

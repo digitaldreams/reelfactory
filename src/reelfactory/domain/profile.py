@@ -9,7 +9,7 @@ from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from reelfactory.domain.timeline import CameraMove, TextLook
+from reelfactory.domain.timeline import CameraMove, SheetLook, TextLook
 
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
 SETTINGS_FILE = "settings.toml"
@@ -165,6 +165,7 @@ class ProfileSettings(_Setting):
     timing: TimingSettings
     text: TextSettings
     sound: SoundSettings
+    sheets: SheetLook
     end_card: EndCardSettings | None = None  # left out: the video has no end card
     facts: FactsSettings
     waiting: WaitingSettings

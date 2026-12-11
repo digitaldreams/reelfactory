@@ -44,3 +44,27 @@ def test_render_fills_the_frames_folder_and_writes_the_audio(
     assert any(frames.iterdir())
     assert audio.is_file()
     assert audio.stat().st_size > 0
+
+
+def test_the_preview_sheet_file_exists_after_the_call(
+    renderer: Renderer, timeline: Timeline, tmp_path: Path
+) -> None:
+    sheet = tmp_path / "made" / "preview.png"
+
+    renderer.make_preview_sheet(timeline, sheet)
+
+    assert sheet.is_file()
+    assert sheet.stat().st_size > 0
+
+
+def test_the_look_sheet_file_exists_after_the_call(
+    renderer: Renderer, timeline: Timeline, tmp_path: Path
+) -> None:
+    frames = tmp_path / "frames"
+    renderer.render(timeline, frames, tmp_path / "audio.wav")
+    sheet = tmp_path / "made" / "look.png"
+
+    renderer.make_look_sheet(timeline, frames, sheet)
+
+    assert sheet.is_file()
+    assert sheet.stat().st_size > 0

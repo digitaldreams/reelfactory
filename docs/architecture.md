@@ -51,8 +51,8 @@ Inside `videos/<id>/`:
 | `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
 | `clips/`: motion clips | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete |
-| `output/`: final video and thumbnail; each build is a new numbered file, never overwritten (decision 38) | engine |
-| `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
+| `output/`: final video, its look sheet (decision 59) and thumbnail; each build is a new numbered file, never overwritten (decision 38) | engine |
+| `preview.png` (decision 59), `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
 
 Rules:
 

@@ -1,5 +1,7 @@
 """Tests for the Render station: the timeline, the finished video, B91 (render side), B90."""
 
+from pathlib import Path
+
 import pytest
 from factory_line import FactoryLine, job_of
 
@@ -35,7 +37,7 @@ def test_the_timeline_holds_every_scene_in_order_with_its_files_and_length(
 def test_a_finished_video_appears_in_the_output_folder(factory: FactoryLine) -> None:
     result = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
 
-    assert len(factory.renderer.calls) == len(factory.finisher.calls) == 1
+    assert len(factory.renders) == len(factory.finisher.calls) == 1
     record = result.record_for(None, Station.RENDER)
     assert record is not None
     assert record.result == "output/demo.mp4"
@@ -64,7 +66,7 @@ def test_b90_station_side_the_second_run_calls_no_tool(factory: FactoryLine) -> 
 
     second = factory.render.run(first)
 
-    assert len(factory.renderer.calls) == len(factory.finisher.calls) == 1
+    assert len(factory.renders) == len(factory.finisher.calls) == 1
     assert second == first
 
 
@@ -74,7 +76,7 @@ def test_b90_station_side_a_changed_voice_line_renders_again(factory: FactoryLin
 
     second = factory.render.run(factory.voice.run(changed))
 
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
     assert second.record_for(None, Station.RENDER) != first.record_for(None, Station.RENDER)
 
 
@@ -117,5 +119,51 @@ def test_b90_station_side_moving_a_scene_renders_again_in_the_new_order(
 
     factory.render.run(swapped)
 
-    assert len(factory.renderer.calls) == 2
+    assert len(factory.renders) == 2
     assert [entry.scene_number for entry in rendered_timeline(factory).entries] == [2, 1]
+
+
+def test_b57_the_preview_is_asked_for_before_the_render_and_lies_in_the_video_folder(
+    factory: FactoryLine, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    preview = factory.video_folder / "preview.png"
+    preview_seen_by_render: list[bool] = []
+    real_render = factory.renderer.render
+
+    def render_and_look_for_preview(timeline: Timeline, frames: Path, audio: Path) -> None:
+        preview_seen_by_render.append(preview.is_file())
+        real_render(timeline, frames, audio)
+
+    monkeypatch.setattr(factory.renderer, "render", render_and_look_for_preview)
+
+    factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+
+    assert preview_seen_by_render == [True]
+    methods = [call.method for call in factory.renderer.calls]
+    assert methods == ["make_preview_sheet", "render", "make_look_sheet"]
+    assert factory.renderer.calls[0].arguments[1] == factory.video_folder / "preview.png"
+    assert (factory.video_folder / "preview.png").is_file()
+    assert (factory.video_folder / "output" / "demo.mp4").is_file()
+
+
+def test_b58_one_look_sheet_lies_next_to_the_video(factory: FactoryLine) -> None:
+    factory.render.run(factory.made_before_motion(job_of("One.|A ship", "Two.|A sea")))
+
+    look_calls = [call for call in factory.renderer.calls if call.method == "make_look_sheet"]
+    assert len(look_calls) == 1
+    assert look_calls[0].arguments[1:] == (
+        factory.video_folder / "work" / "frames",
+        factory.video_folder / "output" / "demo-look.png",
+    )
+    assert sorted(path.name for path in (factory.video_folder / "output").iterdir()) == [
+        "demo-look.png",
+        "demo.mp4",
+    ]
+
+
+def test_the_timeline_carries_the_profile_sheet_numbers(factory: FactoryLine) -> None:
+    factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+
+    sheets = rendered_timeline(factory).sheets
+    assert sheets.preview_moments == (0.3, 0.85)
+    assert (sheets.look_columns, sheets.look_rows, sheets.picture_width) == (4, 3, 270)

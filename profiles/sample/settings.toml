@@ -65,6 +65,16 @@ label_gap = 20
 # How loud the sound effects are, 0 to 1. There is no music.
 effects_level = 0.3
 
+[sheets]
+# The preview (before the render) shows a still at these moments of every scene: 0 is the start of
+# the scene, 1 its end. One row for each scene.
+preview_moments = [0.3, 0.85]
+# The look sheet (after the render) is a grid of frames spread evenly over the whole video.
+look_columns = 4
+look_rows = 3
+# Pixels across one small picture in both sheets. The height follows the video's shape.
+picture_width = 270
+
 # An end card is optional: remove this table for a video without one.
 # [end_card]
 # file = "end-card.png"       # looked up like any asset: the video, the page theme, then shared/

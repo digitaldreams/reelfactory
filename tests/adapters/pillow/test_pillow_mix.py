@@ -127,8 +127,7 @@ def test_b55_voice_and_effect_add_up_and_the_sum_is_cut_off_not_wrapped_round(
     effect_file = tmp_path / "loud.wav"
     write_tone(effect_file, 1.0, loudness=0.9)
     sound = Sound(file_path=effect_file, start=0.0, level=1.0)
-    loud = scene(tmp_path, 1, 0.0, 1.0, sounds=(sound,))
-    write_tone(tmp_path / "1.wav", 1.0, loudness=0.9)
+    loud = scene(tmp_path, 1, 0.0, 1.0, voice_loudness=0.9, sounds=(sound,))
     audio = tmp_path / "audio.wav"
 
     write_mix(timeline_of(loud), 1.0, audio)
