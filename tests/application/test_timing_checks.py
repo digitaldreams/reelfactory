@@ -219,9 +219,10 @@ def test_b07_every_timing_check_the_engine_knows_is_in_the_trigger_table() -> No
     assert in_table == timing_checks
 
 
-def test_b07_every_check_is_a_brief_check_or_a_timing_check_not_both() -> None:
+def test_b07_every_check_is_exactly_one_of_a_brief_library_or_timing_check() -> None:
     for name, known in CHECKS.items():
-        assert (known.on_brief is None) != (known.on_timeline is None), name
+        kinds = [known.on_brief, known.on_library, known.on_timeline]
+        assert sum(kind is not None for kind in kinds) == 1, name
 
 
 def test_b07_brief_checks_do_not_run_timing_checks_and_the_other_way_round() -> None:

@@ -47,6 +47,8 @@ class Setup:
         self.files = FakeProjectFiles(root, project)
         self.video_folder = root / "videos" / "demo"
         self.profile = load_profile("sample", self.files.read_profile("sample"))
+        # The ranking tests name options by place (one of four passing ones); they assume this.
+        assert self.profile.settings.pictures.options == 4
         self.shared_calls: list[Call] = []
         self.painter = FakeImageGenerator(shared_calls=self.shared_calls)
         self.checker = FakeVisionModel(shared_calls=self.shared_calls)
@@ -430,6 +432,10 @@ def all_options(setup: Setup) -> range:
     return range(1, setup.profile.settings.pictures.options + 1)
 
 
+def last_option(setup: Setup) -> int:
+    return setup.profile.settings.pictures.options
+
+
 def test_b12_the_hook_paints_every_option_even_after_a_pass(setup: Setup) -> None:
     setup.station().run(run_intake(scenes("- Picture: A ship")))
 
@@ -455,12 +461,12 @@ def test_b12_the_vision_model_ranks_the_passing_hook_options_and_the_first_is_ta
 
 def test_b12_one_passing_hook_option_is_taken_without_a_ranking(setup: Setup) -> None:
     check = setup.profile.check_questions[0]
-    for number in (1, 2, 3):
+    for number in all_options(setup)[:-1]:
         setup.checker.say_no_to(picture(setup, 1, number), check)
 
     result = setup.station().run(run_intake(scenes("- Picture: A ship")))
 
-    assert pictures_record(result, 1).result == "pictures/scene-1-4.png"
+    assert pictures_record(result, 1).result == f"pictures/scene-1-{last_option(setup)}.png"
     assert all(call.method != "rank" for call in setup.checker.calls)
 
 
@@ -627,10 +633,10 @@ def test_b13_the_first_near_pass_is_taken_even_when_an_earlier_option_is_as_clos
 ) -> None:
     check = setup.profile.check_questions[0]
     setup.checker.say_no_to(picture(setup, 2, 1), check)  # one miss, but a profile check
-    for number in range(2, 5):
+    for number in range(2, last_option(setup) + 1):
         setup.checker.say_no_to(picture(setup, 2, number), FLAG)  # one miss, the must-show
-    setup.checker.say_no_to(picture(setup, 2, 3), check)
-    setup.checker.say_no_to(picture(setup, 2, 4), check)
+    for number in range(3, last_option(setup) + 1):
+        setup.checker.say_no_to(picture(setup, 2, number), check)  # two misses from option 3 on
 
     result = setup.station().run(run_intake(after_the_hook(WITH_FLAG)))
 

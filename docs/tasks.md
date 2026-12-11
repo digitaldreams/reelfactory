@@ -517,7 +517,7 @@ The owner watches the video. Then says whether step 3 may start.
 - **Settled for T3.3a and T3.3b (open from the T1.7b review):** the fake vision model is scripted by question (T3.3a); one optional shared call list several fakes append to shows the order across fakes (T3.3b).
 
 ### T3.4 Picture checks in validation
-- **Status:** doing
+- **Status:** done
 - **Needs:** T3.3c
 - **Small fix (T3.3c review nits):** in `pictures.py` `_is_near_pass`, drop the `count(True)` guard that can never matter and write the miss count as `sum(answer is False for answer in must_show) == 1`; in `test_pictures.py`, build the tests that assume 4 options (the tie test's `range(2, 5)`, the one-pass hook test, the two `rank_as((2, 0, 1))` tests) from the profile's option count, or state the assumption once.
 - **Do:** the picture taste checks from B07: a question asking for a count, a camera effect, a fine shape or empty space; a description naming text, a logo or printed things; reused library pictures over the limit or used for the hook.
@@ -526,9 +526,11 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** each has a sample that triggers it.
 
 ### T3.5 Real generated demo
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T3.4
+- **Small fix (T3.4 review nit):** parametrize `test_b07_the_word_checks_need_a_list_of_words` over the two check names.
 - **Do:** a second demo brief whose scenes are descriptions only (`Picture`, `Backup`, `Must show`), on a profile that uses Draw Things and Strata with the real voice, renderer and finisher; a real end-to-end test marked `real`; the README Getting started names Draw Things and Strata (what to open, which model to load, the memory note) and how to run this demo.
+- **Decided (README 84):** `profiles/painted` and `videos/painted/brief.md`; Draw Things and Strata; 3 options; coffee's prompts.
 - **Done when:** `reel make` on it turns descriptions into a watchable video, and the report lists any near pass.
 
 ### Owner gate 3

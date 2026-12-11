@@ -216,13 +216,67 @@ def test_an_end_card_in_shared_passes(files: FakeProjectFiles, video_folder: Pat
     )
 
 
-@pytest.mark.parametrize("name", ["logo.png", "input/ship.jpg"])
+@pytest.mark.parametrize(
+    ("name", "expected_checks"), [("logo.png", ["library_pictures"]), ("input/ship.jpg", [])]
+)
 def test_b03_an_image_in_shared_or_the_video_folder_passes(
-    files: FakeProjectFiles, video_folder: Path, name: str
+    files: FakeProjectFiles, video_folder: Path, name: str, expected_checks: list[str]
 ) -> None:
     brief = image_brief(name)
     profile = load_profile_named_by_brief(brief, files)
-    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
+    warnings = run_validate(brief, profile, video_folder, files, FakeRenderer())
+    # A library picture in scene 1 only warns (B07); it is never an error.
+    assert [warning.check for warning in warnings] == expected_checks
+
+
+def library_warnings_of(
+    files: FakeProjectFiles, video_folder: Path, images: list[str]
+) -> list[tuple[str, int | None]]:
+    """Validate a brief whose scenes use these images, in order, and list (check, scene)."""
+    scenes = "".join(
+        f"## Scene {number}\n- Line: Most coffee in the shops comes from far away.\n"
+        f"- Image: {name}\n"
+        for number, name in enumerate(images, start=1)
+    )
+    front = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n'
+    brief = read_brief(f"{front}\n{scenes}\n{FACT}")
+    profile = load_profile_named_by_brief(brief, files)
+    warnings = run_validate(brief, profile, video_folder, files, FakeRenderer())
+    return [(warning.check, warning.scene_number) for warning in warnings]
+
+
+def test_b07_more_theme_pictures_than_the_max_warn_once_for_the_whole_video(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    for number in range(4):
+        files.files[ROOT / "profiles" / "sample" / "theme" / f"t{number}.png"] = b"theme"
+    images = ["input/ship.jpg", "t0.png", "t1.png", "t2.png", "t3.png"]
+
+    assert library_warnings_of(files, video_folder, images) == [("library_pictures", None)]
+
+
+def test_b07_a_theme_picture_in_scene_one_warns_for_the_hook(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    files.files[ROOT / "profiles" / "sample" / "theme" / "t0.png"] = b"theme"
+
+    assert library_warnings_of(files, video_folder, ["t0.png"]) == [("library_pictures", 1)]
+
+
+def test_b07_a_picture_in_the_video_folder_is_never_a_library_picture(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    images = ["input/ship.jpg"] * 5
+
+    assert library_warnings_of(files, video_folder, images) == []
+
+
+def test_b07_pictures_in_shared_count_as_library_pictures(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    images = ["input/ship.jpg", "logo.png", "logo.png", "logo.png", "logo.png"]
+
+    assert library_warnings_of(files, video_folder, images) == [("library_pictures", None)]
 
 
 @pytest.mark.parametrize("name", ["../secret.png", "/etc/passwd"])

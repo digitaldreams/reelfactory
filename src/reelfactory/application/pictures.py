@@ -294,8 +294,8 @@ def _is_near_pass(option: PictureOption, must_show_count: int) -> bool:
     must_show = [answer.answer for answer in option.answers[:must_show_count]]
     the_rest = [answer.answer for answer in option.answers[must_show_count:]]
     return (
-        must_show.count(False) == 1
-        and must_show.count(True) == len(must_show) - 1
+        sum(answer is False for answer in must_show) == 1
+        and None not in must_show
         and all(answer is True for answer in the_rest)
     )
 

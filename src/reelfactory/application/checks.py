@@ -4,13 +4,16 @@ The engine only names the checks. Whether one runs, and every number or word it 
 from the profile's check settings, so no limit is written here. A check never raises: it
 returns findings, and a check that finds nothing returns an empty list.
 
-There are two kinds of check, and a check is exactly one of them:
+There are three kinds of check, and a check is exactly one of them:
 
 - a brief check reads only the brief, so Validate runs it and `reel check` shows it;
+- a library check reads the brief and also needs to know which scenes use a library picture (an
+  `Image` found in the page theme or `shared/`). Only the project files can tell, so Validate works
+  that out and hands it over; `reel check` shows it too;
 - a timing check reads the timeline too (how long a scene really lasts, when a label starts), which
   exists only after the voice is made, so the Render station runs it (README 55, 61).
 
-`KnownCheck` says which kind it is by which of its two functions is filled in.
+`KnownCheck` says which kind it is by which of its three functions is filled in.
 
 To add a check: write its function, then add one line to `CHECKS` below. That table is the only
 place a check's name, its kind, and what it needs from the profile, is written.
@@ -31,6 +34,7 @@ type Finding = tuple[int | None, str]
 """Where (a scene number, or None for the whole video) and what; the table adds the check's name."""
 
 type BriefCheck = Callable[[Brief, CheckSettings], list[Finding]]
+type LibraryCheck = Callable[[frozenset[int], Brief, CheckSettings], list[Finding]]
 type TimingCheck = Callable[[Timeline, Brief, CheckSettings], list[Finding]]
 
 
@@ -38,13 +42,15 @@ type TimingCheck = Callable[[Timeline, Brief, CheckSettings], list[Finding]]
 class KnownCheck:
     """A check and what the profile must give it for it to do anything.
 
-    Fill in `on_brief` or `on_timeline`, never both: that is the check's kind.
+    Fill in one of `on_brief`, `on_library` or `on_timeline`, never two: that is the check's kind.
     """
 
     on_brief: BriefCheck | None = None
+    on_library: LibraryCheck | None = None
     on_timeline: TimingCheck | None = None
     takes_limits: bool = False
     takes_only_a_min: bool = False
+    takes_only_a_max: bool = False
     takes_words: bool = False
 
 
@@ -153,6 +159,63 @@ def flagged_words(brief: Brief, settings: CheckSettings) -> list[Finding]:
         for scene in brief.scenes
         for word in _flagged_in(scene, settings.words)
     ]
+
+
+def _question_words_in(scene: Scene, words: list[str]) -> Iterator[tuple[str, str]]:
+    """Each (question, word) pair where a `Must show` question holds a listed word."""
+    for question in scene.must_show:
+        haystack = _comparable(question)
+        for word in words:
+            if _comparable(word) in haystack:
+                yield question, word
+
+
+def question_words(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A `Must show` question the picture checker cannot judge well: a count, a blur, a fine shape.
+
+    The profile lists the words that give such a question away, so it works in any language.
+    A listed word also matches inside longer words (as in `flagged_words`), a known cost.
+    """
+    return [
+        (
+            scene.number,
+            f"the must-show question '{question}' has the word '{word}', "
+            "which a picture checker cannot judge well",
+        )
+        for scene in brief.scenes
+        for question, word in _question_words_in(scene, settings.words)
+    ]
+
+
+def printed_words(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A picture that must show text or printed things: a painter draws these badly.
+
+    A listed word also matches inside longer words (as in `flagged_words`), a known cost.
+    """
+    return [
+        (
+            scene.number,
+            f"the picture description has the word '{word}', "
+            "which a painter draws badly (text and printed things)",
+        )
+        for scene in brief.scenes
+        for word in _flagged_in(scene, settings.words)
+    ]
+
+
+def library_pictures(
+    library_scenes: frozenset[int], brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """Library pictures are reused across videos, so too many make a video look the same as others.
+
+    The hook (scene 1) is what a viewer sees first, so it may never be a library picture.
+    """
+    findings = _limit_finding(None, len(library_scenes), "scenes with a library picture", settings)
+    if 1 in library_scenes:
+        findings.append(
+            (1, "the hook (scene 1) uses a library picture, it needs a picture of its own")
+        )
+    return findings
 
 
 def _scene_is_moving(entry: TimelineEntry) -> bool:
@@ -316,6 +379,11 @@ CHECKS: dict[str, KnownCheck] = {
     "moving_scenes_per_video": KnownCheck(on_brief=moving_scenes_per_video, takes_limits=True),
     "picture_without_backup": KnownCheck(on_brief=picture_without_backup),
     "flagged_words": KnownCheck(on_brief=flagged_words, takes_words=True),
+    "question_words": KnownCheck(on_brief=question_words, takes_words=True),
+    "printed_words": KnownCheck(on_brief=printed_words, takes_words=True),
+    "library_pictures": KnownCheck(
+        on_library=library_pictures, takes_limits=True, takes_only_a_max=True
+    ),
     # Timing checks: they need the timeline, so the Render station runs them.
     "label_seconds": KnownCheck(
         on_timeline=label_seconds, takes_limits=True, takes_only_a_min=True
@@ -357,6 +425,8 @@ def _problems_with_settings(known: KnownCheck, settings: CheckSettings) -> list[
         problems.append("this check takes no min or max")
     if known.takes_only_a_min and settings.max is not None:
         problems.append("this check takes only a min")
+    if known.takes_only_a_max and settings.min is not None:
+        problems.append("this check takes only a max")
     if known.takes_limits and settings.on and not has_limit:
         problems.append("needs a min or a max")
     if settings.min is not None and settings.max is not None and settings.min > settings.max:
@@ -387,19 +457,28 @@ def _as_warnings(name: str, findings: list[Finding]) -> list[ValidationWarning]:
     ]
 
 
-def run_checks(brief: Brief, checks: dict[str, CheckSettings]) -> tuple[ValidationWarning, ...]:
-    """Run the brief checks the profile switches on; the timing checks wait for the timeline."""
+def run_checks(
+    brief: Brief,
+    checks: dict[str, CheckSettings],
+    library_scenes: frozenset[int] = frozenset(),
+) -> tuple[ValidationWarning, ...]:
+    """Run the brief and library checks the profile switches on; the timing checks wait.
+
+    `library_scenes` holds the numbers of the scenes whose `Image` is a library picture.
+    """
     warnings: list[ValidationWarning] = []
     for name, known, settings in _switched_on(checks):
         if known.on_brief is not None:
             warnings += _as_warnings(name, known.on_brief(brief, settings))
+        if known.on_library is not None:
+            warnings += _as_warnings(name, known.on_library(library_scenes, brief, settings))
     return tuple(warnings)
 
 
 def run_timing_checks(
     timeline: Timeline, brief: Brief, checks: dict[str, CheckSettings]
 ) -> tuple[ValidationWarning, ...]:
-    """Run the timing checks the profile switches on (README 55); the brief checks are not run."""
+    """Run the timing checks the profile switches on (README 55); the other checks are not run."""
     warnings: list[ValidationWarning] = []
     for name, known, settings in _switched_on(checks):
         if known.on_timeline is not None:

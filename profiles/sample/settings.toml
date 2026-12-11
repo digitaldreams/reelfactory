@@ -123,6 +123,23 @@ max = 5
 on = true
 max = 3
 
+# A must-show question with one of these words is hard for a picture checker: a count, a camera
+# effect, a fine shape, empty space.
+[checks.question_words]
+on = true
+words = ["how many", "blur", "oval", "empty"]
+
+# A picture description with one of these words asks the painter for text or printed things.
+[checks.printed_words]
+on = true
+words = ["text", "logo", "letters", "newspaper", "book", "sign"]
+
+# At most this many scenes may use a library picture (an Image from the page theme or shared/).
+# Scene 1, the hook, may never use one.
+[checks.library_pictures]
+on = true
+max = 3
+
 # Timing checks need the timeline, so they run when the video is put together, on every run.
 # They only warn; `reel check` does not show them.
 # A label shows at least this many seconds, from its start to the end of its scene.

@@ -126,8 +126,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     raise the "nothing usable" error, and the manager stops the run and notifies you.
 33. (8 Dec 2026) The project files port may write one kind of file: a text file in the video's own folder (such as
     `report.md`). It refuses any other place, so `shared/` and the profiles stay read-only.
-34. (8 Dec 2026) A check in the profile has `on`, an optional `min` and `max`, and, for the check of words the
-    profile flags (B07), a list of `words`. The words are language content, so they live in the profile.
+34. (8 Dec 2026) A check in the profile has `on`, an optional `min` and `max`, and, for the checks of words
+    (B07: flagged, question and printed words, 83), a list of `words`. The words are language content, so they live in the profile.
 35. (8 Dec 2026) The job is saved after each station finishes. When a station stops with an error, what it made
     inside that run is not recorded and is made again on the next run. Simplest; revisit if it costs too much.
 36. (8 Dec 2026) The manager's waiting numbers live in the profile, in a `[waiting]` table: how many times a
@@ -334,5 +334,11 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     `question_words` warns when a `Must show` question has a word the profile lists (coffee: "how many", "blur",
     "oval", "empty": a count, a camera effect, a fine shape, empty space); `printed_words` warns when a picture or
     backup description has one (coffee: "text", "logo", "letters", "newspaper", "book", "sign"). `library_pictures`
-    counts the supplied `Image` files found in the page theme or `shared/` rather than the video's folder: more
+    counts the scenes whose `Image` is found in the page theme or `shared/` rather than the video's folder: more
     than its `max` (coffee: 3) warns, and one used for scene 1, the hook, always warns.
+84. (11 Dec 2026) The descriptions-only demo is its own page and video: `profiles/painted` and
+    `videos/painted/brief.md`, the same three-scene coffee story as the demo (67) but every scene a `Picture` with a
+    `Backup` and `Must show` questions. The profile is the demo's with Draw Things and Strata in place of the fakes,
+    `[pictures] options = 3` (the hook paints all 3), and coffee's prompts: the picture-book painting style, the
+    standard check and fact questions (79) and the art director's ranking brief (76). The demo stays all supplied
+    pictures, so a newcomer can make a first video without Draw Things or Strata.

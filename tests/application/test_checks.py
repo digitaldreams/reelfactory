@@ -50,6 +50,18 @@ TRIGGERS = [
     ),
     ("picture_without_backup", brief_of(extra="- Picture: A ship\n"), {}, 1),
     ("flagged_words", brief_of(extra="- Picture: A NEON sign\n"), {"words": ["neon"]}, 1),
+    (
+        "question_words",
+        brief_of(extra=PICTURE + "- Must show: How many beans are there?\n"),
+        {"words": ["how many"]},
+        1,
+    ),
+    (
+        "printed_words",
+        brief_of(extra="- Picture: A shop sign\n"),
+        {"words": ["sign"]},
+        1,
+    ),
 ]
 
 
@@ -132,6 +144,87 @@ def test_b07_flagged_words_match_a_phrase_and_a_backup_ignoring_case() -> None:
     assert "neon lights" in warning.message
 
 
+QUESTION = "- Must show: How many beans are there?\n"
+
+
+def test_b07_question_words_name_the_question_and_the_word() -> None:
+    brief = brief_of(extra=PICTURE + QUESTION)
+    (warning,) = warnings_of(brief, "question_words", words=["HOW MANY"])
+    assert warning.message == (
+        "the must-show question 'How many beans are there?' has the word 'HOW MANY', "
+        "which a picture checker cannot judge well"
+    )
+
+
+def test_b07_question_words_change_with_the_profile_words() -> None:
+    brief = brief_of(extra=PICTURE + QUESTION)
+    assert len(warnings_of(brief, "question_words", words=["how many"])) == 1
+    assert warnings_of(brief, "question_words", words=["blur"]) == ()
+
+
+def test_b07_question_words_read_only_the_questions_and_work_in_bangla() -> None:
+    quiet = brief_of(extra="- Picture: How many beans\n- Backup: How many\n")
+    assert warnings_of(quiet, "question_words", words=["how many"]) == ()
+    bangla = brief_of(extra=PICTURE + "- Must show: কয়টি দানা আছে?\n")
+    (warning,) = warnings_of(bangla, "question_words", words=["কয়টি"])
+    assert "'কয়টি'" in warning.message
+
+
+def test_b07_printed_words_read_the_picture_and_the_backup() -> None:
+    brief = brief_of(extra="- Picture: A ship\n- Backup: A Newspaper on a table\n")
+    (warning,) = warnings_of(brief, "printed_words", words=["newspaper", "logo"])
+    assert warning.message == (
+        "the picture description has the word 'newspaper', "
+        "which a painter draws badly (text and printed things)"
+    )
+
+
+def test_b07_printed_words_change_with_the_profile_words_and_work_in_bangla() -> None:
+    brief = brief_of(extra="- Picture: দোকানের সাইনবোর্ড\n- Backup: A boat\n")
+    assert len(warnings_of(brief, "printed_words", words=["সাইনবোর্ড"])) == 1
+    assert warnings_of(brief, "printed_words", words=["logo"]) == ()
+
+
+def test_b07_the_word_checks_need_a_list_of_words() -> None:
+    for name in ("question_words", "printed_words"):
+        problems = check_settings_problems({name: CheckSettings()})
+        assert problems == [f"checks.{name}: needs a list of words"]
+
+
+def library_warnings(
+    scenes: set[int], count: int = 4, **settings: object
+) -> tuple[tuple[int | None, str], ...]:
+    brief = brief_of(lines=tuple("One." for _ in range(count)))
+    checks = {"library_pictures": CheckSettings.model_validate(settings)}
+    return tuple(
+        (warning.scene_number, warning.message)
+        for warning in run_checks(brief, checks, frozenset(scenes))
+    )
+
+
+def test_b07_library_pictures_over_the_max_warn_once_for_the_whole_video() -> None:
+    assert library_warnings({2, 3, 4, 5}, count=5, max=3) == (
+        (None, "4 scenes with a library picture, the most is 3"),
+    )
+
+
+def test_b07_library_pictures_in_scene_one_always_warn_even_under_the_max() -> None:
+    (scene_number, message) = library_warnings({1}, max=3)[0]
+    assert scene_number == 1
+    assert message.startswith("the hook (scene 1) uses a library picture")
+
+
+def test_b07_library_pictures_warn_for_both_when_both_happen() -> None:
+    warnings = library_warnings({1, 2, 3, 4}, max=3)
+    assert [scene_number for scene_number, _ in warnings] == [None, 1]
+
+
+def test_b07_library_pictures_change_with_the_profile_max_and_off_gives_nothing() -> None:
+    assert len(library_warnings({2, 3}, max=1)) == 1
+    assert library_warnings({2, 3}, max=2) == ()
+    assert library_warnings({1, 2, 3, 4}, on=False, max=1) == ()
+
+
 def test_b07_a_picture_that_is_an_image_file_needs_no_backup() -> None:
     assert warnings_of(brief_of(extra="- Image: ship.jpg\n"), "picture_without_backup") == ()
 
@@ -171,3 +264,9 @@ def test_b07_settings_a_check_cannot_use_are_profile_problems(
 ) -> None:
     problems = check_settings_problems({name: CheckSettings.model_validate(settings)})
     assert f"checks.{name}: {expected}" in problems
+
+
+def test_b07_library_pictures_take_only_a_max() -> None:
+    problems = check_settings_problems({"library_pictures": CheckSettings(min=2, max=3)})
+
+    assert problems == ["checks.library_pictures: this check takes only a max"]

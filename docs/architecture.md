@@ -38,7 +38,7 @@ answer format to a prompt itself, so editing a prompt cannot break the pipeline.
 |---|---|
 | `shared/` | global assets any page can use: fonts, sound effects, transitions, reusable pictures and clips |
 | `profiles/<page>/theme/` | assets of one page only: logo, end card, colours |
-| `profiles/<page>/theme/pictures/` | the page's picture library, with a list of descriptions the studio reads to reuse pictures |
+| `profiles/<page>/theme/pictures/` | the page's picture library, with a list of descriptions the studio reads to reuse pictures; any `Image` found outside the video's folder counts as reused (decision 83) |
 | `videos/<id>/` | everything made or supplied for one video |
 
 Inside `videos/<id>/`:

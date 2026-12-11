@@ -76,7 +76,8 @@ def run_validate(
         problems += _fact_problems(brief.facts)
     if problems:
         raise BriefWrongError(problems)
-    taste_warnings = run_checks(brief, profile.settings.checks)
+    library_scenes = _library_picture_scenes(brief, profile, video_folder, files)
+    taste_warnings = run_checks(brief, profile.settings.checks, library_scenes)
     return taste_warnings + _font_warnings(brief, profile, font_path, renderer)
 
 
@@ -144,6 +145,20 @@ def _image_problems(
             asset_not_found_message("image", scene.number, name, video_folder.name, profile.name)
         ]
     return []
+
+
+def _library_picture_scenes(
+    brief: Brief, profile: Profile, video_folder: Path, files: ProjectFiles
+) -> frozenset[int]:
+    """The scenes whose `Image` is in the page theme or `shared/`, not in the video's folder."""
+    scenes: set[int] = set()
+    for scene in brief.scenes:
+        if scene.image is None:
+            continue
+        found = files.find_asset(scene.image, video_folder, profile.name)
+        if found is not None and not found.is_relative_to(video_folder):
+            scenes.add(scene.number)
+    return frozenset(scenes)
 
 
 def _sound_problems(
