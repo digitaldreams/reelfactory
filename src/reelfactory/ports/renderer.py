@@ -39,3 +39,14 @@ class Renderer(Tool, Protocol):
         invisible format characters are never reported.
         """
         ...
+
+    def words_wider_than(
+        self, text: str, font_path: Path, size: int, widest_line: int
+    ) -> tuple[str, ...]:
+        """The words of `text` too wide for a line in the font at `size`, for validation (B60).
+
+        Text wraps only between words, so a word wider than `widest_line` pixels overflows. A word
+        is what whitespace separates, which fits English and Bangla alike. Each word comes once,
+        in the order it first appears.
+        """
+        ...

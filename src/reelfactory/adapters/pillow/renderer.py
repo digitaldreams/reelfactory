@@ -17,7 +17,7 @@ from reelfactory.adapters.pillow.glyphs import characters_without_glyph
 from reelfactory.adapters.pillow.mix import write_mix
 from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
 from reelfactory.adapters.pillow.sheets import grid_sheet
-from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
+from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite, words_wider_than
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
 from reelfactory.domain.timeline import Timeline, TimelineEntry, ping_pong
@@ -52,6 +52,12 @@ class PillowRenderer:
     def characters_it_cannot_draw(self, text: str, font_path: Path) -> tuple[str, ...]:
         """The characters of `text` this font file cannot draw (B05)."""
         return characters_without_glyph(text, font_path)
+
+    def words_wider_than(
+        self, text: str, font_path: Path, size: int, widest_line: int
+    ) -> tuple[str, ...]:
+        """The words of `text` too wide for a line at this size (B60)."""
+        return words_wider_than(text, font_path, size, widest_line)
 
     def render(self, timeline: Timeline, frames_folder: Path, audio_path: Path) -> None:
         """Write the mixed sound to `audio_path` and the frames into `frames_folder`.

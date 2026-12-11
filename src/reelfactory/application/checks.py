@@ -4,9 +4,11 @@ The engine only names the checks. Whether one runs, and every number or word it 
 from the profile's check settings, so no limit is written here. A check never raises: it
 returns findings, and a check that finds nothing returns an empty list.
 
-There are four kinds of check, and a check is exactly one of them:
+There are five kinds of check, and a check is exactly one of them:
 
 - a brief check reads only the brief, so Validate runs it and `reel check` shows it;
+- a text check reads the profile's text look (its colours), so Validate runs it and `reel check`
+  shows it too;
 - a library check reads the brief and also needs to know which scenes use a library picture (an
   `Image` found in the page theme or `shared/`). Only the project files can tell, so Validate works
   that out and hands it over; `reel check` shows it too;
@@ -15,7 +17,7 @@ There are four kinds of check, and a check is exactly one of them:
 - a video check reads the finished video, so only the Check station can run it (README 91, 92).
   Its functions are in `video_checks.py`.
 
-`KnownCheck` says which kind it is by which of its four functions is filled in.
+`KnownCheck` says which kind it is by which of its five functions is filled in.
 
 To add a check: write its function, then add one line to `CHECKS` below. That table is the only
 place a check's name, its kind, and what it needs from the profile, is written.
@@ -45,11 +47,12 @@ from reelfactory.application.video_checks import (
 )
 from reelfactory.domain.brief import Brief, Scene, Transition
 from reelfactory.domain.profile import CheckSettings
-from reelfactory.domain.timeline import Label, Timeline, TimelineEntry
+from reelfactory.domain.timeline import Label, TextLook, Timeline, TimelineEntry
 from reelfactory.domain.validation import ValidationWarning
 
 type BriefCheck = Callable[[Brief, CheckSettings], list[Finding]]
 type LibraryCheck = Callable[[frozenset[int], Brief, CheckSettings], list[Finding]]
+type TextCheck = Callable[[TextLook, CheckSettings], list[Finding]]
 type TimingCheck = Callable[[Timeline, Brief, CheckSettings], list[Finding]]
 
 
@@ -57,12 +60,13 @@ type TimingCheck = Callable[[Timeline, Brief, CheckSettings], list[Finding]]
 class KnownCheck:
     """A check and what the profile must give it for it to do anything.
 
-    Fill in one of `on_brief`, `on_library`, `on_timeline` or `on_video`, never two: that is
-    the check's kind.
+    Fill in one of `on_brief`, `on_library`, `on_text`, `on_timeline` or `on_video`, never two:
+    that is the check's kind.
     """
 
     on_brief: BriefCheck | None = None
     on_library: LibraryCheck | None = None
+    on_text: TextCheck | None = None
     on_timeline: TimingCheck | None = None
     on_video: VideoCheck | None = None
     takes_limits: bool = False
@@ -276,6 +280,43 @@ def library_pictures(
     return findings
 
 
+def _linear_light(channel: int) -> float:
+    """One 0 to 255 colour channel as light, undoing the sRGB curve (WCAG 2)."""
+    level = channel / 255
+    if level <= 0.04045:
+        return level / 12.92
+    return ((level + 0.055) / 1.055) ** 2.4
+
+
+def _luminance(colour: str) -> float:
+    """How bright a `#RRGGBB` colour looks, from 0 (black) to 1 (white)."""
+    red, green, blue = (_linear_light(int(colour[index : index + 2], 16)) for index in (1, 3, 5))
+    return 0.2126 * red + 0.7152 * green + 0.0722 * blue
+
+
+def contrast_ratio(first: str, second: str) -> float:
+    """The WCAG contrast of two `#RRGGBB` colours: 1 (the same) up to 21 (black on white)."""
+    lighter, darker = sorted((_luminance(first), _luminance(second)), reverse=True)
+    return (lighter + 0.05) / (darker + 0.05)
+
+
+def label_contrast(text: TextLook, settings: CheckSettings) -> list[Finding]:
+    """A label's text must stand out from its pill; the title has an outline, so it is not checked.
+
+    The profile check guarantees a min; the guard is for a caller that gives none.
+    """
+    if settings.min is None:
+        return []
+    ratio = contrast_ratio(text.label_colour, text.label_background_colour)
+    if ratio >= settings.min:
+        return []
+    message = (
+        f"the label colour {text.label_colour} on its pill {text.label_background_colour} "
+        f"has a contrast of {ratio:.2f}, the least is {settings.min:.2f}"
+    )
+    return [(None, message)]
+
+
 def _scene_is_moving(entry: TimelineEntry) -> bool:
     """The camera zooms during the scene."""
     return entry.camera.zoom_from != entry.camera.zoom_to
@@ -441,6 +482,8 @@ CHECKS: dict[str, KnownCheck] = {
     "library_pictures": KnownCheck(
         on_library=library_pictures, takes_limits=True, takes_only_a_max=True
     ),
+    # A text check: it reads the profile's text colours, so Validate runs it.
+    "label_contrast": KnownCheck(on_text=label_contrast, takes_limits=True, takes_only_a_min=True),
     # Timing checks: they need the timeline, so the Render station runs them.
     "label_seconds": KnownCheck(
         on_timeline=label_seconds, takes_limits=True, takes_only_a_min=True
@@ -544,10 +587,12 @@ def run_checks(
     brief: Brief,
     checks: dict[str, CheckSettings],
     library_scenes: frozenset[int] = frozenset(),
+    text: TextLook | None = None,
 ) -> tuple[ValidationWarning, ...]:
-    """Run the brief and library checks the profile switches on; the timing checks wait.
+    """Run the brief, library and text checks the profile switches on; the timing checks wait.
 
-    `library_scenes` holds the numbers of the scenes whose `Image` is a library picture.
+    `library_scenes` holds the numbers of the scenes whose `Image` is a library picture, and
+    `text` is the profile's text look; without it the text checks have nothing to read.
     """
     warnings: list[ValidationWarning] = []
     for name, known, settings in _switched_on(checks):
@@ -555,6 +600,8 @@ def run_checks(
             warnings += _as_warnings(name, known.on_brief(brief, settings))
         if known.on_library is not None:
             warnings += _as_warnings(name, known.on_library(library_scenes, brief, settings))
+        if known.on_text is not None and text is not None:
+            warnings += _as_warnings(name, known.on_text(text, settings))
     return tuple(warnings)
 
 

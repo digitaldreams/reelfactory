@@ -221,9 +221,9 @@ def test_b07_every_timing_check_the_engine_knows_is_in_the_trigger_table() -> No
     assert in_table == timing_checks
 
 
-def test_b07_every_check_is_exactly_one_of_a_brief_library_timing_or_video_check() -> None:
+def test_b07_every_check_is_exactly_one_of_a_brief_library_text_timing_or_video_check() -> None:
     for name, known in CHECKS.items():
-        kinds = [known.on_brief, known.on_library, known.on_timeline, known.on_video]
+        kinds = [known.on_brief, known.on_library, known.on_text, known.on_timeline, known.on_video]
         assert sum(kind is not None for kind in kinds) == 1, name
 
 

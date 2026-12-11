@@ -11,13 +11,22 @@ from reelfactory.domain.timeline import Timeline
 class FakeRenderer(FakeTool):
     """`cannot_draw` holds the characters this fake says its font lacks (none by default).
 
-    `fonts_asked_about` keeps the font of every question, apart from `calls`, which hold only work.
+    `too_wide` holds the words this fake says are wider than any line (none by default).
+    `fonts_asked_about` keeps the font of every question (both kinds), and `sizes_asked_about`
+    the (size, widest line) of every width question, apart from `calls`, which hold only work.
     """
 
-    def __init__(self, cannot_draw: str = "", not_ready: str | None = None) -> None:
+    def __init__(
+        self,
+        cannot_draw: str = "",
+        too_wide: tuple[str, ...] = (),
+        not_ready: str | None = None,
+    ) -> None:
         super().__init__(not_ready)
         self._cannot_draw = cannot_draw
+        self._too_wide = too_wide
         self.fonts_asked_about: list[Path] = []
+        self.sizes_asked_about: list[tuple[int, int]] = []
 
     def characters_it_cannot_draw(self, text: str, font_path: Path) -> tuple[str, ...]:
         self.fonts_asked_about.append(font_path)
@@ -27,6 +36,13 @@ class FakeRenderer(FakeTool):
             if character in self._cannot_draw and _is_visible(character)
         )
         return tuple(dict.fromkeys(missing))
+
+    def words_wider_than(
+        self, text: str, font_path: Path, size: int, widest_line: int
+    ) -> tuple[str, ...]:
+        self.fonts_asked_about.append(font_path)
+        self.sizes_asked_about.append((size, widest_line))
+        return tuple(word for word in dict.fromkeys(text.split()) if word in self._too_wide)
 
     def render(self, timeline: Timeline, frames_folder: Path, audio_path: Path) -> None:
         self._start_work("render", timeline, frames_folder, audio_path)

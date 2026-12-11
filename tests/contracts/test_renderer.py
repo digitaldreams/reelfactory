@@ -24,13 +24,15 @@ def renderer(request: pytest.FixtureRequest) -> Renderer:
 
 FONTS = Path(__file__).parents[2] / "shared" / "fonts"
 INTER = FONTS / "InterDisplay-Bold.ttf"
+LONG_A = "extraordinarily"
+LONG_B = "incomprehensibly"
 
 
 @pytest.fixture(params=[FakeRenderer, PillowRenderer], ids=["fake", "pillow"])
 def font_renderer(request: pytest.FixtureRequest) -> Renderer:
     """The same, but a fake told what its font lacks: Bangla letters, as Inter has none."""
     if request.param is FakeRenderer:
-        return FakeRenderer(cannot_draw="\u0995\u09ab\u09bf \u200d")
+        return FakeRenderer(cannot_draw="\u0995\u09ab\u09bf \u200d", too_wide=(LONG_A, LONG_B))
     return PillowRenderer()
 
 
@@ -110,3 +112,27 @@ def test_b05_each_missing_character_is_reported_once_in_order_of_appearance(
     missing = font_renderer.characters_it_cannot_draw("\u09ab a \u0995 \u09ab \u0995", INTER)
 
     assert missing == ("\u09ab", "\u0995")
+
+
+BIG = 200
+WIDE_LINE = 960
+
+
+def test_b60_a_long_word_at_a_big_size_is_wider_than_the_line(font_renderer: Renderer) -> None:
+    wide = font_renderer.words_wider_than(f"a {LONG_A} b", INTER, BIG, WIDE_LINE)
+
+    assert wide == (LONG_A,)
+
+
+def test_b60_a_short_word_at_a_big_size_fits(font_renderer: Renderer) -> None:
+    assert font_renderer.words_wider_than("a coffee b", INTER, BIG, WIDE_LINE) == ()
+
+
+def test_b60_each_wide_word_is_reported_once_in_order_of_appearance(
+    font_renderer: Renderer,
+) -> None:
+    """Inter at 200 px: both long words are far wider than the line, `a` is not."""
+    text = f"{LONG_B} a {LONG_A} {LONG_B}"
+    wide = font_renderer.words_wider_than(text, INTER, BIG, WIDE_LINE)
+
+    assert wide == (LONG_B, LONG_A)

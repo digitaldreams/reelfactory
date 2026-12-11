@@ -101,7 +101,7 @@ def make_still_picture_video(path: Path, picture_filter: str, seconds: float = 3
             "-f",
             "lavfi",
             "-i",
-            "anullsrc=r=48000:cl=mono",
+            f"anullsrc=r={FINISHED_SOUND_RATE}:cl=mono",
             "-vf",
             picture_filter,
             "-pix_fmt",

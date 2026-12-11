@@ -107,7 +107,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B60 | Technical check of the finished video, by time and scene: too long or too big, one view held too long, a label too short or too wide or low contrast, a mostly empty frame, black frames, a frozen picture, a one-frame jump, a single odd frame, an audio click, clipping (a too big video is refused by the finisher, decision 92) | check_reel.py | Check station | a sample video with each fault is reported at the right time |
+| B60 | Technical check of the finished video, by time and scene: too long or too big, one view held too long, a label too short or too wide or low contrast, a mostly empty frame, black frames, a frozen picture, a one-frame jump, a single odd frame, an audio click, clipping (a too big video is refused by the finisher, decision 92; a label too wide or of low contrast is warned by `reel check`, decision 96) | check_reel.py | Check station | a sample video with each fault is reported at the right time |
 | B61 | A contact sheet of every scene change and every flagged moment | check_reel.py | Check station | the sheet exists and shows the flagged times |
 | B62 | Every scene still is checked by the vision model: labels fully visible, subject visible, one consistent look. Problems are listed, never stop the build | produce.py preview | Check station + vision port | a fake "no" answer appears in the report; the job goes on |
 

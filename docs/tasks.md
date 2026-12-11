@@ -603,15 +603,16 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** a sample with each fault is flagged at the right time; our demo videos are clean.
 
 ### T4.2d Check: contact sheet and the vision check
-- **Status:** todo
+- **Status:** doing (built with fakes; the real check waits for Strata to unload, see T4.1c)
 - **Needs:** T4.2c
+- **Small fix (T4.2e review nits):** the decision 98 validator in `domain/profile.py` lists both the pill and the outline when both are too wide, in one message; the `widest_line` comment in the three profiles says that with twice `label_padding` or twice `title_outline_width` it must fit the video width (README 98); rename the decision 98 test in `tests/application/test_profile_loader.py` to "one more pixel of padding".
 - **Decided (README 93, 94):** the renderer draws the contact sheet from the inspector's frames; `prompts/video-check.md` with scene, hook and whole-video questions, asked through the vision port.
 - **Do:** the contact sheet of every scene change and flagged moment; the vision check of each scene's middle frame, the first frame (readable title) and the contact sheet; the prompt file in every profile.
 - **Behaviours:** B61, B62, B54 (readable title)
 - **Done when:** the sheet exists and shows the flagged times; a fake "no" answer appears as a flag and the job goes on; the painted demo is checked for real.
 
 ### T4.2e reel check: label width and contrast
-- **Status:** doing (before T4.2d, which needs Strata)
+- **Status:** done
 - **Needs:** T4.2c
 - **Small fix (T4.2c review nits):** the `audio_clipping` comment in the three profiles names the finisher's `true_peak_dbtp` instead of repeating "-1.5 dBTP"; `tests/inspect_parts.py` uses `FINISHED_SOUND_RATE` instead of the literal `anullsrc=r=48000`; one comment on the loose `startswith("audio clipping at 0.0")` in the real ffmpeg clipping test (AAC priming moves the first full-scale sample to about 0.01 s).
 - **Decided (README 96):** both come from the brief and the profile, so `reel check` warns before the build: the renderer says which texts have a word wider than `[text] widest_line` (like the font check, 54); `[checks.label_contrast] min` (4.5) against the label colour and its pill colour.

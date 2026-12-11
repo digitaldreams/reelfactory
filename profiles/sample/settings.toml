@@ -146,6 +146,12 @@ words = ["text", "logo", "letters", "newspaper", "book", "sign"]
 on = true
 max = 3
 
+# A label's text colour against its pill colour (the WCAG contrast ratio, 1 to 21). 4.5 is the usual
+# least for readable text. Both colours are in [text], so `reel check` shows it before the build.
+[checks.label_contrast]
+on = true
+min = 4.5
+
 # Timing checks need the timeline, so they run when the video is put together, on every run.
 # They only warn; `reel check` does not show them.
 # A label shows at least this many seconds, from its start to the end of its scene.
@@ -244,7 +250,7 @@ min = 0.08
 on = true
 max = 0.5
 
-# The sound at full scale (a peak cut flat). Our finisher aims at -1.5 dBTP, so a clean video never does.
+# The sound at full scale (a peak cut flat). Our finisher aims at `true_peak_dbtp` (in [finish]), so a clean video never does.
 [checks.audio_clipping]
 on = true
 

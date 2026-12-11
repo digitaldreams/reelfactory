@@ -215,6 +215,24 @@ class ProfileSettings(_Setting):
             raise ValueError(f"no adapter chosen for: {', '.join(missing)}")
         return self
 
+    @model_validator(mode="after")
+    def _text_with_its_pill_and_outline_fits_the_video(self) -> Self:
+        """The pill and outline sit outside `widest_line`, so a full line must still fit (98)."""
+        video_width = self.video.width
+        text = self.text
+        for name, extra in (
+            ("label_padding", text.label_padding),
+            ("title_outline_width", text.title_outline_width),
+        ):
+            total = text.widest_line + 2 * extra
+            if total > video_width:
+                raise ValueError(
+                    f"text.widest_line {text.widest_line} plus twice text.{name} {extra} is "
+                    f"{total}, wider than the video width {video_width}, so a word that fits "
+                    "its line would still run off the frame"
+                )
+        return self
+
 
 class Profile(BaseModel):
     """A loaded profile. The theme folder is always `theme/` inside the profile folder."""

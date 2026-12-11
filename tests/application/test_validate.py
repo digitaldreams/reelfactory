@@ -10,6 +10,7 @@ from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
 from reelfactory.application.validate import (
     FONT_CHECK,
+    WIDTH_CHECK,
     ValidateStation,
     check_outcome,
     run_validate,
@@ -562,6 +563,14 @@ def test_the_font_check_is_not_a_profile_check(files: FakeProjectFiles) -> None:
         load_profile("sample", texts)
 
 
+def test_the_width_check_is_not_a_profile_check(files: FakeProjectFiles) -> None:
+    texts = dict(files.read_profile("sample"))
+    texts["settings.toml"] += f"\n[checks.{WIDTH_CHECK}]\non = true\n"
+
+    with pytest.raises(ProfileWrongError, match=f"{WIDTH_CHECK}: unknown check"):
+        load_profile("sample", texts)
+
+
 def test_check_outcome_means_ready_or_ready_with_things_to_look_at() -> None:
     warning = ValidationWarning(check="words_in_title", scene_number=None, message="too long")
 
@@ -571,3 +580,124 @@ def test_check_outcome_means_ready_or_ready_with_things_to_look_at() -> None:
     assert (clean.exit_code, clean.message) == (ExitCode.BUILT_CLEAN, "The brief is ready.")
     assert with_warning.exit_code == ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT
     assert "- words_in_title, whole video: too long" in with_warning.message
+
+
+def width_warnings_of(
+    brief: Brief, files: FakeProjectFiles, video_folder: Path, renderer: FakeRenderer
+) -> tuple[ValidationWarning, ...]:
+    profile = load_profile_named_by_brief(brief, files)
+    return run_validate(brief, profile, video_folder, files, renderer)
+
+
+def test_b60_a_too_wide_label_word_warns_with_its_scene_label_and_word(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("T", "fine", "an extraordinarily long")
+
+    (warning,) = width_warnings_of(
+        brief, files, video_folder, FakeRenderer(too_wide=("extraordinarily",))
+    )
+
+    assert (warning.check, warning.scene_number) == (WIDTH_CHECK, 1)
+    assert warning.message == (
+        "the word 'extraordinarily' in the label 'an extraordinarily long' is wider than "
+        "960 pixels at size 62, so it runs off its line"
+    )
+
+
+def test_b60_a_too_wide_title_word_warns_for_the_whole_video_at_the_title_size(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("Extraordinarily")
+    renderer = FakeRenderer(too_wide=("Extraordinarily",))
+
+    (warning,) = width_warnings_of(brief, files, video_folder, renderer)
+
+    assert (warning.check, warning.scene_number) == (WIDTH_CHECK, None)
+    assert "in the title 'Extraordinarily'" in warning.message
+    assert "at size 120" in warning.message
+    assert (120, 960) in renderer.sizes_asked_about
+
+
+def test_b60_labels_are_measured_at_the_label_size(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    renderer = FakeRenderer()
+
+    width_warnings_of(labelled_brief("T", "fine"), files, video_folder, renderer)
+
+    assert (62, 960) in renderer.sizes_asked_about
+
+
+def test_b60_words_that_fit_are_not_warned(files: FakeProjectFiles, video_folder: Path) -> None:
+    brief = labelled_brief("T", "short words")
+
+    assert width_warnings_of(brief, files, video_folder, FakeRenderer()) == ()
+
+
+def test_b60_a_width_warning_is_in_the_reel_check_outcome_and_does_not_stop_the_run(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("T", "extraordinarily")
+    profile = load_profile_named_by_brief(brief, files)
+    station = ValidateStation(
+        profile, video_folder, files, FakeRenderer(too_wide=("extraordinarily",))
+    )
+
+    job = station.run(Job(brief=brief))
+
+    assert [warning.check for warning in job.warnings] == [WIDTH_CHECK]
+    assert f"- {WIDTH_CHECK}, scene 1:" in check_outcome(job.warnings).message
+
+
+def profile_with_pill(files: FakeProjectFiles, colour: str, contrast_min: float | None) -> Profile:
+    """The sample profile with a new pill colour, and its label-contrast check set or removed."""
+    texts = dict(files.read_profile("sample"))
+    settings = texts["settings.toml"].replace(
+        'label_background_colour = "#2B2B2B"', f'label_background_colour = "{colour}"'
+    )
+    assert colour in settings
+    if contrast_min is None:
+        settings = settings.replace("[checks.label_contrast]", "[checks.label_contrast_gone]")
+        settings = settings.replace("\n[checks.label_contrast_gone]\non = true\nmin = 4.5\n", "")
+        assert "label_contrast" not in settings
+    else:
+        settings = settings.replace("min = 4.5\n", f"min = {contrast_min}\n", 1)
+    texts["settings.toml"] = settings
+    return load_profile("sample", texts)
+
+
+def contrast_warnings_of(
+    profile: Profile, files: FakeProjectFiles, video_folder: Path
+) -> list[ValidationWarning]:
+    brief = read_brief(brief_text())
+    warnings = run_validate(brief, profile, video_folder, files, FakeRenderer())
+    return [warning for warning in warnings if warning.check == "label_contrast"]
+
+
+def test_b60_a_label_pill_of_low_contrast_is_warned_for_the_whole_video(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    profile = profile_with_pill(files, "#CCCCCC", 4.5)  # white on light grey
+
+    (warning,) = contrast_warnings_of(profile, files, video_folder)
+
+    assert warning.scene_number is None
+    assert warning.message.startswith("the label colour #FFFFFF on its pill #CCCCCC")
+    assert "the least is 4.50" in warning.message
+
+
+def test_b60_the_profiles_pill_passes_the_contrast_check(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    profile = profile_with_pill(files, "#2B2B2B", 4.5)
+
+    assert contrast_warnings_of(profile, files, video_folder) == []
+
+
+def test_b60_a_profile_without_the_contrast_check_does_not_warn(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    profile = profile_with_pill(files, "#CCCCCC", None)
+
+    assert contrast_warnings_of(profile, files, video_folder) == []

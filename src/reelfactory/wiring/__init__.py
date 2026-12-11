@@ -119,8 +119,10 @@ def show_status(project_folder: Path) -> RunOutcome:
 def check_brief(brief_path: Path) -> RunOutcome:
     """Intake, the profile's choices and validate only, so it is fast (B06).
 
-    Only the renderer is built, to ask it about the font (B05). Nothing is checked for readiness
-    and nothing is loaded, so a stopped tool never stops `reel check`.
+    Only the renderer is built, to ask it two things about the text: which characters the font
+    cannot draw (B05, decision 54) and which words are wider than a line (B60, decision 96).
+    Nothing is checked for readiness and nothing is loaded, so a stopped tool never stops
+    `reel check`.
     """
     warnings = run_setup(lambda: _warnings_of(brief_path))
     if isinstance(warnings, RunOutcome):

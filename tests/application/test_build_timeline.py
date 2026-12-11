@@ -263,6 +263,7 @@ def test_b50_b52_b55_the_timeline_shows_the_profiles_values_not_fixed_ones(
     station = station_with(
         factory,
         ("width = 1080", "width = 720"),
+        ("widest_line = 960", "widest_line = 600"),  # decision 98: the line must fit 720
         ("height = 1920", "height = 1280"),
         ("fps = 30", "fps = 24"),
         ("zoom_from = 1.1", "zoom_from = 1.05"),

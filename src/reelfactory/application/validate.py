@@ -2,9 +2,9 @@
 
 Errors stop the run, so every problem found is raised together as one BriefWrongError and
 the human can fix them all in one go. A missing end card or font is a wrong profile: it is
-reported alone, before the brief is checked. Warnings (the taste checks and the font warning)
-never stop a run. The station asks the project files port and the renderer, which knows what its
-font can draw; it opens no file itself.
+reported alone, before the brief is checked. Warnings (the taste checks, the font and width
+warnings) never stop a run. The station asks the project files port and the renderer, which
+knows what its font can draw and how wide it draws; it opens no file itself.
 """
 
 import unicodedata
@@ -31,13 +31,16 @@ from reelfactory.ports.tool import Tool
 LINK_STARTS = ("http://", "https://")
 # Not a profile check: it is always on, so it is not in the list of check names (README 60).
 FONT_CHECK = "font_cannot_draw"
+# Also always on, for the same reason: `[text] widest_line` is its only setting (B60).
+WIDTH_CHECK = "word_too_wide"
 
 
 class ValidateStation:
     """Validate in the station shape, so the pipeline runs it like the others.
 
     It is fast, so it always runs and has no "made from" to compare. Its only tool is the
-    renderer, asked which characters the font cannot draw, and released after the station.
+    renderer, asked which characters the font cannot draw (decision 54) and which words are
+    wider than a line (decision 96), and released after the station.
     """
 
     def __init__(
@@ -78,8 +81,14 @@ def run_validate(
     if problems:
         raise BriefWrongError(problems)
     library_scenes = _library_picture_scenes(brief, profile, video_folder, files)
-    taste_warnings = run_checks(brief, profile.settings.checks, library_scenes)
-    return taste_warnings + _font_warnings(brief, profile, font_path, renderer)
+    taste_warnings = run_checks(
+        brief, profile.settings.checks, library_scenes, text=profile.settings.text
+    )
+    return (
+        taste_warnings
+        + _font_warnings(brief, profile, font_path, renderer)
+        + _width_warnings(brief, profile, font_path, renderer)
+    )
 
 
 def check_outcome(warnings: Sequence[ValidationWarning]) -> RunOutcome:
@@ -120,6 +129,35 @@ def _font_warnings(
             )
             warnings.append(
                 ValidationWarning(check=FONT_CHECK, scene_number=scene_number, message=message)
+            )
+    return tuple(warnings)
+
+
+def _width_warnings(
+    brief: Brief, profile: Profile, font_path: Path, renderer: Renderer
+) -> tuple[ValidationWarning, ...]:
+    """B60: a warning for each word of the title or a label wider than `[text] widest_line`.
+
+    Text wraps only between words, so such a word runs off its line. The title and the labels
+    are drawn at their own sizes, so each is measured at its own.
+    """
+    text = profile.settings.text
+    on_screen: list[tuple[int | None, str, str, int]] = [
+        (None, "title", brief.title, text.title_size)
+    ]
+    for scene in brief.scenes:
+        on_screen += [
+            (scene.number, "label", label.text, text.label_size) for label in scene.labels
+        ]
+    warnings: list[ValidationWarning] = []
+    for scene_number, kind, shown, size in on_screen:
+        for word in renderer.words_wider_than(shown, font_path, size, text.widest_line):
+            message = (
+                f"the word '{word}' in the {kind} '{shown}' is wider than "
+                f"{text.widest_line} pixels at size {size}, so it runs off its line"
+            )
+            warnings.append(
+                ValidationWarning(check=WIDTH_CHECK, scene_number=scene_number, message=message)
             )
     return tuple(warnings)
 

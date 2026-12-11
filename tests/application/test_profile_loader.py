@@ -324,3 +324,40 @@ def test_a_profile_without_a_motion_table_is_a_profile_error() -> None:
     files = {**sample_files(), SETTINGS_FILE: sample_settings().replace("[motion]", "[other]")}
     problems = problems_of_files(files)
     assert any("motion: missing setting" in problem for problem in problems), problems
+
+
+def settings_with_one_value(old: str, new: str) -> str:
+    return sample_settings().replace(old, new, 1)
+
+
+@pytest.mark.parametrize(
+    ("setting", "name"),
+    [("label_padding = 28", "label_padding"), ("title_outline_width = 12", "title_outline_width")],
+)
+def test_98_a_line_plus_twice_the_pill_or_outline_that_exactly_fills_the_video_passes(
+    setting: str, name: str
+) -> None:
+    """Video 1080 wide, widest_line 960: so the pill or outline may be at most 60 each side."""
+    text = settings_with_one_value(setting, f"{name} = 60")
+
+    profile = load_profile("sample", with_settings(text))
+
+    assert getattr(profile.settings.text, name) == 60
+
+
+@pytest.mark.parametrize(
+    ("setting", "name"),
+    [("label_padding = 28", "label_padding"), ("title_outline_width = 12", "title_outline_width")],
+)
+def test_98_one_pixel_more_than_fits_is_a_profile_error_naming_the_numbers(
+    setting: str, name: str
+) -> None:
+    text = settings_with_one_value(setting, f"{name} = 61")
+
+    problems = problems_of(text)
+
+    assert any(
+        f"text.widest_line 960 plus twice text.{name} 61 is 1082, wider than the video width 1080"
+        in problem
+        for problem in problems
+    )

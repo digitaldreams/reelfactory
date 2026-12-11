@@ -177,6 +177,7 @@ def test_b60_a_tone_cut_flat_at_full_scale_is_clipping_from_its_start(tmp_path: 
 
     findings = audio_clipping(seen_in(video), CheckSettings())
 
+    # Loose on purpose: AAC priming moves the first full-scale sample to about 0.01 s, not 0.00 s.
     assert findings[0][1].startswith("audio clipping at 0.0")
 
 

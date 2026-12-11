@@ -245,7 +245,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     it to `preview.png` in the video's folder; after the render it asks for the look sheet, made from the drawn
     frames spread evenly over the video, and writes it next to the video in `output/` (`<id>-look.png`; numbered by 65: `<id>-N-look.png`).
 60. (11 Dec 2026) `reel check` builds the renderer the profile names, only to ask which characters the font cannot
-    draw (54). The renderer is light and loads no model, so `reel check` stays fast. It is the one tool `reel check`
+    draw (54) and, since 96, which words are wider than a line. The renderer is light and loads no model, so `reel check` stays fast. It is the one tool `reel check`
     builds; a number the voice cannot say is still found only by `reel make` (42). The font warning (B05) is always
     on: it is not a taste check, because a missing character is never what the brief meant.
 61. (11 Dec 2026) The Render station builds the timeline and runs the timing checks on every run, even when the
@@ -437,8 +437,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     checked again (the T2.6b note).
 96. (11 Dec 2026) A label that is too wide or of low contrast is found by `reel check` before the build, since both
     come from the brief and the profile, not from pixels: the renderer says which texts have a word wider than
-    `[text] widest_line` (a warning, like 54), and `[checks.label_contrast] min` (4.5, the usual contrast ratio)
-    is compared with the label colour against its pill colour. A label shown too briefly is `[checks.label_seconds]`.
+    `[text] widest_line` (a warning that is always on, like 54; the title is measured too, at its size), and
+    `[checks.label_contrast] min` (4.5, the usual contrast ratio) is compared with the label colour against its pill
+    colour. A label shown too briefly is `[checks.label_seconds]`.
 97. (11 Dec 2026) Strata's vision model (about 11 GB) and Wan cannot be in memory together on a 16 GB Mac: Strata
     crashed while Wan made a clip. So Strata's release, called by the pipeline when the Pictures station is done
     (B97), now waits until Strata says its model is unloaded, which its own "Unload after idle seconds" (120) does;
@@ -446,3 +447,6 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     this run asked Strata something and the model is still loaded, so an unchanged rerun does not wait. It still
     raises nothing (the tool port's rule) and never calls the private unload (77). A build that checks pictures is
     about 2 minutes longer. Whether Draw Things holds Wan when Strata is needed again is measured in T4.2d.
+98. (11 Dec 2026) The label pill and the title's outline sit outside `[text] widest_line`, so a profile whose
+    `widest_line` plus twice `label_padding`, or plus twice `title_outline_width`, is wider than the video is a profile
+    error: a word that fits its line would still run off the frame. (Today: 960 + 2 × 28 = 1016 of 1080.)

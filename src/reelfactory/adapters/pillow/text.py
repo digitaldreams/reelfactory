@@ -5,6 +5,7 @@ made here is a plain one: lines wrap at the widest line, and text is centred on 
 """
 
 from dataclasses import dataclass
+from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
@@ -55,6 +56,15 @@ def wrap(text: str, font: ImageFont.FreeTypeFont, widest_line: int) -> str:
             line = candidate
     lines.append(line)
     return "\n".join(lines)
+
+
+def words_wider_than(text: str, font_path: Path, size: int, widest_line: int) -> tuple[str, ...]:
+    """The words of `text` wider than `widest_line` pixels, each once, in order of appearance.
+
+    Measured with the same layout as the drawing, so it agrees with `wrap`.
+    """
+    font = ImageFont.truetype(font_path, size)
+    return tuple(word for word in dict.fromkeys(text.split()) if font.getlength(word) > widest_line)
 
 
 def title_sprite(text: str, style: TextStyle, frame_width: int) -> Sprite:
