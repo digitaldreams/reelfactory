@@ -156,3 +156,10 @@ The same engine serves any business or story page: coffee, products or tales, in
     of each small picture. The Render station asks the renderer for the preview before the full render and writes
     it to `preview.png` in the video's folder; after the render it asks for the look sheet, made from the drawn
     frames spread evenly over the video, and writes it next to the video in `output/` (`<id>-look.png`).
+60. (11 Dec 2026) `reel check` builds the renderer the profile names, only to ask which characters the font cannot
+    draw (54). The renderer is light and loads no model, so `reel check` stays fast. It is the one tool `reel check`
+    builds; a number the voice cannot say is still found only by `reel make` (42). The font warning (B05) is always
+    on: it is not a taste check, because a missing character is never what the brief meant.
+61. (11 Dec 2026) The Render station builds the timeline and runs the timing checks on every run, even when the
+    video itself is up to date and nothing is drawn again, so their warnings always reach the report. A timing
+    check takes the timeline and the brief; its name and limits live in the same one list of checks (55).
