@@ -8,9 +8,11 @@ import pytest
 from sample_project import FRONT, GOOD_LINE, SHORT_LINE, all_fake_settings, build_project
 from typer.testing import CliRunner
 
+from reelfactory import wiring
 from reelfactory.cli import app
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.profile import Profile, ToolPort
+from reelfactory.ports.renderer import Renderer
 
 runner = CliRunner()
 
@@ -190,11 +192,18 @@ def test_b06_check_on_a_12_scene_brief_is_fast_and_builds_only_the_renderer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     built: list[Profile] = []
+    renderers_built: list[Profile] = []
+    build_renderer = wiring.build_renderer
 
     def spy_on_building(profile: Profile) -> None:
         built.append(profile)
 
+    def spy_on_building_the_renderer(profile: Profile) -> Renderer:
+        renderers_built.append(profile)
+        return build_renderer(profile)
+
     monkeypatch.setattr("reelfactory.wiring.build_tools", spy_on_building)
+    monkeypatch.setattr("reelfactory.wiring.build_renderer", spy_on_building_the_renderer)
     brief = build_project(tmp_path, [GOOD_LINE] * 12)
 
     started = time.perf_counter()
@@ -203,7 +212,19 @@ def test_b06_check_on_a_12_scene_brief_is_fast_and_builds_only_the_renderer(
 
     assert result.exit_code == ExitCode.BUILT_CLEAN
     assert built == []
+    assert len(renderers_built) == 1
     assert seconds < 5
+
+
+def test_b07_check_does_not_show_timing_warnings(tmp_path: Path) -> None:
+    """README 55: a timing check needs the timeline, which `reel check` never builds."""
+    always_warns = "\n[checks.still_seconds]\non = true\nmax = 0.1\n"
+    brief = build_project(tmp_path, settings=all_fake_settings() + always_warns)
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert result.output.strip() == "The brief is ready."
 
 
 def not_ready(port: str, fix: str) -> str:

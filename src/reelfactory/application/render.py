@@ -5,11 +5,13 @@ comes after it, made from the drawn frames (README decision 59). The station nev
 
 Only the scenes in the current brief are used (B91): the job may still hold records of a scene
 the studio removed, and they are ignored. A scene lasts until its last spoken word ends.
-The timeline is built by `application/timeline.py`; clips join it in T4.1.
+The timeline is built by `application/timeline.py`; clips join it in T4.1. The timing checks
+(B07) run on the timeline on every run, even when nothing is drawn again (README 55, 61).
 """
 
 from pathlib import Path
 
+from reelfactory.application.checks import run_timing_checks
 from reelfactory.application.made_from import adapter_text, digest_of_made_from, is_up_to_date
 from reelfactory.application.timeline import (
     TimelineBuilder,
@@ -28,6 +30,7 @@ from reelfactory.domain.project_layout import (
     look_sheet_file,
     sound_file_name,
 )
+from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.tool import Tool
@@ -57,10 +60,20 @@ class RenderStation:
         return (self._renderer, self._video_finisher)
 
     def run(self, job: Job) -> Job:
+        """Build the timeline and check its timing on every run; draw only when something changed.
+
+        The warnings are added to the ones Validate set at the start of this run (README 61).
+        """
+        timeline = self._timeline_builder.build(job)
+        timing_warnings = run_timing_checks(timeline, job.brief, self._profile.settings.checks)
+        job = job.model_copy(update={"warnings": job.warnings + timing_warnings})
         made_from = self._made_from(job)
         if is_up_to_date(job, None, Station.RENDER, made_from):
             return job
-        timeline = self._timeline_builder.build(job)
+        return self._render(job, timeline, made_from)
+
+    def _render(self, job: Job, timeline: Timeline, made_from: dict[str, str]) -> Job:
+        """Preview, render, finish, make the look sheet and record it."""
         frames_folder = self._video_folder / WORK_FOLDER / FRAMES_FOLDER
         audio_path = self._video_folder / WORK_FOLDER / AUDIO_FILE
         result = f"{OUTPUT_FOLDER}/{job.brief.id}.mp4"

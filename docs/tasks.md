@@ -431,25 +431,33 @@ Then the owner says whether step 2 may start.
 - **Done when:** a Bangla label with Inter warns in `reel check`; the same label with Hind Siliguri does not (README 62: the en dash example of L75 does not hold for these font files).
 
 ### T2.5b Timing checks
-- **Status:** doing
+- **Status:** done (approved in review round 3, 11 Dec)
 - **Needs:** T2.5a, P13
 - **Small fixes left from the T2.5a review:** in `application/validate.py` `_check_profile_files`, write plain steps, font first (drop the one-item list; a short comment says the `None` test is for the type checker); in `tests/cli/test_cli.py`, the B06 test also spies on `build_renderer` and asserts it ran once.
 - **Do:**
-  - The taste checks that need timings (B07), run in the Render station on its timeline on every run (README 55, 61), as warnings in the report: a label on screen long enough, and never cued in the last part of its line; one picture held at most this long; nothing changing at most this long; the same picture too often in a video or in a row; camera moves and moving scenes per video; sound effects per scene and the loudest effect; a short scene coming in with a hard cut.
+  - The taste checks that need timings (B07), run in the Render station on its timeline on every run (README 55, 61), as warnings in the report: a label on screen long enough, and never cued in the last part of its line; one picture held at most this long; nothing changing at most this long; the same picture too often in a video or in a row; camera moves and moving scenes per video; sound effects per scene and the loudest effect; a short scene that dissolves in (L33: a scene under 3 s should come in with a hard cut, so the warning is for a dissolve).
   - Their names join the one list in `application/checks.py`, so an unknown check name is still a profile error. The sample profile switches on a few with the coffee limits from `docs/behaviour.md`.
 - **Behaviours:** B07 (timing checks)
 - **Done when:** each check has a sample that triggers it and a profile limit that changes it; the warnings appear in the report.
 
-### T2.6 Video finisher: ffmpeg
+### T2.6a Video finisher: ffmpeg
 - **Status:** todo
-- **Needs:** T2.4d, P7
-- **Do:** frames and audio into the final video at the profile's loudness (−14 LUFS), true peak (−1.5 dBTP) and size limit (under 80 MB) (B56). Each build is kept as agreed in P7 (B98). Readiness checks that ffmpeg is installed.
-- **Behaviours:** B56, B98
-- **Done when:** the finished sample passes the platform check; a rebuild keeps the earlier video.
+- **Needs:** T2.4d
+- **Split (11 Dec):** the ffmpeg finisher here (B56), numbered builds in T2.6b (B98).
+- **Do:** a `[finish]` table in the profile (README 63); the finisher port receives the targets and the frame rate; the ffmpeg adapter encodes the frames and the mix, sets the loudness in two passes, shrinks once when over the size limit, then measures the result and raises a plain error naming what is off (README 64). Readiness checks ffmpeg and ffprobe are installed. The adapter joins the wiring (`use = "ffmpeg"`) and the video finisher contract tests (its runs marked `real`).
+- **Behaviours:** B56
+- **Done when:** the finished sample passes the platform check (file size, loudness, true peak, picture size and frame rate) in a `real` test.
+
+### T2.6b Numbered builds
+- **Status:** todo
+- **Needs:** T2.6a, P7
+- **Do:** the project files port answers whether a file exists in the video's folder; the Render station writes the next numbered video and its look sheet (README 38, 65); the report names the newest video.
+- **Behaviours:** B98
+- **Done when:** a rebuild keeps the earlier video; a rerun that changes nothing makes no new file.
 
 ### T2.7 Real sample video
 - **Status:** todo
-- **Needs:** T2.5b, T2.6
+- **Needs:** T2.5b, T2.6b
 - **Do:** a sample profile and brief that use the real voice, renderer and ffmpeg with supplied images only. Real end-to-end test marked `real`.
   - A short "Getting started" in `README.md` (owner, 11 Dec: the product must be clean and easy to follow and run): what to install once (uv, Ollama with phonon, ffmpeg, fribidi and its link; fribidi comes before the first `make check`, whose Bangla test needs it), then `reel doctor`, `reel check`, `reel make` on the sample, and where the video and report appear. Every step copy-pasteable; `reel doctor` names any missing piece with its fix.
 - **Done when:** `reel make` turns it into a watchable video.

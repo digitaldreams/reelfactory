@@ -108,6 +108,39 @@ max = 5
 on = true
 max = 3
 
+# Timing checks need the timeline, so they run when the video is put together, on every run.
+# They only warn; `reel check` does not show them.
+# A label shows at least this many seconds, from its start to the end of its scene.
+[checks.label_seconds]
+on = true
+min = 2
+
+# A label starts at least this many seconds before its line's last word ends.
+[checks.label_before_line_end]
+on = true
+min = 0.5
+
+# One picture, held over scenes one after another, shows at most this many seconds.
+[checks.picture_seconds]
+on = true
+max = 7
+
+# A scene shorter than this many seconds comes in with a cut, not a dissolve.
+[checks.short_scene_dissolve]
+on = true
+min = 3
+
+# More timing checks, each switched on like the ones above with `on = true` and a limit:
+#   still_seconds            max: seconds a scene may last with a still camera and no motion
+#   same_picture_per_video   max: times one picture file is used in the video
+#   same_picture_in_a_row    max: scenes in a row that use the same picture file
+#   camera_moves_per_video   max: scenes whose camera zooms
+#   sound_effects_per_scene  max: sound effects in one scene
+#   loudest_sound_effect     max: the highest sound effect level (0 to 1)
+# The coffee page uses: 4.5, 3, 2, 8, 3 and 0.6.
+# One more check reads only the brief, so `reel check` shows it too:
+#   moving_scenes_per_video  max: scenes with motion in the brief (the coffee page uses 6)
+
 # One adapter for each tool port. "fake" is the in-memory stand-in used for development.
 [adapters.image_generator]
 use = "fake"

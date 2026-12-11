@@ -185,16 +185,16 @@ def _check_profile_files(profile: Profile, video_folder: Path, files: ProjectFil
 
     Returns the font's path, found by the same lookup, for the font warnings.
     """
+    problems: list[str] = []
     font_name = profile.settings.text.font
     font_path = files.find_asset(font_name, video_folder, profile.name)
-    wanted = [("end card", profile.settings.end_card.file)] if profile.settings.end_card else []
-    problems = [
-        f"profile '{profile.name}': the {kind} '{name}' was not found"
-        for kind, name in wanted
-        if files.find_asset(name, video_folder, profile.name) is None
-    ]
     if font_path is None:
         problems.append(f"profile '{profile.name}': the font '{font_name}' was not found")
+    end_card = profile.settings.end_card
+    if end_card is not None and files.find_asset(end_card.file, video_folder, profile.name) is None:
+        problems.append(f"profile '{profile.name}': the end card '{end_card.file}' was not found")
+    # `font_path is None` is also in `problems`; this test is here so the type checker knows
+    # that the path below is not None.
     if problems or font_path is None:
         raise ProfileWrongError(problems)
     return font_path

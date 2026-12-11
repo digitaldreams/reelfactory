@@ -42,6 +42,12 @@ TRIGGERS = [
         {"max": 1},
         1,
     ),
+    (
+        "moving_scenes_per_video",
+        brief_of(lines=("One.", "Two."), extra=PICTURE + "- Motion: mist\n"),
+        {"max": 1},
+        None,
+    ),
     ("picture_without_backup", brief_of(extra="- Picture: A ship\n"), {}, 1),
     ("flagged_words", brief_of(extra="- Picture: A NEON sign\n"), {"words": ["neon"]}, 1),
 ]
@@ -56,8 +62,9 @@ def test_b07_each_check_has_a_brief_that_triggers_it(
     assert warning.scene_number == scene
 
 
-def test_b07_every_check_the_engine_knows_is_in_the_trigger_table() -> None:
-    assert {name for name, *_ in TRIGGERS} == set(CHECKS)
+def test_b07_every_brief_check_the_engine_knows_is_in_the_trigger_table() -> None:
+    brief_checks = {name for name, known in CHECKS.items() if known.on_brief is not None}
+    assert {name for name, *_ in TRIGGERS} == brief_checks
 
 
 @pytest.mark.parametrize(("name", "brief", "settings", "scene"), TRIGGERS)
@@ -79,6 +86,12 @@ def test_b07_a_check_that_is_off_gives_nothing(
             brief_of(extra=PICTURE + "- Must show: a?\n"),
             {"max": 0},
             {"max": 4},
+        ),
+        (
+            "moving_scenes_per_video",
+            brief_of(extra=PICTURE + "- Motion: mist\n"),
+            {"max": 0},
+            {"max": 9},
         ),
         ("words_per_voice_line", brief_of(lines=("a b",)), {"min": 3}, {"min": 2}),
         ("words_in_title", brief_of(title="Coffee"), {"min": 2}, {"min": 1}),

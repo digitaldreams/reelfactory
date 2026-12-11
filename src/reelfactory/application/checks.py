@@ -4,30 +4,47 @@ The engine only names the checks. Whether one runs, and every number or word it 
 from the profile's check settings, so no limit is written here. A check never raises: it
 returns findings, and a check that finds nothing returns an empty list.
 
-To add a check: write its function, then add one line to `CHECKS` at the bottom. That table is
-the only place a check's name, and what it needs from the profile, is written.
+There are two kinds of check, and a check is exactly one of them:
+
+- a brief check reads only the brief, so Validate runs it and `reel check` shows it;
+- a timing check reads the timeline too (how long a scene really lasts, when a label starts), which
+  exists only after the voice is made, so the Render station runs it (README 55, 61).
+
+`KnownCheck` says which kind it is by which of its two functions is filled in.
+
+To add a check: write its function, then add one line to `CHECKS` below. That table is the only
+place a check's name, its kind, and what it needs from the profile, is written.
 """
 
 import unicodedata
-from collections.abc import Callable
+from collections import Counter
+from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from itertools import groupby
 
-from reelfactory.domain.brief import Brief, Scene
+from reelfactory.domain.brief import Brief, Scene, Transition
 from reelfactory.domain.profile import CheckSettings
+from reelfactory.domain.timeline import Label, Timeline, TimelineEntry
 from reelfactory.domain.validation import ValidationWarning
 
 type Finding = tuple[int | None, str]
 """Where (a scene number, or None for the whole video) and what; the table adds the check's name."""
 
-type Check = Callable[[Brief, CheckSettings], list[Finding]]
+type BriefCheck = Callable[[Brief, CheckSettings], list[Finding]]
+type TimingCheck = Callable[[Timeline, Brief, CheckSettings], list[Finding]]
 
 
 @dataclass(frozen=True)
 class KnownCheck:
-    """A check and what the profile must give it for it to do anything."""
+    """A check and what the profile must give it for it to do anything.
 
-    run: Check
+    Fill in `on_brief` or `on_timeline`, never both: that is the check's kind.
+    """
+
+    on_brief: BriefCheck | None = None
+    on_timeline: TimingCheck | None = None
     takes_limits: bool = False
+    takes_only_a_min: bool = False
     takes_words: bool = False
 
 
@@ -39,6 +56,25 @@ def _limit_finding(
         return [(scene_number, f"{count} {unit}, the most is {settings.max:g}")]
     if settings.min is not None and count < settings.min:
         return [(scene_number, f"{count} {unit}, the least is {settings.min:g}")]
+    return []
+
+
+def _measure_finding(
+    scene_number: int | None,
+    what: str,
+    value: float,
+    settings: CheckSettings,
+    unit: str = "",
+    decimals: int = 1,
+) -> list[Finding]:
+    """Like `_limit_finding` for a measured number, such as seconds, shown with decimals."""
+    # Compare the rounded value the report shows, so it never says "7.0 s, the most is 7.0 s".
+    rounded = round(value, decimals)
+    shown = f"{what} {rounded:.{decimals}f}{unit}"
+    if settings.max is not None and rounded > settings.max:
+        return [(scene_number, f"{shown}, the most is {settings.max:.{decimals}f}{unit}")]
+    if settings.min is not None and rounded < settings.min:
+        return [(scene_number, f"{shown}, the least is {settings.min:.{decimals}f}{unit}")]
     return []
 
 
@@ -87,6 +123,12 @@ def picture_without_backup(brief: Brief, settings: CheckSettings) -> list[Findin
     ]
 
 
+def moving_scenes_per_video(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A moving clip costs time and money, so the profile caps them (L15)."""
+    count = sum(1 for scene in brief.scenes if scene.motion is not None)
+    return _limit_finding(None, count, "moving scenes", settings)
+
+
 def _comparable(text: str) -> str:
     """Same letters written two ways, or in two cases, compare equal; works in any language."""
     return unicodedata.normalize("NFC", text).casefold()
@@ -113,15 +155,184 @@ def flagged_words(brief: Brief, settings: CheckSettings) -> list[Finding]:
     ]
 
 
+def _scene_is_moving(entry: TimelineEntry) -> bool:
+    """The camera zooms during the scene."""
+    return entry.camera.zoom_from != entry.camera.zoom_to
+
+
+def _last_word_end(entry: TimelineEntry) -> float:
+    """Seconds from the scene's start to its last spoken word's end; the scene's end if none."""
+    if not entry.word_timings:
+        return entry.length
+    return entry.word_timings[-1].end
+
+
+def label_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A label shows from its start until its scene ends (L32)."""
+    findings: list[Finding] = []
+    for entry in timeline.entries:
+        for label in entry.labels:
+            what = f"the label '{label.text}' shows for"
+            findings += _measure_finding(
+                entry.scene_number, what, entry.length - label.start, settings, " s"
+            )
+    return findings
+
+
+def label_before_line_end(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """A label cued in the last moment of the spoken line is gone before it can be read (L32)."""
+    findings: list[Finding] = []
+    for entry in timeline.entries:
+        for label in entry.labels:
+            seconds = _last_word_end(entry) - label.start
+            if seconds < 0:
+                findings += _label_after_line_end(entry.scene_number, label, -seconds, settings)
+                continue
+            what = f"the label '{label.text}' starts before the line ends by"
+            findings += _measure_finding(entry.scene_number, what, seconds, settings, " s")
+    return findings
+
+
+def _label_after_line_end(
+    scene_number: int, label: Label, seconds_after: float, settings: CheckSettings
+) -> list[Finding]:
+    """A label cued after the last word is as late as can be.
+
+    It fails any min of zero or more, so it is said plainly.
+
+    The profile check guarantees a min; the guard is for a caller that gives none.
+    """
+    if settings.min is None:
+        return []
+    message = (
+        f"the label '{label.text}' starts {seconds_after:.1f} s after the line ends, "
+        f"the least before is {settings.min:.1f} s"
+    )
+    return [(scene_number, message)]
+
+
+def _runs_of_one_picture(timeline: Timeline) -> Iterator[list[TimelineEntry]]:
+    """The scenes in a row that use the same picture file."""
+    for _, run in groupby(timeline.entries, key=lambda entry: entry.picture_path):
+        yield list(run)
+
+
+def picture_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """One picture held for long is dull; a label change is not a picture change (L82)."""
+    findings: list[Finding] = []
+    for run in _runs_of_one_picture(timeline):
+        what = "the same picture is held for"
+        held = sum(entry.length for entry in run)
+        findings += _measure_finding(run[0].scene_number, what, held, settings, " s")
+    return findings
+
+
+def still_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """Something must change every few seconds: a camera move or a moving clip, not labels."""
+    scenes_with_motion = {scene.number for scene in brief.scenes if scene.motion is not None}
+    findings: list[Finding] = []
+    for entry in timeline.entries:
+        if _scene_is_moving(entry) or entry.scene_number in scenes_with_motion:
+            continue
+        what = "nothing changes for"
+        findings += _measure_finding(entry.scene_number, what, entry.length, settings, " s")
+    return findings
+
+
+def same_picture_per_video(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """The same picture file again and again makes the video look thin (L01)."""
+    uses = Counter(entry.picture_path for entry in timeline.entries)
+    most = max(uses.values())
+    return _limit_finding(None, most, "uses of the same picture", settings)
+
+
+def same_picture_in_a_row(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """The same picture in scenes one after another (L01)."""
+    longest = max(len(run) for run in _runs_of_one_picture(timeline))
+    return _limit_finding(None, longest, "scenes in a row with the same picture", settings)
+
+
+def camera_moves_per_video(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """Too many zooms tire the eye (L14)."""
+    count = sum(1 for entry in timeline.entries if _scene_is_moving(entry))
+    return _limit_finding(None, count, "camera moves", settings)
+
+
+def sound_effects_per_scene(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """Too many effects in one scene crowd the voice (L31)."""
+    findings: list[Finding] = []
+    for entry in timeline.entries:
+        findings += _limit_finding(entry.scene_number, len(entry.sounds), "sound effects", settings)
+    return findings
+
+
+def loudest_sound_effect(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """An effect louder than the voice hides it (L31)."""
+    levels = [sound.level for entry in timeline.entries for sound in entry.sounds]
+    if not levels:
+        return []
+    return _measure_finding(None, "the loudest sound effect is", max(levels), settings, decimals=2)
+
+
+def short_scene_dissolve(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """A scene this short should come in with a hard cut; a dissolve eats most of it (L33).
+
+    The profile check guarantees a min; the guard is for a caller that gives none.
+    """
+    if settings.min is None:
+        return []
+    return [
+        (
+            entry.scene_number,
+            f"the scene is {entry.length:.1f} s and comes in with a dissolve, "
+            f"a scene under {settings.min:.1f} s should come in with a cut",
+        )
+        for entry in timeline.entries
+        if entry.comes_in is Transition.DISSOLVE and entry.length < settings.min
+    ]
+
+
 # The one list of checks the engine knows, in the order they run.
 CHECKS: dict[str, KnownCheck] = {
-    "words_per_voice_line": KnownCheck(words_per_voice_line, takes_limits=True),
-    "words_in_title": KnownCheck(words_in_title, takes_limits=True),
-    "shots_per_video": KnownCheck(shots_per_video, takes_limits=True),
-    "labels_per_scene": KnownCheck(labels_per_scene, takes_limits=True),
-    "must_show_per_picture": KnownCheck(must_show_per_picture, takes_limits=True),
-    "picture_without_backup": KnownCheck(picture_without_backup),
-    "flagged_words": KnownCheck(flagged_words, takes_words=True),
+    "words_per_voice_line": KnownCheck(on_brief=words_per_voice_line, takes_limits=True),
+    "words_in_title": KnownCheck(on_brief=words_in_title, takes_limits=True),
+    "shots_per_video": KnownCheck(on_brief=shots_per_video, takes_limits=True),
+    "labels_per_scene": KnownCheck(on_brief=labels_per_scene, takes_limits=True),
+    "must_show_per_picture": KnownCheck(on_brief=must_show_per_picture, takes_limits=True),
+    "moving_scenes_per_video": KnownCheck(on_brief=moving_scenes_per_video, takes_limits=True),
+    "picture_without_backup": KnownCheck(on_brief=picture_without_backup),
+    "flagged_words": KnownCheck(on_brief=flagged_words, takes_words=True),
+    # Timing checks: they need the timeline, so the Render station runs them.
+    "label_seconds": KnownCheck(
+        on_timeline=label_seconds, takes_limits=True, takes_only_a_min=True
+    ),
+    "label_before_line_end": KnownCheck(
+        on_timeline=label_before_line_end, takes_limits=True, takes_only_a_min=True
+    ),
+    "picture_seconds": KnownCheck(on_timeline=picture_seconds, takes_limits=True),
+    "still_seconds": KnownCheck(on_timeline=still_seconds, takes_limits=True),
+    "same_picture_per_video": KnownCheck(on_timeline=same_picture_per_video, takes_limits=True),
+    "same_picture_in_a_row": KnownCheck(on_timeline=same_picture_in_a_row, takes_limits=True),
+    "camera_moves_per_video": KnownCheck(on_timeline=camera_moves_per_video, takes_limits=True),
+    "sound_effects_per_scene": KnownCheck(on_timeline=sound_effects_per_scene, takes_limits=True),
+    "loudest_sound_effect": KnownCheck(on_timeline=loudest_sound_effect, takes_limits=True),
+    "short_scene_dissolve": KnownCheck(
+        on_timeline=short_scene_dissolve, takes_limits=True, takes_only_a_min=True
+    ),
 }
 
 
@@ -144,6 +355,8 @@ def _problems_with_settings(known: KnownCheck, settings: CheckSettings) -> list[
     has_limit = settings.min is not None or settings.max is not None
     if has_limit and not known.takes_limits:
         problems.append("this check takes no min or max")
+    if known.takes_only_a_min and settings.max is not None:
+        problems.append("this check takes only a min")
     if known.takes_limits and settings.on and not has_limit:
         problems.append("needs a min or a max")
     if settings.min is not None and settings.max is not None and settings.min > settings.max:
@@ -157,14 +370,38 @@ def _problems_with_settings(known: KnownCheck, settings: CheckSettings) -> list[
     return problems
 
 
-def run_checks(brief: Brief, checks: dict[str, CheckSettings]) -> tuple[ValidationWarning, ...]:
-    """Run every check the profile switches on, in the table's order."""
-    warnings: list[ValidationWarning] = []
+def _switched_on(
+    checks: dict[str, CheckSettings],
+) -> Iterator[tuple[str, KnownCheck, CheckSettings]]:
+    """Every known check the profile switches on, in the table's order."""
     for name, known in CHECKS.items():
         settings = checks.get(name)
-        if settings is None or not settings.on:
-            continue
-        for scene_number, message in known.run(brief, settings):
-            warning = ValidationWarning(check=name, scene_number=scene_number, message=message)
-            warnings.append(warning)
+        if settings is not None and settings.on:
+            yield name, known, settings
+
+
+def _as_warnings(name: str, findings: list[Finding]) -> list[ValidationWarning]:
+    return [
+        ValidationWarning(check=name, scene_number=scene_number, message=message)
+        for scene_number, message in findings
+    ]
+
+
+def run_checks(brief: Brief, checks: dict[str, CheckSettings]) -> tuple[ValidationWarning, ...]:
+    """Run the brief checks the profile switches on; the timing checks wait for the timeline."""
+    warnings: list[ValidationWarning] = []
+    for name, known, settings in _switched_on(checks):
+        if known.on_brief is not None:
+            warnings += _as_warnings(name, known.on_brief(brief, settings))
+    return tuple(warnings)
+
+
+def run_timing_checks(
+    timeline: Timeline, brief: Brief, checks: dict[str, CheckSettings]
+) -> tuple[ValidationWarning, ...]:
+    """Run the timing checks the profile switches on (README 55); the brief checks are not run."""
+    warnings: list[ValidationWarning] = []
+    for name, known, settings in _switched_on(checks):
+        if known.on_timeline is not None:
+            warnings += _as_warnings(name, known.on_timeline(timeline, brief, settings))
     return tuple(warnings)
