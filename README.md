@@ -86,7 +86,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 
    Memory: Strata takes about 11 GB, so on a 16 GB Mac close other big apps. The engine uses the two apps one at a
    time: it paints a round of pictures, then checks them. With the idle unload on, Strata frees its 11 GB while Draw
-   Things paints and loads it again for the checks. Draw Things keeps its model in memory.
+   Things paints and loads it again for the checks. Draw Things keeps its model in memory. Strata and Wan do not fit
+   together, so after the pictures are checked the build waits until Strata has unloaded, up to 3 minutes; if
+   every build waits the full 3 minutes, check Strata's "Unload after idle seconds".
 
    ```sh
    uv run reel doctor videos/painted/brief.md
@@ -327,7 +329,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     Pillow too (extending 51 and 72: the three adapters that handle pixels). Measured on the real app: a first look at
     an 896×1600 PNG took 20–27 s, the same picture as a 768-px JPEG 5–8 s, with the same answers. Strata has no public
     unload call (its window's button uses a private, token-guarded one, which we do not use because it is
-    undocumented), so its release does nothing; its own "Unload after idle seconds" setting frees the memory (B97).
+    undocumented); its own "Unload after idle seconds" setting frees the memory (B97), and since 97 its release
+    waits for that.
 78. (11 Dec 2026) When the vision model gives no readable answer, even after asking twice, its yes/no question
     says so as its answer (no answers at all) instead of inventing "no" to every question, the way the image
     generator says it made nothing (32). The Pictures station then flags that the checker could not answer,

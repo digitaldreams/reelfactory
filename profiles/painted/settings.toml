@@ -234,9 +234,11 @@ use = "strata"
 # picture_size = 768                       # the longer side, in pixels, of each picture it is shown
 # timeout_seconds = 300                    # one question
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
-# Strata has no public unload call (the app's button uses a private one we do not use), so the
-# engine cannot free the memory. Set the app's "Unload after idle seconds" (Settings, Serving; coffee
-# uses 120) to give it back; Strata loads the model again on the next question.
+# Strata and Wan do not fit in 16 GB together, so after the pictures are checked the engine waits until
+# Strata has unloaded its model, which the app does by itself: set its "Unload after idle seconds"
+# (Settings, Serving; coffee uses 120). The engine never uses the app's private unload button.
+# release_wait_seconds = 180               # wait at most this long (0 = do not wait)
+# release_check_seconds = 5                # look this often
 
 # Makes a scene move with Wan 2.2 in the Draw Things app (the same app as the painter): download the
 # model `wan_v2.2_5b_ti2v_q8p.ckpt` in it. One clip takes about 5 minutes. Wan makes the motion, and optical

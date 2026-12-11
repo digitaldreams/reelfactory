@@ -46,13 +46,16 @@ class PlayedStrata:
 
     def __init__(self) -> None:
         self.models: bytes = models_reply(LOADED)
+        self.next_models: list[bytes] = []  # one-off answers to GET /models, used before `models`
+        self.model_reads = 0
         self.replies: list[Reply] = []
         self.requests: list[dict[str, Any]] = []
         owner = self  # the handler class below has its own `self`
 
         class Handler(BaseHTTPRequestHandler):
             def do_GET(self) -> None:
-                self._answer(200, owner.models)
+                owner.model_reads += 1
+                self._answer(200, owner.next_models.pop(0) if owner.next_models else owner.models)
 
             def do_POST(self) -> None:
                 size = int(self.headers["Content-Length"])
@@ -546,21 +549,115 @@ def test_readiness_refuses_a_list_in_another_shape(strata: PlayedStrata) -> None
         model_at(strata.url).check_ready()
 
 
+def test_readiness_refuses_a_list_that_is_not_valid_text(strata: PlayedStrata) -> None:
+    strata.models = b"\xff\xfe not text"
+
+    with pytest.raises(ToolNotReadyError, match="did not list its models"):
+        model_at(strata.url).check_ready()
+
+
 # --- release and options --------------------------------------------------------------------
 
 
-def test_release_does_nothing_and_is_safe_twice(strata: PlayedStrata) -> None:
-    """B97: Strata has no public unload call, so nothing is sent (decision 77).
+UNLOADED = {"id": "inkling-2-mini-sq-10", "status": {"value": "unloaded"}, "meta": {"aliases": []}}
 
-    The app's button uses a private, token-guarded call that we do not use because it is
-    undocumented; the app's "Unload after idle seconds" setting frees the memory.
-    """
+
+def used_for_one_question(strata: PlayedStrata, picture: Path, **options: Any) -> StrataVisionModel:
+    """A vision model that has asked one question, so its release has something to wait for."""
+    strata.replies.append(answers(True))
+    vision = model_at(strata.url, **options)
+    check(vision, picture, "Is it red?")
+    return vision
+
+
+def test_b97_release_waits_until_strata_says_the_model_is_unloaded(
+    strata: PlayedStrata, picture: Path
+) -> None:
+    vision = used_for_one_question(strata, picture, release_check_seconds=0.01)
+    strata.next_models = [models_reply(LOADED), models_reply(LOADED), models_reply(UNLOADED)]
+
+    vision.release()
+
+    assert strata.model_reads == 3
+
+
+def test_b97_release_gives_up_after_the_limit_and_raises_nothing(
+    strata: PlayedStrata, picture: Path
+) -> None:
+    vision = used_for_one_question(
+        strata, picture, release_wait_seconds=0.05, release_check_seconds=0.01
+    )
+
+    vision.release()  # the model stays loaded: it must still return
+
+    assert 2 <= strata.model_reads <= 10  # it kept looking until the limit
+
+
+def test_b97_release_does_not_wait_when_this_run_asked_nothing(strata: PlayedStrata) -> None:
+    """An unchanged rerun asks nothing, so it does not wait; no private unload is used."""
     vision = model_at(strata.url)
 
     vision.release()
     vision.release()
 
+    assert strata.model_reads == 0
     assert strata.requests == []
+
+
+def test_b97_a_second_release_after_a_wait_does_not_look_again(
+    strata: PlayedStrata, picture: Path
+) -> None:
+    vision = used_for_one_question(strata, picture, release_check_seconds=0.01)
+    strata.next_models = [models_reply(UNLOADED)]
+
+    vision.release()
+    vision.release()
+
+    assert strata.model_reads == 1
+
+
+def test_b97_release_returns_quietly_when_strata_is_gone(
+    strata: PlayedStrata, picture: Path
+) -> None:
+    vision = used_for_one_question(strata, picture)
+    strata.stop()
+
+    vision.release()  # the test passes when nothing is raised
+
+
+BAD_MODEL_LISTS = [
+    b'{"models": []}',
+    b'{"data": null}',
+    b'{"data": 5}',
+    b"[]",
+    b"this is not json",
+    b"\xff\xfe not text",
+    b'{"data": [{"id": "inkling-2-mini-sq-10"}]}',
+    b'{"data": [{"id": "inkling-2-mini-sq-10", "status": "loaded"}]}',
+]
+
+
+@pytest.mark.parametrize("bad_list", BAD_MODEL_LISTS)
+def test_b97_release_returns_quietly_on_a_list_in_another_shape(
+    strata: PlayedStrata, picture: Path, bad_list: bytes
+) -> None:
+    vision = used_for_one_question(strata, picture)
+    strata.models = bad_list
+
+    vision.release()
+
+    assert strata.model_reads == 1
+
+
+def test_b97_a_model_missing_from_the_list_counts_as_not_loaded(
+    strata: PlayedStrata, picture: Path
+) -> None:
+    vision = used_for_one_question(strata, picture)
+    strata.models = models_reply()
+
+    vision.release()
+
+    assert strata.model_reads == 1
 
 
 @pytest.mark.parametrize(
@@ -578,6 +675,9 @@ def test_release_does_nothing_and_is_safe_twice(strata: PlayedStrata) -> None:
         {"timeout_seconds": 0},
         {"timeout_seconds": True},
         {"ready_timeout_seconds": -1},
+        {"release_wait_seconds": -1},
+        {"release_wait_seconds": True},
+        {"release_check_seconds": 0},
     ],
 )
 def test_a_wrong_option_value_is_refused(option: dict[str, Any]) -> None:

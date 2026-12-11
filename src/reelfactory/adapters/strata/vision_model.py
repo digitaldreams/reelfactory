@@ -11,6 +11,8 @@ The profile's options (all optional, the defaults are the coffee page's):
 - `picture_size`: the longer side, in pixels, of each picture the model is shown (decision 77).
 - `timeout_seconds`: how long to wait for one answer.
 - `ready_timeout_seconds`: how long the readiness check waits.
+- `release_wait_seconds`, `release_check_seconds`: how long, and how often, `release` looks for
+  Strata to unload its model (decision 97).
 
 An unreadable reply is asked once more. A reply with fewer answers than questions is unreadable
 too. When the second one is unreadable as well, the yes/no question gives no answers at all
@@ -23,6 +25,7 @@ import contextlib
 import http.client
 import json
 import re
+import time
 import urllib.error
 import urllib.request
 from collections.abc import Sequence
@@ -42,6 +45,12 @@ CHECK_THE_OPTIONS = "check the vision model options in the profile (url, model, 
 LONGEST_SERVER_TEXT = 200  # characters of the server's own words kept in an error message
 
 # The format lines are protocol, not taste: the engine needs the reply in this shape.
+NETWORK_ERRORS = (
+    urllib.error.URLError,
+    TimeoutError,
+    ConnectionError,
+    http.client.HTTPException,
+)
 ANSWERS_FORMAT = 'Reply with ONLY one JSON object: {"answers": [true, ...]}'
 ORDER_FORMAT = 'Reply with ONLY one JSON object: {"order": [best_index, ...]}'
 
@@ -74,6 +83,8 @@ class StrataVisionModel:
         picture_size: int = 768,
         timeout_seconds: float = 300,
         ready_timeout_seconds: float = 10,
+        release_wait_seconds: float = 180,
+        release_check_seconds: float = 5,
     ) -> None:
         for option, text in (("url", url), ("model", model)):
             if not isinstance(text, str) or not text.strip():
@@ -93,9 +104,12 @@ class StrataVisionModel:
         for option, seconds in (
             ("timeout_seconds", timeout_seconds),
             ("ready_timeout_seconds", ready_timeout_seconds),
+            ("release_check_seconds", release_check_seconds),
         ):
             if not _is_number(seconds) or seconds <= 0:
                 raise ValueError(f"option '{option}' must be a number above zero")
+        if not _is_number(release_wait_seconds) or release_wait_seconds < 0:
+            raise ValueError("option 'release_wait_seconds' must be a number, 0 or more")
         self._url = url.rstrip("/")
         self._model = model
         self._check_effort = check_effort
@@ -105,6 +119,9 @@ class StrataVisionModel:
         self._picture_size = picture_size
         self._timeout_seconds = timeout_seconds
         self._ready_timeout_seconds = ready_timeout_seconds
+        self._release_wait_seconds = release_wait_seconds
+        self._release_check_seconds = release_check_seconds
+        self._asked_something = False  # set by `_ask`, cleared when `release` starts
 
     def answer_yes_no(
         self,
@@ -171,27 +188,45 @@ class StrataVisionModel:
 
     def check_ready(self) -> None:
         """Check Strata answers and lists the model, loaded or not (decisions 48, 85)."""
-        request = urllib.request.Request(self._url + "/models")
         try:
-            with urllib.request.urlopen(request, timeout=self._ready_timeout_seconds) as response:
-                listed = response.read()
-        except (
-            urllib.error.URLError,
-            TimeoutError,
-            ConnectionError,
-            http.client.HTTPException,
-        ) as error:
+            listed = self._read_models()
+        except NETWORK_ERRORS as error:
             raise ToolNotReadyError(
                 f"Strata does not answer at {self._url}", self._open_and_load()
             ) from error
         self._require_the_model_listed(listed)
 
     def release(self) -> None:
-        """Does nothing: Strata has no public unload call (decision 77).
+        """Wait until Strata has unloaded its model, so Wan fits in memory (decisions 77, 97).
 
-        The app's own button uses a private, token-guarded call, which we do not use because it
-        is undocumented. The app's setting "Unload after idle seconds" gives the memory back.
+        Strata's vision model and Wan do not fit in 16 GB together. Strata has no public unload
+        call (the app's button is private and undocumented, so we never use it); its own setting
+        "Unload after idle seconds" gives the memory back, so this only waits for that.
+        It waits only when this run asked something, checks every `release_check_seconds`, and
+        gives up after `release_wait_seconds`; then the next big model may not fit, so set the idle
+        seconds in the app. It raises nothing: a Strata that is gone holds no memory.
         """
+        if not self._asked_something:
+            return
+        self._asked_something = False
+        give_up_at = time.monotonic() + self._release_wait_seconds
+        while self._model_is_loaded() and time.monotonic() < give_up_at:
+            time.sleep(self._release_check_seconds)
+
+    def _read_models(self) -> bytes:
+        """Strata's raw list of models; the network errors in `NETWORK_ERRORS` pass through."""
+        request = urllib.request.Request(self._url + "/models")
+        with urllib.request.urlopen(request, timeout=self._ready_timeout_seconds) as response:
+            return response.read()
+
+    def _model_is_loaded(self) -> bool:
+        """True only when Strata lists the model with the status "loaded"; any trouble is False."""
+        try:
+            models = json.loads(self._read_models())["data"]
+            return any(_is_loaded(model) and self._model in _names_of(model) for model in models)
+        except (*NETWORK_ERRORS, ValueError, KeyError, TypeError):
+            # ValueError covers JSONDecodeError and UnicodeDecodeError, both kinds of it.
+            return False
 
     def _open_and_load(self) -> str:
         return f"open Strata and load {self._model}"
@@ -205,7 +240,7 @@ class StrataVisionModel:
         try:
             models = json.loads(listed)["data"]
             mine = [model for model in models if self._model in _names_of(model)]
-        except json.JSONDecodeError, KeyError, TypeError:
+        except ValueError, KeyError, TypeError:  # ValueError: bad JSON or bad text bytes
             raise ToolNotReadyError(
                 f"Strata at {self._url} did not list its models as expected",
                 f"check the url option of the vision model; Strata's list is at {self._url}/models",
@@ -231,6 +266,7 @@ class StrataVisionModel:
         A server error (5xx) is asked again too; when the last try fails that way it is a
         TemporaryError, because the server may be well again later.
         """
+        self._asked_something = True
         pictures = [
             {
                 "type": "image_url",
@@ -309,6 +345,12 @@ def _names_of(model: object) -> list[object]:
     meta = model.get("meta")
     aliases = meta.get("aliases", []) if isinstance(meta, dict) else []
     return [model.get("id"), *(aliases if isinstance(aliases, list) else [])]
+
+
+def _is_loaded(model: object) -> bool:
+    """Whether one listed model has the status "loaded"; an odd entry has not."""
+    status = model.get("status") if isinstance(model, dict) else None
+    return isinstance(status, dict) and status.get("value") == "loaded"
 
 
 def _numbered(lines: Sequence[str], first: int) -> list[str]:

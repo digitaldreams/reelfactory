@@ -563,7 +563,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** a clip's frames keep the still's sharpness (one real Wan clip and the real contract test passed, 11 Dec); the real painted run is T4.1c.
 
 ### T4.1d Strata lets go before Wan
-- **Status:** doing
+- **Status:** done (code approved in round 2; the real proof is the T4.1c run. A real test waited the full 180 s with Strata still saying "loaded": the owner is asked to check Strata's idle setting)
 - **Needs:** T4.1b
 - **Decided (README 97):** Strata's release waits until Strata says the model is unloaded, every few seconds, up to `release_wait_seconds` (180); only when this run asked Strata something and the model is still loaded; raises nothing; no private unload.
 - **Do:** the release in `adapters/strata/vision_model.py` with its option and tests on the played server (loaded → unloaded; never unloads → returns after the limit; not used this run → no wait); the option shown, commented, in the painted profile.
@@ -588,6 +588,7 @@ The owner runs a descriptions-only brief and watches the video.
 ### T4.2b Check: jumps, odd frames, empty frames, held views
 - **Status:** todo
 - **Needs:** T4.2a
+- **Small fix (T4.1d review nits):** in `adapters/strata/vision_model.py` move `NETWORK_ERRORS` above the comment "The format lines are protocol…" so that comment sits on `ANSWERS_FORMAT` again; in `tests/adapters/strata/test_strata_vision_model.py` give the two quiet-return release tests `release_wait_seconds=0.05, release_check_seconds=0.01`, so a regression fails at once instead of hanging 3 minutes.
 - **Do:** from `check_reel.py`: a one-frame jump that is not a planned cut (the timeline says where the cuts are), a single odd frame between two that match, a mostly empty frame, one view held too long; each a named check.
 - **Behaviours:** B60 (jump, flicker, empty, held), B42 (a clip loops with no jump: Check finds none)
 - **Done when:** a sample with each fault is flagged at the right time and scene; the painted demo's moving scene gives no jump.

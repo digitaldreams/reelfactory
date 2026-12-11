@@ -89,6 +89,8 @@ VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
             "picture_size",
             "timeout_seconds",
             "ready_timeout_seconds",
+            "release_wait_seconds",
+            "release_check_seconds",
         ),
     ),
 }
