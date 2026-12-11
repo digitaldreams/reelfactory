@@ -457,6 +457,7 @@ Then the owner says whether step 2 may start.
 
 ### T2.7 Real sample video
 - **Status:** done (approved in review round 3, 11 Dec)
+- **Note for later (T3.1 review):** the phonon adapter accepts `true`/`false` for its number options (a bool is an int in Python); refuse them as the Draw Things adapter does; tidy in step 7.
 - **Note for later (T2.7 review):** `reel make` prints its "Done: ... Read report.md" sentence twice (the terminal notifier and the CLI's own outcome); tidy in step 7.
 - **Note for later (T2.7 review):** a video folder copied with its old `job.json` keeps the old job and output name even after its brief's `id` changes; the README says to copy only the brief and pictures. Decide in step 7 whether the job should notice a changed `id`.
 - **Needs:** T2.5b, T2.6b
@@ -475,14 +476,15 @@ The owner watches the video. Then says whether step 3 may start.
 **Goal:** a brief with descriptions only becomes a video.
 
 ### T3.1 Image generator: Draw Things
-- **Status:** todo
-- **Needs:** gate 2, P6
-- **Do:** pictures at the profile's size (coffee 864×1536) (B10); when the tool returns nothing, ask 3 times 30 s apart, then report that option as skipped (B19); the blank-edge trim as agreed in P6 (B18); readiness names the fix (turn on the Draw Things API); release when done.
+- **Status:** done (approved in review round 3, 11 Dec)
+- **Needs:** gate 2 (passed), P6 (decided: README 71); see also README 72, 73
+- **Do:** pictures at the profile's size (coffee 864×1536; here 896×1600, README 74) (B10); when the tool returns nothing, ask 3 times 30 s apart, then report that option as skipped (B19); the blank-edge trim as agreed in P6 (B18); readiness names the fix (turn on the Draw Things API); release when done.
 - **Behaviours:** B10, B18, B19
 - **Done when:** contract tests pass on fake and real; a picture with a blank top strip comes out trimmed.
 
 ### T3.2 Vision model: Strata
 - **Status:** todo
+- **Small fix (from the T3.1 review):** in `tests/adapters/drawthings/test_drawthings_image_generator.py`, start the non-HTTP socket server's thread with `daemon=True` (or `server.settimeout(5)`), and add a test that sides of 128 and 8192 are accepted.
 - **Needs:** gate 2
 - **Do:** answers yes/no questions about a picture, and ranks pictures; the thinking level comes from the profile (checks low, facts medium) (B21); readiness names the fix; releases its model when done (about 11 GB of 16) (B97).
 - **Behaviours:** B21, B97
@@ -501,7 +503,8 @@ The owner watches the video. Then says whether step 3 may start.
   - Fact questions are asked together with the picture's description (B17).
   - Every option and every answer is kept; the chosen one is marked (B22).
   - One failed option never stops the run unless nothing usable is left (B94).
-- **Behaviours:** B11, B12, B13, B14, B15, B16, B17, B22, B24, B94
+- **Behaviours:** B11, B12, B13, B14, B15, B16, B17, B19 (station half: a generator that gives nothing skips that one option and the job goes on), B22, B24, B94
+- **Notes from the T3.1 review:** Draw Things cannot unload its model (its `release` does nothing), so the paint-all-then-check-all rounds (B24) are what keep Draw Things and Strata from loading together; the image port returns only yes or no, so the report can say an option was skipped but not why (a later port change if wanted); the README Getting started must name Draw Things (and Strata) in the task that first switches a profile to them.
 - **Open before this task (from T1.7b review):** each fake keeps its own call list, so no test can yet see the order across fakes that B24 needs (all paints before all checks); decide how (simplest: one optional shared call list several fakes append to). The fake vision model is scripted as one answer tuple per picture; with checks and facts asked separately (B17, B21), script by question instead ("say no to this question for this picture").
 - **Done when:** fakes drive every path, including the three near-pass paths, and the call order shows all paints before all checks.
 

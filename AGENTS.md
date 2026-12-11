@@ -51,7 +51,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Readable first: simple, plain code a Python learner can follow, never at the cost of the layers and ports.
 - Python 3.14 with uv, as an installable package with one `reel` command.
-- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer adapter (README 39, 51).
+- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer and image generator adapters (README 39, 51, 72).
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
   The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.

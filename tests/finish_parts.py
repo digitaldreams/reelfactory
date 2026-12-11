@@ -125,7 +125,7 @@ def write_smooth_bursts(path: Path, seconds: float) -> None:
     """Write a quiet sine with louder sine bursts: no clicks, so true peak equals sample peak.
 
     Its peaks sit 6 dB over a steady sine's average, so a limiter ceiling under the target
-    does not shave it, and a ceiling moved up really gives it more room.
+    does not shave it, so there is unused peak room for the ceiling to rise into.
     """
     burst_samples = round(0.15 * SOUND_RATE)
     samples: list[int] = []

@@ -53,7 +53,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B10 | Scene pictures are generated at a size that stays sharp at 1080×1920 (coffee: 864×1536) | L08 | profile → image adapter | the generated file has the profile's size |
+| B10 | Scene pictures are generated at a size that stays sharp at 1080×1920 (coffee: 864×1536; here 896×1600, decision 74) | L08 | profile → image adapter | the generated file has the profile's size |
 | B11 | Options are painted one at a time; the first that passes the checks and the facts is taken, and no more are painted | L72 | Pictures station | with a fake that passes option 1, only one picture is generated |
 | B12 | The hook picture (scene 1) gets all options, and a strong model ranks the ones that pass | L18, L72 | Pictures station + vision port | with fakes, scene 1 generates every option and asks for a ranking |
 | B13 | Near pass, at most 2 rounds. Round 1: if nothing passes, take the closest option only if it missed exactly one must-show question (not the no-text one) and passes the facts. Round 2 uses the backup description; after it, take the closest option of both rounds, whatever it missed. No picture ever waits for a human | L78 | Pictures station | fake answers drive each of the three paths; the job never stops for a picture |
@@ -61,7 +61,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | B15 | Every picture gets the profile's standard questions on top of the brief's: no readable words (tick marks and patterns are fine), painted to every edge, natural hands when people are shown, a lived-in room around a table | L06, L07, L09, L17, L68, L79 | profile prompts | changing the prompt file changes the questions asked |
 | B16 | Questions are judged like a viewer on a phone for about 5 s, not pixel by pixel | L79 | profile prompt | wording lives in the profile's picture-checking prompt |
 | B17 | Fact questions are asked together with the picture's description; without it the checker mistook cherries for blossoms | L69 | Pictures station | the vision request carries the description |
-| B18 | A thin blank strip at an edge (up to 8% of a side) is cut off and the frame refilled before checking | L62 | Pictures station, behind an image-tools port (open) | a picture with a blank top strip passes after trimming |
+| B18 | A thin blank strip at an edge (up to 8% of a side) is cut off and the frame refilled before checking | L62 | image generator adapter, its last step (decision 71) | a picture with a blank top strip passes after trimming |
 | B19 | When the image tool returns nothing, it is asked 3 times, 30 s apart; then that one option is skipped and the run goes on | L71 | image adapter + Pictures station | a fake that fails 3 times skips one option; the job continues |
 | B21 | The checker's thinking level is fixed in settings, so an app setting cannot silently change the checker (checks low, facts medium) | assets.py | profile → vision adapter options | the request carries the profile's level |
 | B22 | Every option and every answer is kept; the chosen picture is marked | assets-status.json | Pictures station + job store | all options are in `pictures/`, answers in the job |
@@ -182,4 +182,4 @@ These are writing and design rules a script cannot judge. They go into the coffe
 
 ## Open decisions this list depends on
 
-- Where the blank-edge trim lives (B18).
+None at the moment (the blank-edge trim, B18, was decided by README 71).

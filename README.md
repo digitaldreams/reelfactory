@@ -184,7 +184,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 51. (8 Dec 2026) Pillow is installed with the package but imported only by the renderer adapter; a layer rule keeps
     it out of the domain, the ports and the application (this replaces the "adapter only" wording of 39). The
     renderer port also makes the preview sheet (a still at 30% and 85% of each scene, B57) and the look sheet
-    (4×3 frames, B58), so the Render station never draws.
+    (4×3 frames, B58), so the Render station never draws. (Extended by 72: the image generator adapter too.)
 52. (8 Dec 2026) The text style lives in a `[text]` table of the profile's settings: the font file (an asset name,
     found like any asset: video, theme, `shared/`), and the sizes and colours of the title and the labels. The
     renderer and the font warning (B05) both read it; it is not an option of the renderer adapter.
@@ -275,3 +275,16 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     takes and lands near −14.5 LUFS, −1.5 dBTP (5 of 5 fresh demo takes passed).
 71. (11 Dec 2026) The blank-edge trim (B18) lives inside the image generator adapter, as its last step, so the
     Pictures station always receives a clean picture and no port is added (P6).
+72. (11 Dec 2026) The image generator adapter may import Pillow too, for the blank-edge trim of its own picture
+    (71, B18): the layer rule keeps Pillow out of the domain, the ports and the application, and names the two
+    adapters that handle pixels (the Pillow renderer and the Draw Things image generator). This extends 51.
+73. (11 Dec 2026) The Draw Things adapter sends every setting with each request, so settings left over in the app
+    never apply (as the coffee project's `ai_art.py` did): the picture size (B10), model, steps, guidance and
+    sampler are adapter options in the profile, with coffee's values as defaults (864×1536, `flux_3_klein_i4x.ckpt`,
+    16 steps, guidance 1, `DDIM Trailing`); so are the 3 tries 30 s apart (B19) and the largest blank strip, 8% of a
+    side (B18). The prompt is the profile's picture style followed by the scene's description; no negative prompt,
+    because at guidance 1 the model ignores it. (The size is made exact by 74.)
+74. (11 Dec 2026) Draw Things rounds a picture's sides to multiples of 64: asked for coffee's 864×1536, it made
+    832×1536. So the adapter accepts only sizes in multiples of 64, from 128 to 8192 (the app refuses others), and
+    says so plainly; the default is 896×1600, the nearest such size to 9:16 and a little sharper than coffee's (B10:
+    the file has the profile's size).

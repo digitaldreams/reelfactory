@@ -6,6 +6,7 @@ from pathlib import Path
 import pytest
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator
 from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
@@ -265,3 +266,28 @@ def test_an_option_given_to_the_pillow_renderer_is_a_profile_error() -> None:
 
     with pytest.raises(ProfileWrongError, match="no option 'speed'"):
         build_tools(profile_with(settings))
+
+
+def drawthings_settings(options: str = "") -> str:
+    return all_fake_settings().replace(
+        '[adapters.image_generator]\nuse = "fake"',
+        '[adapters.image_generator]\nuse = "drawthings"' + options,
+    )
+
+
+def test_use_drawthings_builds_the_draw_things_painter() -> None:
+    settings = drawthings_settings("\noptions.width = 256\noptions.height = 448")
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.image_generator, DrawThingsImageGenerator)
+
+
+def test_an_unknown_drawthings_option_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="no option 'colour'"):
+        build_tools(profile_with(drawthings_settings("\noptions.colour = 3")))
+
+
+def test_a_wrong_drawthings_option_value_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="option 'tries'"):
+        build_tools(profile_with(drawthings_settings("\noptions.tries = 0")))

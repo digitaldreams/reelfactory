@@ -2,6 +2,7 @@
 
 import pytest
 
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
@@ -38,6 +39,7 @@ from reelfactory.ports.tool import Tool
         PauseAligner,
         PillowRenderer,
         pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
+        pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(FfmpegVideoFinisher, marks=pytest.mark.real),
     ],
     ids=lambda adapter: adapter.__name__,
