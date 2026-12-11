@@ -49,6 +49,9 @@ Each has a recommendation. The manager asks the owner in the numbered format (pr
 | P7 | How a liked build is kept (open B98) | **decided 8 Dec (README 38):** each build writes a new numbered file in `output/`, never overwriting | simple, and nothing is lost; old files are deleted by hand | T2.6 |
 | P8 | Which tool draws the frames in the renderer | **decided 8 Dec (README 39):** Pillow for frames, ffmpeg for the video | teachvid already uses both successfully | T2.4 |
 | P9 | Numbers as words: a library or own rules | **decided 8 Dec (README 40):** own rules per language, driven by a table of examples | Bangla needs spoken forms like «সাড়ে তিনশো টাকা» that no library gives, and the same test table works for English | T2.1 |
+| P11 | Where the text style lives, and which fonts | **decided 8 Dec (README 52, 53):** a `[text]` table in the profile (font file as an asset, sizes, colours); Inter and Hind Siliguri in `shared/fonts/` | the renderer and the font warning read one place; fonts the owner already uses | T2.4b |
+| P12 | How Validate learns which characters a font cannot draw | **decided 8 Dec (README 54):** the renderer port answers it | Pillow stays in the renderer adapter; no new port | T2.5 |
+| P13 | Where the timing checks run | **decided 8 Dec (README 55):** in the Render station, on its timeline; names in the one list of checks | the timeline holds every time | T2.5 |
 | P10 | The brief format had no way to write a timing cue, several labels in a scene, or a soft dissolve | **decided 8 Dec (README 22, 23, 24):** repeated `- Text:` lines (also `- Sound:` and `- Must show:`); a cue `@ word` or `@ 0.2s` ending a Text or Sound line; `- Transition: dissolve` | the reader and the domain scene must know every field | T1.3 |
 
 ---
@@ -372,7 +375,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** a sample WAV gives timings within 0.2 s of hand-marked ones.
 
 ### T2.4a The timeline
-- **Status:** doing
+- **Status:** done (approved in review round 4, 11 Dec)
 - **Needs:** T2.3, P8
 - **Do:**
   - The Render station builds the full timeline (decision 50) from the brief, the profile and the word timings: each scene's start, length, picture, voice, camera move, cut or dissolve, labels with their times (a word cue through the spoken pieces, decision 41; a seconds cue; no cue at the scene start), sound effects with their times and level; the title and the optional end card.
@@ -383,10 +386,11 @@ Then the owner says whether step 2 may start.
 
 ### T2.4b Pillow renderer: frames and mix
 - **Status:** todo
-- **Needs:** T2.4a
+- **Needs:** T2.4a, P11
 - **Do:**
+  - The profile gains the `[text]` table (README 52): the font file as an asset name, sizes and colours of the title and labels. Copy Inter and Hind Siliguri (with their OFL licence files) from `~/Sites/coffee/assets/fonts/` into `shared/fonts/` (README 53); the sample profile uses Inter.
   - The renderer adapter draws the timeline's frames with Pillow (decisions 39, 51): one full-screen picture per scene with its camera move, cuts and dissolves, title, labels and end card, text fading out in the last 0.28 s of a scene (B53); it mixes the voice and the sound effects into one WAV at the timeline's levels.
-  - Text style (fonts, colours, sizes) comes from the profile and its theme; nothing is drawn but text and supplied pictures.
+  - Text style (fonts, colours, sizes) comes from the profile's `[text]` table; nothing is drawn but text and supplied pictures.
   - Render one line of Bangla text in a test, so font problems show up now (build order note).
   - Pillow joins the dependencies; the B35 test's allowed set and a new layer rule follow decision 51.
 - **Behaviours:** B50 (frames have the profile's size), B53
@@ -401,12 +405,12 @@ Then the owner says whether step 2 may start.
 
 ### T2.5 Font warning and timing checks
 - **Status:** todo
-- **Needs:** T2.4c
+- **Needs:** T2.4c, P12, P13
 - **Do:**
-  - A warning when the profile font cannot draw a character of the on-screen text (B05).
+  - A warning when the profile font cannot draw a character of the on-screen text (B05). Validate asks the renderer port which characters the `[text]` font cannot draw (README 54).
   - The taste checks that need timings (B07): a label on screen long enough and never cued in the last part of a line, one picture held at most this long, nothing changing at most this long, the same picture too often or in a row, camera moves and moving scenes per video, sound effects per scene and loudest effect, a short scene with a hard cut.
 - **Behaviours:** B05, B07 (timing checks)
-- **Open before this task (from T1.8b review):** timing checks need word timings, which do not exist at Validate, so they cannot run with the brief-only checks. Take to the owner: where they run (a later station) and how their names join the one list in `application/checks.py`, so an unknown check name is still a profile error.
+- **Decided (README 55):** the timing checks run in the Render station right after it builds the timeline, as warnings in the report; their names join the one list in `application/checks.py`, so an unknown check name is still a profile error.
 - **Small fixes left from the T1.8b review (same file, `application/checks.py`):** the words-on-the-wrong-check message names `flagged_words` outside the table; make it neutral ("this check takes no list of words"); rename `_needs_of` to say what it returns.
 - **Done when:** an en dash with Hind Siliguri warns; each check has a sample that triggers it and a profile limit that changes it.
 

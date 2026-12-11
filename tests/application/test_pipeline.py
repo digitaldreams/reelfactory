@@ -10,7 +10,7 @@ from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station
-from reelfactory.domain.media import Timeline
+from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.tool import Tool
 
 SCENE_ONE = "One two three.|A ship|Slow zoom"

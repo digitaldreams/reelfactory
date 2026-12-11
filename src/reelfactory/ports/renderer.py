@@ -3,7 +3,7 @@
 from pathlib import Path
 from typing import Protocol
 
-from reelfactory.domain.media import Timeline
+from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.tool import Tool
 
 

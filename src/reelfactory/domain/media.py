@@ -1,8 +1,6 @@
-"""What the stations make: pictures, word timings and the timeline."""
+"""What the stations make: pictures and word timings. The timeline is in `timeline.py`."""
 
 from enum import StrEnum
-from itertools import pairwise
-from pathlib import Path
 from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
@@ -45,40 +43,4 @@ class WordTiming(BaseModel):
     def _end_not_before_start(self) -> Self:
         if self.end < self.start:
             raise ValueError("a word cannot end before it starts")
-        return self
-
-
-class TimelineEntry(BaseModel):
-    """One scene placed on the timeline, with the files the renderer needs and its word timings.
-
-    Both locations are full paths: an entry is built for one render and never stored, while the
-    job stores paths relative to the video folder.
-    """
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    scene_number: int = Field(ge=1)
-    start: float = Field(ge=0)
-    length: float = Field(gt=0)
-    picture_path: Path
-    voice_path: Path
-    word_timings: tuple[WordTiming, ...] = ()
-
-    @property
-    def end(self) -> float:
-        return self.start + self.length
-
-
-class Timeline(BaseModel):
-    """The scenes in order; entries may touch but never overlap."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    entries: tuple[TimelineEntry, ...] = Field(min_length=1)
-
-    @model_validator(mode="after")
-    def _entries_in_order_without_overlap(self) -> Self:
-        for earlier, later in pairwise(self.entries):
-            if later.start < earlier.end:
-                raise ValueError("timeline entries must be in order and not overlap")
         return self

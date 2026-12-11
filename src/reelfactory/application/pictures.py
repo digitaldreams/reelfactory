@@ -13,7 +13,7 @@ from reelfactory.domain.brief import Scene
 from reelfactory.domain.errors import BriefWrongError, NothingUsableError
 from reelfactory.domain.job import Job, Station, StationRecord
 from reelfactory.domain.profile import Profile, ToolPort
-from reelfactory.domain.project_layout import PICTURES_FOLDER, image_not_found_message
+from reelfactory.domain.project_layout import PICTURES_FOLDER, asset_not_found_message
 from reelfactory.ports.image_generator import ImageGenerator
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
@@ -55,8 +55,12 @@ class PicturesStation:
         if found is None:
             raise BriefWrongError(
                 [
-                    image_not_found_message(
-                        scene.number, image_name, self._video_folder.name, self._profile.name
+                    asset_not_found_message(
+                        "image",
+                        scene.number,
+                        image_name,
+                        self._video_folder.name,
+                        self._profile.name,
                     )
                 ]
             )

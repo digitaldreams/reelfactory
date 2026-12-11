@@ -8,6 +8,42 @@ language = "en"
 # Size of the finished video in pixels.
 width = 1080
 height = 1920
+# Frames per second.
+fps = 30
+
+[camera]
+# The move a scene gets when its brief names none. A brief's "Camera: slow push in" names one below.
+default = "slow push in"
+
+# Each move is a slow zoom from one size to another; after `seconds` the picture holds still.
+[camera.moves."slow push in"]
+zoom_from = 1.1
+zoom_to = 1.2
+seconds = 3
+
+[camera.moves.still]
+zoom_from = 1.0
+zoom_to = 1.0
+seconds = 1
+
+[timing]
+# Seconds a dissolve into a scene lasts ("Transition: dissolve"); every other scene comes in with a cut.
+dissolve_seconds = 0.5
+# A label fades out over the last seconds of its scene.
+text_fade_out_seconds = 0.28
+# How long the title shows at the start of the video.
+title_seconds = 2.5
+# A short breath of silence after a scene's last word, before the next scene.
+scene_tail_seconds = 0.3
+
+[sound]
+# How loud the sound effects are, 0 to 1. There is no music.
+effects_level = 0.3
+
+# An end card is optional: remove this table for a video without one.
+# [end_card]
+# file = "end-card.png"       # looked up like any asset: the video, the page theme, then shared/
+# seconds = 2
 
 [facts]
 # true: every fact in the brief needs a source link. A fiction profile sets false.

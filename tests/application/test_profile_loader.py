@@ -72,6 +72,18 @@ def test_a_check_without_limits_is_on() -> None:
         ("width = 1080", "", "video.width: missing setting"),
         ("width = 1080", 'width = "wide"', "video.width: Input should be a valid integer"),
         ("width = 1080", "width = 0", "video.width: Input should be greater than 0"),
+        ("fps = 30", "", "video.fps: missing setting"),
+        ("fps = 30", "fps = 0", "video.fps: Input should be greater than 0"),
+        (
+            'default = "slow push in"',
+            'default = "swoop"',
+            "camera: the default move 'swoop' is not",
+        ),
+        ("zoom_to = 1.2", "zoom_to = 0", "camera.moves.slow push in.zoom_to: Input should be"),
+        ("zoom_to = 1.2", "zoom_to = true", "camera.moves.slow push in.zoom_to: Input should be"),
+        ("seconds = 3", 'seconds = "3"', "camera.moves.slow push in.seconds: Input should be"),
+        ("effects_level = 0.3", "effects_level = 1.5", "sound.effects_level: Input should be"),
+        ("title_seconds = 2.5", "", "timing.title_seconds: missing setting"),
         ("required = true", 'required = "yes"', "facts.required: Input should be a valid boolean"),
         ('language = "en"', "", "language: missing setting"),
         ("max = 22", "limt = 22", "checks.words_per_voice_line.limt: unknown setting"),
@@ -209,3 +221,23 @@ def test_a_profile_without_a_waiting_table_is_a_profile_error() -> None:
     files = {**sample_files(), SETTINGS_FILE: sample_settings().replace("[waiting]", "[other]")}
     problems = problems_of_files(files)
     assert any("waiting: missing setting" in problem for problem in problems)
+
+
+def test_the_sample_profile_sets_the_timeline_numbers() -> None:
+    settings = load_profile("sample", sample_files()).settings
+
+    assert settings.video.fps == 30
+    assert settings.camera.default == "slow push in"
+    assert set(settings.camera.moves) == {"slow push in", "still"}
+    assert settings.timing.text_fade_out_seconds == 0.28
+    assert settings.sound.effects_level == 0.3
+    assert settings.end_card is None
+
+
+def test_an_end_card_table_sets_the_end_card() -> None:
+    text = sample_settings() + '\n[end_card]\nfile = "end.png"\nseconds = 2\n'
+
+    end_card = load_profile("sample", with_settings(text)).settings.end_card
+
+    assert end_card is not None
+    assert (end_card.file, end_card.seconds) == ("end.png", 2)

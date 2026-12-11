@@ -116,8 +116,13 @@ The same engine serves any business or story page: coffee, products or tales, in
     camera move, how it comes in (cut or dissolve), its labels with their times, and its sound effects with their
     times and level; plus the title and the optional end card. The numbers come from the profile: the frame rate
     in `[video]`, the camera moves by name in `[camera]` (the brief's `Camera` names one; left out, the profile's
-    default), the dissolve length, the text fade-out (0.28 s), how long the title shows, the sound effect level,
-    and the end card file and length. A `Camera` the profile does not name is a wrong brief.
+    default), the dissolve length, the text fade-out (0.28 s), how long the title shows, a short breath after the
+    last word of a scene (`scene_tail_seconds`), the sound effect level, and the end card file and length. A
+    `Camera` the profile does not name is a wrong brief. A `Sound: birds` plays the file `sounds/birds.wav`, found
+    like any asset (video, theme, `shared/`). `reel check` finds a sound file that is nowhere or a sound name that
+    leaves the project folders (a wrong brief), and an end card file that is nowhere (a wrong profile), as it does
+    for images. A dissolve starts at its scene's start and blends from the previous scene's last frame over the
+    dissolve length; labels show until their scene ends.
 51. (8 Dec 2026) Pillow is installed with the package but imported only by the renderer adapter; a layer rule keeps
     it out of the domain, the ports and the application (this replaces the "adapter only" wording of 39). The
     renderer port also makes the preview sheet (a still at 30% and 85% of each scene, B57) and the look sheet

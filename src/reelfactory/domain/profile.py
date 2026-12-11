@@ -9,6 +9,8 @@ from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from reelfactory.domain.timeline import CameraMove
+
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
 SETTINGS_FILE = "settings.toml"
 PICTURE_STYLE_FILE = "prompts/picture-style.md"
@@ -53,10 +55,53 @@ class _Setting(BaseModel):
 
 
 class VideoSettings(_Setting):
-    """The size of the finished video in pixels."""
+    """The size of the finished video in pixels, and its frames per second."""
 
     width: int = Field(gt=0, strict=True)
     height: int = Field(gt=0, strict=True)
+    fps: int = Field(gt=0, strict=True)
+
+
+class CameraSettings(_Setting):
+    """The camera moves by name. A scene's `Camera` names one; left out, the default is used."""
+
+    default: str = Field(min_length=1)
+    moves: dict[str, CameraMove] = Field(min_length=1)
+
+    @model_validator(mode="after")
+    def _default_is_one_of_the_moves(self) -> Self:
+        if self.default not in self.moves:
+            known = ", ".join(self.moves)
+            raise ValueError(f"the default move '{self.default}' is not one of the moves: {known}")
+        return self
+
+
+class TimingSettings(_Setting):
+    """Seconds the renderer needs.
+
+    - `dissolve_seconds`: the length of a dissolve into a scene
+    - `text_fade_out_seconds`: a label fades out this long at the end of its scene
+    - `title_seconds`: how long the title shows at the start
+    - `scene_tail_seconds`: a breath of silence after a scene's last word
+    """
+
+    dissolve_seconds: float = Field(gt=0, strict=True)
+    text_fade_out_seconds: float = Field(ge=0, strict=True)
+    title_seconds: float = Field(gt=0, strict=True)
+    scene_tail_seconds: float = Field(ge=0, strict=True)
+
+
+class SoundSettings(_Setting):
+    """How loud the sound effects are, from 0 (silent) to 1 (full). There is no music."""
+
+    effects_level: float = Field(ge=0, le=1, strict=True)
+
+
+class EndCardSettings(_Setting):
+    """The closing picture: an asset name, looked up like any asset, and how long it shows."""
+
+    file: str = Field(min_length=1)
+    seconds: float = Field(gt=0, strict=True)
 
 
 class FactsSettings(_Setting):
@@ -107,6 +152,10 @@ class ProfileSettings(_Setting):
 
     language: str = Field(min_length=1)
     video: VideoSettings
+    camera: CameraSettings
+    timing: TimingSettings
+    sound: SoundSettings
+    end_card: EndCardSettings | None = None  # left out: the video has no end card
     facts: FactsSettings
     waiting: WaitingSettings
     checks: dict[str, CheckSettings] = Field(default_factory=dict)

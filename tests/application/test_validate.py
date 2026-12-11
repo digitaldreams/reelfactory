@@ -9,7 +9,7 @@ from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
 from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
 from reelfactory.domain.brief import Brief
-from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import PROFILE_FILES, Profile
@@ -97,6 +97,81 @@ def test_b03_an_image_that_is_nowhere_fails_naming_the_scene(
     assert "scene 1" in problem
     assert "missing.png" in problem
     assert "videos/demo/, profiles/sample/theme/, shared/" in problem
+
+
+def test_a_camera_the_profile_does_not_name_fails_naming_the_scene_and_the_known_moves(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Camera: swoop\n"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    (problem,) = problems_of(brief, profile, video_folder, files)
+
+    assert "scene 1: camera 'swoop'" in problem
+    assert "slow push in, still" in problem
+
+
+def test_a_camera_the_profile_names_passes(files: FakeProjectFiles, video_folder: Path) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Camera: still\n"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert run_validate(brief, profile, video_folder, files) == ()
+
+
+def sound_brief(name: str) -> Brief:
+    return read_brief(brief_text(scene_lines=f"- Picture: A ship\n- Sound: {name}\n"))
+
+
+def test_b55_a_sound_that_is_nowhere_fails_naming_the_scene_and_the_sound(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = sound_brief("birds")
+    profile = load_profile_named_by_brief(brief, files)
+
+    (problem,) = problems_of(brief, profile, video_folder, files)
+
+    assert "scene 1: sound 'sounds/birds.wav' was not found" in problem
+    assert "videos/demo/, profiles/sample/theme/, shared/" in problem
+
+
+def test_b55_a_sound_in_shared_passes(files: FakeProjectFiles, video_folder: Path) -> None:
+    files.files[ROOT / "shared" / "sounds" / "birds.wav"] = b"birds"
+    brief = sound_brief("birds")
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert run_validate(brief, profile, video_folder, files) == ()
+
+
+@pytest.mark.parametrize("name", ["../../x", "a/b", "a\\b", ".."])
+def test_b55_a_sound_that_leaves_the_project_folders_fails(
+    files: FakeProjectFiles, video_folder: Path, name: str
+) -> None:
+    brief = sound_brief(name)
+    profile = load_profile_named_by_brief(brief, files)
+
+    (problem,) = problems_of(brief, profile, video_folder, files)
+
+    assert problem == f"scene 1: sound '{name}' leaves the project folders"
+
+
+def test_an_end_card_that_is_nowhere_is_a_profile_error(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    texts = dict(files.read_profile("sample"))
+    texts["settings.toml"] += '\n[end_card]\nfile = "end.png"\nseconds = 2\n'
+    profile = load_profile("sample", texts)
+
+    with pytest.raises(ProfileWrongError, match=r"end card 'end\.png' was not found"):
+        run_validate(read_brief(brief_text()), profile, video_folder, files)
+
+
+def test_an_end_card_in_shared_passes(files: FakeProjectFiles, video_folder: Path) -> None:
+    files.files[ROOT / "shared" / "end.png"] = b"card"
+    texts = dict(files.read_profile("sample"))
+    texts["settings.toml"] += '\n[end_card]\nfile = "end.png"\nseconds = 2\n'
+    profile = load_profile("sample", texts)
+
+    assert run_validate(read_brief(brief_text()), profile, video_folder, files) == ()
 
 
 @pytest.mark.parametrize("name", ["logo.png", "input/ship.jpg"])

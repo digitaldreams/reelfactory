@@ -1,6 +1,4 @@
-"""Unit tests for what the stations make: pictures, word timings, the timeline."""
-
-from pathlib import Path
+"""Unit tests for what the stations make: pictures and word timings."""
 
 import pytest
 from pydantic import ValidationError
@@ -8,13 +6,8 @@ from pydantic import ValidationError
 from reelfactory.domain.media import (
     Picture,
     PictureOrigin,
-    Timeline,
-    TimelineEntry,
     WordTiming,
 )
-
-PICTURE = Path("/videos/demo/pictures/scene-1.png")
-VOICE = Path("/videos/demo/voice/scene-1.wav")
 
 
 class TestPicture:
@@ -55,66 +48,3 @@ class TestWordTiming:
     def test_bad_times_are_rejected(self, start: float, end: float) -> None:
         with pytest.raises(ValidationError):
             WordTiming(word="hi", start=start, end=end)
-
-
-class TestTimeline:
-    def test_entries_in_order(self) -> None:
-        timeline = Timeline(
-            entries=(
-                TimelineEntry(
-                    scene_number=1,
-                    start=0,
-                    length=2,
-                    word_timings=(WordTiming(word="hi", start=0, end=0.5),),
-                    picture_path=PICTURE,
-                    voice_path=VOICE,
-                ),
-                TimelineEntry(
-                    scene_number=2, start=2, length=3, picture_path=PICTURE, voice_path=VOICE
-                ),
-            )
-        )
-        assert timeline.entries[1].end == 5
-
-    def test_overlap_is_rejected(self) -> None:
-        with pytest.raises(ValidationError, match="overlap"):
-            Timeline(
-                entries=(
-                    TimelineEntry(
-                        scene_number=1, start=0, length=2, picture_path=PICTURE, voice_path=VOICE
-                    ),
-                    TimelineEntry(
-                        scene_number=2, start=1, length=2, picture_path=PICTURE, voice_path=VOICE
-                    ),
-                )
-            )
-
-    def test_needs_an_entry(self) -> None:
-        with pytest.raises(ValidationError):
-            Timeline(entries=())
-
-    @pytest.mark.parametrize("length", [0, -1])
-    def test_entry_length_must_be_above_zero(self, length: float) -> None:
-        with pytest.raises(ValidationError):
-            TimelineEntry(
-                scene_number=1, start=0, length=length, picture_path=PICTURE, voice_path=VOICE
-            )
-
-    def test_entry_scene_number_must_be_at_least_one(self) -> None:
-        with pytest.raises(ValidationError):
-            TimelineEntry(scene_number=0, start=0, length=1, picture_path=PICTURE, voice_path=VOICE)
-
-
-class TestTimelineEntryFiles:
-    @pytest.mark.parametrize("missing", ["picture_path", "voice_path"])
-    def test_picture_and_voice_are_both_required(self, missing: str) -> None:
-        files = {"picture_path": PICTURE, "voice_path": VOICE}
-        del files[missing]
-        with pytest.raises(ValidationError, match=missing):
-            TimelineEntry.model_validate({"scene_number": 1, "start": 0, "length": 2, **files})
-
-    def test_both_files_are_kept(self) -> None:
-        entry = TimelineEntry(
-            scene_number=1, start=0, length=2, picture_path=PICTURE, voice_path=VOICE
-        )
-        assert (entry.picture_path, entry.voice_path) == (PICTURE, VOICE)

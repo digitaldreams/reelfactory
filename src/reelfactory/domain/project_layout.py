@@ -6,6 +6,7 @@ every project files adapter agree, and the order is written once.
 
 from dataclasses import dataclass
 from pathlib import Path
+from typing import Literal
 
 from reelfactory.domain.errors import BriefWrongError
 
@@ -18,6 +19,7 @@ VIDEOS_FOLDER = "videos"
 PICTURES_FOLDER = "pictures"
 VOICE_FOLDER = "voice"
 CLIPS_FOLDER = "clips"
+SOUNDS_FOLDER = "sounds"  # sound effects are assets: `sounds/<name>.wav`
 WORK_FOLDER = "work"
 FRAMES_FOLDER = "frames"  # inside the work folder
 AUDIO_FILE = "audio.wav"  # inside the work folder
@@ -82,13 +84,34 @@ def asset_places_as_text(video_id: str, profile_name: str) -> tuple[str, ...]:
     return tuple(f"{place.as_posix()}/" for place in places)
 
 
-def image_not_found_message(scene_number: int, name: str, video_id: str, profile_name: str) -> str:
-    """The one wording for a supplied image the lookup cannot find.
+def sound_file_name(sound_name: str) -> str:
+    """The asset name of a sound effect: `birds` is `sounds/birds.wav`."""
+    return f"{SOUNDS_FOLDER}/{sound_name}.wav"
+
+
+def sound_leaves_project(sound_name: str) -> bool:
+    """True when a sound name could reach outside the project folders.
+
+    A sound name is a plain word with no dots or slashes, so any `..`, `/` or `\\` is refused.
+    """
+    return ".." in sound_name or "/" in sound_name or "\\" in sound_name
+
+
+def asset_not_found_message(
+    kind: Literal["image", "sound"],
+    scene_number: int,
+    name: str,
+    video_id: str,
+    profile_name: str,
+) -> str:
+    """The one wording for a supplied asset the lookup cannot find.
+
+    The name is the file to supply, for example `sounds/birds.wav` for a sound.
 
     One shared wording means every place that reports it agrees.
     """
     places = ", ".join(asset_places_as_text(video_id, profile_name))
-    return f"scene {scene_number}: image '{name}' was not found in any of: {places}"
+    return f"scene {scene_number}: {kind} '{name}' was not found in any of: {places}"
 
 
 def check_writable(root: Path, video_folder: Path, path: Path) -> None:

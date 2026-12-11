@@ -6,7 +6,7 @@ from factory_line import FactoryLine, job_of
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Station
-from reelfactory.domain.media import Timeline
+from reelfactory.domain.timeline import Timeline
 
 
 def rendered_timeline(factory: FactoryLine) -> Timeline:
@@ -24,9 +24,9 @@ def test_the_timeline_holds_every_scene_in_order_with_its_files_and_length(
 
     first, second = rendered_timeline(factory).entries
     assert (first.scene_number, first.start) == (1, 0.0)
-    assert first.length == pytest.approx(1.2)
+    assert first.length == pytest.approx(1.5)  # 1.2 s of words and the 0.3 s tail
     assert (second.scene_number, second.start) == (2, first.length)
-    assert second.length == pytest.approx(0.8)
+    assert second.length == pytest.approx(1.1)
     assert first.picture_path == factory.video_folder / "pictures" / "scene-1.png"
     assert second.voice_path == factory.video_folder / "voice" / "scene-2.wav"
     assert [timing.word for timing in second.word_timings] == ["Four", "five."]

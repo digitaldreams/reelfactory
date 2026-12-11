@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from timeline_parts import entry_of, timeline_of
 
 from reelfactory.adapters.fakes import (
     FakeImageGenerator,
@@ -12,7 +13,6 @@ from reelfactory.adapters.fakes import (
     FakeVisionModel,
 )
 from reelfactory.adapters.fakes.fake_tool import Call
-from reelfactory.domain.media import Timeline, TimelineEntry
 
 
 def test_b94_groundwork_the_fake_image_generator_can_make_nothing(tmp_path: Path) -> None:
@@ -102,17 +102,7 @@ def test_the_fake_renderer_writes_one_frame_per_scene_and_records_the_call(
     tmp_path: Path,
 ) -> None:
     """The timeline and both paths are recorded."""
-    entries = tuple(
-        TimelineEntry(
-            scene_number=number,
-            start=float(number - 1),
-            length=1,
-            picture_path=tmp_path / f"{number}.png",
-            voice_path=tmp_path / f"{number}.wav",
-        )
-        for number in (1, 2)
-    )
-    timeline = Timeline(entries=entries)
+    timeline = timeline_of(*(entry_of(number, number - 1, 1, tmp_path) for number in (1, 2)))
     frames, audio = tmp_path / "frames", tmp_path / "audio.wav"
     renderer = FakeRenderer()
     renderer.render(timeline, frames, audio)

@@ -1,0 +1,146 @@
+"""Build the timeline the renderer draws from (README decision 50).
+
+The renderer decides nothing, so every time, level and move is worked out here from the brief,
+the profile and the voice's word timings. Only the scenes in the current brief are used (B91).
+
+Where things come from:
+
+- a scene lasts until its last spoken word ends, plus the profile's short tail
+- a label or sound with a word cue starts when that spoken word starts (decision 41); with a
+  seconds cue, at those seconds; with no cue, at the scene start
+- a scene's camera move is the move its `Camera` names, or the profile's default
+- a scene comes in with a dissolve when the brief says so, otherwise with a cut; the first scene
+  always comes in with a cut, because nothing comes before it
+- a sound effect `birds` is the file `sounds/birds.wav`, found like any asset: the video's
+  folder, then the page theme, then `shared/`
+
+Validate (`reel check`) already refused a camera, sound or end card that cannot be used, so this
+builder does not repeat those messages: a file that is gone now is an unknown error.
+"""
+
+from pathlib import Path
+
+from reelfactory.domain.brief import Scene, TimedItem, Transition
+from reelfactory.domain.errors import UnknownError
+from reelfactory.domain.job import Job, Station, StationRecord
+from reelfactory.domain.profile import CameraSettings, Profile
+from reelfactory.domain.project_layout import sound_file_name
+from reelfactory.domain.spoken import cue_position
+from reelfactory.domain.timeline import (
+    CameraMove,
+    EndCard,
+    Label,
+    Sound,
+    Timeline,
+    TimelineEntry,
+    Title,
+)
+from reelfactory.ports.project_files import ProjectFiles
+
+
+def move_name(scene: Scene, camera: CameraSettings) -> str:
+    """The name of the scene's camera move: the one its brief names, else the profile's default."""
+    return scene.camera or camera.default
+
+
+def scene_records(job: Job, scene: Scene) -> tuple[StationRecord, StationRecord]:
+    """The scene's picture and voice records. Missing ones are a bug in the run order."""
+    picture = job.record_for(scene.number, Station.PICTURES)
+    voice = job.record_for(scene.number, Station.VOICE)
+    if picture is None or voice is None or not voice.word_timings:
+        raise UnknownError(f"scene {scene.number}: render ran before its picture and voice")
+    return picture, voice
+
+
+class TimelineBuilder:
+    """Builds the timeline of one job; it only reads files, through the project files port."""
+
+    def __init__(self, profile: Profile, video_folder: Path, files: ProjectFiles) -> None:
+        self._profile = profile
+        self._video_folder = video_folder
+        self._files = files
+
+    def build(self, job: Job) -> Timeline:
+        settings = self._profile.settings
+        entries: list[TimelineEntry] = []
+        start = 0.0
+        for scene in job.brief.scenes:
+            entry = self._entry(job, scene, start, is_first=not entries)
+            entries.append(entry)
+            start = entry.end
+        return Timeline(
+            width=settings.video.width,
+            height=settings.video.height,
+            fps=settings.video.fps,
+            title=Title(text=job.brief.title, seconds=settings.timing.title_seconds),
+            entries=tuple(entries),
+            end_card=self._end_card(start),
+        )
+
+    def _entry(self, job: Job, scene: Scene, start: float, is_first: bool) -> TimelineEntry:
+        timing = self._profile.settings.timing
+        picture, voice = scene_records(job, scene)
+        dissolves = scene.transition is Transition.DISSOLVE and not is_first
+        return TimelineEntry(
+            scene_number=scene.number,
+            start=start,
+            length=voice.word_timings[-1].end + timing.scene_tail_seconds,
+            picture_path=self._found(scene, picture.result),
+            voice_path=self._found(scene, voice.result),
+            word_timings=voice.word_timings,
+            camera=self._camera_move(scene),
+            comes_in=Transition.DISSOLVE if dissolves else Transition.CUT,
+            dissolve_seconds=timing.dissolve_seconds if dissolves else 0,
+            labels=tuple(
+                Label(
+                    text=label.text,
+                    start=_start_of(scene, label, voice),
+                    fade_out_seconds=timing.text_fade_out_seconds,
+                )
+                for label in scene.labels
+            ),
+            sounds=tuple(self._sound(scene, sound, voice) for sound in scene.sounds),
+        )
+
+    def _camera_move(self, scene: Scene) -> CameraMove:
+        camera = self._profile.settings.camera
+        name = move_name(scene, camera)
+        if name not in camera.moves:
+            raise UnknownError(f"scene {scene.number}: camera '{name}' is not a profile move")
+        return camera.moves[name]
+
+    def _sound(self, scene: Scene, sound: TimedItem, voice: StationRecord) -> Sound:
+        return Sound(
+            file_path=self._found(scene, sound_file_name(sound.text)),
+            start=_start_of(scene, sound, voice),
+            level=self._profile.settings.sound.effects_level,
+        )
+
+    def _end_card(self, start: float) -> EndCard | None:
+        settings = self._profile.settings.end_card
+        if settings is None:
+            return None
+        path = self._files.find_asset(settings.file, self._video_folder, self._profile.name)
+        if path is None:
+            raise UnknownError(f"the end card '{settings.file}' is gone")
+        return EndCard(picture_path=path, start=start, seconds=settings.seconds)
+
+    def _found(self, scene: Scene, name: str) -> Path:
+        path = self._files.find_asset(name, self._video_folder, self._profile.name)
+        if path is None:
+            raise UnknownError(f"scene {scene.number}: '{name}' is gone")
+        return path
+
+
+def _start_of(scene: Scene, item: TimedItem, voice: StationRecord) -> float:
+    """When a label or sound starts, in seconds from the scene start (see the module notes)."""
+    if item.cue_seconds is not None:
+        return item.cue_seconds
+    if item.cue_word is None:
+        return 0.0
+    if voice.spoken_line is None:
+        raise UnknownError(f"scene {scene.number}: the voice has no spoken line")
+    position = cue_position(voice.spoken_line, item.cue_word)
+    if position is None or position.start >= len(voice.word_timings):
+        raise UnknownError(f"scene {scene.number}: the cue '{item.cue_word}' has no spoken word")
+    return voice.word_timings[position.start].start

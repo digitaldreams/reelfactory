@@ -3,7 +3,7 @@
 from pathlib import Path
 
 from reelfactory.adapters.fakes.fake_tool import FakeTool
-from reelfactory.domain.media import Timeline
+from reelfactory.domain.timeline import Timeline
 
 
 class FakeRenderer(FakeTool):
