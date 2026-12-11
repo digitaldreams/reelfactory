@@ -166,3 +166,15 @@ The same engine serves any business or story page: coffee, products or tales, in
 62. (11 Dec 2026) B05's proof changes, not the behaviour: the font files in `shared/fonts/` (the same files as
     coffee's) do have the en dash, so the old example from L75 cannot fail. The proof is now a Bangla label with
     Inter, which warns, and the same label with Hind Siliguri, which does not.
+63. (11 Dec 2026) The finishing targets are the platform's, not the tool's, so they live in a `[finish]` table of the
+    profile: loudness (−14 LUFS), true peak (−1.5 dBTP) and the largest file (80 MB) (B56). The finisher port receives
+    them with the frame rate. How the tool reaches them (the H.264 quality, the audio bitrate) are the ffmpeg
+    adapter's options.
+64. (11 Dec 2026) The ffmpeg finisher encodes the frames and the mix (H.264, AAC), sets the loudness in two passes
+    (measure, then correct), and makes the file smaller once when it is over the size limit. Then it measures the
+    result (size, loudness, true peak) and raises a plain error naming what is off, so a video that misses the
+    platform's targets is never handed over silently. ffmpeg and ffprobe are installed tools, called as programs;
+    readiness checks both are there and names the fix (`brew install ffmpeg`). Tests that run ffmpeg are marked `real`.
+65. (11 Dec 2026) Numbered builds (38): the project files port answers whether a file exists in the video's folder,
+    so the Render station picks the next free number, `output/<id>-1.mp4`, `-2`, ...; the look sheet takes the same
+    number (`<id>-2-look.png`). The report names the newest video.
