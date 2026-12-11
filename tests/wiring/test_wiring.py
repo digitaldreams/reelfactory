@@ -10,7 +10,7 @@ import pytest
 from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
-from reelfactory.adapters.drawthings import DrawThingsImageGenerator
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
 from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
@@ -355,3 +355,24 @@ def test_an_unknown_strata_option_is_a_profile_error() -> None:
 def test_a_wrong_strata_option_value_is_a_profile_error() -> None:
     with pytest.raises(ProfileWrongError, match="option 'check_effort'"):
         build_tools(profile_with(strata_settings('\noptions.check_effort = "extreme"')))
+
+
+def test_use_drawthings_builds_the_wan_motion_maker() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.motion_generator]\nuse = "fake"',
+        '[adapters.motion_generator]\nuse = "drawthings"\noptions.frames = 25',
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.motion_generator, DrawThingsMotionGenerator)
+
+
+def test_a_wrong_motion_option_value_is_a_profile_error() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.motion_generator]\nuse = "fake"',
+        '[adapters.motion_generator]\nuse = "drawthings"\noptions.ground_line = 2',
+    )
+
+    with pytest.raises(ProfileWrongError, match="ground_line"):
+        build_tools(profile_with(settings))

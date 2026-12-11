@@ -76,6 +76,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    Draw Things and checks the pictures with Strata. This part needs two more apps:
    - Draw Things (free on the Mac App Store): open it, turn on its API server (protocol HTTP, port 7860) and
      download the model `flux_3_klein_i4x.ckpt` in the app and select it; `reel doctor` cannot check the model.
+     A scene with a `Motion:` line also needs the model `wan_v2.2_5b_ti2v_q8p.ckpt` (Wan 2.2) downloaded in the
+     same app; `reel doctor` cannot check it either, and a missing one shows only when the first clip is made.
+     Each moving scene takes about 5 more minutes.
    - Strata (the Strata app, an open-source local model server; its home is the Niko1221 project on GitHub): open it
      and load the model `inkling-2-mini-sq-10`. Then, in Strata, Settings → Serving → "Unload after idle seconds",
      set it to 120. Strata then gives its memory back when idle and loads the model again on the next question, a few
@@ -380,6 +383,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     did (B40). Optical flow needs OpenCV and NumPy: two new dependencies (`opencv-python-headless`, `numpy`),
     imported only by this adapter, which an import-linter contract enforces as it does for Pillow (51). The Wan
     settings, the motion size and the strength numbers are adapter options with coffee's values as defaults.
+    Wan's own `style` and `avoid` words are adapter options too, set in the profile, because they are Wan's alone like
+    its model name; the brief's `Motion` line stays the content. A Wan call that times out is a temporary error, not
+    "made nothing": a clip takes minutes, so the manager decides whether to wait and try again.
 89. (11 Dec 2026) A painted picture is one layer, so the motion weights are a vertical ramp: nothing moves at or below
     the profile's ground line, and motion grows to full towards the top (B41, options of the motion adapter). Coffee
     also made the background move less, but that needed its props drawn on separate layers; with one painted

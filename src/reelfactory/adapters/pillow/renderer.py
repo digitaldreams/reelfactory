@@ -211,7 +211,7 @@ class _Drawing:
         # Whole frame numbers, so each video frame moves the clip on by exactly one frame,
         # and the scene opens on clip frame 0 even when it starts between two video frames.
         fps = self._timeline.fps
-        frame_in_clip = round(seconds * fps) - first_video_frame_of(entry.start, fps)
+        frame_in_clip = first_video_frame_of(seconds, fps) - first_video_frame_of(entry.start, fps)
         return self._clip_frame(entry.clip_folder, frame_in_clip, zoom)
 
     def _draw_labels(self, frame: Image.Image, entry: TimelineEntry, into_scene: float) -> None:
@@ -229,10 +229,11 @@ class _Drawing:
 
 
 def first_video_frame_of(start: float, fps: int) -> int:
-    """The number of the first video frame drawn in a scene that starts at `start` seconds.
+    """The number of the first video frame whose time is at or after `start` seconds.
 
-    It is the first frame whose time is at or after the start, the same test as
-    `_entry_index_at`. The small allowance keeps 1.05 s at 20 fps (21.000000000000004) at 21.
+    It is the same test as `_entry_index_at` ("the scene has started": start <= time), except
+    for a tiny allowance that keeps 1.05 s at 20 fps (21.000000000000004) at frame 21. Used for
+    both a scene's start and a moment inside it, so the difference is never negative.
     """
     return math.ceil(start * fps - 1e-6)
 

@@ -8,6 +8,7 @@ title = "Coffee in the hills"
 ## Scene 1
 - Line: It is picking season in the hills, and the ripe red cherries are ready to be picked by hand.
 - Mood: curious
+- Motion: the leaves and cherries sway gently in a soft breeze
 - Picture: A coffee branch heavy with ripe red cherries and glossy green leaves, big in the foreground, a soft misty hillside behind in warm morning light
 - Backup: Red coffee cherries on one green branch, a soft green hillside behind
 - Must show: Is there a coffee branch with red cherries?

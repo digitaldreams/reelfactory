@@ -7,7 +7,7 @@ adapter is one new line in its port's table.
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
-from reelfactory.adapters.drawthings import DrawThingsImageGenerator
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
@@ -122,7 +122,36 @@ ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {
     ),
 }
 MOTION_GENERATORS: dict[str, AdapterRecipe[MotionGenerator]] = {
-    "fake": AdapterRecipe(FakeMotionGenerator, MAKER_OPTIONS)
+    "fake": AdapterRecipe(FakeMotionGenerator, MAKER_OPTIONS),
+    "drawthings": AdapterRecipe(
+        DrawThingsMotionGenerator,
+        (
+            "url",
+            "width",
+            "height",
+            "model",
+            "wan_width",
+            "wan_height",
+            "frames",
+            "steps",
+            "guidance",
+            "shift",
+            "sampler",
+            "strength",
+            "seed",
+            "style",
+            "avoid",
+            "target_pixels",
+            "max_gain",
+            "ground_line",
+            "full_motion_at",
+            "jpeg_quality",
+            "tries",
+            "wait_seconds",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
+    ),
 }
 RENDERERS: dict[str, AdapterRecipe[Renderer]] = {
     "fake": AdapterRecipe(FakeRenderer, NOT_READY),

@@ -554,13 +554,21 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** a fake clip plays forward then backward with no jump at the turn; a breaking brief fails `reel check`; a rebuild makes no motion call.
 
 ### T4.1b Motion generator: Wan in Draw Things
-- **Status:** doing
+- **Status:** done (code approved in round 3; its real painted run moved to T4.1c, because Strata was down)
 - **Needs:** T4.1a
 - **Small fix (T4.1a review nits):** in `adapters/pillow/renderer.py`, work out the clip frame as `first_video_frame_of(seconds, fps) - first_video_frame_of(entry.start, fps)` so a preview moment can never give a negative index; and make `first_video_frame_of`'s docstring true (it is the same test as `_entry_index_at` but for a tiny allowance).
 - **Decided (README 88, 89):** Wan 2.2 in Draw Things, then optical flow bends the sharp original (port `move.py`); OpenCV and NumPy only in this adapter (import-linter contract); the weights are a vertical ramp from the ground line; coffee's values as option defaults.
 - **Do:** the adapter, its options, readiness (Draw Things up; the Wan model shows only at the first clip, like the painter), its contract tests (real ones marked `real`); a moving scene added to the painted demo; the README Getting started names the Wan model to download.
 - **Behaviours:** B40, B41
-- **Done when:** a clip's frames keep the still's sharpness; the painted demo makes a moving scene for real.
+- **Done when:** a clip's frames keep the still's sharpness (one real Wan clip and the real contract test passed, 11 Dec); the real painted run is T4.1c.
+
+### T4.1c Real moving demo
+- **Status:** waiting for the owner (Strata is down)
+- **Owner, at the machine (11 Dec):** Strata stopped answering at 127.0.0.1:47831 while Wan ran (likely memory). Quit Strata fully (Strata menu → Quit), open it again, load `inkling-2-mini-sq-10`, then check `curl -s http://127.0.0.1:47831/v1/models` lists it. Then tell the manager "Strata started"; the full painted run with the moving hook follows.
+- **Needs:** T4.1b, and Strata answering
+- **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time.
+- **Behaviours:** B40, B41 (for real)
+- **Done when:** the painted demo makes a moving scene for real, and the README time is true.
 
 ### T4.2 Check station
 - **Status:** todo

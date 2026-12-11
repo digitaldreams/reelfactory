@@ -1,6 +1,7 @@
 """Step 3 "done when": `reel make` turns a descriptions-only brief into a watchable video (T3.5).
 
-Marked `real`: it needs Draw Things (HTTP API server, `flux_3_klein_i4x.ckpt`), Strata
+Marked `real`: it needs Draw Things (HTTP API server, `flux_3_klein_i4x.ckpt` and the Wan
+model `wan_v2.2_5b_ti2v_q8p.ckpt`), Strata
 (`inkling-2-mini-sq-10` listed, loaded or not), Ollama with phonon, ffmpeg and fribidi, and
 runs only with `--real`. It works on a copy under `tmp_path`, so the pictures are painted
 again, never taken from a finished build.
@@ -18,6 +19,7 @@ from typer.testing import CliRunner
 from reelfactory.cli import app
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job, PictureDescription, PictureOption, Station
+from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, clip_folder_name
 
 REPO = SHARED_FONTS.parents[1]
 
@@ -74,10 +76,17 @@ def test_make_paints_the_descriptions_and_builds_a_1080x1920_video(tmp_path: Pat
         assert record.picture_options, f"scene {scene.number} has no picture options"
         assert record.result.startswith("pictures/")
         assert (video / record.result).is_file()
+    assert_the_hook_moves(video)
     assert_the_hook_painted_every_main_option(job)
     assert_the_checker_judged_every_chosen_picture(job)
     assert_other_scenes_stopped_at_the_first_pass(job)
     assert_the_report_and_exit_code_match_the_job(job, report_text, result.exit_code)
+
+
+def assert_the_hook_moves(video: Path) -> None:
+    """The brief gives scene 1 a Motion line, so Wan made a clip of it (T4.1b)."""
+    frames = list((video / clip_folder_name(1)).glob(CLIP_FRAMES_GLOB))
+    assert len(frames) > 1, "scene 1 has no clip frames"
 
 
 def assert_the_hook_painted_every_main_option(job: Job) -> None:

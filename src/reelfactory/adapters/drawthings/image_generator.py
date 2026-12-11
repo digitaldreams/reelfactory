@@ -18,7 +18,6 @@ The profile's options (all optional, the defaults are the coffee page's):
 
 import base64
 import binascii
-import contextlib
 import http.client
 import io
 import json
@@ -30,48 +29,17 @@ from pathlib import Path
 
 from PIL import Image
 
+from reelfactory.adapters.drawthings.app import (
+    check_the_app_answers,
+    is_number,
+    require_a_size_the_app_accepts,
+    server_words,
+    turn_on_the_api,
+)
 from reelfactory.adapters.drawthings.trim import trim_blank_edges
 from reelfactory.domain.errors import ToolNotReadyError
 
-# Draw Things rounds each side of a picture to a multiple of 64 (864 became 832), so only such
-# sizes are accepted: the file then has exactly the size the profile asked for (B10). The app
-# also refuses a side outside 128 to 8192 (HTTP 422).
-SIZE_STEP = 64
-SMALLEST_SIDE = 128
-LARGEST_SIDE = 8192
-
 CHECK_THE_OPTIONS = "check the image generator options in the profile (model, sampler, size)"
-LONGEST_SERVER_TEXT = 200  # characters of the server's own words kept in an error message
-
-
-def _turn_on_the_api(url: str) -> str:
-    """The fix when Draw Things does not answer; the API server can speak HTTP or gRPC."""
-    return f"open Draw Things and turn on its API server, with the HTTP protocol, at {url}"
-
-
-def _is_number(value: object) -> bool:
-    """A real number; Python counts True and False as numbers, but a profile means no such thing."""
-    return isinstance(value, int | float) and not isinstance(value, bool)
-
-
-def _require_a_size_the_app_accepts(option: str, side: int) -> None:
-    """Refuse a side Draw Things would refuse or round, and say which size to use instead."""
-    if side < SMALLEST_SIDE:
-        raise ValueError(
-            f"{option} {side} is too small: Draw Things needs {SMALLEST_SIDE} to {LARGEST_SIDE} "
-            f"(try {SMALLEST_SIDE})"
-        )
-    if side > LARGEST_SIDE:
-        raise ValueError(
-            f"{option} {side} is too large: Draw Things needs {SMALLEST_SIDE} to {LARGEST_SIDE} "
-            f"(try {LARGEST_SIDE})"
-        )
-    if side % SIZE_STEP != 0:
-        below = side // SIZE_STEP * SIZE_STEP
-        raise ValueError(
-            f"{option} {side} must be a multiple of {SIZE_STEP}, because Draw Things rounds "
-            f"the sides to multiples of {SIZE_STEP} (try {below} or {below + SIZE_STEP})"
-        )
 
 
 class DrawThingsImageGenerator:
@@ -108,18 +76,18 @@ class DrawThingsImageGenerator:
             if not isinstance(whole, int) or isinstance(whole, bool) or whole < 1:
                 raise ValueError(f"option '{option}' must be a whole number, 1 or more")
         for option, side in (("width", width), ("height", height)):
-            _require_a_size_the_app_accepts(option, side)
+            require_a_size_the_app_accepts(option, side)
         for option, seconds in (
             ("timeout_seconds", timeout_seconds),
             ("ready_timeout_seconds", ready_timeout_seconds),
         ):
-            if not _is_number(seconds) or seconds <= 0:
+            if not is_number(seconds) or seconds <= 0:
                 raise ValueError(f"option '{option}' must be a number above zero")
-        if not _is_number(wait_seconds) or wait_seconds < 0:
+        if not is_number(wait_seconds) or wait_seconds < 0:
             raise ValueError("option 'wait_seconds' must be a number, 0 or more")
-        if not _is_number(guidance) or guidance <= 0:
+        if not is_number(guidance) or guidance <= 0:
             raise ValueError("option 'guidance' must be a number above zero")
-        if not _is_number(largest_blank_strip) or not 0 <= largest_blank_strip < 0.5:
+        if not is_number(largest_blank_strip) or not 0 <= largest_blank_strip < 0.5:
             raise ValueError("option 'largest_blank_strip' must be a number from 0 up to 0.5")
         self._url = url.rstrip("/")
         self._width = width
@@ -154,23 +122,8 @@ class DrawThingsImageGenerator:
         return False
 
     def check_ready(self) -> None:
-        """Check the API server answers, by reading its options; no model loads (decision 48).
-
-        Draw Things lists no models, so a wrong model name shows only at the first picture.
-        """
-        request = urllib.request.Request(self._url + "/sdapi/v1/options")
-        try:
-            with urllib.request.urlopen(request, timeout=self._ready_timeout_seconds):
-                return
-        except (
-            urllib.error.URLError,
-            TimeoutError,
-            ConnectionError,
-            http.client.HTTPException,
-        ) as error:
-            raise ToolNotReadyError(
-                f"Draw Things does not answer at {self._url}", _turn_on_the_api(self._url)
-            ) from error
+        """Check the API server answers; a wrong model name shows only at the first picture."""
+        check_the_app_answers(self._url, self._ready_timeout_seconds)
 
     def release(self) -> None:
         """Does nothing: Draw Things has no call to unload its model; the app manages its memory."""
@@ -215,7 +168,7 @@ class DrawThingsImageGenerator:
         except urllib.error.HTTPError as error:
             if 400 <= error.code < 500:
                 raise ToolNotReadyError(
-                    f"Draw Things refused the request (HTTP {error.code}): {_server_words(error)}",
+                    f"Draw Things refused the request (HTTP {error.code}): {server_words(error)}",
                     CHECK_THE_OPTIONS,
                 ) from error
             return None
@@ -225,7 +178,7 @@ class DrawThingsImageGenerator:
             if isinstance(error.reason, TimeoutError):
                 return None
             raise ToolNotReadyError(
-                f"Draw Things is not running at {self._url}", _turn_on_the_api(self._url)
+                f"Draw Things is not running at {self._url}", turn_on_the_api(self._url)
             ) from error
 
 
@@ -240,11 +193,3 @@ def _first_picture(reply: bytes) -> Image.Image | None:
         return None
     except OSError:  # a cut-off or unreadable picture (UnidentifiedImageError is one too)
         return None
-
-
-def _server_words(error: urllib.error.HTTPError) -> str:
-    """What the server said about a refused request, shortened."""
-    text = error.read().decode("utf-8", errors="replace")
-    with contextlib.suppress(json.JSONDecodeError, KeyError, TypeError):
-        text = str(json.loads(text)["detail"])  # not that JSON shape: keep the raw text
-    return text[:LONGEST_SERVER_TEXT]
