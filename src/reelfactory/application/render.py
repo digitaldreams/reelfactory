@@ -24,11 +24,12 @@ from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import (
     AUDIO_FILE,
     FRAMES_FOLDER,
-    OUTPUT_FOLDER,
     PREVIEW_FILE,
     WORK_FOLDER,
+    build_number_of,
     look_sheet_file,
     sound_file_name,
+    video_file,
 )
 from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.project_files import ProjectFiles
@@ -68,7 +69,7 @@ class RenderStation:
         timing_warnings = run_timing_checks(timeline, job.brief, self._profile.settings.checks)
         job = job.model_copy(update={"warnings": job.warnings + timing_warnings})
         made_from = self._made_from(job)
-        if is_up_to_date(job, None, Station.RENDER, made_from):
+        if is_up_to_date(job, None, Station.RENDER, made_from) and self._recorded_video_exists(job):
             return job
         return self._render(job, timeline, made_from)
 
@@ -77,7 +78,8 @@ class RenderStation:
         frames_folder = self._video_folder / WORK_FOLDER / FRAMES_FOLDER
         audio_path = self._video_folder / WORK_FOLDER / AUDIO_FILE
         settings = self._profile.settings
-        result = f"{OUTPUT_FOLDER}/{job.brief.id}.mp4"
+        number = self._next_build_number(job)
+        result = video_file(job.brief.id, number)
         self._renderer.make_preview_sheet(timeline, self._video_folder / PREVIEW_FILE)
         self._renderer.render(timeline, frames_folder, audio_path)
         self._video_finisher.finish(
@@ -87,12 +89,30 @@ class RenderStation:
             settings.video.fps,
             settings.finish,
         )
-        look_sheet = self._video_folder / look_sheet_file(job.brief.id)
+        look_sheet = self._video_folder / look_sheet_file(job.brief.id, number)
         self._renderer.make_look_sheet(timeline, frames_folder, look_sheet)
         record = StationRecord(
             scene_number=None, station=Station.RENDER, result=result, made_from=made_from
         )
         return job.with_record(record)
+
+    def _recorded_video_exists(self, job: Job) -> bool:
+        """False when the human deleted the recorded video: then it is built again (README 65)."""
+        record = job.record_for(None, Station.RENDER)
+        return record is not None and self._files.file_exists(self._video_folder / record.result)
+
+    def _next_build_number(self, job: Job) -> int:
+        """One after the last recorded build, stepping up past any number whose file exists.
+
+        Counting from the record, not from the folder, means deleting old files by hand
+        never makes a number come back (README 65).
+        """
+        record = job.record_for(None, Station.RENDER)
+        last = None if record is None else build_number_of(job.brief.id, record.result)
+        number = 1 if last is None else last + 1
+        while self._files.file_exists(self._video_folder / video_file(job.brief.id, number)):
+            number += 1
+        return number
 
     def _made_from(self, job: Job) -> dict[str, str]:
         settings = self._profile.settings

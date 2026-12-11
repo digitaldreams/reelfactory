@@ -46,6 +46,13 @@ class ProjectFiles(Protocol):
         """
         ...
 
+    def file_exists(self, path: Path) -> bool:
+        """Say whether a file exists at `path`. A folder is not a file.
+
+        Used to pick the next free number for a build (README 38, 65).
+        """
+        ...
+
     def list_video_folders(self) -> list[Path]:
         """Return the full path of every folder under `videos/`, sorted by name.
 

@@ -45,6 +45,9 @@ class FakeProjectFiles:
             raise FileNotFoundError(path)
         return hashlib.sha256(self.files[path]).hexdigest()
 
+    def file_exists(self, path: Path) -> bool:
+        return path in self.files
+
     def list_video_folders(self) -> list[Path]:
         videos = self._root / VIDEOS_FOLDER
         # a file directly under videos/ is not a video folder; only files inside one count

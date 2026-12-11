@@ -64,6 +64,16 @@ def test_b80_a_full_run_writes_a_report_with_three_parts_and_the_run_time(
     assert record.result == "report.md"
 
 
+def test_b98_the_report_names_the_newest_numbered_video(factory: FactoryLine) -> None:
+    factory.write_brief("One two three.|A ship")
+    factory.run(factory.stations())
+    factory.write_brief("Other words here.|A ship")
+
+    factory.run(factory.stations())
+
+    assert "- Video: output/demo-2.mp4" in read_report(factory)
+
+
 def test_b80_the_run_time_is_measured_from_the_start_of_this_run(factory: FactoryLine) -> None:
     factory.write_brief("One two.|A ship")
     run_with_time_passing(factory)

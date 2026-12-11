@@ -162,6 +162,16 @@ def test_write_text_refuses_a_folder_that_is_not_a_video_folder(project: Project
         project.files.write_text(project.root / "shared", project.root / "shared/x.txt", "no")
 
 
+def test_file_exists_is_true_for_a_file_false_for_a_missing_one_and_for_a_folder(
+    project: Project,
+) -> None:
+    project.write("videos/demo/output/demo-1.mp4", "v")
+
+    assert project.files.file_exists(project.root / "videos/demo/output/demo-1.mp4")
+    assert not project.files.file_exists(project.root / "videos/demo/output/demo-2.mp4")
+    assert not project.files.file_exists(project.root / "videos/demo/output")
+
+
 def test_list_video_folders_gives_full_paths_sorted_by_name(project: Project) -> None:
     project.write("videos/zebra/brief.md", "z")
     project.write("videos/demo/input/ship.png", "a")

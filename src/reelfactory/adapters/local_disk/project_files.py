@@ -40,6 +40,9 @@ class LocalDiskProjectFiles:
     def fingerprint(self, path: Path) -> str:
         return hashlib.sha256(path.read_bytes()).hexdigest()
 
+    def file_exists(self, path: Path) -> bool:
+        return path.is_file()
+
     def list_video_folders(self) -> list[Path]:
         videos = self._root / VIDEOS_FOLDER
         if not videos.is_dir():

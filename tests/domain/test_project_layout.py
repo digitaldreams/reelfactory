@@ -9,9 +9,12 @@ from reelfactory.domain.project_layout import (
     asset_not_found_message,
     asset_places,
     asset_places_as_text,
+    build_number_of,
     locate_brief,
+    look_sheet_file,
     sound_file_name,
     sound_leaves_project,
+    video_file,
 )
 
 
@@ -62,3 +65,19 @@ def test_the_not_found_message_names_the_kind_the_scene_and_the_places() -> None
         "scene 2: sound 'sounds/birds.wav' was not found in any of: "
         "videos/demo/, profiles/sample/theme/, shared/"
     )
+
+
+def test_b98_a_build_has_a_numbered_video_and_a_look_sheet_with_the_same_number() -> None:
+    assert video_file("demo", 2) == "output/demo-2.mp4"
+    assert look_sheet_file("demo", 2) == "output/demo-2-look.png"
+
+
+def test_b98_the_number_is_read_back_from_a_recorded_video() -> None:
+    assert build_number_of("demo", video_file("demo", 12)) == 12
+
+
+@pytest.mark.parametrize(
+    "recorded", ["output/demo.mp4", "output/demo-x.mp4", "output/demo--1.mp4", "output/demo-.mp4"]
+)
+def test_b98_a_recorded_path_without_a_number_gives_none(recorded: str) -> None:
+    assert build_number_of("demo", recorded) is None

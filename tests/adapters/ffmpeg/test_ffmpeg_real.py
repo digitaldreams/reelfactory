@@ -128,13 +128,14 @@ def test_b56_a_file_over_the_limit_is_shrunk_once_and_ends_under_it(tmp_path: Pa
     FfmpegVideoFinisher().finish(frames, audio, big, FPS, targets_of())
     assert measure(big).megabytes > limit
     output = tmp_path / "output" / "small.mp4"
+    targets = targets_of(max_megabytes=limit)
 
-    FfmpegVideoFinisher().finish(frames, audio, output, FPS, targets_of(max_megabytes=limit))
+    FfmpegVideoFinisher().finish(frames, audio, output, FPS, targets)
 
     found = measure(output)
     assert found.megabytes <= limit, found
-    assert abs(found.lufs - -14) <= LOUDNESS_TOLERANCE_LU, found
-    assert found.true_peak <= -1.5 + TRUE_PEAK_TOLERANCE_DB, found
+    assert abs(found.lufs - targets.loudness_lufs) <= LOUDNESS_TOLERANCE_LU, found
+    assert found.true_peak <= targets.true_peak_dbtp + TRUE_PEAK_TOLERANCE_DB, found
 
 
 def test_b56_a_limit_no_picture_can_fit_is_a_plain_error(

@@ -331,7 +331,7 @@ def test_b07_a_timing_warning_does_not_stop_the_build(factory: FactoryLine) -> N
     job = run_with(factory, with_picture_limit(factory, 1))
 
     assert job.record_for(None, Station.RENDER) is not None
-    assert (factory.video_folder / "output" / "demo.mp4").is_file()
+    assert (factory.video_folder / "output" / "demo-1.mp4").is_file()
 
 
 def test_b07_loudest_sound_effect_has_nothing_to_say_when_there_are_no_sounds() -> None:

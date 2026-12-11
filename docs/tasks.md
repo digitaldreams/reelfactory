@@ -449,7 +449,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** the finished sample passes the platform check (file size, loudness, true peak, picture size and frame rate) in a `real` test.
 
 ### T2.6b Numbered builds
-- **Status:** todo
+- **Status:** done (approved in review, 11 Dec; its one should-fix was a README line, fixed by the manager)
 - **Needs:** T2.6a, P7
 - **Do:** the project files port answers whether a file exists in the video's folder; the Render station writes the next numbered video and its look sheet (README 38, 65); the report names the newest video.
 - **Behaviours:** B98
@@ -537,6 +537,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Do:** the technical check of the finished video by time and scene, every fault listed in B60, from the coffee project's `check_reel.py`; a contact sheet of every scene change and flagged moment (B61); every scene still checked by the vision model, problems listed, never stopping the build (B62); the hook checks: full first frame, readable title, motion within the first second, voice at once (B54).
 - **Behaviours:** B54, B60, B61, B62
 - **Open before this task (from T1.6 review):** inspecting the finished video (B60, B61) has no port yet; decide it with the owner.
+- **Note (from T2.6b review):** Check and Review are up to date by the Render record's "made from" only; a video deleted by hand and rebuilt under a new number has the same "made from". Decide whether the recorded video's name counts in Check's "made from".
 - **Done when:** a sample video with each fault is reported at the right time.
 
 ### T4.3 Review station

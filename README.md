@@ -155,7 +155,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     of each scene in the preview (0.3 and 0.85, B57), the look sheet's columns and rows (4 × 3, B58), and the width
     of each small picture. The Render station asks the renderer for the preview before the full render and writes
     it to `preview.png` in the video's folder; after the render it asks for the look sheet, made from the drawn
-    frames spread evenly over the video, and writes it next to the video in `output/` (`<id>-look.png`).
+    frames spread evenly over the video, and writes it next to the video in `output/` (`<id>-look.png`; numbered by 65: `<id>-N-look.png`).
 60. (11 Dec 2026) `reel check` builds the renderer the profile names, only to ask which characters the font cannot
     draw (54). The renderer is light and loads no model, so `reel check` stays fast. It is the one tool `reel check`
     builds; a number the voice cannot say is still found only by `reel make` (42). The font warning (B05) is always
@@ -177,7 +177,9 @@ The same engine serves any business or story page: coffee, products or tales, in
     readiness checks both are there and names the fix (`brew install ffmpeg`). Tests that run ffmpeg are marked `real`.
 65. (11 Dec 2026) Numbered builds (38): the project files port answers whether a file exists in the video's folder,
     so the Render station picks the next free number, `output/<id>-1.mp4`, `-2`, ...; the look sheet takes the same
-    number (`<id>-2-look.png`). The report names the newest video.
+    number (`<id>-2-look.png`). The report names the newest video. Counting starts one after the last recorded
+    build (1 for the first), skipping a number whose file exists, so deleting old files by hand never reuses a
+    number. When the recorded video was deleted by hand, the next run builds it again.
 66. (11 Dec 2026) Two details of finishing. (a) The loudness is measured on the mix WAV and corrected inside the one
     encode of frames and sound, so the sound is compressed once; the correction aims the true peak 1.5 dB under the
     target, because the AAC encoder adds up to about that much (loud speech-like bursts went from −2.1 to −0.6 dBTP

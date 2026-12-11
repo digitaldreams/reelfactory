@@ -26,12 +26,18 @@ def sample_targets() -> FinishTargets:
 
 
 def targets_of(
-    loudness_lufs: float = -14, true_peak_dbtp: float = -1.5, max_megabytes: float = 80
+    loudness_lufs: float | None = None,
+    true_peak_dbtp: float | None = None,
+    max_megabytes: float | None = None,
 ) -> FinishTargets:
-    """The sample profile's targets, unless a test changes one."""
-    return FinishTargets(
-        loudness_lufs=loudness_lufs, true_peak_dbtp=true_peak_dbtp, max_megabytes=max_megabytes
-    )
+    """The sample profile's targets, with only the values a test changes replaced."""
+    changes = {
+        "loudness_lufs": loudness_lufs,
+        "true_peak_dbtp": true_peak_dbtp,
+        "max_megabytes": max_megabytes,
+    }
+    wanted = {name: value for name, value in changes.items() if value is not None}
+    return sample_targets().model_copy(update=wanted)
 
 
 def write_frames(folder: Path, count: int, width: int, height: int, noisy: bool = False) -> None:

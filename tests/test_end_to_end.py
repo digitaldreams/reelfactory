@@ -52,7 +52,7 @@ def test_b80_b82_make_runs_every_station_and_writes_the_three_part_report(tmp_pa
     job = json.loads((video / "job.json").read_text(encoding="utf-8"))
     stations = {record["station"] for record in job["records"]}
     assert stations == {"pictures", "voice", "motion", "render", "check", "review", "report"}
-    assert (video / "output" / "sample.mp4").is_file()
+    assert (video / "output" / "sample-1.mp4").is_file()
     report = (video / "report.md").read_text(encoding="utf-8")
     for part in ("## Done", "## Look at", "## For a human", "Run time:"):
         assert part in report

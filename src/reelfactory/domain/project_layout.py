@@ -94,9 +94,26 @@ def asset_places_as_text(video_id: str, profile_name: str) -> tuple[str, ...]:
     return tuple(f"{place.as_posix()}/" for place in places)
 
 
-def look_sheet_file(video_id: str) -> str:
-    """Where the look sheet lies, next to the video, relative to the video's folder."""
-    return f"{OUTPUT_FOLDER}/{video_id}-look.png"
+def video_file(video_id: str, number: int) -> str:
+    """Where build `number` of the video lies, relative to the video's folder (README 38)."""
+    return f"{OUTPUT_FOLDER}/{video_id}-{number}.mp4"
+
+
+def look_sheet_file(video_id: str, number: int) -> str:
+    """Where the look sheet of build `number` lies: it takes the video's number (README 65)."""
+    return f"{OUTPUT_FOLDER}/{video_id}-{number}-look.png"
+
+
+def build_number_of(video_id: str, recorded_video: str) -> int | None:
+    """Read the build number back from a recorded video path, or None when it has none.
+
+    An old record such as `output/<id>.mp4` has no number. Plain `removeprefix` and
+    `removesuffix` read easier than a pattern, and `isdigit` rejects anything but digits.
+    """
+    digits = recorded_video.removeprefix(f"{OUTPUT_FOLDER}/{video_id}-").removesuffix(".mp4")
+    if not (digits.isascii() and digits.isdigit()):
+        return None
+    return int(digits)
 
 
 def sound_file_name(sound_name: str) -> str:

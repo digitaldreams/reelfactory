@@ -10,7 +10,7 @@ from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.render import RenderStation
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
-from reelfactory.domain.job import Station
+from reelfactory.domain.job import Job, Station
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE
 from reelfactory.domain.timeline import Timeline
 
@@ -44,12 +44,12 @@ def test_a_finished_video_appears_in_the_output_folder(factory: FactoryLine) -> 
     assert len(factory.renders) == len(factory.finisher.calls) == 1
     record = result.record_for(None, Station.RENDER)
     assert record is not None
-    assert record.result == "output/demo.mp4"
+    assert record.result == "output/demo-1.mp4"
     assert (factory.video_folder / record.result).is_file()
     assert factory.finisher.calls[0].arguments == (
         factory.video_folder / "work" / "frames",
         factory.video_folder / "work" / "audio.wav",
-        factory.video_folder / "output" / "demo.mp4",
+        factory.video_folder / "output" / "demo-1.mp4",
         30,  # the sample profile's frame rate
         targets_of(),
     )
@@ -172,7 +172,7 @@ def test_b57_the_preview_is_asked_for_before_the_render_and_lies_in_the_video_fo
     assert methods == ["make_preview_sheet", "render", "make_look_sheet"]
     assert factory.renderer.calls[0].arguments[1] == preview
     assert preview.is_file()
-    assert (factory.video_folder / "output" / "demo.mp4").is_file()
+    assert (factory.video_folder / "output" / "demo-1.mp4").is_file()
 
 
 def test_b58_one_look_sheet_lies_next_to_the_video(factory: FactoryLine) -> None:
@@ -182,11 +182,11 @@ def test_b58_one_look_sheet_lies_next_to_the_video(factory: FactoryLine) -> None
     assert len(look_calls) == 1
     assert look_calls[0].arguments[1:] == (
         factory.video_folder / "work" / "frames",
-        factory.video_folder / "output" / "demo-look.png",
+        factory.video_folder / "output" / "demo-1-look.png",
     )
     assert sorted(path.name for path in (factory.video_folder / "output").iterdir()) == [
-        "demo-look.png",
-        "demo.mp4",
+        "demo-1-look.png",
+        "demo-1.mp4",
     ]
 
 
@@ -196,3 +196,95 @@ def test_the_timeline_carries_the_profile_sheet_numbers(factory: FactoryLine) ->
     sheets = rendered_timeline(factory).sheets
     assert sheets.preview_moments == (0.3, 0.85)
     assert (sheets.look_columns, sheets.look_rows, sheets.picture_width) == (4, 3, 270)
+
+
+def output_names(factory: FactoryLine) -> list[str]:
+    return sorted(path.name for path in (factory.video_folder / "output").iterdir())
+
+
+def rebuilt_with_line(factory: FactoryLine, first: Job, line: str = "Other.") -> Job:
+    """Change the spoken line, which counts in "made from", and run the station again."""
+    changed = job_of(f"{line}|A ship").model_copy(update={"records": first.records})
+    return factory.render.run(factory.voice.run(changed))
+
+
+def test_b98_a_rebuild_keeps_the_earlier_video(factory: FactoryLine) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+
+    second = rebuilt_with_line(factory, first)
+
+    record = second.record_for(None, Station.RENDER)
+    assert record is not None
+    assert record.result == "output/demo-2.mp4"
+    assert output_names(factory) == [
+        "demo-1-look.png",
+        "demo-1.mp4",
+        "demo-2-look.png",
+        "demo-2.mp4",
+    ]
+
+
+def test_b98_a_rerun_that_changes_nothing_makes_no_new_file(factory: FactoryLine) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+
+    factory.render.run(first)
+
+    assert output_names(factory) == ["demo-1-look.png", "demo-1.mp4"]
+
+
+def test_b98_deleting_old_files_by_hand_never_reuses_a_number(factory: FactoryLine) -> None:
+    job = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+    job = rebuilt_with_line(factory, job, "Two.")
+    job = rebuilt_with_line(factory, job, "Three.")
+    for path in (factory.video_folder / "output").iterdir():
+        path.unlink()
+
+    fourth = rebuilt_with_line(factory, job, "Four.")
+
+    record = fourth.record_for(None, Station.RENDER)
+    assert record is not None
+    assert record.result == "output/demo-4.mp4"
+    assert output_names(factory) == ["demo-4-look.png", "demo-4.mp4"]
+
+
+def test_b98_a_number_whose_file_exists_is_skipped(factory: FactoryLine) -> None:
+    job = factory.made_before_motion(job_of("One.|A ship"))
+    output = factory.video_folder / "output"
+    output.mkdir()
+    (output / "demo-1.mp4").write_bytes(b"liked")
+    (output / "demo-2.mp4").write_bytes(b"liked too")
+
+    result = factory.render.run(job)
+
+    record = result.record_for(None, Station.RENDER)
+    assert record is not None
+    assert record.result == "output/demo-3.mp4"
+    assert (output / "demo-1.mp4").read_bytes() == b"liked"
+    assert (output / "demo-2.mp4").read_bytes() == b"liked too"
+
+
+def test_readme_65_a_recorded_video_deleted_by_hand_is_built_again(
+    factory: FactoryLine,
+) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+    (factory.video_folder / "output" / "demo-1.mp4").unlink()
+
+    second = factory.render.run(first)
+
+    assert len(factory.renders) == 2
+    record = second.record_for(None, Station.RENDER)
+    assert record is not None
+    assert record.result == "output/demo-2.mp4"
+    assert (factory.video_folder / record.result).is_file()
+
+
+def test_an_old_record_without_a_number_starts_the_count_at_one(factory: FactoryLine) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+    old = first.records[-1].model_copy(update={"result": "output/demo.mp4"})
+    job = first.with_record(old)
+
+    result = factory.render.run(job)
+
+    record = result.record_for(None, Station.RENDER)
+    assert record is not None
+    assert record.result == "output/demo-2.mp4"  # demo-1.mp4 exists from the first build
