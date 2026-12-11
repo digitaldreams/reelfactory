@@ -191,7 +191,9 @@ class Profile(BaseModel):
     name: str = Field(min_length=1)
     settings: ProfileSettings
     picture_style: str
-    picture_check: str
+    picture_check: str  # the judging prompt: the file without its two question lists
+    check_questions: tuple[str, ...]
+    fact_questions: tuple[str, ...]
     picture_rank: str
     review: str
     guide: str

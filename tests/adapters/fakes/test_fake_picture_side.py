@@ -133,3 +133,39 @@ def test_the_fake_finisher_records_everything_it_was_asked(tmp_path: Path) -> No
     targets = targets_of()
     finisher.finish(frames, audio, output, 30, targets)
     assert finisher.calls == [Call("finish", (frames, audio, output, 30, targets))]
+
+
+def test_the_fake_vision_model_says_no_only_to_the_named_question(tmp_path: Path) -> None:
+    vision = FakeVisionModel()
+    picture = tmp_path / "a.png"
+    other = tmp_path / "b.png"
+    vision.say_no_to(picture, "two?")
+    questions = ["one?", "two?", "three?"]
+    assert vision.answer_yes_no(picture, questions, "p", "d", QuestionKind.CHECK) == (
+        True,
+        False,
+        True,
+    )
+    assert vision.answer_yes_no(other, questions, "p", "d", QuestionKind.CHECK) == (True,) * 3
+
+
+def test_the_fake_vision_model_refuses_two_scripts_for_one_picture(tmp_path: Path) -> None:
+    """The error comes at the scripting line that is wrong, whichever way is scripted second."""
+    picture = tmp_path / "a.png"
+
+    scripted_answers = FakeVisionModel()
+    scripted_answers.answer_for(picture, (True,))
+    with pytest.raises(ValueError, match="use one way"):
+        scripted_answers.say_no_to(picture, "one?")
+
+    scripted_no_answer = FakeVisionModel()
+    scripted_no_answer.no_answer_for(picture)
+    with pytest.raises(ValueError, match="use one way"):
+        scripted_no_answer.say_no_to(picture, "one?")
+
+    scripted_no = FakeVisionModel()
+    scripted_no.say_no_to(picture, "one?")
+    with pytest.raises(ValueError, match="use one way"):
+        scripted_no.answer_for(picture, (True,))
+    with pytest.raises(ValueError, match="use one way"):
+        scripted_no.no_answer_for(picture)

@@ -11,6 +11,7 @@ from collections.abc import Mapping
 from pydantic import ValidationError
 
 from reelfactory.application.checks import check_settings_problems
+from reelfactory.application.picture_check_file import PictureCheckFile, read_picture_check_file
 from reelfactory.application.validation_messages import plain_problems
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
@@ -46,6 +47,8 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
     """
     settings, problems = _read_settings(files)
     problems += _missing_file_problems(name, files)
+    picture_check, check_problems = _read_picture_check(files)
+    problems += check_problems
     if settings is None or problems:
         # `settings is None` always comes with a problem; it is here so the type checker knows
         # that `settings` is a real ProfileSettings below.
@@ -54,11 +57,18 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
         name=name,
         settings=settings,
         picture_style=files[PICTURE_STYLE_FILE],
-        picture_check=files[PICTURE_CHECK_FILE],
+        picture_check=picture_check.judging_prompt,
+        check_questions=picture_check.check_questions,
+        fact_questions=picture_check.fact_questions,
         picture_rank=files[PICTURE_RANK_FILE],
         review=files[REVIEW_FILE],
         guide=files[GUIDE_FILE],
     )
+
+
+def _read_picture_check(files: Mapping[str, str]) -> tuple[PictureCheckFile, list[str]]:
+    """Split the picture-check prompt; a missing file is reported by `_missing_file_problems`."""
+    return read_picture_check_file(files.get(PICTURE_CHECK_FILE, ""))
 
 
 def _read_settings(files: Mapping[str, str]) -> tuple[ProfileSettings | None, list[str]]:

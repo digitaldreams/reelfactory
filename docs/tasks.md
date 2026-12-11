@@ -492,17 +492,17 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** contract tests pass on fake and real; the request carries the profile's level.
 
 ### T3.3a Picture questions from the profile
-- **Status:** todo
+- **Status:** done
 - **Needs:** T3.2
-- **Do:** read the check and fact questions from `prompts/picture-check.md` (README 79); the judging prompt is the rest of the file; a picture's checks are the brief's `Must show` questions then the profile's check questions, asked in one call; its facts are the profile's fact questions, asked in another call with the picture's description (B17). The fake vision model is scripted by question ("say no to this question for this picture"), as the T1.7b review asked. The sample profile's prompt gets the coffee standard questions as an example (B15: no readable words, painted to every edge, natural hands when people are shown, a lived-in room around a table), worded to be judged like a viewer on a phone (B16).
-- **Behaviours:** B15, B16, B17 (station half)
-- **Done when:** changing the prompt file changes the questions asked; a fact question carries the description; a profile without the headings asks none of that kind.
+- **Do:** read the check and fact questions from `prompts/picture-check.md` (README 79); the judging prompt is the rest of the file. One small application step gives the questions for a scene: its checks are the brief's `Must show` questions then the profile's check questions, its facts are the profile's fact questions. The fake vision model can also be scripted by question ("say no to this question for this picture"), as the T1.7b review asked. The sample profile's prompt gets the coffee standard questions (B15: no readable words, painted to every edge, natural hands when people are shown, a lived-in room around a table), worded to be judged like a viewer on a phone (B16). The station asking them is T3.3b.
+- **Behaviours:** B15, B16
+- **Done when:** changing the prompt file changes the questions; a profile without the headings has none of that kind; a malformed question list is a clear profile error.
 
 ### T3.3b Picture rounds and options
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T3.3a
 - **Do:** the rounds of README 80 for the main description: paint option k for every scene still without a pass, then check them all; the first pass is taken (B11); every option kept and every answer in the job, the chosen one marked (README 82, B22); a generator that gives nothing skips that one option and the run goes on (B19 station half, B94); a checker that gives no answer is not a pass and is flagged with its likely cause (README 78). A `[pictures]` table with `options`. One shared call list several fakes can append to, so a test sees all paints before all checks (B24), as the T1.7b review asked.
-- **Behaviours:** B11, B19 (station half), B22, B24, B94
+- **Behaviours:** B11, B17 (station half: facts asked with the description, checks in a separate call), B19 (station half), B22, B24, B94
 - **Done when:** with fakes, a pass on option 1 paints one picture; the call order shows all paints before all checks; a failed paint skips that option; every option and answer is in the job.
 
 ### T3.3c Near pass, backup and the hook

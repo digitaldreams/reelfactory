@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from sample_profile_files import SAMPLE_FOLDER, sample_files
 
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.application.brief_reader import read_brief
@@ -10,15 +11,9 @@ from reelfactory.application.profile_loader import load_profile, load_profile_na
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, ToolPort, WaitingSettings
 
-SAMPLE_FOLDER = Path(__file__).parents[2] / "profiles" / "sample"
-
 
 def sample_settings() -> str:
     return (SAMPLE_FOLDER / "settings.toml").read_text(encoding="utf-8")
-
-
-def sample_files() -> dict[str, str]:
-    return {path: (SAMPLE_FOLDER / path).read_text(encoding="utf-8") for path in PROFILE_FILES}
 
 
 def with_settings(settings_text: str) -> dict[str, str]:
