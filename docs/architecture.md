@@ -90,7 +90,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
 | Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview and look sheets (decisions 50, 51); which characters a font cannot draw (decision 54) | new small renderer, drawing with Pillow (decision 39) | |
-| Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64) | ffmpeg | |
+| Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64, 68, 69) | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
 | Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65) | the local disk | |

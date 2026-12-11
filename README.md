@@ -13,6 +13,63 @@ The same engine serves any business or story page: coffee, products or tales, in
 | [docs/behaviour.md](docs/behaviour.md) | What the old coffee project does that must survive the rewrite |
 | [docs/tasks.md](docs/tasks.md) | The work list, task by task, with status and open points |
 
+## Getting started
+
+On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the project folder.
+
+1. Install once. Do all of this before `make check`: its Bangla test needs fribidi and the link (decision 58).
+
+   ```sh
+   brew install uv ollama ffmpeg fribidi
+   brew services start ollama
+   ollama pull phonon
+   sudo mkdir -p /usr/local/lib && sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib /usr/local/lib/libfribidi.dylib
+   ```
+
+   uv can also be installed with its own installer: `curl -LsSf https://astral.sh/uv/install.sh | sh`.
+
+2. Install the project and run every check:
+
+   ```sh
+   uv sync
+   make check
+   ```
+
+3. Ask whether every tool is ready. A missing piece is named with its fix:
+
+   ```sh
+   uv run reel doctor videos/demo/brief.md
+   ```
+
+4. Check the brief, with no tool started:
+
+   ```sh
+   uv run reel check videos/demo/brief.md
+   ```
+
+5. Make the video (about half a minute):
+
+   ```sh
+   uv run reel make videos/demo/brief.md
+   ```
+
+6. The results land in the video's folder, `videos/demo/`:
+   - `output/demo-1.mp4`, the finished video;
+   - `output/demo-1-look.png`, a sheet of frames to glance at;
+   - `report.md`, what was done and what to look at.
+
+   Run step 5 again: with nothing changed it makes nothing new; after a change it builds `demo-2.mp4` and
+   keeps `demo-1.mp4`.
+
+7. To make your own video, copy only the brief and its pictures, then edit `brief.md` (set its `id`).
+   The rest of `videos/demo` is a finished build, and copying it would make `reel make` resume that build.
+
+   ```sh
+   mkdir -p videos/mine && cp -R videos/demo/brief.md videos/demo/input videos/mine/
+   ```
+
+   See [docs/brief-format.md](docs/brief-format.md) for what a brief holds.
+
 ## Decisions so far (7 Dec 2026)
 
 1. Local and command line only. Posting the video stays manual.
@@ -167,7 +224,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     coffee's) do have the en dash, so the old example from L75 cannot fail. The proof is now a Bangla label with
     Inter, which warns, and the same label with Hind Siliguri, which does not.
 63. (11 Dec 2026) The finishing targets are the platform's, not the tool's, so they live in a `[finish]` table of the
-    profile: loudness (−14 LUFS), true peak (−1.5 dBTP) and the largest file (80 MB, counted as 80 million bytes, the stricter reading) (B56). The finisher port receives
+    profile: loudness (−14 LUFS), true peak (−1.5 dBTP) and the largest file (80 MB, counted as 80 million bytes, the stricter reading) (B56); 69 adds the peak limit. The finisher port receives
     them with the frame rate. How the tool reaches them (the H.264 quality, the audio bitrate) are the ffmpeg
     adapter's options.
 64. (11 Dec 2026) The ffmpeg finisher encodes the frames and the mix (H.264, AAC), sets the loudness in two passes
@@ -175,6 +232,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     result (size, loudness, true peak) and raises a plain error naming what is off, so a video that misses the
     platform's targets is never handed over silently. ffmpeg and ffprobe are installed tools, called as programs;
     readiness checks both are there and names the fix (`brew install ffmpeg`). Tests that run ffmpeg are marked `real`.
+    (The loudness steps are made exact by 66 and 68.)
 65. (11 Dec 2026) Numbered builds (38): the project files port answers whether a file exists in the video's folder,
     so the Render station picks the next free number, `output/<id>-1.mp4`, `-2`, ...; the look sheet takes the same
     number (`<id>-2-look.png`). The report names the newest video. Counting starts one after the last recorded
@@ -185,3 +243,32 @@ The same engine serves any business or story page: coffee, products or tales, in
     target, because the AAC encoder adds up to about that much (loud speech-like bursts went from −2.1 to −0.6 dBTP
     when encoded twice). (b) What the renderer writes and the finisher reads is fixed in one place, the project layout:
     frames `frame-000001.png`, `frame-000002.png`, ... from second 0 at the frame rate, and the mix as a WAV file.
+    (The correction of (a) is made exact by 68; the headroom number by 70.)
+67. (11 Dec 2026) The first real video is its own profile and video, `profiles/demo` and `videos/demo`, so
+    `profiles/sample` stays the all-fake profile the tests and a new reader use without any tool installed. The demo
+    uses the real voice (phonon), aligner (pauses), renderer (Pillow) and finisher (ffmpeg); its three pictures are
+    supplied files, copied from the coffee project's generated pictures (`assets/ai-test`). The image generator,
+    vision model and motion generator stay `fake` there until steps 3 and 4, since supplied pictures without motion
+    never call them. The README opens with a "Getting started" that runs `reel doctor`, `reel check` and `reel make`
+    on the demo.
+68. (11 Dec 2026) A peaky voice must still reach the loudness target (found by the first real run: phonon mixed
+    at −20.4 LUFS with a −3.1 dBTP peak, so the one linear gain of 64 and 66 stopped at −15.6 LUFS). The finisher
+    now turns the sound up to the loudness target and then limits the sample peaks under the true-peak target less
+    the headroom of 66, inside the one sound encode. It measures the encoded result; when the loudness or the true peak
+    is still off, it corrects once more by the measured amount (the coffee project's `loudness.py` did the same),
+    and only then raises the plain error of 64. The platform targets of 63 stay as they are. The correction moves
+    the limiter's ceiling by the measured distance to the true-peak target in both directions (up into unused peak
+    room, down on an overshoot), never above the target itself, and adds the measured loudness shortfall to the
+    gain. (The stop line is made exact by 69.)
+69. (11 Dec 2026) Aim and limit are two numbers. The finisher aims at the profile's `true_peak_dbtp` (−1.5) but
+    stops only above `true_peak_limit_dbtp` (−1.0), the most the platform accepts, also in `[finish]`; aiming at the
+    stop line itself failed about half the runs. The coffee project worked the same way (aim −1.5, check −1.0). The
+    loudness keeps its ±1 LU around the target. (The overshoot after AAC is made exact by 70.)
+70. (11 Dec 2026) The AAC sound is encoded at 256 kbit/s by default (the ffmpeg adapter's `audio_bitrate`), and the
+    headroom of 66 is 0.5 dB. Measured on three real phonon takes over 96 gain and ceiling pairs: the limited WAV sits
+    on its ceiling, but ffmpeg's AAC encoder at 128k overshoots it erratically by up to 1.75 dB (2 of 5 demo runs
+    went over −1.0 dBTP), while at 192k and 256k it never overshoots by more than 0.4 dB. The limiter holds sample
+    peaks only: on a sound with sharp clicks the true peak can pass the ceiling (1.9 dB on the test's clicks). The one
+    correction of 68 catches both, because each overshoot is steady from one encode to the next. 256k costs under 3 MB on a
+    90-second video. The limiter still takes about 1.5 LU off a phonon voice, so the correction of 68 runs on most
+    takes and lands near −14.5 LUFS, −1.5 dBTP (5 of 5 fresh demo takes passed).

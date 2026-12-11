@@ -109,6 +109,8 @@ def build_number_of(video_id: str, recorded_video: str) -> int | None:
 
     An old record such as `output/<id>.mp4` has no number. Plain `removeprefix` and
     `removesuffix` read easier than a pattern, and `isdigit` rejects anything but digits.
+    `isdigit` alone also accepts Bangla digits such as ২, so `isascii` keeps it to the digits
+    this engine writes.
     """
     digits = recorded_video.removeprefix(f"{OUTPUT_FOLDER}/{video_id}-").removesuffix(".mp4")
     if not (digits.isascii() and digits.isdigit()):

@@ -3,11 +3,15 @@
 Tests import this module by its plain name: pytest puts the `tests` folder on the path.
 """
 
+import json
 import math
 import random
+import re
 import struct
+import subprocess
 import tomllib
 import wave
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image
@@ -28,12 +32,14 @@ def sample_targets() -> FinishTargets:
 def targets_of(
     loudness_lufs: float | None = None,
     true_peak_dbtp: float | None = None,
+    true_peak_limit_dbtp: float | None = None,
     max_megabytes: float | None = None,
 ) -> FinishTargets:
     """The sample profile's targets, with only the values a test changes replaced."""
     changes = {
         "loudness_lufs": loudness_lufs,
         "true_peak_dbtp": true_peak_dbtp,
+        "true_peak_limit_dbtp": true_peak_limit_dbtp,
         "max_megabytes": max_megabytes,
     }
     wanted = {name: value for name, value in changes.items() if value is not None}
@@ -86,3 +92,96 @@ def write_loud_bursts(path: Path, seconds: float) -> None:
         audio.setsampwidth(2)
         audio.setframerate(SOUND_RATE)
         audio.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+
+def write_peaky_voice(path: Path, seconds: float) -> None:
+    """Write quiet speech-like bursts with sharp peaks, a little like phonon's voice.
+
+    Before finishing it measures about -20 to -21 LUFS with a peak near -3 dBTP, so one steady
+    gain to -14 LUFS would push the peaks 3 dB over 0 dBFS.
+    Each 0.15 s burst of noise at 0.17 starts with a sharp 0.55 click;
+    the noise is seeded, so every run makes the same sound.
+    """
+    generator = random.Random(2)
+    burst_samples = round(0.15 * SOUND_RATE)
+    samples: list[int] = []
+    for n in range(round(seconds * SOUND_RATE)):
+        position = n % (2 * burst_samples)
+        if position >= burst_samples:
+            level = 0.0
+        elif position < 4:
+            level = 0.55
+        else:
+            level = 0.17 * generator.uniform(-1, 1)
+        samples.append(round(32767 * level))
+    with wave.open(str(path), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(SOUND_RATE)
+        audio.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+
+def write_smooth_bursts(path: Path, seconds: float) -> None:
+    """Write a quiet sine with louder sine bursts: no clicks, so true peak equals sample peak.
+
+    Its peaks sit 6 dB over a steady sine's average, so a limiter ceiling under the target
+    does not shave it, and a ceiling moved up really gives it more room.
+    """
+    burst_samples = round(0.15 * SOUND_RATE)
+    samples: list[int] = []
+    for n in range(round(seconds * SOUND_RATE)):
+        level = 0.2 if (n // burst_samples) % 2 == 0 else 0.05
+        samples.append(round(32767 * level * math.sin(2 * math.pi * 220 * n / SOUND_RATE)))
+    with wave.open(str(path), "wb") as audio:
+        audio.setnchannels(1)
+        audio.setsampwidth(2)
+        audio.setframerate(SOUND_RATE)
+        audio.writeframes(struct.pack(f"<{len(samples)}h", *samples))
+
+
+@dataclass(frozen=True)
+class Measured:
+    """What the test found in a finished video, with its own ffprobe and ffmpeg calls."""
+
+    megabytes: float
+    lufs: float
+    true_peak: float
+    width: int
+    height: int
+    frame_rate: str
+
+
+def measure(video: Path) -> Measured:
+    """Measure with ffprobe and ffmpeg's `ebur128` filter, a different path from the finisher's."""
+    probe = subprocess.run(
+        [
+            *("ffprobe", "-v", "error", "-select_streams", "v:0", "-of", "json"),
+            *("-show_entries", "stream=width,height,r_frame_rate", str(video)),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    stream = json.loads(probe.stdout)["streams"][0]
+    listened = subprocess.run(
+        [
+            *("ffmpeg", "-hide_banner", "-nostdin", "-i", str(video)),
+            *("-af", "ebur128=peak=true", "-f", "null", "-"),
+        ],
+        capture_output=True,
+        text=True,
+        check=True,
+    )
+    summary = listened.stderr.rsplit("Summary:", 1)[1]
+    lufs = re.search(r"I:\s+(-?[\d.]+) LUFS", summary)
+    peak = re.search(r"Peak:\s+(-?[\d.]+) dBFS", summary)
+    assert lufs is not None
+    assert peak is not None
+    return Measured(
+        megabytes=video.stat().st_size / 1_000_000,
+        lufs=float(lufs.group(1)),
+        true_peak=float(peak.group(1)),
+        width=stream["width"],
+        height=stream["height"],
+        frame_rate=stream["r_frame_rate"],
+    )

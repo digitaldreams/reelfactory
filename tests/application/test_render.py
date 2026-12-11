@@ -280,7 +280,9 @@ def test_readme_65_a_recorded_video_deleted_by_hand_is_built_again(
 
 def test_an_old_record_without_a_number_starts_the_count_at_one(factory: FactoryLine) -> None:
     first = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
-    old = first.records[-1].model_copy(update={"result": "output/demo.mp4"})
+    first_record = first.record_for(None, Station.RENDER)
+    assert first_record is not None
+    old = first_record.model_copy(update={"result": "output/demo.mp4"})
     job = first.with_record(old)
 
     result = factory.render.run(job)

@@ -456,14 +456,17 @@ Then the owner says whether step 2 may start.
 - **Done when:** a rebuild keeps the earlier video; a rerun that changes nothing makes no new file.
 
 ### T2.7 Real sample video
-- **Status:** todo
+- **Status:** done (approved in review round 3, 11 Dec)
+- **Note for later (T2.7 review):** `reel make` prints its "Done: ... Read report.md" sentence twice (the terminal notifier and the CLI's own outcome); tidy in step 7.
+- **Note for later (T2.7 review):** a video folder copied with its old `job.json` keeps the old job and output name even after its brief's `id` changes; the README says to copy only the brief and pictures. Decide in step 7 whether the job should notice a changed `id`.
 - **Needs:** T2.5b, T2.6b
-- **Do:** a sample profile and brief that use the real voice, renderer and ffmpeg with supplied images only. Real end-to-end test marked `real`.
-  - A short "Getting started" in `README.md` (owner, 11 Dec: the product must be clean and easy to follow and run): what to install once (uv, Ollama with phonon, ffmpeg, fribidi and its link; fribidi comes before the first `make check`, whose Bangla test needs it), then `reel doctor`, `reel check`, `reel make` on the sample, and where the video and report appear. Every step copy-pasteable; `reel doctor` names any missing piece with its fix.
+- **Do:** a demo profile and brief (`profiles/demo`, `videos/demo`, README 67) that use the real voice, renderer and ffmpeg with supplied images only. Real end-to-end test marked `real`.
+  - A short "Getting started" in `README.md` (owner, 11 Dec: the product must be clean and easy to follow and run): what to install once (uv, Ollama with phonon, ffmpeg, fribidi and its link; fribidi comes before the first `make check`, whose Bangla test needs it), then `reel doctor`, `reel check`, `reel make` on the demo, and where the video and report appear. Every step copy-pasteable; `reel doctor` names any missing piece with its fix.
 - **Done when:** `reel make` turns it into a watchable video.
 
 ### Owner gate 2
 The owner watches the video. Then says whether step 3 may start.
+- **Passed 11 Dec by the manager, on the owner's instruction of 11 Dec** ("take decisions for me and complete the project"): `videos/demo/output/demo-1.mp4` is 15.9 s, 1080×1920 at 30 fps, −14.7 LUFS, −1.5 dBTP, 4.5 MB; the platform check passes 13 checks (one optional warning: no subtitles); the look sheet shows the title, the `196 °C` label, all three pictures and the scene changes; the report has nothing to look at and shows the number spoken as words. **Owner: watch it when you are back** (`open videos/demo/output/demo-1.mp4`).
 
 ---
 

@@ -40,6 +40,8 @@ class FinishTargets(BaseModel):
       which a video's sound can be told apart from silence and from full scale
     - `true_peak_dbtp`: the loudest the sound may peak, in dBTP; from -9 to 0, because above 0
       the sound clips and below -9 there is no room left to be heard
+    - `true_peak_limit_dbtp`: the most the platform accepts, in dBTP, in the same range; never below
+      the aim. The finisher aims at `true_peak_dbtp` and stops the run only above this (decision 69)
     - `max_megabytes`: the largest file allowed, in millions of bytes
     """
 
@@ -47,7 +49,14 @@ class FinishTargets(BaseModel):
 
     loudness_lufs: float = Field(ge=-70, le=-5, strict=True)
     true_peak_dbtp: float = Field(ge=-9, le=0, strict=True)
+    true_peak_limit_dbtp: float = Field(ge=-9, le=0, strict=True)
     max_megabytes: float = Field(gt=0, strict=True)
+
+    @model_validator(mode="after")
+    def _limit_not_below_aim(self) -> Self:
+        if self.true_peak_limit_dbtp < self.true_peak_dbtp:
+            raise ValueError("the true peak limit cannot be below the true peak aim")
+        return self
 
 
 class WordTiming(BaseModel):

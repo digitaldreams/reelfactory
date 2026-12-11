@@ -79,8 +79,10 @@ picture_width = 270
 # What the platform asks of the finished video; the finisher raises an error when the video misses one.
 # Integrated loudness, in LUFS.
 loudness_lufs = -14
-# The loudest the sound may peak, in dBTP.
+# The peak the finisher aims for, in dBTP.
 true_peak_dbtp = -1.5
+# The most the platform accepts, in dBTP. Above it the run stops.
+true_peak_limit_dbtp = -1.0
 # The largest file, in millions of bytes.
 max_megabytes = 80
 
@@ -198,7 +200,7 @@ use = "fake"
 # Every option below is optional:
 # [adapters.video_finisher.options]
 # crf = 20                  # H.264 quality: lower is sharper and bigger (0 to 51)
-# audio_bitrate = "128k"    # AAC bitrate
+# audio_bitrate = "256k"    # AAC bitrate (256k keeps the peak near the limiter ceiling)
 # timeout_seconds = 900     # how long one ffmpeg run may take
 
 [adapters.notifier]

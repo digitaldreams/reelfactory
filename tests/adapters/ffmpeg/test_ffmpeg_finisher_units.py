@@ -9,10 +9,17 @@ from finish_parts import targets_of
 from sample_project import SAMPLE_PROFILE, all_fake_settings
 
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher
-from reelfactory.adapters.ffmpeg.loudness import Loudness, correction_filter, parse_loudnorm_report
+from reelfactory.adapters.ffmpeg.loudness import Loudness, parse_loudnorm_report
 from reelfactory.adapters.ffmpeg.probe import PictureFacts
+from reelfactory.adapters.ffmpeg.sound import (
+    SoundSetting,
+    corrected_setting,
+    first_setting,
+    sound_filter,
+)
 from reelfactory.adapters.ffmpeg.video_finisher import (
     loudness_misses,
+    needs_correction,
     picture_misses,
     size_misses,
     video_bits_per_second,
@@ -46,20 +53,65 @@ def test_b56_the_loudnorm_report_is_read_from_the_noise_around_it() -> None:
 
     assert loudness.integrated_lufs == -37.11
     assert loudness.true_peak_dbtp == -34.04
-    assert loudness.range_lu == 0.0
-    assert loudness.threshold_lufs == -47.11
-    assert loudness.offset_lu == 12.07
 
 
-def test_b56_the_second_pass_uses_the_measurement_in_linear_mode() -> None:
-    filter_text = correction_filter(parse_loudnorm_report(LOUDNORM_OUTPUT), targets_of())
+def loudness_of(lufs: float, peak: float) -> Loudness:
+    return Loudness(integrated_lufs=lufs, true_peak_dbtp=peak)
 
-    # The target peak is -1.5; the filter aims 1.5 dB lower for the AAC encoder (decision 66).
-    assert filter_text.startswith("loudnorm=I=-14.0:TP=-3.0:")
-    assert "measured_I=-37.11" in filter_text
-    assert "measured_thresh=-47.11" in filter_text
-    assert "offset=12.07" in filter_text
-    assert filter_text.endswith("linear=true")
+
+def test_b56_the_first_setting_lifts_the_mix_to_the_target_and_keeps_aac_headroom() -> None:
+    setting = first_setting(loudness_of(-20.4, -3.1), targets_of())
+
+    # Target -14 LUFS; the target peak is -1.5, and 0.5 dB stays free for the AAC encoder.
+    assert setting.gain_db == pytest.approx(6.4)
+    assert setting.ceiling_dbtp == pytest.approx(-2.0)
+
+
+def test_b56_the_filter_is_a_gain_then_a_limiter_at_the_ceiling() -> None:
+    filter_text = sound_filter(SoundSetting(gain_db=6.4, ceiling_dbtp=-3.0))
+
+    assert filter_text.startswith("volume=6.40dB,alimiter=limit=0.7079:")
+    assert filter_text.endswith(":level=0")
+
+
+def test_b56_the_limiter_limit_stays_inside_what_ffmpeg_accepts() -> None:
+    assert "limit=1.0000" in sound_filter(SoundSetting(gain_db=0, ceiling_dbtp=2.0))
+    assert "limit=0.0625" in sound_filter(SoundSetting(gain_db=0, ceiling_dbtp=-60.0))
+
+
+def test_b56_the_correction_adds_the_loudness_shortfall_to_the_gain() -> None:
+    first = SoundSetting(gain_db=6.4, ceiling_dbtp=-3.0)
+
+    corrected = corrected_setting(first, loudness_of(-15.6, -2.8), targets_of())
+
+    assert corrected.gain_db == pytest.approx(8.0)
+    # The peak sits 1.3 dB under its -1.5 target; the ceiling rises by 1.3 dB.
+    assert corrected.ceiling_dbtp == pytest.approx(-1.7)
+
+
+def test_b56_the_correction_never_lifts_the_ceiling_above_the_true_peak_target() -> None:
+    first = SoundSetting(gain_db=6.4, ceiling_dbtp=-2.0)
+
+    corrected = corrected_setting(first, loudness_of(-15.6, -8.0), targets_of())
+
+    assert corrected.ceiling_dbtp == pytest.approx(-1.5)
+
+
+def test_b56_the_correction_lowers_the_ceiling_by_the_true_peak_overshoot() -> None:
+    first = SoundSetting(gain_db=6.4, ceiling_dbtp=-2.0)
+
+    corrected = corrected_setting(first, loudness_of(-14.0, -0.6), targets_of())
+
+    assert corrected.gain_db == pytest.approx(6.4)
+    assert corrected.ceiling_dbtp == pytest.approx(-2.9)
+
+
+def test_b56_the_sound_is_corrected_when_loudness_is_off_or_the_peak_is_over_the_aim() -> None:
+    targets = targets_of()  # aim -1.5, limit -1.0, loudness -14 +-1
+
+    assert not needs_correction(loudness_of(-14.4, -2.0), targets)
+    assert needs_correction(loudness_of(-14.4, -1.2), targets)  # over the aim, not yet a miss
+    assert needs_correction(loudness_of(-15.6, -2.0), targets)
 
 
 def test_a_silent_sound_has_no_loudness_to_measure() -> None:
@@ -161,14 +213,14 @@ def test_a_bad_ffmpeg_option_value_is_a_profile_error() -> None:
 
 def test_b56_a_missed_target_is_named_with_how_far_off_it_is() -> None:
     targets = targets_of()
-    loudness = Loudness(-18.3, -0.2, 5.0, -30.0, 0.0)
+    loudness = Loudness(-18.3, -0.2)
     picture = PictureFacts(width=1080, height=1920, fps=Fraction(25), seconds=3.0)
     wanted = PictureFacts(width=1080, height=1920, fps=Fraction(30), seconds=0)
 
     assert size_misses(90_000_000, targets) == ["the file is 90.0 MB, over the 80 MB limit"]
     assert loudness_misses(loudness, targets) == [
         "the loudness is -18.3 LUFS, -4.3 LU from the target -14 LUFS",
-        "the true peak is -0.2 dBTP, over the limit -1.5 dBTP",
+        "the true peak is -0.2 dBTP, over the limit -1 dBTP",
     ]
     assert picture_misses(picture, wanted, 30) == ["the frame rate is 25, it should be 30"]
 
@@ -178,7 +230,8 @@ def test_b56_a_video_that_meets_every_target_has_no_misses() -> None:
     picture = PictureFacts(width=1080, height=1920, fps=Fraction(30), seconds=3.0)
 
     assert size_misses(79_000_000, targets) == []
-    assert loudness_misses(Loudness(-14.4, -1.45, 5.0, -30.0, 0.0), targets) == []
+    assert loudness_misses(Loudness(-14.4, -1.45), targets) == []
+    assert loudness_misses(Loudness(-14.4, -1.2), targets) == []  # over the aim, under the limit
     assert picture_misses(picture, picture, 30) == []
 
 

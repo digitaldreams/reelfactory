@@ -129,6 +129,11 @@ def test_a_check_without_limits_is_on() -> None:
             "finish.max_megabytes: Input should be greater",
         ),
         ("true_peak_dbtp = -1.5", "true_peak_dbtp = 3", "finish.true_peak_dbtp: Input should be"),
+        (
+            "true_peak_limit_dbtp = -1.0",
+            "true_peak_limit_dbtp = -2.0",
+            "the true peak limit cannot be below the true peak aim",
+        ),
         ("loudness_lufs = -14", "", "finish.loudness_lufs: missing setting"),
         ("loudness_lufs = -14", "loudness_lufz = -14", "finish.loudness_lufz: unknown setting"),
         ("look_columns = 4", "look_columns = 0", "sheets.look_columns: Input should be greater"),

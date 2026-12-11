@@ -19,4 +19,5 @@ videos/*/clips/
 videos/*/output/
 videos/*/job.json
 videos/*/report.md
+videos/*/preview.png
 videos/*/error.log
