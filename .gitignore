@@ -21,3 +21,6 @@ videos/*/job.json
 videos/*/report.md
 videos/*/preview.png
 videos/*/error.log
+
+# Reference videos are large: each person copies the approved one in (README 100)
+profiles/painted/theme/reference/*.mp4

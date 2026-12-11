@@ -571,10 +571,11 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** the tests pass; the T4.1c run makes the moving scene with Strata still answering afterwards.
 
 ### T4.1e Strata release: wait on memory, not the status word
-- **Status:** todo (found 12 Dec; do before T4.1c)
+- **Status:** todo (paused 12 Dec at the owner's word, mid-measure; do before T4.1c)
 - **Needs:** T4.1d
 - **Found (12 Dec, manager):** Strata frees its model by itself when idle (`strata status` showed GPU 0.2/13.0 GiB, engine process under 1 MB), but `/v1/models` keeps saying `"loaded"`, so the T4.1d wait for "unloaded" never ends (the real test waited 182 s). There is no idle setting in the app window, and port 47831 serves the app's page for every path (no settings, no `/metrics`). Do not change Strata's settings.
 - **Measure first:** ask Strata one tiny question, then read `strata status` (`/Applications/Strata.app/Contents/Resources/control/bin/strata status`, the `GPU 0` line) every 10 s until the memory drops; the script is `watch_unload.sh` in the 12 Dec session's scratchpad. The 12 Dec run was cut short when the session closed.
+- **Measured so far (12 Dec, second session):** the `GPU 0` memory is the 5th field (`awk '{print $5}'`; the first script read the chip name, so its 12-minute run measured nothing). Idle before a question: 0.3/13.0 GiB. While answering one short text question: 13.0/13.0, free memory 1 to 2 %. After the answer: still 9 to 12.9 GiB at 106 s idle (the run was stopped there). So Strata does hold the memory after a question; how long it keeps it is still unknown. The fixed script is `watch2.sh` in the 12 Dec second session's scratchpad; rerun it with 60 idle samples.
 - **Do:** pick the simplest release that works (amend README 97): either wait the measured idle time plus a margin, or read real memory. (The web page wording was already removed in T4.3a round 2.)
 - **Done when:** the real release test passes within the profile's wait.
 
@@ -646,7 +647,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** the contract tests pass on the fake and, when asked, on the real Claude.
 
 ### T4.3b Review station
-- **Status:** todo
+- **Status:** done (review 1 said CHANGES NEEDED on 12 Dec; all findings fixed in round 2 and checked by the manager: `make check` and the real demo test pass; no second full review, owner's quota plan. Reference video copied from coffee to `profiles/painted/theme/reference/`, kept out of git; demo has a tiny real one; decision 101)
 - **Needs:** T4.3a
 - **Decided (README 99, 100):** the station makes the frame sheet (one frame every `[review]` seconds, through the inspector and the renderer) and the reference sheet, builds the prompt from `prompts/review.md`, the parts and the scene times, reads the scores and fixes, asks once more when broken and keeps the raw answer; ready = the profile's bar.
 - **Do:** B70 to B74; the `[review]` table in every profile; the reference asset for painted (see README 100).

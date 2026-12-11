@@ -21,10 +21,10 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how many options a picture description gets (`[pictures]`, decision 80), the words that keep people out of moving scenes (`[motion]`, decision 90), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how many options a picture description gets (`[pictures]`, decision 80), the words that keep people out of moving scenes (`[motion]`, decision 90), the art review's reference video, parts, bar and frame spacing (`[review]`, decisions 100, 101), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
 | Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md` (the judging prompt plus the check and fact questions, decision 79), `prompts/picture-rank.md` (decision 76), `prompts/video-check.md` (scene, hook and whole-video questions for Check, decision 94), `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
-| Theme | fonts, colours, logo, end card, sound effects, the picture library |
+| Theme | fonts, colours, logo, end card, sound effects, the picture library, the art review's reference video (`theme/reference/`, decision 100) |
 | Videos | one folder per video (see section 3) |
 
 Every prompt is a Markdown file, so each person can change the taste. The engine adds the required

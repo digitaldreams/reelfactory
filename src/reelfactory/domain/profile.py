@@ -170,6 +170,23 @@ class MotionSettings(_Setting):
         return words
 
 
+class ReviewSettings(_Setting):
+    """The `[review]` table: the reference the art review compares with, and its bar (README 100).
+
+    - `reference`: the asset name of a finished video the owner approved
+    - `sheet_seconds`: the seconds between two frames on a frame sheet
+    - `ready_overall`: the overall score the video needs
+    - `ready_min_part`: the lowest score any one part may have
+    - `parts`: each part's name and what it means; the prompt lists them, the answer scores them
+    """
+
+    reference: str = Field(min_length=1)
+    sheet_seconds: float = Field(gt=0, strict=True)
+    ready_overall: float = Field(ge=1, le=10, strict=True)
+    ready_min_part: float = Field(ge=1, le=10, strict=True)
+    parts: dict[str, str] = Field(min_length=1)
+
+
 class CheckSettings(_Setting):
     """One named check: switched on or off, with optional limits and, for one check, words."""
 
@@ -214,6 +231,7 @@ class ProfileSettings(_Setting):
     waiting: WaitingSettings
     pictures: PicturesSettings
     motion: MotionSettings
+    review: ReviewSettings
     checks: dict[str, CheckSettings] = Field(default_factory=dict)
     adapters: dict[ToolPort, AdapterSettings]
 

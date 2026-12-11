@@ -19,6 +19,7 @@ from pathlib import Path
 
 from reelfactory.application.check_moments import moments_of, scene_question_seconds
 from reelfactory.application.checks import VIDEO_CHECK_NAMES, run_video_checks, sound_is_checked
+from reelfactory.application.contact_sheet import make_contact_sheet
 from reelfactory.application.made_from import (
     adapter_text,
     digest_of_made_from,
@@ -35,7 +36,6 @@ from reelfactory.application.video_checks import (
 )
 from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
-from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
 from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.domain.profile import Profile, ToolPort
@@ -146,13 +146,13 @@ class CheckStation:
         warnings: tuple[ValidationWarning, ...],
     ) -> Path:
         """B61: one small picture of every scene change and every flagged moment, with its time."""
-        tiles = [
-            ContactTile(self._frame_at(video, moment.seconds), moment.caption)
-            for moment in moments_of(timeline, warnings)
-        ]
-        sheet = self._video_folder / check_sheet_file(brief_id, number)
-        self._renderer.make_contact_sheet(timeline, tiles, sheet)
-        return sheet
+        return make_contact_sheet(
+            self._renderer,
+            timeline,
+            moments_of(timeline, warnings),
+            lambda seconds: self._frame_at(video, seconds),
+            self._video_folder / check_sheet_file(brief_id, number),
+        )
 
     def _vision_flags(
         self, video: Path, timeline: Timeline, sheet: Path

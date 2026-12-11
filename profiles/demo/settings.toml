@@ -117,6 +117,26 @@ options = 4
 [motion]
 people_words = ["person", "people", "man", "woman", "hand", "face", "child"]
 
+# The art review (after the check) scores the video's look against a video the owner approved, and only
+# advises: a "not ready" verdict goes in the report and never starts a rebuild.
+[review]
+# The approved video, an asset name looked up like any asset. It is large, so it is not in git (README 100).
+reference = "reference/demo-reference.mp4"
+# Seconds between two frames on a frame sheet.
+sheet_seconds = 1.5
+# Ready means the overall score is at least `ready_overall` and no part is under `ready_min_part`. 7 is "as good as the reference".
+ready_overall = 7
+ready_min_part = 6
+# The parts scored from 1 to 10, each with what it means. The prompt (prompts/review.md) lists them.
+[review.parts]
+variety = "a different picture or framing for each shot; angles vary (wide, medium, close, top); no shared table"
+subject = "the main subject is big and clear in every shot, not small in the lower half with empty space above"
+craft = "one consistent look and light; nothing looks pasted on like a sticker; no flat thing on a painted scene"
+life = "every shot has movement (a moving painting, a slow push, a real action); no dead stretches of 5 s or more"
+flow = "clean scene changes: no double images, blank frames, or stray bars; short shots readable"
+set = "settings feel real and lived-in, with a few small decorative things that never compete with the subject"
+text = "titles and labels readable, short, not covering the subject; the first frame stops the scroll"
+
 # Taste checks. They are named in the engine; the profile turns them on and sets the limits.
 [checks.words_per_voice_line]
 on = true

@@ -469,3 +469,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     reference video is large (coffee's is 81 MB), so it is not kept in git: the painted page expects coffee's
     approved video copied to `profiles/painted/theme/reference/painted-reference.mp4`, and a missing one is a profile
     error naming that path.
+101. (12 Dec 2026) When the art reviewer's answer cannot be read twice, the build has no review: nothing is flagged and
+    the job ends normally (the review only advises, B72); both raw answers are kept and the report says "no review".
+    The profile's `prompts/review.md` may use three placeholders the Review station fills in: `{parts}` (the parts and
+    what each means), `{scenes}` (each scene with its start and end time) and `{sheet_seconds}`. Other braces, such as
+    the JSON shape the answer must follow, are left as written. The reference video is an asset name in `[review]`
+    (`reference/painted-reference.mp4`), looked up like any asset.

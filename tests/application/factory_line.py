@@ -9,6 +9,7 @@ from pathlib import Path
 
 from reelfactory.adapters.fakes import (
     FakeAligner,
+    FakeArtReviewer,
     FakeClock,
     FakeImageGenerator,
     FakeJobStore,
@@ -80,9 +81,13 @@ class FactoryLine:
         profile = sample_profile()
         font = root / "shared" / "fonts" / "InterDisplay-Bold.ttf"
         font.parent.mkdir(parents=True)
+        reference = root / "profiles" / "sample" / "theme" / "reference" / "sample-reference.mp4"
+        reference.parent.mkdir(parents=True)
+        reference.write_bytes(b"reference video")
         font.write_bytes(b"font")  # the station only finds and fingerprints it; nothing draws
         files = LocalDiskProjectFiles(root)
         self.files = files
+        self.profile = profile
         self.job_store = FakeJobStore()
         folder = root / "videos" / "demo"
         self.video_folder = folder
@@ -95,9 +100,11 @@ class FactoryLine:
         self.normalizer = FakeTextNormalizer()
         self.aligner = FakeAligner()
         self.vision = FakeVisionModel()
+        self.reviewer = FakeArtReviewer()
         self.tool_fakes: tuple[FakeTool, ...] = (
             self.painter,
             self.vision,
+            self.reviewer,
             self.normalizer,
             self.synthesizer,
             self.aligner,
@@ -112,6 +119,9 @@ class FactoryLine:
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)
         self.check = CheckStation(
             self.inspector, self.renderer, self.vision, profile, folder, files
+        )
+        self.review = ReviewStation(
+            self.inspector, self.renderer, self.reviewer, profile, folder, files
         )
         self.validate = ValidateStation(profile, folder, files, self.renderer)
         self.brief_path = folder / "brief.md"
@@ -132,7 +142,7 @@ class FactoryLine:
             self.motion,
             self.render,
             self.check,
-            ReviewStation(),
+            self.review,
             self.report,
         ]
 

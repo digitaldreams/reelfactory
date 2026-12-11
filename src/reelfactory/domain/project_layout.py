@@ -23,6 +23,7 @@ SOUNDS_FOLDER = "sounds"  # sound effects are assets: `sounds/<name>.wav`
 WORK_FOLDER = "work"
 FRAMES_FOLDER = "frames"  # inside the work folder
 CHECK_FRAMES_FOLDER = "check"  # inside the work folder: the frames the Check station looks at
+REVIEW_FRAMES_FOLDER = "review"  # inside the work folder: the frames the Review station looks at
 AUDIO_FILE = "audio.wav"  # inside the work folder; the mix is always a WAV file
 # The frames, from second 0 at the frame rate: `frame-000001.png` is the first (README decision 66).
 # The renderer writes them and the finisher reads them, so the names are fixed here, once.
@@ -129,6 +130,32 @@ def check_frame_file(seconds: float) -> str:
     Named by the millisecond, so one moment is one file however many checks want it.
     """
     return f"{WORK_FOLDER}/{CHECK_FRAMES_FOLDER}/at-{round(seconds * 1000):07d}.png"
+
+
+def review_frame_file(seconds: float, of_reference: bool) -> str:
+    """Where Review saves the frame at `seconds`, of the video or of the reference video."""
+    folder = "reference" if of_reference else "video"
+    return f"{WORK_FOLDER}/{REVIEW_FRAMES_FOLDER}/{folder}/at-{round(seconds * 1000):07d}.png"
+
+
+def review_sheet_file(video_id: str, number: int) -> str:
+    """Where the frame sheet of build `number` lies: it takes the video's number (README 99)."""
+    return f"{OUTPUT_FOLDER}/{video_id}-{number}-review-sheet.png"
+
+
+def review_reference_sheet_file() -> str:
+    """Where the reference video's frame sheet lies, relative to the video's folder."""
+    return f"{WORK_FOLDER}/{REVIEW_FRAMES_FOLDER}/reference-sheet.png"
+
+
+def review_answer_file(video_id: str, number: int) -> str:
+    """Where the reviewer's raw answers are kept: they are never thrown away (B73)."""
+    return f"{OUTPUT_FOLDER}/{video_id}-{number}-review.txt"
+
+
+def review_file(video_id: str, number: int) -> str:
+    """Where the read review (scores and fixes, as JSON) lies, for the report."""
+    return f"{OUTPUT_FOLDER}/{video_id}-{number}-review.json"
 
 
 def build_number_of(video_id: str, recorded_video: str) -> int | None:

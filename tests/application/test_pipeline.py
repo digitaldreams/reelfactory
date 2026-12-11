@@ -119,8 +119,8 @@ def test_b91_a_removed_scene_blocks_nothing_and_no_tool_works_for_it(
     timeline = factory.renderer.calls[-1].arguments[0]
     assert isinstance(timeline, Timeline)
     assert [entry.scene_number for entry in timeline.entries] == [1]
-    # preview, render, finish, look sheet, and the check's contact sheet only
-    assert total_calls(factory) == calls_before + 5
+    # preview, render, finish, look sheet, the check's contact sheet and the review's two sheets
+    assert total_calls(factory) == calls_before + 7
     assert job.record_for(2, Station.VOICE) is not None  # kept, but nobody reads it
 
 

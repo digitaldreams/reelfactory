@@ -167,7 +167,9 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         CheckStation(
             tools.video_inspector, tools.renderer, tools.vision_model, profile, folder, files
         ),
-        ReviewStation(),
+        ReviewStation(
+            tools.video_inspector, tools.renderer, tools.art_reviewer, profile, folder, files
+        ),
         ReportStation(folder, files, clock),
     ]
     return PreparedRun(
