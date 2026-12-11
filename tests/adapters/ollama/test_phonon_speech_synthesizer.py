@@ -44,7 +44,9 @@ class StandInServer(HTTPServer):
         self.bodies_by_path: dict[str, bytes] = {}
         self.requests: list[tuple[str, str, dict[str, object]]] = []
         self.url = f"http://127.0.0.1:{self.server_port}"
-        threading.Thread(target=self.serve_forever, daemon=True).start()
+        threading.Thread(
+            target=self.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+        ).start()
 
     def reply(self, status: int, body: bytes) -> None:
         """Answer every request with this."""

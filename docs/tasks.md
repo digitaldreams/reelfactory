@@ -483,7 +483,7 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** contract tests pass on fake and real; a picture with a blank top strip comes out trimmed.
 
 ### T3.2 Vision model: Strata
-- **Status:** waiting for the owner: Strata is not running (11 Dec). **To unblock:** open `/Applications/Strata.app` (or `open -a Strata`), load the model `inkling-2-mini-sq-10`, and check `curl -s http://127.0.0.1:47831/v1/models` lists it. Strata takes about 11 GB of the Mac's 16; Draw Things can stay open, but quit other large apps. Then tell the manager to continue.
+- **Status:** done
 - **Small fix (from the T3.1 review):** in `tests/adapters/drawthings/test_drawthings_image_generator.py`, start the non-HTTP socket server's thread with `daemon=True` (or `server.settimeout(5)`), and add a test that sides of 128 and 8192 are accepted.
 - **Needs:** gate 2
 - **Do:** answers yes/no questions about a picture, and ranks pictures; the thinking level comes from the profile (checks low, facts medium) (B21); readiness names the fix; releases its model when done (about 11 GB of 16) (B97).
@@ -491,29 +491,42 @@ The owner watches the video. Then says whether step 3 may start.
 - **Decided 11 Dec (README 75, 76), was open from the T1.6 review:** the yes/no method also receives the description and the kind of questions (checks or facts, in separate calls); ranking uses the same vision model at the facts level with a new fixed prompt `prompts/picture-rank.md` (sample and demo profiles get one).
 - **Done when:** contract tests pass on fake and real; the request carries the profile's level.
 
-### T3.3 Pictures station: full rules
+### T3.3a Picture questions from the profile
 - **Status:** todo
-- **Needs:** T3.1, T3.2
-- **Do:**
-  - Rounds across all scenes: paint all, then check all, then repaint the failures (B24).
-  - Options painted one at a time; the first that passes is taken and no more are painted (B11).
-  - The hook (scene 1) gets all options and the vision model ranks the ones that pass (B12).
-  - Near pass rules exactly as B13, flagged with what was missed (B14). No picture ever waits for a human.
-  - The profile's standard questions are added to the brief's, from the profile's picture-checking prompt (B15, B16). The engine adds the answer format itself, so editing a prompt cannot break the pipeline.
-  - Fact questions are asked together with the picture's description (B17).
-  - Every option and every answer is kept; the chosen one is marked (B22).
-  - One failed option never stops the run unless nothing usable is left (B94).
-- **Behaviours:** B11, B12, B13, B14, B15, B16, B17, B19 (station half: a generator that gives nothing skips that one option and the job goes on), B22, B24, B94
+- **Needs:** T3.2
+- **Do:** read the check and fact questions from `prompts/picture-check.md` (README 79); the judging prompt is the rest of the file; a picture's checks are the brief's `Must show` questions then the profile's check questions, asked in one call; its facts are the profile's fact questions, asked in another call with the picture's description (B17). The fake vision model is scripted by question ("say no to this question for this picture"), as the T1.7b review asked. The sample profile's prompt gets the coffee standard questions as an example (B15: no readable words, painted to every edge, natural hands when people are shown, a lived-in room around a table), worded to be judged like a viewer on a phone (B16).
+- **Behaviours:** B15, B16, B17 (station half)
+- **Done when:** changing the prompt file changes the questions asked; a fact question carries the description; a profile without the headings asks none of that kind.
+
+### T3.3b Picture rounds and options
+- **Status:** todo
+- **Needs:** T3.3a
+- **Do:** the rounds of README 80 for the main description: paint option k for every scene still without a pass, then check them all; the first pass is taken (B11); every option kept and every answer in the job, the chosen one marked (README 82, B22); a generator that gives nothing skips that one option and the run goes on (B19 station half, B94); a checker that gives no answer is not a pass and is flagged with its likely cause (README 78). A `[pictures]` table with `options`. One shared call list several fakes can append to, so a test sees all paints before all checks (B24), as the T1.7b review asked.
+- **Behaviours:** B11, B19 (station half), B22, B24, B94
+- **Done when:** with fakes, a pass on option 1 paints one picture; the call order shows all paints before all checks; a failed paint skips that option; every option and answer is in the job.
+
+### T3.3c Near pass, backup and the hook
+- **Status:** todo
+- **Needs:** T3.3b
+- **Do:** the near pass of README 81 (exactly one `Must show` missed after the main description; the backup rounds; the closest option of all), flagged with the missed questions and listed in the report (B13, B14); the hook (scene 1) gets every option and the vision model ranks those that pass, with `prompts/picture-rank.md` (README 76, 80, B12). No picture ever waits for a human.
+- **Behaviours:** B12, B13, B14
+- **Done when:** fakes drive each of the three near-pass paths and the job never stops for a picture; scene 1 paints every option and asks for a ranking; the report shows the missed questions.
+- **From README 78 (T3.2 review):** when the vision model gives no answer, the option is not taken as passing; it is flagged "the checker could not answer" with the likely cause (the profile's vision `*_max_tokens`).
 - **Notes from the T3.1 review:** Draw Things cannot unload its model (its `release` does nothing), so the paint-all-then-check-all rounds (B24) are what keep Draw Things and Strata from loading together; the image port returns only yes or no, so the report can say an option was skipped but not why (a later port change if wanted); the README Getting started must name Draw Things (and Strata) in the task that first switches a profile to them.
-- **Open before this task (from T1.7b review):** each fake keeps its own call list, so no test can yet see the order across fakes that B24 needs (all paints before all checks); decide how (simplest: one optional shared call list several fakes append to). The fake vision model is scripted as one answer tuple per picture; with checks and facts asked separately (B17, B21), script by question instead ("say no to this question for this picture").
-- **Done when:** fakes drive every path, including the three near-pass paths, and the call order shows all paints before all checks.
+- **Settled for T3.3a and T3.3b (open from the T1.7b review):** the fake vision model is scripted by question (T3.3a); one optional shared call list several fakes append to shows the order across fakes (T3.3b).
 
 ### T3.4 Picture checks in validation
 - **Status:** todo
-- **Needs:** T3.3
+- **Needs:** T3.3c
 - **Do:** the picture taste checks from B07: a question asking for a count, a camera effect, a fine shape or empty space; a description naming text, a logo or printed things; reused library pictures over the limit or used for the hook.
 - **Behaviours:** B07 (picture checks)
 - **Done when:** each has a sample that triggers it.
+
+### T3.5 Real generated demo
+- **Status:** todo
+- **Needs:** T3.4
+- **Do:** a second demo brief whose scenes are descriptions only (`Picture`, `Backup`, `Must show`), on a profile that uses Draw Things and Strata with the real voice, renderer and finisher; a real end-to-end test marked `real`; the README Getting started names Draw Things and Strata (what to open, which model to load, the memory note) and how to run this demo.
+- **Done when:** `reel make` on it turns descriptions into a watchable video, and the report lists any near pass.
 
 ### Owner gate 3
 The owner runs a descriptions-only brief and watches the video.

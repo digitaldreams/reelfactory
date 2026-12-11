@@ -137,7 +137,7 @@ source_modules = ["reelfactory.cli"]
 forbidden_modules = ["reelfactory.adapters"]
 ignore_imports = ["reelfactory.cli -> reelfactory.wiring"]
 
-# README decisions 51 and 72: Pillow is imported only by the two adapters that handle pixels.
+# README decisions 51, 72 and 77: Pillow is imported only by the adapters that handle pixels.
 [[tool.importlinter.contracts]]
 name = "Only the pixel adapters import Pillow"
 type = "forbidden"
@@ -146,4 +146,5 @@ forbidden_modules = ["PIL"]
 ignore_imports = [
   "reelfactory.adapters.pillow.** -> PIL",
   "reelfactory.adapters.drawthings.** -> PIL",
+  "reelfactory.adapters.strata.** -> PIL",
 ]

@@ -24,6 +24,7 @@ from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.adapters.strata import StrataVisionModel
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.domain.errors import ProfileWrongError
 from reelfactory.domain.profile import Profile, ToolPort
@@ -73,7 +74,21 @@ IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
     ),
 }
 VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
-    "fake": AdapterRecipe(FakeVisionModel, NOT_READY)
+    "fake": AdapterRecipe(FakeVisionModel, NOT_READY),
+    "strata": AdapterRecipe(
+        StrataVisionModel,
+        (
+            "url",
+            "model",
+            "check_effort",
+            "fact_effort",
+            "check_max_tokens",
+            "fact_max_tokens",
+            "picture_size",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
+    ),
 }
 TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
     "fake": AdapterRecipe(FakeTextNormalizer, NOT_READY),

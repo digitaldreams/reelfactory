@@ -14,6 +14,7 @@ from reelfactory.adapters.fakes import (
     FakeVisionModel,
 )
 from reelfactory.adapters.fakes.fake_tool import Call
+from reelfactory.domain.picture_questions import QuestionKind
 
 
 def test_b94_groundwork_the_fake_image_generator_can_make_nothing(tmp_path: Path) -> None:
@@ -41,12 +42,27 @@ def test_the_fake_vision_model_follows_its_yes_no_script(tmp_path: Path) -> None
     vision = FakeVisionModel()
     picture = tmp_path / "a.png"
     vision.answer_for(picture, (True, False))
-    assert vision.answer_yes_no(picture, ["one?", "two?"], "check") == (True, False)
+    assert vision.answer_yes_no(
+        picture, ["one?", "two?"], "check", "a boat", QuestionKind.CHECK
+    ) == (True, False)
+
+
+def test_the_fake_vision_model_can_give_no_answer_for_a_picture(tmp_path: Path) -> None:
+    """Decision 78: None is the checker saying it could not answer."""
+    vision = FakeVisionModel()
+    picture = tmp_path / "a.png"
+    vision.no_answer_for(picture)
+    assert (
+        vision.answer_yes_no(picture, ["one?", "two?"], "check", "a boat", QuestionKind.CHECK)
+        is None
+    )
 
 
 def test_the_fake_vision_model_says_yes_to_a_picture_without_a_script(tmp_path: Path) -> None:
     vision = FakeVisionModel()
-    assert vision.answer_yes_no(tmp_path / "b.png", ["one?", "two?"], "check") == (True, True)
+    assert vision.answer_yes_no(
+        tmp_path / "b.png", ["one?", "two?"], "check", "a boat", QuestionKind.CHECK
+    ) == (True, True)
 
 
 def test_the_fake_vision_model_refuses_a_script_of_the_wrong_length(tmp_path: Path) -> None:
@@ -54,7 +70,7 @@ def test_the_fake_vision_model_refuses_a_script_of_the_wrong_length(tmp_path: Pa
     picture = tmp_path / "a.png"
     vision.answer_for(picture, (True,))
     with pytest.raises(ValueError, match="1 answers for 2 questions"):
-        vision.answer_yes_no(picture, ["one?", "two?"], "check")
+        vision.answer_yes_no(picture, ["one?", "two?"], "check", "a boat", QuestionKind.CHECK)
 
 
 def test_the_fake_vision_model_follows_its_ranking_script(tmp_path: Path) -> None:
@@ -84,10 +100,10 @@ def test_the_fake_vision_model_records_its_calls_in_order(tmp_path: Path) -> Non
     """The calls come back in the order they were made."""
     vision = FakeVisionModel()
     picture = tmp_path / "a.png"
-    vision.answer_yes_no(picture, ["one?"], "check")
+    vision.answer_yes_no(picture, ["one?"], "check", "a boat", QuestionKind.CHECK)
     vision.rank([picture], "clearest")
     assert vision.calls == [
-        Call("answer_yes_no", (picture, ("one?",), "check")),
+        Call("answer_yes_no", (picture, ("one?",), "check", "a boat", QuestionKind.CHECK)),
         Call("rank", ((picture,), "clearest")),
     ]
 

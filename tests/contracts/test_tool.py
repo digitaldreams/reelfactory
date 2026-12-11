@@ -19,6 +19,7 @@ from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.adapters.strata import StrataVisionModel
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.ports.tool import Tool
 
@@ -40,6 +41,7 @@ from reelfactory.ports.tool import Tool
         PillowRenderer,
         pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
+        pytest.param(StrataVisionModel, marks=pytest.mark.real),
         pytest.param(FfmpegVideoFinisher, marks=pytest.mark.real),
     ],
     ids=lambda adapter: adapter.__name__,

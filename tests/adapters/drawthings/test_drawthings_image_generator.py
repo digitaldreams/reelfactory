@@ -59,7 +59,9 @@ class PlayedDrawThings:
 
         self._server = HTTPServer(("127.0.0.1", 0), Handler)
         self.url = f"http://127.0.0.1:{self._server.server_port}"
-        Thread(target=self._server.serve_forever, daemon=True).start()
+        Thread(
+            target=self._server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
+        ).start()
 
     def stop(self) -> None:
         self._server.shutdown()
@@ -251,6 +253,11 @@ def test_a_side_outside_128_to_8192_is_refused_with_the_nearest_allowed_size(
         DrawThingsImageGenerator(**options)
 
 
+@pytest.mark.parametrize("side", [128, 8192])
+def test_the_smallest_and_largest_sides_are_accepted(side: int) -> None:
+    DrawThingsImageGenerator(width=side, height=side)
+
+
 def test_a_server_that_does_not_speak_http_is_not_ready() -> None:
     """A server set to gRPC answers with bytes that are not HTTP."""
     with socket.create_server(("127.0.0.1", 0)) as server:
@@ -262,7 +269,7 @@ def test_a_server_that_does_not_speak_http_is_not_ready() -> None:
                 connection.recv(4096)
                 connection.sendall(b"\x00\x00\x12\x04\x00\x00\x00\x00\x00 not http\r\n")
 
-        thread = Thread(target=answer_with_binary)
+        thread = Thread(target=answer_with_binary, daemon=True)
         thread.start()
         with pytest.raises(ToolNotReadyError):
             DrawThingsImageGenerator(url=f"http://127.0.0.1:{port}").check_ready()

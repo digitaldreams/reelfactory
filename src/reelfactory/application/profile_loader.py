@@ -17,6 +17,7 @@ from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.profile import (
     GUIDE_FILE,
     PICTURE_CHECK_FILE,
+    PICTURE_RANK_FILE,
     PICTURE_STYLE_FILE,
     PROFILE_FILES,
     REVIEW_FILE,
@@ -54,6 +55,7 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
         settings=settings,
         picture_style=files[PICTURE_STYLE_FILE],
         picture_check=files[PICTURE_CHECK_FILE],
+        picture_rank=files[PICTURE_RANK_FILE],
         review=files[REVIEW_FILE],
         guide=files[GUIDE_FILE],
     )

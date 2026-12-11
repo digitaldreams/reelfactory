@@ -185,7 +185,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 51. (8 Dec 2026) Pillow is installed with the package but imported only by the renderer adapter; a layer rule keeps
     it out of the domain, the ports and the application (this replaces the "adapter only" wording of 39). The
     renderer port also makes the preview sheet (a still at 30% and 85% of each scene, B57) and the look sheet
-    (4×3 frames, B58), so the Render station never draws. (Extended by 72: the image generator adapter too.)
+    (4×3 frames, B58), so the Render station never draws. (Extended by 72 and 77: the image generator and vision model adapters too.)
 52. (8 Dec 2026) The text style lives in a `[text]` table of the profile's settings: the font file (an asset name,
     found like any asset: video, theme, `shared/`), and the sizes and colours of the title and the labels. The
     renderer and the font warning (B05) both read it; it is not an option of the renderer adapter.
@@ -296,3 +296,35 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 76. (11 Dec 2026) The hook's options are ranked (B12) by the same vision model, one adapter per port, at the facts
     thinking level, with a fourth fixed prompt file, `prompts/picture-rank.md` (extending 30). The coffee project
     ranked with Claude Sonnet; a second ranking model is not taken now, and could come later as its own adapter.
+77. (11 Dec 2026) The Strata adapter sends each picture as a 768-px JPEG, as the coffee project did, so it may import
+    Pillow too (extending 51 and 72: the three adapters that handle pixels). Measured on the real app: a first look at
+    an 896×1600 PNG took 20–27 s, the same picture as a 768-px JPEG 5–8 s, with the same answers. Strata has no public
+    unload call (its window's button uses a private, token-guarded one, which we do not use because it is
+    undocumented), so its release does nothing; its own "Unload after idle seconds" setting frees the memory (B97).
+78. (11 Dec 2026) When the vision model gives no readable answer, even after asking twice, its yes/no question
+    says so as its answer (no answers at all) instead of inventing "no" to every question, the way the image
+    generator says it made nothing (32). The Pictures station then flags that the checker could not answer,
+    naming the likely cause, rather than failing a good picture as weak (12). A reply with fewer answers than
+    questions counts as unreadable too, so no question is failed that the checker never answered. A ranking with
+    no readable answer keeps the given order, which is harmless.
+79. (11 Dec 2026) The profile's standard picture questions live in `prompts/picture-check.md`, as two lists under the
+    headings `## Check questions` and `## Fact questions`, one question per `- ` line (B15, B16). The rest of the file
+    is the judging prompt sent with every question. A generated picture is asked its checks in one call (the brief's
+    `Must show` questions, then the profile's check questions) and its facts in another, with its description (75,
+    B17). A profile without one of the headings asks no questions of that kind.
+80. (11 Dec 2026) Pictures are made in rounds across all scenes (11, B24): a round paints option k for every
+    generated scene that has no passing picture yet, then checks all of them. The first option that passes every
+    check and fact is taken and no more are painted for that scene (B11), except the hook (scene 1), which gets every
+    option; the vision model then ranks the ones that pass (76, B12). How many options a description gets is set in
+    a new `[pictures]` table, `options` (coffee: 4). Scenes with nothing after the main description go through the
+    same rounds with their `Backup` description.
+81. (11 Dec 2026) Near pass (B13, B14). After the main description's options, a scene with no passing option takes
+    the closest one only if it missed exactly one of the brief's `Must show` questions and passed every profile check
+    and every fact; otherwise it goes on to its backup. After the backup (or with no backup), it takes the closest
+    option of all, whatever it missed. Closest means the fewest missed questions; a tie goes to the earlier option.
+    An option the checker could not answer (78) counts as missing every question. A near pass is flagged with the
+    questions it missed, and the report lists them. If no option of a scene was painted at all, nothing usable is
+    left and the run stops (B94).
+82. (11 Dec 2026) Every option is kept: `pictures/scene-N-K.png` for the main description and
+    `pictures/scene-N-backup-K.png` for the backup. The job's Pictures record for the scene lists each option (its
+    file, which description, its answers, passed or not) and marks the chosen one (B22).

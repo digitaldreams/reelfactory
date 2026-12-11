@@ -4,6 +4,7 @@ from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
+from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.ports.tool import Tool
 
 
@@ -11,12 +12,22 @@ class VisionModel(Tool, Protocol):
     """Checks and ranks pictures, so a weak picture can be flagged or replaced."""
 
     def answer_yes_no(
-        self, picture_path: Path, questions: Sequence[str], checking_prompt: str
-    ) -> tuple[bool, ...]:
+        self,
+        picture_path: Path,
+        questions: Sequence[str],
+        checking_prompt: str,
+        description: str,
+        kind: QuestionKind,
+    ) -> tuple[bool, ...] | None:
         """Answer each question about one picture with yes (True) or no (False).
 
-        `checking_prompt` is the profile's checking prompt text. The answers come back in the
-        same order as the questions, one per question.
+        `checking_prompt` is the profile's checking prompt text. Checks and facts are asked in
+        separate calls (`kind`), because the model thinks at a different level for each. With
+        fact questions the model also gets the picture's `description`, what it was made to show
+        (B17). The answers come back in the same order as the questions, one per question.
+
+        None means the checker gave no readable answer (decision 78). It is not a "no": the
+        caller must not fail the picture for it, but say the checker could not answer.
         """
         ...
 

@@ -1,9 +1,13 @@
 """The wiring picks adapters from the profile and builds the stations in running order."""
 
 import inspect
+import json
+from http.server import BaseHTTPRequestHandler, HTTPServer
 from pathlib import Path
+from threading import Thread
 
 import pytest
+from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator
@@ -12,10 +16,12 @@ from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.adapters.strata import StrataVisionModel
 from reelfactory.adapters.system import SystemClock
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import ProfileWrongError, ToolNotReadyError
+from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
 from reelfactory.wiring import prepare_run
 from reelfactory.wiring.adapters import ALIGNERS, SPEECH_SYNTHESIZERS, build_tools, check_choices
@@ -291,3 +297,61 @@ def test_an_unknown_drawthings_option_is_a_profile_error() -> None:
 def test_a_wrong_drawthings_option_value_is_a_profile_error() -> None:
     with pytest.raises(ProfileWrongError, match="option 'tries'"):
         build_tools(profile_with(drawthings_settings("\noptions.tries = 0")))
+
+
+def strata_settings(options: str = "") -> str:
+    return all_fake_settings().replace(
+        '[adapters.vision_model]\nuse = "fake"',
+        '[adapters.vision_model]\nuse = "strata"' + options,
+    )
+
+
+def test_b21_the_profiles_check_level_reaches_the_request_strata_receives(
+    tmp_path: Path,
+) -> None:
+    """Profile option -> wiring -> adapter -> the request on the wire."""
+    received: list[dict[str, object]] = []
+
+    class PlayedStrata(BaseHTTPRequestHandler):
+        def do_POST(self) -> None:
+            received.append(json.loads(self.rfile.read(int(self.headers["Content-Length"]))))
+            body = json.dumps(
+                {"choices": [{"message": {"content": '{"answers": [true]}'}}]}
+            ).encode()
+            self.send_response(200)
+            self.send_header("Content-Length", str(len(body)))
+            self.end_headers()
+            self.wfile.write(body)
+
+        def log_message(self, format: str, *args: object) -> None:
+            return
+
+    server = HTTPServer(("127.0.0.1", 0), PlayedStrata)
+    thread = Thread(target=server.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True)
+    thread.start()
+    picture = tmp_path / "a.png"
+    Image.new("RGB", (64, 64)).save(picture)
+    url = f"http://127.0.0.1:{server.server_port}/v1"
+    settings = strata_settings(
+        f'\noptions.url = "{url}"\noptions.check_effort = "minimal"\noptions.check_max_tokens = 77'
+    )
+    try:
+        tools = build_tools(profile_with(settings))
+        assert isinstance(tools.vision_model, StrataVisionModel)
+        tools.vision_model.answer_yes_no(picture, ["Boat?"], "Judge.", "a boat", QuestionKind.CHECK)
+    finally:
+        server.shutdown()
+        server.server_close()
+
+    assert received[0]["reasoning_effort"] == "minimal"
+    assert received[0]["max_tokens"] == 77
+
+
+def test_an_unknown_strata_option_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="no option 'colour'"):
+        build_tools(profile_with(strata_settings("\noptions.colour = 3")))
+
+
+def test_a_wrong_strata_option_value_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="option 'check_effort'"):
+        build_tools(profile_with(strata_settings('\noptions.check_effort = "extreme"')))

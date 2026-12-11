@@ -48,6 +48,7 @@ def test_the_sample_profile_loads() -> None:
     assert uses.pop(ToolPort.TEXT_NORMALIZER) == "english"
     assert set(uses.values()) == {"fake"}
     assert "sample profile" in profile.review
+    assert "sample profile" in profile.picture_rank
     assert (SAMPLE_FOLDER / "theme").is_dir()
 
 

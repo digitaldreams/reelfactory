@@ -173,6 +173,20 @@ use = "fake"
 
 [adapters.vision_model]
 use = "fake"
+# The real vision model is the Strata app (`use = "strata"`: open it and load the model).
+# Every option below is optional; the values shown are the defaults:
+# [adapters.vision_model.options]
+# url = "http://127.0.0.1:47831/v1"
+# model = "inkling-2-mini-sq-10"
+# check_effort = "low"                     # how hard it thinks about checks: none, minimal, low, medium, high
+# fact_effort = "medium"                   # the same for fact questions, and for ranking
+# check_max_tokens = 800                   # the longest reply to a check
+# fact_max_tokens = 2000                   # the longest reply to a fact question or a ranking
+# picture_size = 768                       # the longer side, in pixels, of each picture it is shown
+# timeout_seconds = 300                    # one question
+# ready_timeout_seconds = 10               # each answer in `reel doctor`
+# Strata has no public unload call (the app's button uses a private one we do not use), so the
+# engine cannot free the memory. Set the app's "Unload after idle seconds" to give it back.
 
 # The English normalizer says numbers as words. To fix a word the voice gets wrong, add
 # pronounce = ["Chittagong = Chit-ta-gong"]: the voice says the right side, the screen keeps the left.

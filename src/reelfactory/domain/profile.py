@@ -16,9 +16,10 @@ from reelfactory.domain.timeline import CameraMove, SheetLook, TextLook
 SETTINGS_FILE = "settings.toml"
 PICTURE_STYLE_FILE = "prompts/picture-style.md"
 PICTURE_CHECK_FILE = "prompts/picture-check.md"
+PICTURE_RANK_FILE = "prompts/picture-rank.md"
 REVIEW_FILE = "prompts/review.md"
 GUIDE_FILE = "guide.md"
-TEXT_FILES = (PICTURE_STYLE_FILE, PICTURE_CHECK_FILE, REVIEW_FILE, GUIDE_FILE)
+TEXT_FILES = (PICTURE_STYLE_FILE, PICTURE_CHECK_FILE, PICTURE_RANK_FILE, REVIEW_FILE, GUIDE_FILE)
 PROFILE_FILES = (SETTINGS_FILE, *TEXT_FILES)
 
 type OptionValue = str | int | float | bool | list[str | int | float | bool]
@@ -191,5 +192,6 @@ class Profile(BaseModel):
     settings: ProfileSettings
     picture_style: str
     picture_check: str
+    picture_rank: str
     review: str
     guide: str
