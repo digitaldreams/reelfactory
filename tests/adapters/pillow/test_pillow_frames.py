@@ -11,6 +11,7 @@ from PIL import Image, ImageDraw, ImageFont
 from timeline_parts import STILL, style_of
 
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.adapters.pillow.renderer import RAQM_FIX_HINT
 from reelfactory.adapters.pillow.text import label_sprites, load_font
 from reelfactory.domain.brief import Transition
 from reelfactory.domain.timeline import (
@@ -27,6 +28,7 @@ WIDTH, HEIGHT, FPS = 270, 480, 20
 FADE = 0.28
 FIRST_GREY = 200
 SECOND_GREY = 100
+BANGLA_WORD = "কিছু"  # the vowel sign ি is written before its letter, which only shaping does
 PILL_GREY = 0x20  # label_background_colour below
 TITLE_SECONDS = 0.4
 
@@ -252,17 +254,8 @@ def test_a_dissolve_blends_from_the_last_frame_of_the_scene_before(tmp_path: Pat
     assert pixel_at(frame_at(frames, 1.5), (5, 5)) == (SECOND_GREY,) * 3
 
 
-def test_the_renderer_is_always_ready_and_releasing_does_nothing() -> None:
-    """Passes when nothing raises."""
-    renderer = PillowRenderer()
-
-    renderer.check_ready()
-    renderer.release()
-    renderer.release()
-
-
 def test_a_shorter_render_leaves_no_old_frames_in_the_folder(tmp_path: Path) -> None:
-    """B90: the renderer owns the frames folder, so old frames never stay."""
+    """The renderer owns the frames folder, so old frames never stay."""
     first = scene(tmp_path, 1, 0.0, FIRST_GREY)
     second = scene(tmp_path, 2, 1.0, SECOND_GREY)
     frames = tmp_path / "frames"
@@ -284,8 +277,9 @@ def letter_shape(font: ImageFont.FreeTypeFont, letter: str) -> bytes:
 def test_a_line_of_bangla_renders_with_the_hind_siliguri_font() -> None:
     """Font problems show up now: the profile font draws Bangla letters as different shapes.
 
-    A font without Bangla draws every letter as the same missing-letter box. Shaping (where the
-    vowel signs sit) is not checked here, because it depends on raqm being present.
+    A font without Bangla draws every letter as the same missing-letter box. The word is also
+    drawn with the engine's own font loading and with the plain layout: the two differ only when
+    raqm joins the letters (B95).
     """
     style = small_style().model_copy(
         update={"font_path": style_of("HindSiliguri-Bold.ttf").font_path, "widest_line": 400}
@@ -293,6 +287,14 @@ def test_a_line_of_bangla_renders_with_the_hind_siliguri_font() -> None:
     letters = "আমরসনবল"
     font = load_font(style, style.label_size)
     assert len({letter_shape(font, letter) for letter in letters}) == len(letters)
+
+    plain = ImageFont.truetype(
+        style.font_path, style.label_size, layout_engine=ImageFont.Layout.BASIC
+    )
+    shaped_word = letter_shape(font, BANGLA_WORD)
+    assert shaped_word != letter_shape(plain, BANGLA_WORD), (
+        f"Pillow cannot shape text on this machine. Fix: {RAQM_FIX_HINT}"
+    )
 
     (sprite,) = label_sprites(("আমার সোনার বাংলা",), style, WIDTH)
 

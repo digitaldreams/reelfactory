@@ -21,6 +21,7 @@ from reelfactory.adapters.fakes import (
 )
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
+from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.domain.errors import ProfileWrongError
 from reelfactory.domain.profile import Profile, ToolPort
@@ -89,7 +90,10 @@ ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {
 MOTION_GENERATORS: dict[str, AdapterRecipe[MotionGenerator]] = {
     "fake": AdapterRecipe(FakeMotionGenerator, NOT_READY)
 }
-RENDERERS: dict[str, AdapterRecipe[Renderer]] = {"fake": AdapterRecipe(FakeRenderer, NOT_READY)}
+RENDERERS: dict[str, AdapterRecipe[Renderer]] = {
+    "fake": AdapterRecipe(FakeRenderer, NOT_READY),
+    "pillow": AdapterRecipe(PillowRenderer),
+}
 VIDEO_FINISHERS: dict[str, AdapterRecipe[VideoFinisher]] = {
     "fake": AdapterRecipe(FakeVideoFinisher, NOT_READY)
 }

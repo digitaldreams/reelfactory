@@ -10,6 +10,7 @@ from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
+from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.system import SystemClock
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.application.profile_loader import load_profile
@@ -243,4 +244,24 @@ def test_a_bad_pause_aligner_option_is_a_profile_error_naming_the_option() -> No
     )
 
     with pytest.raises(ProfileWrongError, match="'loudness_level' must be"):
+        build_tools(profile_with(settings))
+
+
+def test_the_pillow_renderer_is_chosen_from_the_profile() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.renderer]\nuse = "fake"', '[adapters.renderer]\nuse = "pillow"'
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.renderer, PillowRenderer)
+
+
+def test_an_option_given_to_the_pillow_renderer_is_a_profile_error() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.renderer]\nuse = "fake"',
+        '[adapters.renderer]\nuse = "pillow"\n\n[adapters.renderer.options]\nspeed = 3\n',
+    )
+
+    with pytest.raises(ProfileWrongError, match="no option 'speed'"):
         build_tools(profile_with(settings))

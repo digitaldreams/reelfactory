@@ -1,33 +1,59 @@
-"""The Pillow renderer: draws every frame of the timeline as a PNG file (README decisions 39, 51).
+"""The Pillow renderer: draws every frame of the timeline as a PNG file and mixes the sound
+(README decisions 39, 51, 57, 58).
 
 It decides nothing. Every time, size, colour and place comes from the timeline. The file
 `frame-000001.png` shows second 0 of the video, the next one shows 1 / fps, and so on. The video
 ends where the end card ends, or where the last scene ends when there is no end card.
-This module draws frames only.
+The sound mix is in `mix.py`.
 """
 
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, features
 
+from reelfactory.adapters.pillow.mix import write_mix
 from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
 from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
+from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.timeline import Timeline, TimelineEntry
 
 FRAME_FILE = "frame-{number:06d}.png"
 FRAME_PATTERN = "frame-*.png"
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
+RAQM_FIX_HINT = (
+    "install fribidi (`brew install fribidi`), then link it once where Pillow looks for it: "
+    "`sudo mkdir -p /usr/local/lib && "
+    "sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib /usr/local/lib/libfribidi.dylib`"
+)
 
 
 class PillowRenderer:
-    """Draws frames. It holds no model and is always ready."""
+    """Draws frames and mixes the sound. It holds no model."""
 
     def check_ready(self) -> None:
-        """Pillow is part of the package, so there is nothing to start or find."""
+        """Ready only when Pillow can shape text (raqm), or Bangla letters come out broken (B95).
+
+        Raises ToolNotReadyError with the fix. This only asks Pillow; nothing heavy is loaded.
+        """
+        if not features.check_feature("raqm"):
+            raise ToolNotReadyError(
+                "Pillow cannot shape text (its raqm layout is missing), so Bangla letters "
+                "would be drawn broken",
+                fix_hint=RAQM_FIX_HINT,
+            )
 
     def release(self) -> None:
         """Nothing is loaded between calls."""
+
+    def render(self, timeline: Timeline, frames_folder: Path, audio_path: Path) -> None:
+        """Write the mixed sound to `audio_path` and the frames into `frames_folder`.
+
+        The sound goes first: it takes a moment, and a bad sound file is found before the
+        minutes of drawing.
+        """
+        write_mix(timeline, video_seconds(timeline), audio_path)
+        self.draw_frames(timeline, frames_folder)
 
     def draw_frames(self, timeline: Timeline, frames_folder: Path) -> None:
         """Write `frame-000001.png`, `frame-000002.png`, ... into `frames_folder`."""

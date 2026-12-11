@@ -400,7 +400,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** B53 is measured on rendered frames; the Bangla line renders with the profile font; frames are made from a small sample timeline.
 
 ### T2.4c Renderer: the sound mix
-- **Status:** todo
+- **Status:** done (approved in review round 2, 11 Dec; green after the owner's fribidi link)
 - **Needs:** T2.4b
 - **Do:** the renderer adapter mixes each scene's voice at its start and the sound effects at their times and the timeline's level into one WAV, in plain Python with the built-in `wave` module (README 57). A sound file in another rate or with two channels is converted to the voice's format.
   - Small fix left from the T2.4b review: in `tests/adapters/pillow/test_pillow_frames.py`, the docstring of `test_a_shorter_render_leaves_no_old_frames_in_the_folder` starts with "B90:", which this test does not prove; drop the prefix.
@@ -411,6 +411,7 @@ Then the owner says whether step 2 may start.
 ### T2.4d Preview and look sheets
 - **Status:** todo
 - **Needs:** T2.4c
+- **Small fix left from the T2.4c review:** in `tests/adapters/pillow/test_pillow_mix.py`, `test_b55_voice_and_effect_add_up_...` builds the scene and then overwrites `1.wav` at loudness 0.9; pass `voice_loudness=0.9` to `scene()` and drop the second write.
 - **Do:** the renderer port also makes the preview sheet before the full render (a still at 30% and 85% of each scene, B57) and the look sheet after it (4×3 frames, B58); the Render station asks for both and never draws (decision 51).
 - **Behaviours:** B57, B58
 - **Done when:** the preview image appears before the video; one 4×3 look sheet lies next to the video.
@@ -437,6 +438,7 @@ Then the owner says whether step 2 may start.
 - **Status:** todo
 - **Needs:** T2.5, T2.6
 - **Do:** a sample profile and brief that use the real voice, renderer and ffmpeg with supplied images only. Real end-to-end test marked `real`.
+  - A short "Getting started" in `README.md` (owner, 11 Dec: the product must be clean and easy to follow and run): what to install once (uv, Ollama with phonon, ffmpeg, fribidi and its link; fribidi comes before the first `make check`, whose Bangla test needs it), then `reel doctor`, `reel check`, `reel make` on the sample, and where the video and report appear. Every step copy-pasteable; `reel doctor` names any missing piece with its fix.
 - **Done when:** `reel make` turns it into a watchable video.
 
 ### Owner gate 2

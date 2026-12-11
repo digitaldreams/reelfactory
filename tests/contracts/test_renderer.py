@@ -1,29 +1,46 @@
-"""Contract tests for the renderer port."""
+"""Contract tests for the renderer port, run against the fake and the Pillow renderer.
 
+The inputs are small real files made here (a PNG and a WAV), so one test serves both.
+"""
+
+import wave
 from pathlib import Path
 
 import pytest
+from PIL import Image
 from timeline_parts import entry_of, timeline_of
 
 from reelfactory.adapters.fakes import FakeRenderer
+from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.renderer import Renderer
 
 
-@pytest.fixture(params=[FakeRenderer], ids=["fake"])
+@pytest.fixture(params=[FakeRenderer, PillowRenderer], ids=["fake", "pillow"])
 def renderer(request: pytest.FixtureRequest) -> Renderer:
     return request.param()
 
 
+@pytest.fixture
+def timeline(tmp_path: Path) -> Timeline:
+    """One two-second scene whose picture and voice exist as real, tiny files."""
+    Image.new("RGB", (60, 90), (120, 80, 40)).save(tmp_path / "1.png")
+    with wave.open(str(tmp_path / "1.wav"), "wb") as voice:
+        voice.setnchannels(1)
+        voice.setsampwidth(2)
+        voice.setframerate(8000)
+        voice.writeframes(bytes(2 * 8000 * 2))
+    return timeline_of(entry_of(1, 0, 2, tmp_path)).model_copy(update={"width": 54, "height": 96})
+
+
 def test_render_fills_the_frames_folder_and_writes_the_audio(
-    renderer: Renderer, tmp_path: Path
+    renderer: Renderer, timeline: Timeline, tmp_path: Path
 ) -> None:
-    picture = tmp_path / "1.png"
-    picture.write_bytes(b"picture")
-    voice = tmp_path / "1.wav"
-    voice.write_bytes(b"voice")
-    timeline = timeline_of(entry_of(1, 0, 2, tmp_path))
     frames = tmp_path / "frames"
     audio = tmp_path / "audio.wav"
+
     renderer.render(timeline, frames, audio)
+
     assert any(frames.iterdir())
     assert audio.is_file()
+    assert audio.stat().st_size > 0

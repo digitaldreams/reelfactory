@@ -137,6 +137,8 @@ use = "fake"
 
 [adapters.renderer]
 use = "fake"
+# The real renderer is `use = "pillow"` (it has no options). It needs fribidi, and reads the real
+# WAV files, which the fake voice does not write.
 
 [adapters.video_finisher]
 use = "fake"

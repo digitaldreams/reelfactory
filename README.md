@@ -147,5 +147,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     is converted to the voice's format.
 58. (11 Dec 2026) The Pillow renderer is ready only when Pillow can shape text (its raqm layout, which needs the
     fribidi library). Without it Bangla letters come out broken, so `reel doctor` and `reel make` stop before any
-    work and print the fix, for every profile: install fribidi (`brew install fribidi`) and let Python find it
-    (`export DYLD_FALLBACK_LIBRARY_PATH=/opt/homebrew/lib` in `~/.zshenv`). No fallback to plain layout (13).
+    work and print the fix, for every profile: install fribidi (`brew install fribidi`) and link it once where
+    Pillow looks for it (`sudo mkdir -p /usr/local/lib && sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib
+    /usr/local/lib/libfribidi.dylib`). An environment variable cannot do it: macOS strips it from `make`.
+    No fallback to plain layout (13).
