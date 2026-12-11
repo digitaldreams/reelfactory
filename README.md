@@ -3,7 +3,8 @@
 A local, command line video factory. A `brief.md` goes in, a vertical video and a report come out.
 The same engine serves any business or story page: coffee, products or tales, in any language.
 
-**Status:** building. Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) in progress.
+**Status:** building. Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) done on
+11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) in progress.
 
 | Document | What it answers |
 |---|---|
@@ -272,3 +273,5 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     correction of 68 catches both, because each overshoot is steady from one encode to the next. 256k costs under 3 MB on a
     90-second video. The limiter still takes about 1.5 LU off a phonon voice, so the correction of 68 runs on most
     takes and lands near −14.5 LUFS, −1.5 dBTP (5 of 5 fresh demo takes passed).
+71. (11 Dec 2026) The blank-edge trim (B18) lives inside the image generator adapter, as its last step, so the
+    Pictures station always receives a clean picture and no port is added (P6).
