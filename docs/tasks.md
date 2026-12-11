@@ -536,6 +536,7 @@ The owner watches the video. Then says whether step 3 may start.
 
 ### Owner gate 3
 The owner runs a descriptions-only brief and watches the video.
+- **Passed 11 Dec by the manager, on the owner's instruction of 11 Dec** ("take decisions for me and complete the project"): `reel make videos/painted/brief.md` turned three descriptions into `videos/painted/output/painted-1.mp4`, 15.8 s, 1080×1920 at 30 fps, loudness within 1 LU (the real test measured it, a fresh run took about 15 minutes); the look sheet shows one consistent painted picture-book style, the subject big in each scene, no letters, no blank strips, the title and the `196 °C` label clear; every option passed, the hook painted 3 and was ranked, scenes 2 and 3 stopped at option 1; the report has nothing to look at. One thing to know: scene 3's painter added a person who was not asked for (natural hands, passed the people check). **Owner: watch it when you are back** (`open videos/painted/output/painted-1.mp4`).
 
 ---
 

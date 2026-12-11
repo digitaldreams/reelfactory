@@ -4,7 +4,8 @@ A local, command line video factory. A `brief.md` goes in, a vertical video and 
 The same engine serves any business or story page: coffee, products or tales, in any language.
 
 **Status:** building. Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) done on
-11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) in progress.
+11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) done on 11 Dec
+(gate 3 passed the same way); step 4 (motion, check, review) in progress.
 
 | Document | What it answers |
 |---|---|
