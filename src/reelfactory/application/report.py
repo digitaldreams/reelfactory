@@ -1,12 +1,13 @@
 """The Report station: writes `report.md`, what the human reads before posting (B80, B82).
 
-The report has three parts: Done, Look at, For a human. It always ends with the same line, and
+The report has parts: Done, Look at, Art review, For a human. It always ends with the same line, and
 nothing is ever posted. The station always runs and always writes: the run time changes every run.
 """
 
 from datetime import timedelta
 from pathlib import Path
 
+from reelfactory.domain.art_review import ReviewFix
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
 from reelfactory.domain.project_layout import REPORT_FILE
@@ -46,6 +47,7 @@ def report_text(job: Job, run_time: timedelta) -> str:
         f"# Report: {job.brief.title}",
         _done_part(job, run_time),
         _look_at_part(job),
+        _art_review_part(job),
         _for_a_human_part(job),
         LAST_LINE,
     ]
@@ -78,9 +80,31 @@ def _warning_line(warning: ValidationWarning) -> str:
 
 
 def _flag_line(flag: WeakResultFlag) -> str:
+    if flag.station is Station.REVIEW:
+        # Only the short verdict here; every fix is listed in full under "Art review".
+        return f"- {flag.what} (fixes under Art review)"
     reasons = "; ".join(flag.reasons)
     detail = f" ({reasons})" if reasons else ""
     return f"- Weak result, {_where(flag.scene_number)}, {flag.station}: {flag.what}{detail}"
+
+
+def _art_review_part(job: Job) -> str:
+    """B81: the review's verdict and every fix; no review when the answer could not be read."""
+    record = job.record_for(None, Station.REVIEW)
+    if record is None:
+        return "## Art review\nNot reviewed."
+    review = record.art_review
+    if review is None:
+        return "## Art review\nNo review: the reviewer gave no answer that could be read."
+    ready = f"art review: ready (overall {review.overall:g})"
+    verdict = record.flags[0].what if record.flags else ready
+    fixes = [_fix_line(fix) for fix in review.fixes]
+    return "\n".join(["## Art review", f"- {verdict}", *fixes])
+
+
+def _fix_line(fix: ReviewFix) -> str:
+    lesson = f" Lesson: {fix.lesson}." if fix.lesson else ""
+    return f"- Fix, {fix.where()}: {fix.problem}.{lesson} Fix: {fix.fix}"
 
 
 def _where(scene_number: int | None) -> str:

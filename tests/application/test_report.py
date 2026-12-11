@@ -7,6 +7,7 @@ from factory_line import FactoryLine, job_of
 
 from reelfactory.adapters.fakes import FakeClock
 from reelfactory.application.report import LAST_LINE, report_text
+from reelfactory.domain.art_review import ArtReview, ReviewFix
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.exit_codes import ExitCode, exit_code_of
 from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
@@ -154,3 +155,74 @@ def test_b91_a_flag_of_a_scene_no_longer_in_the_brief_is_not_in_the_report() -> 
     assert "Weak result" not in text
     assert "Nothing to look at." in text
     assert exit_code_of(job) is ExitCode.BUILT_CLEAN
+
+
+def _review_of(*fixes: ReviewFix) -> ArtReview:
+    return ArtReview(scores={"craft": 8}, overall=8, fixes=fixes)
+
+
+def test_b81_a_near_pass_appears_in_the_report() -> None:
+    near_pass = WeakResultFlag(
+        scene_number=2, station=Station.PICTURES, what="near pass", reasons=("no ship",)
+    )
+    job = job_of("One.|A ship", "Two.|A sea").with_record(
+        StationRecord(scene_number=2, station=Station.PICTURES, result="", flags=(near_pass,))
+    )
+
+    assert "- Weak result, scene 2, pictures: near pass (no ship)" in report_text(job, RUN_TIME)
+
+
+def test_b81_a_check_finding_appears_in_the_report() -> None:
+    finding = WeakResultFlag(station=Station.CHECK, what="sound too quiet")
+    job = job_of("One.|A ship").with_record(
+        StationRecord(station=Station.CHECK, result="", flags=(finding,))
+    )
+
+    assert "- Weak result, whole video, check: sound too quiet" in report_text(job, RUN_TIME)
+
+
+def test_b81_every_review_fix_appears_with_where_problem_lesson_and_fix() -> None:
+    fixes = (
+        ReviewFix(time="0:03", scene=1, problem="flat light", lesson="add rim", fix="warm lamp"),
+        ReviewFix(time="0:09", problem="no motion", fix="slow zoom"),
+    )
+    verdict = WeakResultFlag(station=Station.REVIEW, what="art review: not ready (overall 5)")
+    job = job_of("One.|A ship").with_record(
+        StationRecord(
+            station=Station.REVIEW, result="r.json", flags=(verdict,), art_review=_review_of(*fixes)
+        )
+    )
+
+    text = report_text(job, RUN_TIME)
+
+    assert "art review: not ready (overall 5)" in text
+    assert "- Fix, 0:03 #1: flat light. Lesson: add rim. Fix: warm lamp" in text
+    assert "- Fix, 0:09: no motion. Fix: slow zoom" in text
+
+
+def test_b81_a_ready_review_says_ready() -> None:
+    job = job_of("One.|A ship").with_record(
+        StationRecord(station=Station.REVIEW, result="r.json", art_review=_review_of())
+    )
+
+    assert "art review: ready (overall 8)" in report_text(job, RUN_TIME)
+
+
+def test_b81_an_unreadable_review_says_no_review() -> None:
+    job = job_of("One.|A ship").with_record(StationRecord(station=Station.REVIEW, result=""))
+
+    assert "No review:" in report_text(job, RUN_TIME)
+
+
+def test_b81_a_not_ready_review_flag_is_still_one_short_line_under_look_at() -> None:
+    verdict = WeakResultFlag(station=Station.REVIEW, what="art review: not ready (overall 5)")
+    job = job_of("One.|A ship").with_record(
+        StationRecord(
+            station=Station.REVIEW, result="r.json", flags=(verdict,), art_review=_review_of()
+        )
+    )
+
+    text = report_text(job, RUN_TIME)
+
+    assert "Nothing to look at." not in text
+    assert "- art review: not ready (overall 5) (fixes under Art review)" in text

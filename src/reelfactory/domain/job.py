@@ -6,6 +6,7 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from reelfactory.domain.art_review import ArtReview
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.media import WordTiming
 from reelfactory.domain.picture_questions import QuestionKind
@@ -101,6 +102,9 @@ class StationRecord(BaseModel):
     words), kept in pieces so a cue on a number can find its spoken words. `spoken_text` is the
     same line as one text.
 
+    `art_review` is filled by the Review station when it could read the reviewer's answer, so the
+    report can list the fixes; None means there is no review.
+
     Frozen only blocks assigning a field: the `made_from` dict itself can still be changed in
     place, so treat it as read-only.
     """
@@ -115,6 +119,7 @@ class StationRecord(BaseModel):
     picture_options: tuple[PictureOption, ...] = ()
     word_timings: tuple[WordTiming, ...] = ()
     spoken_line: SpokenLine | None = None
+    art_review: ArtReview | None = None
 
     @property
     def spoken_text(self) -> str | None:

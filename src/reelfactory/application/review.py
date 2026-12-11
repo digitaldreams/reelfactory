@@ -120,6 +120,7 @@ class ReviewStation:
             result=result,
             made_from=made_from,
             flags=self._flags_of(review),
+            art_review=review,
         )
         return job.with_record(record)
 

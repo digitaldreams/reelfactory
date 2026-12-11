@@ -125,7 +125,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B80 | `report.md` has three parts: Done, Look at, For a human; and the run time | produce.py | Report station | the sample run's report has the three parts |
+| B80 | `report.md` has four parts: Done, Look at, Art review (decision 101), For a human; and the run time | produce.py | Report station | the sample run's report has the four parts |
 | B81 | It lists every near pass, every check finding and every review fix | produce.py | Report station | each appears in the report |
 | B82 | It always ends with "watch it, then post it yourself"; nothing is posted | CLAUDE.md | Report station | the line is present |
 | B83 | The exit code says how the run ended (brief wrong, built with things to look at, built clean, stopped by an error) | produce.py | CLI | each ending gives its own code |

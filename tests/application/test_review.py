@@ -184,6 +184,20 @@ def test_b72_a_not_ready_review_ends_the_job_normally_and_starts_no_rebuild(
     assert len(factory.renders) == 1
 
 
+def test_b81_the_written_report_lists_the_verdict_and_every_review_fix(
+    factory: FactoryLine,
+) -> None:
+    fix = {"time": "3.0 s", "scene": 2, "problem": "flat", "fix": "closer"}
+    factory.write_brief(*SCENES)
+    factory.reviewer.answer_with(answer_with(overall=5, fixes=[fix]))
+
+    factory.run()
+
+    report = (factory.video_folder / "report.md").read_text(encoding="utf-8")
+    assert "art review: not ready" in report
+    assert "- Fix, 3.0 s #2: flat. Fix: closer" in report
+
+
 def test_b73_a_broken_answer_is_asked_once_more_and_gives_a_review(
     factory: FactoryLine, rendered: Job
 ) -> None:

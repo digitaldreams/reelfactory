@@ -655,7 +655,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** fake answers give the right verdict; a broken answer once still gives a review; a "not ready" review ends the job normally; another profile uses its own reference.
 
 ### T4.4 Report lists everything
-- **Status:** todo
+- **Status:** done (review 1 said CHANGES NEEDED on 12 Dec; all findings fixed in round 2, checked by the manager with `make check` and a mutant of the review record line; no second full review, owner's quota plan. Left for later, a nit: two B80 test names still say "three part" though the report now has four)
 - **Needs:** T4.3b
 - **Do:** the report lists every near pass, every check finding and every review fix (B81).
 - **Behaviours:** B81
