@@ -127,3 +127,21 @@ The same engine serves any business or story page: coffee, products or tales, in
     it out of the domain, the ports and the application (this replaces the "adapter only" wording of 39). The
     renderer port also makes the preview sheet (a still at 30% and 85% of each scene, B57) and the look sheet
     (4×3 frames, B58), so the Render station never draws.
+52. (8 Dec 2026) The text style lives in a `[text]` table of the profile's settings: the font file (an asset name,
+    found like any asset: video, theme, `shared/`), and the sizes and colours of the title and the labels. The
+    renderer and the font warning (B05) both read it; it is not an option of the renderer adapter.
+53. (8 Dec 2026) Fonts are assets in `shared/fonts/`: Inter (English) and Hind Siliguri (Bangla), copied from the
+    coffee project with their free (OFL) licences. The sample profile uses Inter.
+54. (8 Dec 2026) The renderer port answers one more question: which characters of a text a font cannot draw.
+    Validate asks it for the font warning (B05), so Pillow stays in the renderer adapter (51) and no new port is needed.
+55. (8 Dec 2026) The taste checks that need timings (B07) run in the Render station right after it builds the
+    timeline. They are warnings in the report and never stop the build. Their names join the one list of checks
+    in the engine, so an unknown check name is still a profile error. `reel check` does not show them.
+56. (11 Dec 2026) The `[text]` table also says where the text sits and how it stays readable on a light picture:
+    the title's and the labels' height on the frame, the widest a line of text may be before it wraps, the title's
+    outline colour and thickness, and the labels' background colour (coffee: labels as pills high on the frame,
+    the title lower with a dark outline, L16, L20). One font file serves the title and the labels. The Render
+    station puts the text style, with the font's full path, into the timeline, so the renderer still decides nothing.
+57. (11 Dec 2026) The renderer mixes the voice and the sound effects in plain Python with the built-in `wave`
+    module, as the aligner does (49): no number library. A sound file in another sample rate or with two channels
+    is converted to the voice's format.

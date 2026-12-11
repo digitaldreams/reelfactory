@@ -21,7 +21,7 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
 | Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md`, `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
@@ -89,7 +89,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip | Wan | none |
-| Renderer | timeline + media → frames and mixed audio; preview and look sheets (decisions 50, 51) | new small renderer, drawing with Pillow (decision 39) | |
+| Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview and look sheets (decisions 50, 51); which characters a font cannot draw (decision 54) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
@@ -106,11 +106,11 @@ Adapters reach a local server with Python's built-in web client (decision 47). A
 | # | Station | Takes → gives |
 |---|---|---|
 | 1 | Intake | `brief.md` → brief object |
-| 2 | Validate | brief + profile → errors and warnings |
+| 2 | Validate | brief + profile → errors and warnings (the font warning asks the renderer, decision 54) |
 | 3 | Pictures | descriptions or files → checked pictures |
 | 4 | Voice | lines → audio and word timings |
 | 5 | Motion | pictures → moving clips |
-| 6 | Render | all media → video |
+| 6 | Render | all media → video; the timing checks run on its timeline (decision 55) |
 | 7 | Check | video → technical problems |
 | 8 | Review | video → score and advice |
 | 9 | Report | job → report for the human |
@@ -171,7 +171,7 @@ Things image models do badly (maps, charts, logos, real products) are supplied a
 
 Development uses English, and the live coffee page will use Bangla. The engine assumes neither: the profile provides the voice adapter, the fonts,
 the sentence punctuation used for word timing, and the writing rules.
-Validation warns when a font cannot draw a character in the text.
+Validation warns when a font cannot draw a character in the text (decision 54). Fonts are assets in `shared/fonts/` (decision 53).
 
 ### Numbers are spoken as words
 

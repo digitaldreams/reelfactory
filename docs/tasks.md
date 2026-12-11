@@ -49,7 +49,7 @@ Each has a recommendation. The manager asks the owner in the numbered format (pr
 | P7 | How a liked build is kept (open B98) | **decided 8 Dec (README 38):** each build writes a new numbered file in `output/`, never overwriting | simple, and nothing is lost; old files are deleted by hand | T2.6 |
 | P8 | Which tool draws the frames in the renderer | **decided 8 Dec (README 39):** Pillow for frames, ffmpeg for the video | teachvid already uses both successfully | T2.4 |
 | P9 | Numbers as words: a library or own rules | **decided 8 Dec (README 40):** own rules per language, driven by a table of examples | Bangla needs spoken forms like «সাড়ে তিনশো টাকা» that no library gives, and the same test table works for English | T2.1 |
-| P11 | Where the text style lives, and which fonts | **decided 8 Dec (README 52, 53):** a `[text]` table in the profile (font file as an asset, sizes, colours); Inter and Hind Siliguri in `shared/fonts/` | the renderer and the font warning read one place; fonts the owner already uses | T2.4b |
+| P11 | Where the text style lives, and which fonts | **decided 8 Dec (README 52, 53), extended 11 Dec (README 56):** a `[text]` table in the profile (font file as an asset, sizes, colours, where text sits, outline and background); Inter and Hind Siliguri in `shared/fonts/` | the renderer and the font warning read one place; fonts the owner already uses | T2.4b |
 | P12 | How Validate learns which characters a font cannot draw | **decided 8 Dec (README 54):** the renderer port answers it | Pillow stays in the renderer adapter; no new port | T2.5 |
 | P13 | Where the timing checks run | **decided 8 Dec (README 55):** in the Render station, on its timeline; names in the one list of checks | the timeline holds every time | T2.5 |
 | P10 | The brief format had no way to write a timing cue, several labels in a scene, or a soft dissolve | **decided 8 Dec (README 22, 23, 24):** repeated `- Text:` lines (also `- Sound:` and `- Must show:`); a cue `@ word` or `@ 0.2s` ending a Text or Sound line; `- Transition: dissolve` | the reader and the domain scene must know every field | T1.3 |
@@ -384,28 +384,38 @@ Then the owner says whether step 2 may start.
 - **Behaviours:** B50 (the timeline has the profile's size and rate), B51, B52, B55 (proven on the timeline: no music track, effects at the profile's level)
 - **Done when:** each behaviour is shown on the timeline built for a sample brief; the fake renderer receives it.
 
-### T2.4b Pillow renderer: frames and mix
+### T2.4b Pillow renderer: frames
 - **Status:** todo
 - **Needs:** T2.4a, P11
+- **Split (11 Dec):** frames here, the sound mix in T2.4c, the sheets in T2.4d, so each fits one review.
 - **Do:**
-  - The profile gains the `[text]` table (README 52): the font file as an asset name, sizes and colours of the title and labels. Copy Inter and Hind Siliguri (with their OFL licence files) from `~/Sites/coffee/assets/fonts/` into `shared/fonts/` (README 53); the sample profile uses Inter.
-  - The renderer adapter draws the timeline's frames with Pillow (decisions 39, 51): one full-screen picture per scene with its camera move, cuts and dissolves, title, labels and end card, text fading out in the last 0.28 s of a scene (B53); it mixes the voice and the sound effects into one WAV at the timeline's levels.
-  - Text style (fonts, colours, sizes) comes from the profile's `[text]` table; nothing is drawn but text and supplied pictures.
+  - The profile gains the `[text]` table (README 52, 56): the font file as an asset name (one font for title and labels), the sizes and colours of the title and labels, the title's and labels' height on the frame, the widest a line may be before it wraps, the title's outline colour and thickness, the labels' background colour. Copy Inter and Hind Siliguri (with their OFL licence files) from `~/Sites/coffee/assets/fonts/` into `shared/fonts/` (README 53); the sample profile uses Inter.
+  - The Render station puts the text style into the timeline, with the font's full path found through the asset lookup (README 56). A font file that is nowhere is a wrong profile, found by `reel check`, like the end card.
+  - The renderer adapter draws the timeline's frames with Pillow (decisions 39, 51): one full-screen picture per scene with its camera move, cuts and dissolves, title, labels and end card, text fading out in the last 0.28 s of a scene (B53).
+  - Text style (fonts, colours, sizes, places) comes from the timeline; nothing is drawn but text and supplied pictures.
   - Render one line of Bangla text in a test, so font problems show up now (build order note).
   - Pillow joins the dependencies; the B35 test's allowed set and a new layer rule follow decision 51.
+- **Small fix left from the T2.4a review:** in `application/validate.py` `_sound_problems`, work out `sound_file_name(name)` once.
 - **Behaviours:** B50 (frames have the profile's size), B53
-- **Done when:** B53 is measured on rendered frames; the Bangla line renders with the profile font; frames and mix are made from a small sample timeline.
+- **Done when:** B53 is measured on rendered frames; the Bangla line renders with the profile font; frames are made from a small sample timeline.
 
-### T2.4c Preview and look sheets
+### T2.4c Renderer: the sound mix
 - **Status:** todo
 - **Needs:** T2.4b
+- **Do:** the renderer adapter mixes each scene's voice at its start and the sound effects at their times and the timeline's level into one WAV, in plain Python with the built-in `wave` module (README 57). A sound file in another rate or with two channels is converted to the voice's format.
+- **Behaviours:** B55 (on the mix: no music, effects at the profile's level)
+- **Done when:** the mix of a small sample timeline has the voice where the timeline puts it and an effect at the measured level.
+
+### T2.4d Preview and look sheets
+- **Status:** todo
+- **Needs:** T2.4c
 - **Do:** the renderer port also makes the preview sheet before the full render (a still at 30% and 85% of each scene, B57) and the look sheet after it (4×3 frames, B58); the Render station asks for both and never draws (decision 51).
 - **Behaviours:** B57, B58
 - **Done when:** the preview image appears before the video; one 4×3 look sheet lies next to the video.
 
 ### T2.5 Font warning and timing checks
 - **Status:** todo
-- **Needs:** T2.4c, P12, P13
+- **Needs:** T2.4d, P12, P13
 - **Do:**
   - A warning when the profile font cannot draw a character of the on-screen text (B05). Validate asks the renderer port which characters the `[text]` font cannot draw (README 54).
   - The taste checks that need timings (B07): a label on screen long enough and never cued in the last part of a line, one picture held at most this long, nothing changing at most this long, the same picture too often or in a row, camera moves and moving scenes per video, sound effects per scene and loudest effect, a short scene with a hard cut.
@@ -416,7 +426,7 @@ Then the owner says whether step 2 may start.
 
 ### T2.6 Video finisher: ffmpeg
 - **Status:** todo
-- **Needs:** T2.4c, P7
+- **Needs:** T2.4d, P7
 - **Do:** frames and audio into the final video at the profile's loudness (−14 LUFS), true peak (−1.5 dBTP) and size limit (under 80 MB) (B56). Each build is kept as agreed in P7 (B98). Readiness checks that ffmpeg is installed.
 - **Behaviours:** B56, B98
 - **Done when:** the finished sample passes the platform check; a rebuild keeps the earlier video.
