@@ -128,7 +128,8 @@ Rules:
 - One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
 - Pictures are made in rounds over all scenes: paint one option for every scene still without a pass,
   then check them all; repeat up to the profile's option count, then the same with the backup description
-  (decisions 80, 81). Only one big model is working at a time.
+  (decisions 80, 81). The hook (scene 1) gets every option and its passes are ranked (B12). Only one big
+  model is working at a time.
 - No queue, event bus or dependency injection container.
 
 ## 7. Results and errors
@@ -136,7 +137,8 @@ Rules:
 Stations meet two kinds of problems.
 
 - **A weak result:** something was made but is not good enough, such as a picture that misses its check.
-  The station deals with it itself: the backup description, then the closest picture, flagged for the report.
+  The station deals with it itself: a near pass, else the backup description, then the closest picture,
+  flagged for the report.
   A tool that makes nothing, even after its own retries, is a weak result too: the tool says so as its answer,
   and the station skips that option or line and flags it. Only when a scene has nothing usable left does the
   station raise the "nothing usable" error.

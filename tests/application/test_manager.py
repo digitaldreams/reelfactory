@@ -4,7 +4,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
-from factory_line import RUN_START, SAMPLE, FactoryLine, job_of
+from factory_line import HOOK_PAINTS, RUN_START, SAMPLE, FactoryLine, job_of
 
 from reelfactory.adapters.fakes import FakeAligner, FakeClock, FakeRenderer
 from reelfactory.adapters.fakes.notifier import FakeNotifier
@@ -256,7 +256,7 @@ def test_b93_a_limit_in_a_later_station_waits_once_and_the_rerun_skips_finished_
     )
     assert factory.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]
     assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
-    assert len(factory.painter.calls) == 2
+    assert len(factory.painter.calls) == HOOK_PAINTS + 1
 
 
 def test_setup_returns_what_it_built() -> None:

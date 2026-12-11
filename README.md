@@ -87,7 +87,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 11. Pictures are made in rounds over all scenes (paint all, then check all, then repaint the failures),
     so only one big model is loaded at a time.
 12. A weak result and an error are different. A station handles a weak result itself (a picture that misses:
-    backup, then closest, flagged). Only the manager handles errors.
+    a near pass, else the backup, then the closest, flagged; 81). Only the manager handles errors.
 13. One adapter per port, no fallbacks. A tool that is down stops the run with a clear message.
 14. One brief per run.
 15. Each page has a picture library in its theme. A picture joins it only when the owner chooses.
@@ -319,8 +319,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     a new `[pictures]` table, `options` (coffee: 4). Scenes with nothing after the main description go through the
     same rounds with their `Backup` description.
 81. (11 Dec 2026) Near pass (B13, B14). After the main description's options, a scene with no passing option takes
-    the closest one only if it missed exactly one of the brief's `Must show` questions and passed every profile check
-    and every fact; otherwise it goes on to its backup. After the backup (or with no backup), it takes the closest
+    the first option that missed exactly one of the brief's `Must show` questions (answered no, not unanswered) and
+    passed every profile check and every fact; such an option is always among the closest, and looking for it
+    first stops a tie from hiding it. Otherwise the scene goes on to its backup. After the backup (or with no backup), it takes the closest
     option of all, whatever it missed. Closest means the fewest missed questions; a tie goes to the earlier option.
     An option the checker could not answer (78) counts as missing every question. A near pass is flagged with the
     questions it missed, and the report lists them. If no option of a scene was painted at all, nothing usable is
@@ -328,3 +329,10 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 82. (11 Dec 2026) Every option is kept: `pictures/scene-N-K.png` for the main description and
     `pictures/scene-N-backup-K.png` for the backup. The job's Pictures record for the scene lists each option (its
     file, which description, its answers, passed or not) and marks the chosen one (B22).
+83. (11 Dec 2026) The three picture taste checks of B07 are named engine checks, each switched on with its limit or
+    words in the profile, and each only warns. Words are language content, so they live in the profile (34):
+    `question_words` warns when a `Must show` question has a word the profile lists (coffee: "how many", "blur",
+    "oval", "empty": a count, a camera effect, a fine shape, empty space); `printed_words` warns when a picture or
+    backup description has one (coffee: "text", "logo", "letters", "newspaper", "book", "sign"). `library_pictures`
+    counts the supplied `Image` files found in the page theme or `shared/` rather than the video's folder: more
+    than its `max` (coffee: 3) warns, and one used for scene 1, the hook, always warns.

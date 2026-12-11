@@ -295,3 +295,14 @@ def test_an_end_card_table_sets_the_end_card() -> None:
 
     assert end_card is not None
     assert (end_card.file, end_card.seconds) == ("end.png", 2)
+
+
+def test_a_profile_without_a_pictures_table_is_a_profile_error() -> None:
+    files = {**sample_files(), SETTINGS_FILE: sample_settings().replace("[pictures]", "[other]")}
+    problems = problems_of_files(files)
+    assert any("pictures: missing setting" in problem for problem in problems), problems
+
+
+def test_zero_picture_options_is_a_profile_error() -> None:
+    problems = problems_of(sample_settings().replace("options = 4", "options = 0"))
+    assert any("pictures.options" in problem for problem in problems), problems

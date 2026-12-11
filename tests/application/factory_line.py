@@ -34,10 +34,20 @@ from reelfactory.application.station import StationRunner
 from reelfactory.application.validate import ValidateStation
 from reelfactory.application.voice import VoiceStation
 from reelfactory.domain.job import Job
-from reelfactory.domain.profile import PROFILE_FILES
+from reelfactory.domain.profile import PROFILE_FILES, Profile
 
 RUN_START = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
+
+
+def sample_profile() -> Profile:
+    """The sample profile, loaded from its files on disk."""
+    texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
+    return load_profile("sample", texts)
+
+
+# The hook (scene 1) is painted in every option (B12), so it is the profile's option count.
+HOOK_PAINTS = sample_profile().settings.pictures.options
 FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n\n'
 
 
@@ -66,8 +76,7 @@ class FactoryLine:
     """The fakes and the stations built from them, all working in one video folder."""
 
     def __init__(self, root: Path) -> None:
-        texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
-        profile = load_profile("sample", texts)
+        profile = sample_profile()
         font = root / "shared" / "fonts" / "InterDisplay-Bold.ttf"
         font.parent.mkdir(parents=True)
         font.write_bytes(b"font")  # the station only finds and fingerprints it; nothing draws

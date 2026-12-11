@@ -506,7 +506,7 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** with fakes, a pass on option 1 paints one picture; the call order shows all paints before all checks; a failed paint skips that option; every option and answer is in the job.
 
 ### T3.3c Near pass, backup and the hook
-- **Status:** doing
+- **Status:** done
 - **Needs:** T3.3b
 - **Small fix (T3.3b review nits):** rename the facts-only unanswered test to say it has only fact questions; `a`/`q` loop names in `pictures.py` to `answer`/`question`; a profile-loader test for a missing `[pictures]` table and for `options = 0`.
 - **Do:** the near pass of README 81 (exactly one `Must show` missed after the main description; the backup rounds; the closest option of all), flagged with the missed questions and listed in the report (B13, B14); the hook (scene 1) gets every option and the vision model ranks those that pass, with `prompts/picture-rank.md` (README 76, 80, B12). No picture ever waits for a human.
@@ -517,9 +517,11 @@ The owner watches the video. Then says whether step 3 may start.
 - **Settled for T3.3a and T3.3b (open from the T1.7b review):** the fake vision model is scripted by question (T3.3a); one optional shared call list several fakes append to shows the order across fakes (T3.3b).
 
 ### T3.4 Picture checks in validation
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T3.3c
+- **Small fix (T3.3c review nits):** in `pictures.py` `_is_near_pass`, drop the `count(True)` guard that can never matter and write the miss count as `sum(answer is False for answer in must_show) == 1`; in `test_pictures.py`, build the tests that assume 4 options (the tie test's `range(2, 5)`, the one-pass hook test, the two `rank_as((2, 0, 1))` tests) from the profile's option count, or state the assumption once.
 - **Do:** the picture taste checks from B07: a question asking for a count, a camera effect, a fine shape or empty space; a description naming text, a logo or printed things; reused library pictures over the limit or used for the hook.
+- **Decided (README 83):** three named checks, `question_words` and `printed_words` (words from the profile, like `flagged_words`) and `library_pictures` (a `max`; an `Image` found in the page theme or `shared/` is a library picture; the hook never uses one). The sample profile turns them on with the coffee words and limit.
 - **Behaviours:** B07 (picture checks)
 - **Done when:** each has a sample that triggers it.
 

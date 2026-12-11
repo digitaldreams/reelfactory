@@ -3,9 +3,12 @@
 A supplied image is used as it is: no generation and no check (B23). A description is painted
 in rounds across all scenes (README 80, B24): round k paints option k for every scene that has
 no passing option yet, then checks all of them, so the image model and the vision model are
-never loaded together. The first option that passes is taken and no more are painted (B11).
-A paint that makes nothing skips that one option (B19, B94). A scene with no passing option
-takes its closest one and is flagged. Every option and its answers go in the job (B22).
+never loaded together. The first option that passes is taken and no more are painted (B11),
+except the hook (scene 1), which gets every option and has its passing options ranked (B12).
+A scene with no pass takes a near pass if it missed exactly one must-show question (B13); else
+its backup description gets the same rounds; after that it takes the closest option of all.
+A near pass is flagged with what it missed (B14). A paint that makes nothing skips that one
+option (B19, B94). Every option and its answers go in the job (B22). Nothing waits for a human.
 """
 
 from dataclasses import dataclass, field
@@ -32,6 +35,8 @@ from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.ports.vision_model import VisionModel
 
+HOOK_SCENE = 1  # the first scene gets every option and a ranking (B12)
+
 
 @dataclass
 class _SceneWork:
@@ -42,10 +47,27 @@ class _SceneWork:
     questions: PictureQuestions
     made_from: dict[str, str]
     options: list[PictureOption] = field(default_factory=list)
+    near_pass: PictureOption | None = None
+    ranked_first: PictureOption | None = None
 
     @property
     def has_pass(self) -> bool:
         return any(option.passed for option in self.options)
+
+    @property
+    def is_hook(self) -> bool:
+        return self.scene.number == HOOK_SCENE
+
+    @property
+    def wants_another_option(self) -> bool:
+        """The hook gets every option; any other scene stops at its first pass (B11, B12)."""
+        return self.is_hook or not self.has_pass
+
+    def description_for(self, which: PictureDescription) -> str:
+        if which is PictureDescription.BACKUP:
+            assert self.scene.backup, "only a scene with a backup is painted from it"
+            return self.scene.backup
+        return self.description
 
 
 class PicturesStation:
@@ -79,7 +101,15 @@ class PicturesStation:
             work = self._work_for(scene, scene.picture)
             if not is_up_to_date(job, scene.number, Station.PICTURES, work.made_from):
                 to_paint.append(work)
-        self._paint_and_check_in_rounds(to_paint)
+        self._paint_and_check_in_rounds(to_paint, PictureDescription.MAIN)
+        _settle_near_passes(to_paint)
+        needing_backup = [
+            work
+            for work in to_paint
+            if not work.has_pass and work.near_pass is None and work.scene.backup
+        ]
+        self._paint_and_check_in_rounds(needing_backup, PictureDescription.BACKUP)
+        self._rank_the_hook(to_paint)
         for work in to_paint:
             if not _painted_options(work):
                 raise NothingUsableError(
@@ -132,37 +162,64 @@ class PicturesStation:
             "adapter.image_generator": adapter_text(self._profile, ToolPort.IMAGE_GENERATOR),
             "adapter.vision_model": adapter_text(self._profile, ToolPort.VISION_MODEL),
             "pictures.options": str(self._profile.settings.pictures.options),
+            "scene.backup": scene.backup or "",
         }
+        if scene.number == HOOK_SCENE:
+            made_from["prompt.picture-rank"] = short_digest(self._profile.picture_rank)
         return _SceneWork(scene, description, questions, made_from)
 
-    def _paint_and_check_in_rounds(self, all_work: list[_SceneWork]) -> None:
-        """README 80. Round k: paint option k for every scene without a pass, then check them.
+    def _paint_and_check_in_rounds(
+        self, all_work: list[_SceneWork], which: PictureDescription
+    ) -> None:
+        """README 80. Round k: paint option k for every scene still wanting one, then check them.
 
         All painting comes before all checking, so the image model and the vision model are
         never loaded together (B24).
         """
         for option_number in range(1, self._profile.settings.pictures.options + 1):
-            waiting = [work for work in all_work if not work.has_pass]
+            waiting = [work for work in all_work if work.wants_another_option]
             for work in waiting:
-                work.options.append(self._paint(work, option_number))
+                work.options.append(self._paint(work, which, option_number))
             for work in waiting:
                 newest = work.options[-1]
                 if newest.painted:
-                    work.options[-1] = self._check(work, newest)
+                    work.options[-1] = self._check(work, newest, which)
 
-    def _paint(self, work: _SceneWork, option_number: int) -> PictureOption:
+    def _rank_the_hook(self, all_work: list[_SceneWork]) -> None:
+        """B12: after all checking, the hook's passing options are ranked and the best is kept."""
+        for work in all_work:
+            if work.is_hook:
+                work.ranked_first = self._best_of_the_hook_passes(work)
+
+    def _best_of_the_hook_passes(self, work: _SceneWork) -> PictureOption | None:
+        """The vision model ranks the hook's passing options; one pass needs no ranking."""
+        passing = [option for option in work.options if option.passed]
+        if not passing:
+            return None
+        if len(passing) == 1:
+            return passing[0]
+        paths = [self._video_folder / option.file for option in passing]
+        ranking = self._vision_model.rank(paths, self._profile.picture_rank)
+        return passing[ranking[0]]
+
+    def _paint(
+        self, work: _SceneWork, which: PictureDescription, option_number: int
+    ) -> PictureOption:
         """Paint one option. When nothing is made the option says so and is never checked."""
-        file = f"{PICTURES_FOLDER}/scene-{work.scene.number}-{option_number}.png"
+        file = _file_for(work.scene.number, which, option_number)
         painted = self._image_generator.generate(
-            work.description, self._profile.picture_style, self._video_folder / file
+            work.description_for(which), self._profile.picture_style, self._video_folder / file
         )
-        return PictureOption(file=file, from_description=PictureDescription.MAIN, painted=painted)
+        return PictureOption(file=file, from_description=which, painted=painted)
 
-    def _check(self, work: _SceneWork, option: PictureOption) -> PictureOption:
+    def _check(
+        self, work: _SceneWork, option: PictureOption, which: PictureDescription
+    ) -> PictureOption:
         """Ask the checks, then the facts, in two calls; it passes when every answer is yes."""
+        description = work.description_for(which)
         answers = (
-            *self._ask(option, work.questions.checks, work.description, QuestionKind.CHECK),
-            *self._ask(option, work.questions.facts, work.description, QuestionKind.FACT),
+            *self._ask(option, work.questions.checks, description, QuestionKind.CHECK),
+            *self._ask(option, work.questions.facts, description, QuestionKind.FACT),
         )
         passed = all(answer.answer is True for answer in answers)
         return option.model_copy(update={"answers": answers, "passed": passed})
@@ -185,19 +242,17 @@ class PicturesStation:
             kind,
         )
         if replies is None:
-            return tuple(PictureAnswer(question=q, kind=kind, answer=None) for q in questions)
+            return tuple(
+                PictureAnswer(question=question, kind=kind, answer=None) for question in questions
+            )
         return tuple(
-            PictureAnswer(question=q, kind=kind, answer=reply)
-            for q, reply in zip(questions, replies, strict=True)
+            PictureAnswer(question=question, kind=kind, answer=reply)
+            for question, reply in zip(questions, replies, strict=True)
         )
 
     def _picture_record(self, work: _SceneWork) -> StationRecord:
-        """The scene's record: the passing option, or else the closest one. Flags tell the rest."""
-        painted = _painted_options(work)
-        chosen = next((option for option in painted if option.passed), None)
-        if chosen is None:
-            # min keeps the first of equals, so a tie goes to the earlier option.
-            chosen = min(painted, key=_not_yes_count)
+        """The scene's record: the best pass, a near pass, or else the closest of all."""
+        chosen = _chosen_option(work)
         return StationRecord(
             scene_number=work.scene.number,
             station=Station.PICTURES,
@@ -206,6 +261,55 @@ class PicturesStation:
             flags=_flags_of(work, chosen),
             picture_options=tuple(work.options),
         )
+
+
+def _file_for(scene_number: int, which: PictureDescription, option_number: int) -> str:
+    backup_part = "backup-" if which is PictureDescription.BACKUP else ""
+    return f"{PICTURES_FOLDER}/scene-{scene_number}-{backup_part}{option_number}.png"
+
+
+def _settle_near_passes(all_work: list[_SceneWork]) -> None:
+    """README 81, between the main rounds and the backup rounds.
+
+    A scene with no pass takes the first main option that is a near pass, if there is one.
+    """
+    for work in all_work:
+        if not work.has_pass:
+            work.near_pass = next(
+                (
+                    option
+                    for option in _painted_options(work)
+                    if _is_near_pass(option, len(work.scene.must_show))
+                ),
+                None,
+            )
+
+
+def _is_near_pass(option: PictureOption, must_show_count: int) -> bool:
+    """B13: exactly one `Must show` answered no, and every other answer yes.
+
+    The answers come in a fixed order: the brief's `Must show` questions, then the profile's
+    checks, then the facts. An unanswered question (78) is not a no, so it is never a near pass.
+    """
+    must_show = [answer.answer for answer in option.answers[:must_show_count]]
+    the_rest = [answer.answer for answer in option.answers[must_show_count:]]
+    return (
+        must_show.count(False) == 1
+        and must_show.count(True) == len(must_show) - 1
+        and all(answer is True for answer in the_rest)
+    )
+
+
+def _chosen_option(work: _SceneWork) -> PictureOption:
+    if work.ranked_first is not None:
+        return work.ranked_first
+    first_pass = next((option for option in work.options if option.passed), None)
+    if first_pass is not None:
+        return first_pass
+    if work.near_pass is not None:
+        return work.near_pass
+    # min keeps the first of equals, so a tie goes to the earlier option, main before backup.
+    return min(_painted_options(work), key=_not_yes_count)
 
 
 def _painted_options(work: _SceneWork) -> list[PictureOption]:
@@ -225,7 +329,10 @@ def _flags_of(work: _SceneWork, chosen: PictureOption) -> tuple[WeakResultFlag, 
         what = "the picture passed, but another option had a problem"
         reasons = problems
     else:
-        what = "no option passed; the closest one was used"
+        if work.near_pass is not None:
+            what = "near pass: the closest option missed one must-show question"
+        else:
+            what = "no option passed; the closest one was used"
         misses = [
             f"missed: {answer.question}" for answer in chosen.answers if answer.answer is False
         ]
@@ -239,14 +346,22 @@ def _flags_of(work: _SceneWork, chosen: PictureOption) -> tuple[WeakResultFlag, 
 def _problems_of(work: _SceneWork) -> tuple[str, ...]:
     """Options that could not be painted, and options the checker could not answer (README 78)."""
     problems: list[str] = []
-    for number, option in enumerate(work.options, start=1):
+    seen_in_main = 0
+    seen_in_backup = 0
+    for option in work.options:
+        if option.from_description is PictureDescription.BACKUP:
+            seen_in_backup += 1
+            label = f"backup option {seen_in_backup}"
+        else:
+            seen_in_main += 1
+            label = f"option {seen_in_main}"
         if not option.painted:
-            problems.append(f"option {number} could not be painted")
+            problems.append(f"{label} could not be painted")
             continue
         for kind in QuestionKind:
-            if any(a.kind is kind and a.answer is None for a in option.answers):
+            if any(answer.kind is kind and answer.answer is None for answer in option.answers):
                 problems.append(
-                    f"option {number}: the checker could not answer the {kind} questions; "
+                    f"{label}: the checker could not answer the {kind} questions; "
                     "its reply may be cut short: see the reply-length options under "
                     "[adapters.vision_model] in the profile"
                 )

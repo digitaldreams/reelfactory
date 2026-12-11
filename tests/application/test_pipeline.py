@@ -4,7 +4,7 @@ from collections.abc import Callable
 from datetime import timedelta
 
 import pytest
-from factory_line import RUN_START, FactoryLine
+from factory_line import HOOK_PAINTS, RUN_START, FactoryLine
 
 from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.application.station import StationRunner
@@ -72,7 +72,7 @@ def test_b90_a_changed_line_respeaks_only_that_scene_and_renders_again(
     assert first_spoken == 2
     assert len(factory.synthesizer.calls) == 3
     assert factory.synthesizer.calls[-1].arguments[0] == "Six seven eight."
-    assert len(factory.painter.calls) == 2
+    assert len(factory.painter.calls) == HOOK_PAINTS + 1
     assert len(factory.animator.calls) == 1
     assert len(factory.renders) == 2
 
@@ -86,7 +86,7 @@ def test_b90_a_changed_description_makes_that_picture_and_its_clip_again(
     factory.write_brief("One two three.|A harbour|Slow zoom", SCENE_TWO)
     factory.run()
 
-    assert len(factory.painter.calls) == 3
+    assert len(factory.painter.calls) == 2 * HOOK_PAINTS + 1  # the hook is painted again
     assert len(factory.animator.calls) == 2
     assert len(factory.renders) == 2
     assert len(factory.synthesizer.calls) == 2
@@ -114,7 +114,7 @@ def test_b91_a_removed_scene_blocks_nothing_and_no_tool_works_for_it(
     job = factory.run()
 
     assert len(factory.synthesizer.calls) == 2
-    assert len(factory.painter.calls) == 2
+    assert len(factory.painter.calls) == HOOK_PAINTS + 1
     assert len(factory.renders) == 2  # the video changed, so it is made again
     timeline = factory.renderer.calls[-1].arguments[0]
     assert isinstance(timeline, Timeline)
