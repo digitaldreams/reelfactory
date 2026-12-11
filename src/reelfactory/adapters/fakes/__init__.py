@@ -1,6 +1,7 @@
 """Fake adapters for tests: the same behaviour as the real ones, with nothing real behind them."""
 
 from reelfactory.adapters.fakes.aligner import FakeAligner
+from reelfactory.adapters.fakes.art_reviewer import FakeArtReviewer
 from reelfactory.adapters.fakes.clock import FakeClock
 from reelfactory.adapters.fakes.image_generator import FakeImageGenerator
 from reelfactory.adapters.fakes.job_store import FakeJobStore
@@ -16,6 +17,7 @@ from reelfactory.adapters.fakes.vision_model import FakeVisionModel
 
 __all__ = [
     "FakeAligner",
+    "FakeArtReviewer",
     "FakeClock",
     "FakeImageGenerator",
     "FakeJobStore",

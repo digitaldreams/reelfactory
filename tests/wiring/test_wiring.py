@@ -10,6 +10,7 @@ import pytest
 from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
+from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
 from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
 from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
@@ -393,3 +394,27 @@ def test_a_wrong_motion_option_value_is_a_profile_error() -> None:
 
     with pytest.raises(ProfileWrongError, match="ground_line"):
         build_tools(profile_with(settings))
+
+
+def claude_reviewer_settings(options: str = "") -> str:
+    claude = '[adapters.art_reviewer]\nuse = "claude"'
+    return all_fake_settings().replace('[adapters.art_reviewer]\nuse = "fake"', claude + options)
+
+
+def test_the_art_reviewer_is_claude_with_the_profile_options() -> None:
+    settings = claude_reviewer_settings(
+        '\noptions.command = "my-claude"\noptions.timeout_seconds = 60'
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.art_reviewer, ClaudeArtReviewer)
+    with pytest.raises(ToolNotReadyError, match="my-claude"):
+        tools.art_reviewer.check_ready()
+
+
+def test_a_wrong_art_reviewer_option_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match=r"adapters\.art_reviewer.*timeout_seconds"):
+        build_tools(profile_with(claude_reviewer_settings('\noptions.timeout_seconds = "slow"')))
+    with pytest.raises(ProfileWrongError, match=r"adapters\.art_reviewer.*no option 'effort'"):
+        build_tools(profile_with(claude_reviewer_settings('\noptions.effort = "high"')))

@@ -73,22 +73,24 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    See [docs/brief-format.md](docs/brief-format.md) for what a brief holds.
 
 8. To make a video from descriptions, with no pictures supplied, use the `painted` page. It paints each scene with
-   Draw Things and checks the pictures with Strata. This part needs two more apps:
+   Draw Things, checks the pictures with Strata and has Claude review the video. This part needs three more apps:
    - Draw Things (free on the Mac App Store): open it, turn on its API server (protocol HTTP, port 7860) and
      download the model `flux_3_klein_i4x.ckpt` in the app and select it; `reel doctor` cannot check the model.
      A scene with a `Motion:` line also needs the model `wan_v2.2_5b_ti2v_q8p.ckpt` (Wan 2.2) downloaded in the
      same app; `reel doctor` cannot check it either, and a missing one shows only when the first clip is made.
      Each moving scene takes about 5 more minutes.
+   - Claude Code (the `claude` command), installed and logged in: run `claude` once. The review sends the video's
+     frame sheet and the reference sheet to Claude and uses your Claude usage (decision 99).
    - Strata (the Strata app, an open-source local model server; its home is the Niko1221 project on GitHub): open it
-     and load the model `inkling-2-mini-sq-10`. Then, in Strata, Settings → Serving → "Unload after idle seconds",
-     set it to 120. Strata then gives its memory back when idle and loads the model again on the next question, a few
-     seconds slower; `reel doctor` counts the model as ready whether it is loaded or not, as long as Strata lists it.
+     and load the model `inkling-2-mini-sq-10`. Strata gives its memory back by itself when idle and loads the
+     model again on the next question, a few seconds slower (seen 12 Dec: 0.2 of 13 GB in use while its model list
+     still said "loaded"); `reel doctor` counts the model as ready whether it is loaded or not, as long as Strata lists it.
 
    Memory: Strata takes about 11 GB, so on a 16 GB Mac close other big apps. The engine uses the two apps one at a
    time: it paints a round of pictures, then checks them. With the idle unload on, Strata frees its 11 GB while Draw
    Things paints and loads it again for the checks. Draw Things keeps its model in memory. Strata and Wan do not fit
    together, so after the pictures are checked the build waits until Strata has unloaded, up to 3 minutes; if
-   every build waits the full 3 minutes, check Strata's "Unload after idle seconds".
+   Strata's model list never says "unloaded", so this wait is being changed (T4.1e).
 
    ```sh
    uv run reel doctor videos/painted/brief.md
@@ -141,7 +143,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 27. (8 Dec 2026) A clock port tells the time and waits until a time, so waiting out a usage limit is testable with a fake clock.
 28. (8 Dec 2026) A cue that looks like seconds but is also a word of the line (`@ 1990s` in "the 1990s") is rejected as
     ambiguous; the message says to cue a neighbouring word or write a time such as `@ 2s`.
-29. (8 Dec 2026) The profile chooses the adapter for the nine tool ports: image generator, vision model, text
+29. (8 Dec 2026) The profile chooses the adapter for the nine tool ports (99 adds a tenth, the art reviewer): image generator, vision model, text
     normalizer, speech synthesizer, aligner, motion generator, renderer, video finisher, notifier. Project files,
     job store and clock have one adapter each, fixed in the wiring; tests replace them with fakes. (The video
     inspector, 91, is fixed in the wiring too.)
@@ -453,3 +455,17 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 98. (11 Dec 2026) The label pill and the title's outline sit outside `[text] widest_line`, so a profile whose
     `widest_line` plus twice `label_padding`, or plus twice `title_outline_width`, is wider than the video is a profile
     error: a word that fits its line would still run off the frame. (Today: 960 + 2 × 28 = 1016 of 1080.)
+99. (12 Dec 2026) The Review station's answer comes through a new tool port, the art reviewer: two sheet pictures
+    (the video's and the reference's) and the review prompt in, the reviewer's raw answer text out, or nothing when it
+    gave none. The profile chooses its adapter like the other tool ports (29, now ten). The first real adapter runs
+    Claude headless (`claude -p`, allowed only to read the two sheets), as coffee's `art_review.py` did; the owner
+    chose it for its art judgement, knowing the sheets leave the Mac and use the owner's Claude usage. A usage limit
+    is a temporary error naming the reset time, so the manager waits (B93, coffee's L56). The station builds the
+    prompt, reads the scores from the answer, asks once more when the answer is broken and keeps the raw answer (B73).
+    Strata is a possible later adapter.
+100. (12 Dec 2026) The profile's `[review]` table names the reference video (an asset name, looked up like any
+    asset), the parts with what each means, the bar (overall at least 7, no part under 6) and the seconds between
+    frames on a sheet (1.5); `prompts/review.md` holds the art director's prompt and the house lessons (B74). A
+    reference video is large (coffee's is 81 MB), so it is not kept in git: the painted page expects coffee's
+    approved video copied to `profiles/painted/theme/reference/painted-reference.mp4`, and a missing one is a profile
+    error naming that path.

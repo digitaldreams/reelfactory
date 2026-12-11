@@ -41,6 +41,7 @@ class ToolPort(StrEnum):
 
     IMAGE_GENERATOR = "image_generator"
     VISION_MODEL = "vision_model"
+    ART_REVIEWER = "art_reviewer"
     TEXT_NORMALIZER = "text_normalizer"
     SPEECH_SYNTHESIZER = "speech_synthesizer"
     ALIGNER = "aligner"

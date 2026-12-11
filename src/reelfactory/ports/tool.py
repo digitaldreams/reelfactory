@@ -1,6 +1,6 @@
 """The tool port: what every port that talks to an outside tool can do.
 
-Only the nine tool ports of README 29, and the video inspector (91), extend it.
+Only the ten tool ports of README 29, and the video inspector (91), extend it.
 Project files, job store and clock are not tools.
 
 While it works, a tool method may raise one of two errors, and the manager decides on both:

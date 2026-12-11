@@ -7,10 +7,12 @@ adapter is one new line in its port's table.
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
+    FakeArtReviewer,
     FakeImageGenerator,
     FakeMotionGenerator,
     FakeNotifier,
@@ -30,6 +32,7 @@ from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.domain.errors import ProfileWrongError
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.ports.aligner import Aligner
+from reelfactory.ports.art_reviewer import ArtReviewer
 from reelfactory.ports.image_generator import ImageGenerator
 from reelfactory.ports.motion_generator import MotionGenerator
 from reelfactory.ports.notifier import Notifier
@@ -93,6 +96,10 @@ VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
             "release_check_seconds",
         ),
     ),
+}
+ART_REVIEWERS: dict[str, AdapterRecipe[ArtReviewer]] = {
+    "fake": AdapterRecipe(FakeArtReviewer, NOT_READY),
+    "claude": AdapterRecipe(ClaudeArtReviewer, ("command", "timeout_seconds")),
 }
 TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
     "fake": AdapterRecipe(FakeTextNormalizer, NOT_READY),
@@ -185,6 +192,7 @@ class Tools:
 
     image_generator: ImageGenerator
     vision_model: VisionModel
+    art_reviewer: ArtReviewer
     text_normalizer: TextNormalizer
     speech_synthesizer: SpeechSynthesizer
     aligner: Aligner
@@ -199,6 +207,7 @@ class Tools:
         return {
             ToolPort.IMAGE_GENERATOR.value: self.image_generator,
             ToolPort.VISION_MODEL.value: self.vision_model,
+            ToolPort.ART_REVIEWER.value: self.art_reviewer,
             ToolPort.TEXT_NORMALIZER.value: self.text_normalizer,
             ToolPort.SPEECH_SYNTHESIZER.value: self.speech_synthesizer,
             ToolPort.ALIGNER.value: self.aligner,
@@ -218,6 +227,7 @@ def build_tools(profile: Profile) -> Tools:
     return Tools(
         image_generator=_build(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS),
         vision_model=_build(profile, ToolPort.VISION_MODEL, VISION_MODELS),
+        art_reviewer=_build(profile, ToolPort.ART_REVIEWER, ART_REVIEWERS),
         text_normalizer=_build(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS),
         speech_synthesizer=_build(profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS),
         aligner=_build(profile, ToolPort.ALIGNER, ALIGNERS),
@@ -253,6 +263,7 @@ def check_choices(profile: Profile) -> None:
     """
     _find_recipe(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS)
     _find_recipe(profile, ToolPort.VISION_MODEL, VISION_MODELS)
+    _find_recipe(profile, ToolPort.ART_REVIEWER, ART_REVIEWERS)
     _find_recipe(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS)
     _find_recipe(profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS)
     _find_recipe(profile, ToolPort.ALIGNER, ALIGNERS)

@@ -253,6 +253,14 @@ use = "fake"
 [adapters.motion_generator]
 use = "fake"
 
+[adapters.art_reviewer]
+use = "fake"
+# The real reviewer is Claude Code (`use = "claude"`: `claude` installed and logged in). The sheets
+# leave this Mac and use your Claude usage. Every option below is optional; the values shown are the defaults:
+# [adapters.art_reviewer.options]
+# command = "claude"        # the Claude Code program
+# timeout_seconds = 1200    # one review
+
 # The English normalizer says numbers as words. To fix a word the voice gets wrong, add
 # pronounce = ["Chittagong = Chit-ta-gong"]: the voice says the right side, the screen keeps the left.
 [adapters.text_normalizer]

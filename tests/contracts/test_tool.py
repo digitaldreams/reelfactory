@@ -2,10 +2,12 @@
 
 import pytest
 
+from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
+    FakeArtReviewer,
     FakeImageGenerator,
     FakeMotionGenerator,
     FakeNotifier,
@@ -31,6 +33,7 @@ from reelfactory.ports.tool import Tool
         FakeSpeechSynthesizer,
         FakeAligner,
         FakeNotifier,
+        FakeArtReviewer,
         FakeImageGenerator,
         FakeVisionModel,
         FakeMotionGenerator,
@@ -44,6 +47,7 @@ from reelfactory.ports.tool import Tool
         pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
+        pytest.param(ClaudeArtReviewer, marks=pytest.mark.real),
         pytest.param(FfmpegVideoFinisher, marks=pytest.mark.real),
         pytest.param(FfmpegVideoInspector, marks=pytest.mark.real),
     ],

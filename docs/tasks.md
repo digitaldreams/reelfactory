@@ -570,8 +570,17 @@ The owner runs a descriptions-only brief and watches the video.
 - **Behaviours:** B97
 - **Done when:** the tests pass; the T4.1c run makes the moving scene with Strata still answering afterwards.
 
+### T4.1e Strata release: wait on memory, not the status word
+- **Status:** todo (found 12 Dec; do before T4.1c)
+- **Needs:** T4.1d
+- **Found (12 Dec, manager):** Strata frees its model by itself when idle (`strata status` showed GPU 0.2/13.0 GiB, engine process under 1 MB), but `/v1/models` keeps saying `"loaded"`, so the T4.1d wait for "unloaded" never ends (the real test waited 182 s). There is no idle setting in the app window, and port 47831 serves the app's page for every path (no settings, no `/metrics`). Do not change Strata's settings.
+- **Measure first:** ask Strata one tiny question, then read `strata status` (`/Applications/Strata.app/Contents/Resources/control/bin/strata status`, the `GPU 0` line) every 10 s until the memory drops; the script is `watch_unload.sh` in the 12 Dec session's scratchpad. The 12 Dec run was cut short when the session closed.
+- **Do:** pick the simplest release that works (amend README 97): either wait the measured idle time plus a margin, or read real memory. (The web page wording was already removed in T4.3a round 2.)
+- **Done when:** the real release test passes within the profile's wait.
+
 ### T4.1c Real moving demo
 - **Status:** todo (a first try with Strata loaded was stopped before Wan: they do not fit in 16 GB together, decision 97)
+- **Waits for:** T4.1e.
 - **Needs:** T4.1d, and Strata answering
 - **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time. Check runs on the rendered painted video with motion: no jump, odd frame or frozen flag on the moving scene (T4.2b's B42 proof was on raw clip frames only). Check's vision questions run for real after Wan (README 97: does Draw Things still hold Wan when Strata loads?); look at the contact sheet.
 - **Behaviours:** B40, B41 (for real)
@@ -620,17 +629,33 @@ The owner runs a descriptions-only brief and watches the video.
 - **Behaviours:** B60 (label too wide, low contrast)
 - **Done when:** a too-wide word and a low-contrast pill are warned by `reel check`; our demo briefs are clean.
 
-### T4.3 Review station
-- **Status:** todo
+### T4.3a Art reviewer port and its Claude adapter
+- **Status:** done (review 1 said CHANGES NEEDED on 12 Dec; the round 2 fixes below were checked by the manager with `make check` and one real Claude contract run, 3 passed in 4.4 s; no second full review, owner's quota plan. `--add-dir` was not needed: Claude reads the sheets from outside its neutral folder)
+- **Round 2 fixes (from review 1, manager's rulings):**
+  1. Blocking: `--allowedTools Read` only pre-approves Read; Bash, Edit, Write, WebFetch and MCP servers stay available. Add `--tools Read` (only Read exists) and `--strict-mcp-config` (no MCP servers), keep `--allowedTools Read`; update `test_it_passes_the_exact_arguments`; then one real run: `uv run pytest --real -m real --no-cov tests/contracts/test_art_reviewer.py tests/contracts/test_tool.py -k "Claude or claude"`.
+  2. Ruled yes: run `claude` in a neutral working folder outside the project (for example a temporary folder), so it does not load the project's CLAUDE.md, AGENTS.md and memory (cost and noise); the sheet paths are already absolute. Test that `cwd` is not the project.
+  3. Tests for the surviving mutants: a reset time exactly now rolls to tomorrow; a reply exactly the longest limit length; a non-zero exit with output only on stdout; more than 12 lines of output keeps the last 12; a wrong `command` option.
+  4. `tests/contracts/test_art_reviewer.py:27`: say "the port promise (README 99)", not B93.
+  5. `adapters/fakes/art_reviewer.py:14`: "one entry per `review` call".
+  6. Remove the web page wording from `adapters/strata/vision_model.py` and the painted and sample `settings.toml` comments (see T4.1e): Strata frees its memory by itself; there is no settings page.
+  (The README Getting started gap, Claude Code as a needed app, was fixed by the manager.)
 - **Needs:** T4.2d, T4.2e
-- **Do:** a frame sheet (one frame every 1.5 s) scored next to the sheet of the profile's approved reference video (B70, B74); scores 1 to 10 on the profile's parts, ready = the profile's bar, every fix names a time, a scene and a lesson (B71); a broken answer is asked once more and the raw answer kept (B73); the review only advises and never starts a rebuild (B72). Which adapter answers the review is set in the profile.
+- **Decided (README 99):** a tool port: two sheet pictures and a prompt → the raw answer text, or nothing; chosen in the profile; the first real adapter runs `claude -p` allowed only to read the two sheets (coffee's `art_review.py` and `claude_cli.py`); a usage limit is a temporary error naming the reset time.
+- **Do:** the port, its fake (scripted answers, a broken one, nothing), the Claude adapter with readiness (the `claude` command found) and contract tests (real ones marked `real`); wiring and the `[adapters.art_reviewer]` table in every profile (fake in demo and sample, claude in painted).
+- **Behaviours:** B93 (a usage limit waits), B95 (readiness)
+- **Done when:** the contract tests pass on the fake and, when asked, on the real Claude.
+
+### T4.3b Review station
+- **Status:** todo
+- **Needs:** T4.3a
+- **Decided (README 99, 100):** the station makes the frame sheet (one frame every `[review]` seconds, through the inspector and the renderer) and the reference sheet, builds the prompt from `prompts/review.md`, the parts and the scene times, reads the scores and fixes, asks once more when broken and keeps the raw answer; ready = the profile's bar.
+- **Do:** B70 to B74; the `[review]` table in every profile; the reference asset for painted (see README 100).
 - **Behaviours:** B70, B71, B72, B73, B74
-- **Open before this task (from T1.6 review):** the review answer (B70 to B74) has no port in README 29, though this task says the profile chooses its adapter; decide it with the owner.
-- **Done when:** fake answers give the right verdict; a "not ready" review ends the job normally.
+- **Done when:** fake answers give the right verdict; a broken answer once still gives a review; a "not ready" review ends the job normally; another profile uses its own reference.
 
 ### T4.4 Report lists everything
 - **Status:** todo
-- **Needs:** T4.3
+- **Needs:** T4.3b
 - **Do:** the report lists every near pass, every check finding and every review fix (B81).
 - **Behaviours:** B81
 - **Done when:** each appears in the sample report.

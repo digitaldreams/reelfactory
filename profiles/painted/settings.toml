@@ -298,8 +298,8 @@ use = "strata"
 # timeout_seconds = 300                    # one question
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
 # Strata and Wan do not fit in 16 GB together, so after the pictures are checked the engine waits until
-# Strata has unloaded its model, which the app does by itself: set its "Unload after idle seconds"
-# (Settings, Serving; coffee uses 120). The engine never uses the app's private unload button.
+# Strata has unloaded its model, which the app does by itself when idle (its model list may still say
+# "loaded"). The engine never uses the app's private unload button.
 # release_wait_seconds = 180               # wait at most this long (0 = do not wait)
 # release_check_seconds = 5                # look this often
 
@@ -335,6 +335,15 @@ avoid = "text, letters, watermark, camera movement, zoom, morphing, warping, fli
 # wait_seconds = 30                        # and wait this long between tries
 # timeout_seconds = 1800                   # one clip
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
+
+# Asks Claude Code (`claude -p`, allowed only to read the two sheets) to review the video's look.
+# The sheets leave this Mac and use your Claude usage. Needs `claude` installed and logged in.
+# Every option below is optional; the values shown are the defaults:
+[adapters.art_reviewer]
+use = "claude"
+# [adapters.art_reviewer.options]
+# command = "claude"        # the Claude Code program
+# timeout_seconds = 1200    # one review
 
 # The English normalizer says numbers as words. To fix a word the voice gets wrong, add
 # pronounce = ["Chittagong = Chit-ta-gong"]: the voice says the right side, the screen keeps the left.
