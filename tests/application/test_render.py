@@ -33,7 +33,7 @@ def test_the_timeline_holds_every_scene_in_order_with_its_files_and_length(
     assert first.length == pytest.approx(1.5)  # 1.2 s of words and the 0.3 s tail
     assert (second.scene_number, second.start) == (2, first.length)
     assert second.length == pytest.approx(1.1)
-    assert first.picture_path == factory.video_folder / "pictures" / "scene-1.png"
+    assert first.picture_path == factory.video_folder / "pictures" / "scene-1-1.png"
     assert second.voice_path == factory.video_folder / "voice" / "scene-2.wav"
     assert [timing.word for timing in second.word_timings] == ["Four", "five."]
 
@@ -128,9 +128,9 @@ def test_the_station_names_the_tools_it_used_and_releases_none(factory: FactoryL
 
 def test_a_picture_file_that_vanished_is_an_unknown_error_naming_it(factory: FactoryLine) -> None:
     job = factory.made_before_motion(job_of("One.|A ship"))
-    (factory.video_folder / "pictures" / "scene-1.png").unlink()
+    (factory.video_folder / "pictures" / "scene-1-1.png").unlink()
 
-    with pytest.raises(UnknownError, match=r"scene 1: .pictures/scene-1\.png. is gone"):
+    with pytest.raises(UnknownError, match=r"scene 1: .pictures/scene-1-1\.png. is gone"):
         factory.render.run(job)
 
 

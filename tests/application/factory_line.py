@@ -17,6 +17,7 @@ from reelfactory.adapters.fakes import (
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
     FakeVideoFinisher,
+    FakeVisionModel,
 )
 from reelfactory.adapters.fakes.fake_tool import Call, FakeTool
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
@@ -82,8 +83,10 @@ class FactoryLine:
         self.finisher = FakeVideoFinisher()
         self.normalizer = FakeTextNormalizer()
         self.aligner = FakeAligner()
+        self.vision = FakeVisionModel()
         self.tool_fakes: tuple[FakeTool, ...] = (
             self.painter,
+            self.vision,
             self.normalizer,
             self.synthesizer,
             self.aligner,
@@ -91,7 +94,7 @@ class FactoryLine:
             self.renderer,
             self.finisher,
         )
-        self.pictures = PicturesStation(self.painter, profile, folder, files)
+        self.pictures = PicturesStation(self.painter, self.vision, profile, folder, files)
         self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
         self.motion = MotionStation(self.animator, profile, folder, files)
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)

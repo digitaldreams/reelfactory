@@ -26,8 +26,9 @@ class VisionModel(Tool, Protocol):
         fact questions the model also gets the picture's `description`, what it was made to show
         (B17). The answers come back in the same order as the questions, one per question.
 
-        None means the checker gave no readable answer (decision 78). It is not a "no": the
-        caller must not fail the picture for it, but say the checker could not answer.
+        None means the checker gave no readable answer (decision 78). It is not a "no" and not a
+        pass either: the caller says the checker could not answer, and does not call the
+        picture weak for it.
         """
         ...
 

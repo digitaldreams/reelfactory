@@ -208,7 +208,7 @@ No real tool is called in this step.
   - The shape every later station follows: a station is given its ports, the profile and the video's folder, takes the job and returns a new job, and can name the tools it used (so the pipeline can release them in T1.9c). It never calls another station.
   - What a result was made from: per scene and station, the scene's fields used, the profile settings and prompts used, the adapter and its options, and the fingerprints of files read; a result that depends on another one also holds a short digest of that one's "made from". A result whose "made from" is unchanged is skipped (B90, station side).
   - Pictures, the simplest correct thing: a supplied image is used as it is, with no generation and no check (B23); a description makes one picture. Voice: the line is turned into spoken words, spoken, and timed.
-  - A result is always recorded as a name the asset lookup finds (a generated picture `pictures/scene-1.png` is found in the video's folder; a supplied image keeps its brief name). Word timings are kept in the voice record of the job.
+  - A result is always recorded as a name the asset lookup finds (a generated picture `pictures/scene-1-1.png` (README 82) is found in the video's folder; a supplied image keeps its brief name). Word timings are kept in the voice record of the job.
   - A tool that makes nothing (README 32) is flagged; with one option per scene in this step, that scene then has nothing usable, which is the "nothing usable" error naming the scene.
 - **Behaviours:** B23, B90 (station side)
 - **Done when:**
@@ -499,19 +499,20 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** changing the prompt file changes the questions; a profile without the headings has none of that kind; a malformed question list is a clear profile error.
 
 ### T3.3b Picture rounds and options
-- **Status:** doing
+- **Status:** done
 - **Needs:** T3.3a
-- **Do:** the rounds of README 80 for the main description: paint option k for every scene still without a pass, then check them all; the first pass is taken (B11); every option kept and every answer in the job, the chosen one marked (README 82, B22); a generator that gives nothing skips that one option and the run goes on (B19 station half, B94); a checker that gives no answer is not a pass and is flagged with its likely cause (README 78). A `[pictures]` table with `options`. One shared call list several fakes can append to, so a test sees all paints before all checks (B24), as the T1.7b review asked.
+- **Do:** the rounds of README 80 for the main description: paint option k for every scene still without a pass, then check them all; the first pass is taken (B11); every option kept and every answer in the job, the chosen one marked (README 82, B22); a generator that gives nothing skips that one option and the run goes on (B19 station half, B94); a checker that gives no answer is not a pass and is flagged with its likely cause (README 78). Until T3.3c, a scene with no passing option takes its closest one (README 81's last rule) and is flagged with what it missed; T3.3c adds the one-miss rule, the backup and the hook. A `[pictures]` table with `options`. One shared call list several fakes can append to, so a test sees all paints before all checks (B24), as the T1.7b review asked.
 - **Behaviours:** B11, B17 (station half: facts asked with the description, checks in a separate call), B19 (station half), B22, B24, B94
 - **Done when:** with fakes, a pass on option 1 paints one picture; the call order shows all paints before all checks; a failed paint skips that option; every option and answer is in the job.
 
 ### T3.3c Near pass, backup and the hook
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T3.3b
+- **Small fix (T3.3b review nits):** rename the facts-only unanswered test to say it has only fact questions; `a`/`q` loop names in `pictures.py` to `answer`/`question`; a profile-loader test for a missing `[pictures]` table and for `options = 0`.
 - **Do:** the near pass of README 81 (exactly one `Must show` missed after the main description; the backup rounds; the closest option of all), flagged with the missed questions and listed in the report (B13, B14); the hook (scene 1) gets every option and the vision model ranks those that pass, with `prompts/picture-rank.md` (README 76, 80, B12). No picture ever waits for a human.
 - **Behaviours:** B12, B13, B14
 - **Done when:** fakes drive each of the three near-pass paths and the job never stops for a picture; scene 1 paints every option and asks for a ranking; the report shows the missed questions.
-- **From README 78 (T3.2 review):** when the vision model gives no answer, the option is not taken as passing; it is flagged "the checker could not answer" with the likely cause (the profile's vision `*_max_tokens`).
+- **From README 78 (T3.2 review):** when the vision model gives no answer, the option is not taken as passing; it is flagged "the checker could not answer" with the likely cause, in words the engine knows (the reply may be cut short; see the reply-length options of `[adapters.vision_model]`), naming the kind of question.
 - **Notes from the T3.1 review:** Draw Things cannot unload its model (its `release` does nothing), so the paint-all-then-check-all rounds (B24) are what keep Draw Things and Strata from loading together; the image port returns only yes or no, so the report can say an option was skipped but not why (a later port change if wanted); the README Getting started must name Draw Things (and Strata) in the task that first switches a profile to them.
 - **Settled for T3.3a and T3.3b (open from the T1.7b review):** the fake vision model is scripted by question (T3.3a); one optional shared call list several fakes append to shows the order across fakes (T3.3b).
 
@@ -626,6 +627,8 @@ The owner runs a descriptions-only brief and watches the video.
 ---
 
 ## Step 7: Proof
+
+- **Note for later (T3.3b review):** changing only the checker (its prompt, questions or vision options) repaints every generated picture, because one made-from decides; re-checking the kept option files instead would save Draw Things time. New logic, so a later task if the owner wants it.
 
 ### T7.1 Second profile, another image provider
 - **Status:** todo

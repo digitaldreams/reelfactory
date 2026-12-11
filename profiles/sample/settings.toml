@@ -105,6 +105,10 @@ default_minutes = 30
 # The run stops instead of waiting past this many hours after it started.
 give_up_after_hours = 6
 
+# How many options a picture description gets before the closest one is taken.
+[pictures]
+options = 4
+
 # Taste checks. They are named in the engine; the profile turns them on and sets the limits.
 [checks.words_per_voice_line]
 on = true

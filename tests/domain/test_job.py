@@ -4,7 +4,14 @@ import pytest
 from pydantic import ValidationError
 
 from reelfactory.domain.brief import Brief, Scene
-from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
+from reelfactory.domain.job import (
+    Job,
+    PictureDescription,
+    PictureOption,
+    Station,
+    StationRecord,
+    WeakResultFlag,
+)
 
 
 def make_job() -> Job:
@@ -107,3 +114,13 @@ def test_b91_flags_of_a_scene_no_longer_in_the_brief_are_ignored() -> None:
         job = job.with_record(record)
 
     assert job.flags == (make_flag(), whole)
+
+
+def test_an_option_that_was_not_painted_cannot_have_passed() -> None:
+    with pytest.raises(ValidationError, match="not painted"):
+        PictureOption(
+            file="pictures/scene-1-1.png",
+            from_description=PictureDescription.MAIN,
+            painted=False,
+            passed=True,
+        )

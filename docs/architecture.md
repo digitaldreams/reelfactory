@@ -21,7 +21,7 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how many options a picture description gets (`[pictures]`, decision 80), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
 | Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md` (the judging prompt plus the check and fact questions, decision 79), `prompts/picture-rank.md` (decision 76), `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
@@ -126,8 +126,9 @@ Rules:
   the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
 - The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35).
 - One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
-- Pictures are made in rounds over all scenes: paint one option for every scene, then check them all,
-  then paint the failures again with the backup description. Only one big model is loaded at a time.
+- Pictures are made in rounds over all scenes: paint one option for every scene still without a pass,
+  then check them all; repeat up to the profile's option count, then the same with the backup description
+  (decisions 80, 81). Only one big model is working at a time.
 - No queue, event bus or dependency injection container.
 
 ## 7. Results and errors

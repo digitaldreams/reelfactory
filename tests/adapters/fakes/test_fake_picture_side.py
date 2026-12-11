@@ -169,3 +169,23 @@ def test_the_fake_vision_model_refuses_two_scripts_for_one_picture(tmp_path: Pat
         scripted_no.answer_for(picture, (True,))
     with pytest.raises(ValueError, match="use one way"):
         scripted_no.no_answer_for(picture)
+
+
+def test_the_fake_image_generator_can_make_nothing_for_one_file_only(tmp_path: Path) -> None:
+    painter = FakeImageGenerator()
+    skipped, kept = tmp_path / "skipped.png", tmp_path / "kept.png"
+    painter.make_nothing_for(skipped)
+    assert painter.generate("boat", "flat", skipped) is False
+    assert painter.generate("boat", "flat", kept) is True
+    assert painter.generate("boat", "flat", skipped) is False
+
+
+def test_b24_groundwork_fakes_sharing_a_list_show_the_order_of_calls(tmp_path: Path) -> None:
+    shared: list[Call] = []
+    painter = FakeImageGenerator(shared_calls=shared)
+    checker = FakeVisionModel(shared_calls=shared)
+    picture = tmp_path / "a.png"
+    painter.generate("boat", "flat", picture)
+    checker.answer_yes_no(picture, ("one?",), "check", "boat", QuestionKind.CHECK)
+    assert [call.method for call in shared] == ["generate", "answer_yes_no"]
+    assert len(painter.calls) == len(checker.calls) == 1

@@ -156,7 +156,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     folder = project.place.video_folder
     stations: list[StationRunner] = [
         ValidateStation(profile, folder, files, tools.renderer),
-        PicturesStation(tools.image_generator, profile, folder, files),
+        PicturesStation(tools.image_generator, tools.vision_model, profile, folder, files),
         VoiceStation(
             tools.text_normalizer, tools.speech_synthesizer, tools.aligner, profile, folder
         ),

@@ -4,10 +4,11 @@ from datetime import datetime
 from enum import StrEnum
 from typing import Self
 
-from pydantic import BaseModel, ConfigDict, Field
+from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.media import WordTiming
+from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.domain.spoken import SpokenLine
 from reelfactory.domain.validation import ValidationWarning
 
@@ -40,14 +41,60 @@ class WeakResultFlag(BaseModel):
     reasons: tuple[str, ...] = ()
 
 
+class PictureAnswer(BaseModel):
+    """One yes/no question asked about a picture, and the answer.
+
+    `answer` is None when the checker gave no answer (README 78): that is not a "no".
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    question: str
+    kind: QuestionKind
+    answer: bool | None
+
+
+class PictureDescription(StrEnum):
+    """Which description of a scene an option was painted from (README 80)."""
+
+    MAIN = "main"
+    BACKUP = "backup"
+
+
+class PictureOption(BaseModel):
+    """One option of a scene's picture: its file, its answers and whether it passed (B22).
+
+    `from_description` says which description of the scene it was painted from.
+    `painted` is False when the image generator made nothing: the file name is the planned one
+    and there are no answers, so the job shows the option was skipped (B19, B94).
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    file: str
+    from_description: PictureDescription
+    painted: bool
+    answers: tuple[PictureAnswer, ...] = ()
+    passed: bool = False
+
+    @model_validator(mode="after")
+    def _a_picture_never_made_cannot_pass(self) -> Self:
+        if self.passed and not self.painted:
+            raise ValueError("an option that was not painted cannot have passed")
+        return self
+
+
 class StationRecord(BaseModel):
     """What one station made, what it was made from, and its flags.
 
     `scene_number` is None for a whole-video result (render, check, review, report).
     `result` is a name the asset lookup finds: a generated file relative to the video's folder
-    `videos/<id>/` (`pictures/scene-1.png`), or a supplied image by the name the brief gives.
+    `videos/<id>/` (`pictures/scene-1-1.png`), or a supplied image by the name the brief gives.
     `made_from` maps an input name (a scene field, a profile setting, an adapter option, a file)
     to a text value or fingerprint, so a rerun can compare it with the current inputs.
+
+    `picture_options` is filled by the Pictures station for a generated picture: every option
+    painted or skipped, with its answers. The chosen one is `result`.
 
     `word_timings` and `spoken_line` are filled by the Voice station only; the job is saved as
     JSON, so they live here. `spoken_line` is the line as the voice received it (numbers in
@@ -65,6 +112,7 @@ class StationRecord(BaseModel):
     result: str
     made_from: dict[str, str] = Field(default_factory=dict)
     flags: tuple[WeakResultFlag, ...] = ()
+    picture_options: tuple[PictureOption, ...] = ()
     word_timings: tuple[WordTiming, ...] = ()
     spoken_line: SpokenLine | None = None
 

@@ -8,6 +8,8 @@ The keys are plain and readable:
 - `prompt.<name>`: a short digest of a profile prompt, for example `prompt.picture-style`
 - `adapter.<port>`: the adapter chosen for a port with its options, for example
   `adapter.image_generator`
+- `questions.checks`, `questions.facts`: digests of a scene's picture questions
+- `pictures.options`: how many options a description gets
 - `language`: the profile's language
 - `file.<name>`: the fingerprint of a file that was read, for example `file.sounds/birds.wav`
 - `brief.scene_order`: the scene numbers in brief order, for a result laid out in that order

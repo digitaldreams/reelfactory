@@ -130,6 +130,12 @@ class WaitingSettings(_Setting):
     give_up_after_hours: float = Field(gt=0, strict=True)  # the longest the run may be waiting
 
 
+class PicturesSettings(_Setting):
+    """How many options a picture description gets before the station settles (README 80)."""
+
+    options: int = Field(ge=1, strict=True)
+
+
 class CheckSettings(_Setting):
     """One named check: switched on or off, with optional limits and, for one check, words."""
 
@@ -172,6 +178,7 @@ class ProfileSettings(_Setting):
     end_card: EndCardSettings | None = None  # left out: the video has no end card
     facts: FactsSettings
     waiting: WaitingSettings
+    pictures: PicturesSettings
     checks: dict[str, CheckSettings] = Field(default_factory=dict)
     adapters: dict[ToolPort, AdapterSettings]
 

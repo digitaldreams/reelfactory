@@ -10,7 +10,15 @@ from reelfactory.adapters.fakes import FakeJobStore
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.domain.brief import Brief, Scene
 from reelfactory.domain.errors import UnknownError
-from reelfactory.domain.job import Job, Station, StationRecord
+from reelfactory.domain.job import (
+    Job,
+    PictureAnswer,
+    PictureDescription,
+    PictureOption,
+    Station,
+    StationRecord,
+)
+from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.domain.project_layout import JOB_FILE
 from reelfactory.ports.job_store import JobStore
 
@@ -65,6 +73,37 @@ def store(case: StoreCase) -> JobStore:
 def test_save_then_load_gives_an_equal_job(store: JobStore, folder: Path) -> None:
     store.save(folder, make_job())
     assert store.load(folder) == make_job()
+
+
+def test_b22_picture_options_with_their_answers_survive_save_and_load(
+    store: JobStore, folder: Path
+) -> None:
+    answers = (
+        PictureAnswer(question="Is it sharp?", kind=QuestionKind.CHECK, answer=False),
+        PictureAnswer(question="Is there a flag?", kind=QuestionKind.FACT, answer=None),
+    )
+    options = (
+        PictureOption(
+            file="pictures/scene-1-1.png",
+            from_description=PictureDescription.MAIN,
+            painted=True,
+            answers=answers,
+        ),
+        PictureOption(
+            file="pictures/scene-1-2.png", from_description=PictureDescription.MAIN, painted=False
+        ),
+    )
+    record = StationRecord(
+        scene_number=1,
+        station=Station.PICTURES,
+        result="pictures/scene-1-1.png",
+        picture_options=options,
+    )
+    job = Job(brief=make_job().brief, records=(record,))
+
+    store.save(folder, job)
+
+    assert store.load(folder) == job
 
 
 def test_load_of_a_video_without_a_job_is_none(store: JobStore, folder: Path) -> None:

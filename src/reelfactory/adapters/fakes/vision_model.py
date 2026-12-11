@@ -3,13 +3,15 @@
 from collections.abc import Mapping, Sequence
 from pathlib import Path
 
-from reelfactory.adapters.fakes.fake_tool import FakeTool
+from reelfactory.adapters.fakes.fake_tool import Call, FakeTool
 from reelfactory.domain.picture_questions import QuestionKind
 
 
 class FakeVisionModel(FakeTool):
-    def __init__(self, not_ready: str | None = None) -> None:
-        super().__init__(not_ready)
+    def __init__(
+        self, not_ready: str | None = None, *, shared_calls: list[Call] | None = None
+    ) -> None:
+        super().__init__(not_ready, shared_calls=shared_calls)
         self._answers: dict[Path, tuple[bool, ...] | None] = {}
         self._no_to: dict[Path, set[str]] = {}
         self._ranking: tuple[int, ...] | None = None

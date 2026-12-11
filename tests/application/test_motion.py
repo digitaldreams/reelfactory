@@ -15,7 +15,7 @@ def test_a_brief_with_one_motion_scene_makes_exactly_one_clip(factory: FactoryLi
 
     assert len(factory.animator.calls) == 1
     assert factory.animator.calls[0].arguments == (
-        factory.video_folder / "pictures" / "scene-2.png",
+        factory.video_folder / "pictures" / "scene-2-1.png",
         "mist drifts",
         factory.video_folder / "clips" / "scene-2.mp4",
     )
@@ -62,8 +62,10 @@ def test_a_picture_file_that_vanished_is_an_unknown_error_naming_it(
     factory: FactoryLine,
 ) -> None:
     job = factory.made_before_motion(job_of("One.|A ship|mist drifts"))
-    (factory.video_folder / "pictures" / "scene-1.png").unlink()
+    (factory.video_folder / "pictures" / "scene-1-1.png").unlink()
 
-    with pytest.raises(UnknownError, match=r"scene 1: the picture .pictures/scene-1\.png. is gone"):
+    with pytest.raises(
+        UnknownError, match=r"scene 1: the picture .pictures/scene-1-1\.png. is gone"
+    ):
         factory.motion.run(job)
     assert factory.animator.calls == []
