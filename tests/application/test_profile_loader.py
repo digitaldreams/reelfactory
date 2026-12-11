@@ -51,6 +51,15 @@ def test_the_sample_profile_loads() -> None:
     assert (SAMPLE_FOLDER / "theme").is_dir()
 
 
+def test_the_sample_profile_has_its_text_style() -> None:
+    text = load_profile("sample", sample_files()).settings.text
+
+    assert text.font == "fonts/InterDisplay-Bold.ttf"
+    assert (text.title_size, text.title_height, text.title_outline_width) == (120, 520, 12)
+    assert (text.label_size, text.label_height, text.widest_line) == (62, 300, 960)
+    assert text.title_colour == "#FFFFFF"
+
+
 def test_adapter_options_are_kept() -> None:
     text = sample_settings() + '\n[adapters.notifier.options]\nchannel = "x"\nretries = 3\n'
     profile = load_profile("sample", with_settings(text))
@@ -79,6 +88,36 @@ def test_a_check_without_limits_is_on() -> None:
             'default = "swoop"',
             "camera: the default move 'swoop' is not",
         ),
+        (
+            'title_colour = "#FFFFFF"',
+            'title_colour = "white"',
+            "text.title_colour: String should match",
+        ),
+        (
+            'title_colour = "#FFFFFF"',
+            'title_colour = "#FFF"',
+            "text.title_colour: String should match",
+        ),
+        (
+            'label_colour = "#FFFFFF"',
+            "label_colour = 5",
+            "text.label_colour: Input should be a valid",
+        ),
+        ("title_size = 120", "title_size = 0", "text.title_size: Input should be greater than 0"),
+        (
+            "title_size = 120",
+            "title_size = 12.5",
+            "text.title_size: Input should be a valid integer",
+        ),
+        ("widest_line = 960", "", "text.widest_line: missing setting"),
+        (
+            "label_gap = 20",
+            "label_gap = -1",
+            "text.label_gap: Input should be greater than or equal",
+        ),
+        ("label_gap = 20", "label_gaps = 20", "text.label_gaps: unknown setting"),
+        ('font = "fonts/InterDisplay-Bold.ttf"', "", "text.font: missing setting"),
+        ("zoom_to = 1.2", "zoom_to = 0.9", "camera.moves.slow push in.zoom_to: Input should be"),
         ("zoom_to = 1.2", "zoom_to = 0", "camera.moves.slow push in.zoom_to: Input should be"),
         ("zoom_to = 1.2", "zoom_to = true", "camera.moves.slow push in.zoom_to: Input should be"),
         ("seconds = 3", 'seconds = "3"', "camera.moves.slow push in.seconds: Input should be"),

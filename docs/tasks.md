@@ -385,11 +385,11 @@ Then the owner says whether step 2 may start.
 - **Done when:** each behaviour is shown on the timeline built for a sample brief; the fake renderer receives it.
 
 ### T2.4b Pillow renderer: frames
-- **Status:** todo
+- **Status:** done (approved in review round 2, 11 Dec)
 - **Needs:** T2.4a, P11
 - **Split (11 Dec):** frames here, the sound mix in T2.4c, the sheets in T2.4d, so each fits one review.
 - **Do:**
-  - The profile gains the `[text]` table (README 52, 56): the font file as an asset name (one font for title and labels), the sizes and colours of the title and labels, the title's and labels' height on the frame, the widest a line may be before it wraps, the title's outline colour and thickness, the labels' background colour. Copy Inter and Hind Siliguri (with their OFL licence files) from `~/Sites/coffee/assets/fonts/` into `shared/fonts/` (README 53); the sample profile uses Inter.
+  - The profile gains the `[text]` table (README 52, 56): the font file as an asset name (one font for title and labels), the sizes and colours of the title and labels, the title's and labels' height on the frame, the widest a line may be before it wraps, the title's outline colour and thickness, the labels' background colour, the space around and between labels. Copy Inter and Hind Siliguri (with their OFL licence files) from `~/Sites/coffee/assets/fonts/` into `shared/fonts/` (README 53); the sample profile uses Inter.
   - The Render station puts the text style into the timeline, with the font's full path found through the asset lookup (README 56). A font file that is nowhere is a wrong profile, found by `reel check`, like the end card.
   - The renderer adapter draws the timeline's frames with Pillow (decisions 39, 51): one full-screen picture per scene with its camera move, cuts and dissolves, title, labels and end card, text fading out in the last 0.28 s of a scene (B53).
   - Text style (fonts, colours, sizes, places) comes from the timeline; nothing is drawn but text and supplied pictures.
@@ -403,7 +403,9 @@ Then the owner says whether step 2 may start.
 - **Status:** todo
 - **Needs:** T2.4b
 - **Do:** the renderer adapter mixes each scene's voice at its start and the sound effects at their times and the timeline's level into one WAV, in plain Python with the built-in `wave` module (README 57). A sound file in another rate or with two channels is converted to the voice's format.
-- **Behaviours:** B55 (on the mix: no music, effects at the profile's level)
+  - Small fix left from the T2.4b review: in `tests/adapters/pillow/test_pillow_frames.py`, the docstring of `test_a_shorter_render_leaves_no_old_frames_in_the_folder` starts with "B90:", which this test does not prove; drop the prefix.
+  - The Pillow renderer joins the wiring (`use = "pillow"`) and the renderer contract tests. Its readiness refuses when Pillow cannot shape text (raqm), naming the fix (README 58, B95); the Bangla test then also proves the letters are joined.
+- **Behaviours:** B55 (on the mix: no music, effects at the profile's level), B95 (renderer readiness)
 - **Done when:** the mix of a small sample timeline has the voice where the timeline puts it and an effect at the measured level.
 
 ### T2.4d Preview and look sheets

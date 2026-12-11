@@ -72,6 +72,39 @@ def test_the_timeline_has_the_title_for_the_profiles_seconds(factory: FactoryLin
     assert (timeline.title.text, timeline.title.seconds) == ("T", 2.5)
 
 
+def test_the_title_fades_out_over_the_profiles_text_fade_out_seconds(
+    factory: FactoryLine,
+) -> None:
+    timeline = built_timeline(factory, job_of_scenes(""))
+
+    assert timeline.title.fade_out_seconds == 0.28
+
+
+def test_the_timeline_has_the_text_style_with_the_fonts_full_path(factory: FactoryLine) -> None:
+    font = add_file(factory, "fonts/Other.ttf")
+    station = station_with(
+        factory, ("InterDisplay-Bold.ttf", "Other.ttf"), ("title_size = 120", "title_size = 90")
+    )
+
+    style = built_timeline(factory, job_of_scenes(""), station).text_style
+
+    assert style.font_path == font
+    assert (style.title_size, style.title_height, style.title_outline_width) == (90, 520, 12)
+    assert (style.label_size, style.label_height, style.label_padding) == (62, 300, 28)
+    assert (style.title_colour, style.label_background_colour) == ("#FFFFFF", "#2B2B2B")
+    assert (style.label_gap, style.widest_line) == (20, 960)
+
+
+def test_a_font_that_is_gone_when_the_timeline_is_built_is_an_unknown_error(
+    factory: FactoryLine,
+) -> None:
+    station = station_with(factory, ("InterDisplay-Bold.ttf", "Gone.ttf"))
+    made = factory.made_before_motion(job_of_scenes(""))
+
+    with pytest.raises(UnknownError, match=r"font 'fonts/Gone\.ttf' is gone"):
+        station.run(made)
+
+
 def test_a_scene_lasts_until_its_last_word_ends_plus_the_tail(factory: FactoryLine) -> None:
     first, second = built_timeline(factory, job_of_scenes("", "")).entries
 
@@ -255,11 +288,17 @@ def test_b50_b52_b55_the_timeline_shows_the_profiles_values_not_fixed_ones(
         ("scene_tail_seconds = 0.3", "scene_tail_seconds = 0.4"),
         ("effects_level = 0.3", "effects_level = 0.2"),
         ("zoom_to = 1.2", "zoom_to = 1.3"),
+        ("title_size = 120", "title_size = 100"),
+        ('label_colour = "#FFFFFF"', 'label_colour = "#EEEEEE"'),
+        ("label_gap = 20", "label_gap = 24"),
+        ("widest_line = 960", "widest_line = 900"),
+        ("InterDisplay-Bold.ttf", "Inter-Medium.ttf"),
     ],
 )
 def test_a_changed_timeline_setting_renders_again(
     factory: FactoryLine, change: tuple[str, str]
 ) -> None:
+    add_file(factory, "fonts/Inter-Medium.ttf")
     made = factory.made_before_motion(job_of_scenes(""))
     first = factory.render.run(made)
 
@@ -281,6 +320,17 @@ def test_a_changed_label_camera_transition_or_sound_renders_again(
     changed = Job(brief=job_of_scenes("", new_extra).brief, records=first.records)
 
     factory.render.run(changed)
+
+    assert len(factory.renderer.calls) == 2
+
+
+def test_a_changed_font_file_renders_again(factory: FactoryLine) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of_scenes("")))
+    (factory.video_folder.parents[1] / "shared" / "fonts" / "InterDisplay-Bold.ttf").write_bytes(
+        b"a newer font"
+    )
+
+    factory.render.run(first)
 
     assert len(factory.renderer.calls) == 2
 

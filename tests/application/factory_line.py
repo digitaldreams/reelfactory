@@ -67,6 +67,9 @@ class FactoryLine:
     def __init__(self, root: Path) -> None:
         texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
         profile = load_profile("sample", texts)
+        font = root / "shared" / "fonts" / "InterDisplay-Bold.ttf"
+        font.parent.mkdir(parents=True)
+        font.write_bytes(b"font")  # the station only finds and fingerprints it; nothing draws
         files = LocalDiskProjectFiles(root)
         self.files = files
         self.job_store = FakeJobStore()

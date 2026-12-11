@@ -45,6 +45,7 @@ def files() -> FakeProjectFiles:
     project = {
         ROOT / "profiles" / "sample" / path: (SAMPLE / path).read_bytes() for path in PROFILE_FILES
     }
+    project[ROOT / "shared" / "fonts" / "InterDisplay-Bold.ttf"] = b"font"
     project[ROOT / "shared" / "logo.png"] = b"logo"
     project[ROOT / "videos" / "demo" / "input" / "ship.jpg"] = b"ship"
     return FakeProjectFiles(ROOT, project)
@@ -163,6 +164,33 @@ def test_an_end_card_that_is_nowhere_is_a_profile_error(
 
     with pytest.raises(ProfileWrongError, match=r"end card 'end\.png' was not found"):
         run_validate(read_brief(brief_text()), profile, video_folder, files)
+
+
+def test_a_font_that_is_nowhere_is_a_profile_error(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    del files.files[ROOT / "shared" / "fonts" / "InterDisplay-Bold.ttf"]
+    profile = load_profile("sample", dict(files.read_profile("sample")))
+
+    with pytest.raises(ProfileWrongError) as raised:
+        run_validate(read_brief(brief_text()), profile, video_folder, files)
+
+    assert raised.value.problems == (
+        "profile 'sample': the font 'fonts/InterDisplay-Bold.ttf' was not found",
+    )
+
+
+def test_a_missing_font_and_end_card_are_reported_together(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    del files.files[ROOT / "shared" / "fonts" / "InterDisplay-Bold.ttf"]
+    texts = dict(files.read_profile("sample"))
+    texts["settings.toml"] += '\n[end_card]\nfile = "end.png"\nseconds = 2\n'
+
+    with pytest.raises(ProfileWrongError) as raised:
+        run_validate(read_brief(brief_text()), load_profile("sample", texts), video_folder, files)
+
+    assert len(raised.value.problems) == 2
 
 
 def test_an_end_card_in_shared_passes(files: FakeProjectFiles, video_folder: Path) -> None:

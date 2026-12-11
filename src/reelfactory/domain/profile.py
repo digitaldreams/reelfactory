@@ -9,7 +9,7 @@ from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
-from reelfactory.domain.timeline import CameraMove
+from reelfactory.domain.timeline import CameraMove, TextLook
 
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
 SETTINGS_FILE = "settings.toml"
@@ -91,6 +91,15 @@ class TimingSettings(_Setting):
     scene_tail_seconds: float = Field(ge=0, strict=True)
 
 
+class TextSettings(TextLook):
+    """The `[text]` table: the look of the text (see `TextLook`) plus `font`.
+
+    `font` is an asset name (one font for title and labels), found like any asset.
+    """
+
+    font: str = Field(min_length=1, strict=True)
+
+
 class SoundSettings(_Setting):
     """How loud the sound effects are, from 0 (silent) to 1 (full). There is no music."""
 
@@ -154,6 +163,7 @@ class ProfileSettings(_Setting):
     video: VideoSettings
     camera: CameraSettings
     timing: TimingSettings
+    text: TextSettings
     sound: SoundSettings
     end_card: EndCardSettings | None = None  # left out: the video has no end card
     facts: FactsSettings

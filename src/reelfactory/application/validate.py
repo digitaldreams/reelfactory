@@ -1,8 +1,8 @@
 """The Validate station: find everything wrong in the brief before any work is spent on it.
 
 Errors stop the run, so every problem found is raised together as one BriefWrongError and
-the human can fix them all in one go. A missing end card is a wrong profile: it is reported
-alone, before the brief is checked. Warnings (the taste checks) never stop a run.
+the human can fix them all in one go. A missing end card or font is a wrong profile: it is
+reported alone, before the brief is checked. Warnings (the taste checks) never stop a run.
 The station only asks the project files port; it opens no file itself.
 """
 
@@ -53,7 +53,7 @@ def run_validate(
     brief: Brief, profile: Profile, video_folder: Path, files: ProjectFiles
 ) -> tuple[ValidationWarning, ...]:
     """Raise BriefWrongError with every error found; otherwise return the taste-check warnings."""
-    _check_end_card(profile, video_folder, files)
+    _check_profile_files(profile, video_folder, files)
     problems = _id_problems(brief, video_folder)
     for scene in brief.scenes:
         problems += _image_problems(scene, video_folder, profile, files)
@@ -117,14 +117,15 @@ def _sound_problems(
     problems: list[str] = []
     for sound in scene.sounds:
         name = sound.text
+        file_name = sound_file_name(name)
         if sound_leaves_project(name):
             problems.append(f"scene {scene.number}: sound '{name}' leaves the project folders")
-        elif files.find_asset(sound_file_name(name), video_folder, profile.name) is None:
+        elif files.find_asset(file_name, video_folder, profile.name) is None:
             problems.append(
                 asset_not_found_message(
                     "sound",
                     scene.number,
-                    sound_file_name(name),
+                    file_name,
                     video_folder.name,
                     profile.name,
                 )
@@ -143,15 +144,19 @@ def camera_problem(scene: Scene, camera: CameraSettings) -> str | None:
     )
 
 
-def _check_end_card(profile: Profile, video_folder: Path, files: ProjectFiles) -> None:
-    """A profile whose end card file is nowhere is a wrong profile, not a wrong brief."""
+def _check_profile_files(profile: Profile, video_folder: Path, files: ProjectFiles) -> None:
+    """A profile whose end card or font file is nowhere is a wrong profile, not a wrong brief."""
+    wanted: list[tuple[str, str]] = [("font", profile.settings.text.font)]
     end_card = profile.settings.end_card
-    if end_card is None:
-        return
-    if files.find_asset(end_card.file, video_folder, profile.name) is None:
-        raise ProfileWrongError(
-            [f"profile '{profile.name}': the end card '{end_card.file}' was not found"]
-        )
+    if end_card is not None:
+        wanted.append(("end card", end_card.file))
+    problems = [
+        f"profile '{profile.name}': the {kind} '{name}' was not found"
+        for kind, name in wanted
+        if files.find_asset(name, video_folder, profile.name) is None
+    ]
+    if problems:
+        raise ProfileWrongError(problems)
 
 
 def _fact_problems(facts: tuple[Fact, ...]) -> list[str]:

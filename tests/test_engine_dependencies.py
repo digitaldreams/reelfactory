@@ -10,7 +10,7 @@ import tomllib
 from pathlib import Path
 
 PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
-ALLOWED_DEPENDENCIES = {"pydantic", "pydantic-settings", "typer"}
+ALLOWED_DEPENDENCIES = {"pillow", "pydantic", "pydantic-settings", "typer"}
 
 
 def dependency_names() -> set[str]:

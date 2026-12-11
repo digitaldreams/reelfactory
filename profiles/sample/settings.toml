@@ -36,6 +36,31 @@ title_seconds = 2.5
 # A short breath of silence after a scene's last word, before the next scene.
 scene_tail_seconds = 0.3
 
+[text]
+# The title and the labels. Sizes, heights, widths and gaps are in pixels of the finished frame.
+# One font file for both: an asset name, looked up like any asset (the video, the page theme, shared/).
+# A Bangla page names a font that draws Bangla, for example "fonts/HindSiliguri-Bold.ttf".
+font = "fonts/InterDisplay-Bold.ttf"
+# The widest a line of text may be before it wraps.
+widest_line = 960
+
+# The title: size, colour, and where its centre sits (pixels from the top of the frame).
+title_size = 120
+title_colour = "#FFFFFF"
+title_height = 520
+# A dark outline keeps the title readable on a light picture.
+title_outline_colour = "#1A1A1A"
+title_outline_width = 12
+
+# Labels sit on a background pill. Several labels in one scene stack downward from `label_height`.
+label_size = 62
+label_colour = "#FFFFFF"
+label_height = 300
+label_background_colour = "#2B2B2B"
+# Space around a label's text inside its pill, and the space between two labels.
+label_padding = 28
+label_gap = 20
+
 [sound]
 # How loud the sound effects are, 0 to 1. There is no music.
 effects_level = 0.3

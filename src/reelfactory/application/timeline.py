@@ -11,11 +11,12 @@ Where things come from:
 - a scene's camera move is the move its `Camera` names, or the profile's default
 - a scene comes in with a dissolve when the brief says so, otherwise with a cut; the first scene
   always comes in with a cut, because nothing comes before it
+- the text style is the profile's `[text]` table, with the font's full path from the asset lookup
 - a sound effect `birds` is the file `sounds/birds.wav`, found like any asset: the video's
   folder, then the page theme, then `shared/`
 
-Validate (`reel check`) already refused a camera, sound or end card that cannot be used, so this
-builder does not repeat those messages: a file that is gone now is an unknown error.
+Validate (`reel check`) already refused a camera, sound, font or end card that cannot be used,
+so this builder does not repeat those messages: a file that is gone now is an unknown error.
 """
 
 from pathlib import Path
@@ -31,6 +32,7 @@ from reelfactory.domain.timeline import (
     EndCard,
     Label,
     Sound,
+    TextStyle,
     Timeline,
     TimelineEntry,
     Title,
@@ -72,7 +74,12 @@ class TimelineBuilder:
             width=settings.video.width,
             height=settings.video.height,
             fps=settings.video.fps,
-            title=Title(text=job.brief.title, seconds=settings.timing.title_seconds),
+            text_style=self._text_style(),
+            title=Title(
+                text=job.brief.title,
+                seconds=settings.timing.title_seconds,
+                fade_out_seconds=settings.timing.text_fade_out_seconds,
+            ),
             entries=tuple(entries),
             end_card=self._end_card(start),
         )
@@ -115,6 +122,13 @@ class TimelineBuilder:
             start=_start_of(scene, sound, voice),
             level=self._profile.settings.sound.effects_level,
         )
+
+    def _text_style(self) -> TextStyle:
+        text = self._profile.settings.text
+        font_path = self._files.find_asset(text.font, self._video_folder, self._profile.name)
+        if font_path is None:
+            raise UnknownError(f"the font '{text.font}' is gone")
+        return TextStyle(font_path=font_path, **text.model_dump(exclude={"font"}))
 
     def _end_card(self, start: float) -> EndCard | None:
         settings = self._profile.settings.end_card

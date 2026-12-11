@@ -8,7 +8,7 @@ import json
 from pathlib import Path
 from shutil import copytree
 
-from sample_project import SAMPLE_PROFILE
+from sample_project import SAMPLE_PROFILE, SHARED_FONTS
 from typer.testing import CliRunner
 
 from reelfactory.cli import app
@@ -26,6 +26,7 @@ def copy_sample_project(root: Path, extra_settings: str = "") -> Path:
     `extra_settings` is added at the end of the profile's settings.toml.
     """
     copytree(SAMPLE_PROFILE, root / "profiles" / "sample")
+    copytree(SHARED_FONTS, root / "shared" / "fonts")
     copytree(REPO / "videos" / "sample", root / "videos" / "sample")
     settings = root / "profiles" / "sample" / "settings.toml"
     settings.write_text(settings.read_text(encoding="utf-8") + extra_settings, encoding="utf-8")

@@ -1,0 +1,139 @@
+"""The Pillow renderer: draws every frame of the timeline as a PNG file (README decisions 39, 51).
+
+It decides nothing. Every time, size, colour and place comes from the timeline. The file
+`frame-000001.png` shows second 0 of the video, the next one shows 1 / fps, and so on. The video
+ends where the end card ends, or where the last scene ends when there is no end card.
+This module draws frames only.
+"""
+
+from pathlib import Path
+
+from PIL import Image
+
+from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
+from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
+from reelfactory.domain.timeline import Timeline, TimelineEntry
+
+FRAME_FILE = "frame-{number:06d}.png"
+FRAME_PATTERN = "frame-*.png"
+# Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
+PNG_COMPRESSION = 1
+
+
+class PillowRenderer:
+    """Draws frames. It holds no model and is always ready."""
+
+    def check_ready(self) -> None:
+        """Pillow is part of the package, so there is nothing to start or find."""
+
+    def release(self) -> None:
+        """Nothing is loaded between calls."""
+
+    def draw_frames(self, timeline: Timeline, frames_folder: Path) -> None:
+        """Write `frame-000001.png`, `frame-000002.png`, ... into `frames_folder`."""
+        frames_folder.mkdir(parents=True, exist_ok=True)
+        for old_frame in frames_folder.glob(FRAME_PATTERN):
+            old_frame.unlink()  # a shorter re-render must not leave the old end behind
+        drawing = _Drawing(timeline)
+        for number in range(1, frame_count(timeline) + 1):
+            frame = drawing.frame_at((number - 1) / timeline.fps)
+            frame.save(
+                frames_folder / FRAME_FILE.format(number=number),
+                format="PNG",
+                compress_level=PNG_COMPRESSION,
+            )
+
+
+def video_seconds(timeline: Timeline) -> float:
+    """Where the video ends: the end card's end, else the last scene's end."""
+    if timeline.end_card is not None:
+        return timeline.end_card.start + timeline.end_card.seconds
+    return timeline.entries[-1].end
+
+
+def frame_count(timeline: Timeline) -> int:
+    return max(1, round(video_seconds(timeline) * timeline.fps))
+
+
+class _Drawing:
+    """Everything that is drawn more than once is made once here: pictures and text sprites."""
+
+    def __init__(self, timeline: Timeline) -> None:
+        self._timeline = timeline
+        self._size = (timeline.width, timeline.height)
+        self._pictures: dict[Path, Image.Image] = {}
+        self._title = title_sprite(timeline.title.text, timeline.text_style, timeline.width)
+        self._labels = {
+            entry.scene_number: label_sprites(
+                tuple(label.text for label in entry.labels), timeline.text_style, timeline.width
+            )
+            for entry in timeline.entries
+        }
+
+    def frame_at(self, seconds: float) -> Image.Image:
+        """The finished frame for one moment of the video."""
+        end_card = self._timeline.end_card
+        if end_card is not None and seconds >= end_card.start:
+            return self._still(end_card.picture_path)
+        index = self._entry_index_at(seconds)
+        entry = self._timeline.entries[index]
+        frame = self._scene_picture(index, seconds)
+        self._draw_labels(frame, entry, seconds - entry.start)
+        self._draw_title(frame, seconds)
+        return frame
+
+    def _entry_index_at(self, seconds: float) -> int:
+        """The last scene that has started; the first scene before anything has started."""
+        started = [i for i, entry in enumerate(self._timeline.entries) if entry.start <= seconds]
+        return started[-1] if started else 0
+
+    def _picture(self, path: Path) -> Image.Image:
+        if path not in self._pictures:
+            self._pictures[path] = load_picture(path)
+        return self._pictures[path]
+
+    def _still(self, path: Path) -> Image.Image:
+        """A full-screen picture with no camera move (the end card)."""
+        return picture_on_frame(self._picture(path), self._size, zoom=1)
+
+    def _scene_picture(self, index: int, seconds: float) -> Image.Image:
+        """The scene's picture with its camera move, dissolved in from the scene before."""
+        entry = self._timeline.entries[index]
+        into_scene = seconds - entry.start
+        frame = self._moving_picture(entry, into_scene)
+        if index > 0 and 0 <= into_scene < entry.dissolve_seconds:
+            before = self._timeline.entries[index - 1]
+            last_frame = self._moving_picture(before, before.length)
+            return Image.blend(last_frame, frame, into_scene / entry.dissolve_seconds)
+        return frame
+
+    def _moving_picture(self, entry: TimelineEntry, into_scene: float) -> Image.Image:
+        zoom = zoom_at(entry.camera, into_scene)
+        return picture_on_frame(self._picture(entry.picture_path), self._size, zoom)
+
+    def _draw_labels(self, frame: Image.Image, entry: TimelineEntry, into_scene: float) -> None:
+        """Labels show from their start until the scene ends, fading out over its last seconds."""
+        sprites = self._labels[entry.scene_number]
+        for label, sprite in zip(entry.labels, sprites, strict=True):
+            if into_scene >= label.start:
+                opacity = _opacity(entry.length - into_scene, label.fade_out_seconds)
+                _paste(frame, sprite, opacity)
+
+    def _draw_title(self, frame: Image.Image, seconds: float) -> None:
+        title = self._timeline.title
+        if seconds < title.seconds:
+            _paste(frame, self._title, _opacity(title.seconds - seconds, title.fade_out_seconds))
+
+
+def _opacity(seconds_left: float, fade_out_seconds: float) -> float:
+    """1 until the last `fade_out_seconds`, then a straight line down to 0 at the end (B53)."""
+    if fade_out_seconds <= 0 or seconds_left >= fade_out_seconds:
+        return 1
+    return max(seconds_left, 0) / fade_out_seconds
+
+
+def _paste(frame: Image.Image, sprite: Sprite, opacity: float) -> None:
+    if opacity <= 0:
+        return
+    picture = sprite.faded(opacity)
+    frame.paste(picture, (sprite.left, sprite.top), picture)

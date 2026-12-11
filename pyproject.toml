@@ -5,6 +5,7 @@ description = "A local command line video factory: brief.md in, video and report
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
     "typer>=0.29.2",
@@ -57,6 +58,7 @@ fail_under = 90
 
 [tool.importlinter]
 root_package = "reelfactory"
+include_external_packages = true
 
 [[tool.importlinter.contracts]]
 name = "The domain imports nothing else from the project"
@@ -134,3 +136,11 @@ type = "forbidden"
 source_modules = ["reelfactory.cli"]
 forbidden_modules = ["reelfactory.adapters"]
 ignore_imports = ["reelfactory.cli -> reelfactory.wiring"]
+
+# README decision 51: Pillow is imported only by its own renderer adapter.
+[[tool.importlinter.contracts]]
+name = "Only the Pillow renderer imports Pillow"
+type = "forbidden"
+source_modules = ["reelfactory"]
+forbidden_modules = ["PIL"]
+ignore_imports = ["reelfactory.adapters.pillow.** -> PIL"]

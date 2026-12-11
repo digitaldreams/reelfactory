@@ -74,6 +74,8 @@ class RenderStation:
             "adapter.video_finisher": adapter_text(self._profile, ToolPort.VIDEO_FINISHER),
             "video.size": f"{video.width}x{video.height}@{video.fps}",
             "timing": settings.timing.model_dump_json(),
+            "text": settings.text.model_dump_json(),
+            f"file.{settings.text.font}": self._fingerprint_of(settings.text.font),
             "sound.effects_level": str(settings.sound.effects_level),
             "end_card": self._end_card_text(),
             "brief.title": job.brief.title,

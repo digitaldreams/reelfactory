@@ -7,7 +7,7 @@ anywhere: a video has a voice and short sound effects only (B55).
 
 from itertools import pairwise
 from pathlib import Path
-from typing import Self
+from typing import Annotated, Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
@@ -21,11 +21,18 @@ class _TimelinePart(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
 
-class CameraMove(_TimelinePart):
-    """A slow zoom from one size to another over some seconds; after that the picture holds."""
+# A colour is written `#RRGGBB`: six hex digits, nothing else. The profile reuses it.
+type Colour = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$", strict=True)]
 
-    zoom_from: float = Field(gt=0, strict=True)
-    zoom_to: float = Field(gt=0, strict=True)
+
+class CameraMove(_TimelinePart):
+    """A slow zoom from one size to another over some seconds; after that the picture holds.
+
+    A zoom of 1 is the picture just filling the frame; a smaller one would show empty edges.
+    """
+
+    zoom_from: float = Field(ge=1, strict=True)
+    zoom_to: float = Field(ge=1, strict=True)
     seconds: float = Field(gt=0, strict=True)
 
 
@@ -82,10 +89,46 @@ class TimelineEntry(_TimelinePart):
 
 
 class Title(_TimelinePart):
-    """The video's title, shown at the start for some seconds."""
+    """The video's title, shown at the start for some seconds.
+
+    It fades out over its last `fade_out_seconds`, the same way a label does.
+    """
 
     text: str = Field(min_length=1)
     seconds: float = Field(gt=0)
+    fade_out_seconds: float = Field(ge=0)
+
+
+class TextLook(_TimelinePart):
+    """How the title and the labels look and where they sit (README decisions 52 and 56).
+
+    Written once here: the profile's `[text]` table is this plus the font's name, and the
+    timeline's text style is this plus the font's full path. Sizes, heights, widths and gaps are
+    in pixels of the finished frame. A height is where the centre of the text sits, from the top.
+
+    - `widest_line`: a line of text wider than this wraps
+    - `label_padding` is the space around a label's text inside its pill; `label_gap` is the
+      space between labels one above the other
+    """
+
+    title_size: int = Field(gt=0, strict=True)
+    title_colour: Colour
+    title_height: int = Field(ge=0, strict=True)
+    title_outline_colour: Colour
+    title_outline_width: int = Field(ge=0, strict=True)
+    label_size: int = Field(gt=0, strict=True)
+    label_colour: Colour
+    label_height: int = Field(ge=0, strict=True)
+    label_background_colour: Colour
+    label_padding: int = Field(ge=0, strict=True)
+    label_gap: int = Field(ge=0, strict=True)
+    widest_line: int = Field(gt=0, strict=True)
+
+
+class TextStyle(TextLook):
+    """The look of the text, with the font as a full path found by the asset lookup."""
+
+    font_path: Path
 
 
 class EndCard(_TimelinePart):
@@ -97,7 +140,7 @@ class EndCard(_TimelinePart):
 
 
 class Timeline(_TimelinePart):
-    """The whole video: its size and rate, the title, the scenes in order and the end card.
+    """The whole video: size, rate, text style, title, the scenes in order and the end card.
 
     Entries may touch but never overlap.
     """
@@ -105,6 +148,7 @@ class Timeline(_TimelinePart):
     width: int = Field(gt=0)
     height: int = Field(gt=0)
     fps: int = Field(gt=0)
+    text_style: TextStyle
     title: Title
     entries: tuple[TimelineEntry, ...] = Field(min_length=1)
     end_card: EndCard | None = None
