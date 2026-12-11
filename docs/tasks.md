@@ -483,12 +483,12 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** contract tests pass on fake and real; a picture with a blank top strip comes out trimmed.
 
 ### T3.2 Vision model: Strata
-- **Status:** todo
+- **Status:** waiting for the owner: Strata is not running (11 Dec). **To unblock:** open `/Applications/Strata.app` (or `open -a Strata`), load the model `inkling-2-mini-sq-10`, and check `curl -s http://127.0.0.1:47831/v1/models` lists it. Strata takes about 11 GB of the Mac's 16; Draw Things can stay open, but quit other large apps. Then tell the manager to continue.
 - **Small fix (from the T3.1 review):** in `tests/adapters/drawthings/test_drawthings_image_generator.py`, start the non-HTTP socket server's thread with `daemon=True` (or `server.settimeout(5)`), and add a test that sides of 128 and 8192 are accepted.
 - **Needs:** gate 2
 - **Do:** answers yes/no questions about a picture, and ranks pictures; the thinking level comes from the profile (checks low, facts medium) (B21); readiness names the fix; releases its model when done (about 11 GB of 16) (B97).
 - **Behaviours:** B21, B97
-- **Open before this task (from T1.6 review):** the vision port's yes/no method should also receive the picture's description (B17) and whether the questions are checks or facts (B21 thinking level). The ranking text for `rank` (B12) has no prompt file yet (README 30 lists three); decide with the owner: a new fixed prompt or the picture-check prompt, and whether "a strong model" means a different model.
+- **Decided 11 Dec (README 75, 76), was open from the T1.6 review:** the yes/no method also receives the description and the kind of questions (checks or facts, in separate calls); ranking uses the same vision model at the facts level with a new fixed prompt `prompts/picture-rank.md` (sample and demo profiles get one).
 - **Done when:** contract tests pass on fake and real; the request carries the profile's level.
 
 ### T3.3 Pictures station: full rules

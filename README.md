@@ -118,6 +118,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     job store and clock have one adapter each, fixed in the wiring; tests replace them with fakes.
 30. (8 Dec 2026) A profile's prompts and guide have fixed names: `prompts/picture-style.md`,
     `prompts/picture-check.md`, `prompts/review.md` and `guide.md`. A missing one is an error naming its path.
+    (76 adds `prompts/picture-rank.md`.)
 31. (8 Dec 2026) Readable code first: simple, plain code that a Python learner can follow, never at the cost of
     the layers and ports.
 32. (8 Dec 2026) A tool that makes nothing, even after its own retries, says so as its answer, not as an error.
@@ -288,3 +289,10 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     832×1536. So the adapter accepts only sizes in multiples of 64, from 128 to 8192 (the app refuses others), and
     says so plainly; the default is 896×1600, the nearest such size to 9:16 and a little sharper than coffee's (B10:
     the file has the profile's size).
+75. (11 Dec 2026) The vision port's yes/no question also receives the picture's description and the kind of
+    questions, checks or facts, asked in separate calls. The adapter sets the thinking level per kind from its options
+    (checks `low`, facts `medium`, B21) and gives the description with fact questions (B17). This settles the open
+    point from the T1.6 review.
+76. (11 Dec 2026) The hook's options are ranked (B12) by the same vision model, one adapter per port, at the facts
+    thinking level, with a fourth fixed prompt file, `prompts/picture-rank.md` (extending 30). The coffee project
+    ranked with Claude Sonnet; a second ranking model is not taken now, and could come later as its own adapter.

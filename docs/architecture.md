@@ -22,7 +22,7 @@ A profile holds:
 | Part | Content |
 |---|---|
 | Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
-| Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md`, `prompts/review.md` |
+| Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md`, `prompts/picture-rank.md` (decision 76), `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
 | Videos | one folder per video (see section 3) |
@@ -84,7 +84,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Port | One job | First adapter | Possible later |
 |---|---|---|---|
 | Image generator | description → picture at the profile's size, blank edges trimmed (decisions 71, 72, 73) | Draw Things | OpenAI images |
-| Vision model | picture + questions → answers | Strata | Ollama, Claude |
+| Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures (decisions 75, 76) | Strata | Ollama, Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English | Bangla |
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
