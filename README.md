@@ -369,3 +369,25 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     120 s, under Settings → Serving), Strata frees its 11 GB while pictures are painted and loads the model again on
     the next question, a few seconds slower (coffee's strata notes). Requiring "loaded" would stop `reel doctor` and
     `reel make` whenever the idle unload had already happened. A model Strata does not list is still not ready.
+86. (11 Dec 2026) The motion port says whether it made a clip, like the image generator and the voice (32): a motion
+    tool that makes nothing leaves the scene as its still picture, flagged for the report, and the run goes on (B94).
+87. (11 Dec 2026) A clip is a folder of numbered frames at the video's size, `clips/scene-N/0000.jpg` onward, whose
+    frame 0 is the still picture itself, so a scene opens (and dissolves in) on the painting. The renderer shows one
+    clip frame per video frame and plays the clip forward then backward for as long as the scene lasts (B42). A
+    moving scene has no camera move: the timeline gives it the still camera whatever the profile's default.
+88. (11 Dec 2026) Motion is made by Wan 2.2 in the Draw Things app (`use = "drawthings"` for the motion port, in
+    `adapters/drawthings/`, beside the painter), then optical flow bends the sharp original, as coffee's `move.py`
+    did (B40). Optical flow needs OpenCV and NumPy: two new dependencies (`opencv-python-headless`, `numpy`),
+    imported only by this adapter, which an import-linter contract enforces as it does for Pillow (51). The Wan
+    settings, the motion size and the strength numbers are adapter options with coffee's values as defaults.
+89. (11 Dec 2026) A painted picture is one layer, so the motion weights are a vertical ramp: nothing moves at or below
+    the profile's ground line, and motion grows to full towards the top (B41, options of the motion adapter). Coffee
+    also made the background move less, but that needed its props drawn on separate layers; with one painted
+    picture there is no background layer, so that part moves to "Not taken".
+90. (11 Dec 2026) A moving scene (B43) is a wrong brief when it names a camera move other than the profile's still
+    move, when a Text or Sound line has a timing cue, or when its picture description has a word from the profile's
+    `[motion] people_words` (words are language content, 34; coffee: "person", "people", "man", "woman", "hand",
+    "face", "child"). Wan draws people badly, and a cue cannot land on a looping clip. Because this refuses a brief, a
+    people word matches only at the start of a word ("hands", «মানুষের» match; "surface", "Germany" do not), unlike
+    the warning checks, which match inside words. A short word still catches longer ones that start with it
+    ("man" catches "many"); such a moving scene is reworded.

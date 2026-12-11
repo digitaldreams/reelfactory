@@ -7,6 +7,7 @@ ends where the end card ends, or where the last scene ends when there is no end 
 The sound mix is in `mix.py`.
 """
 
+import math
 from collections.abc import Iterator
 from pathlib import Path
 
@@ -18,8 +19,8 @@ from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame,
 from reelfactory.adapters.pillow.sheets import grid_sheet
 from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
 from reelfactory.domain.errors import ToolNotReadyError
-from reelfactory.domain.project_layout import FRAME_FILES_GLOB, frame_file_name
-from reelfactory.domain.timeline import Timeline, TimelineEntry
+from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
+from reelfactory.domain.timeline import Timeline, TimelineEntry, ping_pong
 
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
@@ -144,6 +145,7 @@ class _Drawing:
         self._timeline = timeline
         self._size = (timeline.width, timeline.height)
         self._pictures: dict[Path, Image.Image] = {}
+        self._clip_files: dict[Path, list[Path]] = {}
         self._title = title_sprite(timeline.title.text, timeline.text_style, timeline.width)
         self._labels = {
             entry.scene_number: label_sprites(
@@ -179,19 +181,38 @@ class _Drawing:
         return picture_on_frame(self._picture(path), self._size, zoom=1)
 
     def _scene_picture(self, index: int, seconds: float) -> Image.Image:
-        """The scene's picture with its camera move, dissolved in from the scene before."""
+        """The scene's picture or clip frame, dissolved in from the scene before."""
         entry = self._timeline.entries[index]
         into_scene = seconds - entry.start
-        frame = self._moving_picture(entry, into_scene)
+        frame = self._moving_picture(entry, seconds)
         if index > 0 and 0 <= into_scene < entry.dissolve_seconds:
             before = self._timeline.entries[index - 1]
-            last_frame = self._moving_picture(before, before.length)
+            last_frame = self._moving_picture(before, before.start + before.length)
             return Image.blend(last_frame, frame, into_scene / entry.dissolve_seconds)
         return frame
 
-    def _moving_picture(self, entry: TimelineEntry, into_scene: float) -> Image.Image:
-        zoom = zoom_at(entry.camera, into_scene)
-        return picture_on_frame(self._picture(entry.picture_path), self._size, zoom)
+    def _clip_frame(self, folder: Path, frame_in_clip: int, zoom: float) -> Image.Image:
+        """The clip frame for a frame number in the scene: forward then backward (B42).
+
+        Clip frames are read when they are drawn and not kept, because a clip holds many
+        full-size frames.
+        """
+        if folder not in self._clip_files:
+            self._clip_files[folder] = sorted(folder.glob(CLIP_FRAMES_GLOB))
+        files = self._clip_files[folder]
+        picture = load_picture(files[ping_pong(frame_in_clip, len(files))])
+        return picture_on_frame(picture, self._size, zoom)
+
+    def _moving_picture(self, entry: TimelineEntry, seconds: float) -> Image.Image:
+        """The scene's picture or clip frame at a video moment, with the scene's camera."""
+        zoom = zoom_at(entry.camera, seconds - entry.start)
+        if entry.clip_folder is None:
+            return picture_on_frame(self._picture(entry.picture_path), self._size, zoom)
+        # Whole frame numbers, so each video frame moves the clip on by exactly one frame,
+        # and the scene opens on clip frame 0 even when it starts between two video frames.
+        fps = self._timeline.fps
+        frame_in_clip = round(seconds * fps) - first_video_frame_of(entry.start, fps)
+        return self._clip_frame(entry.clip_folder, frame_in_clip, zoom)
 
     def _draw_labels(self, frame: Image.Image, entry: TimelineEntry, into_scene: float) -> None:
         """Labels show from their start until the scene ends, fading out over its last seconds."""
@@ -205,6 +226,15 @@ class _Drawing:
         title = self._timeline.title
         if seconds < title.seconds:
             _paste(frame, self._title, _opacity(title.seconds - seconds, title.fade_out_seconds))
+
+
+def first_video_frame_of(start: float, fps: int) -> int:
+    """The number of the first video frame drawn in a scene that starts at `start` seconds.
+
+    It is the first frame whose time is at or after the start, the same test as
+    `_entry_index_at`. The small allowance keeps 1.05 s at 20 fps (21.000000000000004) at 21.
+    """
+    return math.ceil(start * fps - 1e-6)
 
 
 def _opacity(seconds_left: float, fade_out_seconds: float) -> float:

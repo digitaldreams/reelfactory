@@ -122,7 +122,7 @@ ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {
     ),
 }
 MOTION_GENERATORS: dict[str, AdapterRecipe[MotionGenerator]] = {
-    "fake": AdapterRecipe(FakeMotionGenerator, NOT_READY)
+    "fake": AdapterRecipe(FakeMotionGenerator, MAKER_OPTIONS)
 }
 RENDERERS: dict[str, AdapterRecipe[Renderer]] = {
     "fake": AdapterRecipe(FakeRenderer, NOT_READY),

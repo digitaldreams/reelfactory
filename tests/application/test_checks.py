@@ -3,7 +3,14 @@
 import pytest
 
 from reelfactory.application.brief_reader import read_brief
-from reelfactory.application.checks import CHECKS, check_settings_problems, run_checks
+from reelfactory.application.checks import (
+    CHECKS,
+    check_settings_problems,
+    contains_inside_a_word,
+    descriptions_of,
+    run_checks,
+    starts_a_word,
+)
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.profile import CheckSettings
 from reelfactory.domain.validation import ValidationWarning
@@ -270,3 +277,41 @@ def test_b07_library_pictures_take_only_a_max() -> None:
     problems = check_settings_problems({"library_pictures": CheckSettings(min=2, max=3)})
 
     assert problems == ["checks.library_pictures: this check takes only a max"]
+
+
+def description_of(text: str) -> str:
+    return descriptions_of(brief_of(extra=f"- Picture: {text}\n").scenes[0])
+
+
+@pytest.mark.parametrize(
+    ("text", "word"),
+    [
+        ("Two hands on a cup", "hand"),
+        ("The People's market", "people"),
+        ("Pickers, men and a Woman.", "woman"),
+        ("মানুষের হাত", "মানুষ"),
+        ("A big crowd of people", "crowd of"),
+        ("A boat\u2014man at the oars", "man"),
+        ("\u00abমানুষ\u00bb", "মানুষ"),
+        ("hand/face", "face"),
+    ],
+)
+def test_b43_a_people_word_matches_at_the_start_of_a_word(text: str, word: str) -> None:
+    assert starts_a_word(description_of(text), word)
+
+
+@pytest.mark.parametrize(
+    ("text", "word"),
+    [
+        ("A rough surface", "face"),
+        ("Germany in spring", "man"),
+        ("A chandelier", "hand"),
+        ("A crowd", "crowd of"),
+    ],
+)
+def test_b43_a_people_word_does_not_match_inside_a_word(text: str, word: str) -> None:
+    assert not starts_a_word(description_of(text), word)
+
+
+def test_the_warning_match_still_finds_a_word_inside_a_longer_word() -> None:
+    assert contains_inside_a_word(description_of("A rough surface"), "face")

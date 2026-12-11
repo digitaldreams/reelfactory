@@ -27,7 +27,7 @@ Text values are in quotes. Everything below it is Markdown, read by a small stri
 | Backup | no | a simpler description, if the first one fails |
 | Must show | no | a yes/no question the picture must pass; repeat the line for more (the profile sets how many) |
 | Camera | no | a camera move the profile names, for example: slow push in; left out, the profile's default (decision 50) |
-| Motion | no | what moves, for example: mist drifts |
+| Motion | no | what moves, for example: mist drifts. A moving scene takes no camera move, no timing cue on its Text or Sound lines, and no people (the profile's `[motion] people_words`); `reel check` rejects one that breaks this (decision 90) |
 | Text | no | a label, year or stamp on screen, with an optional cue; repeat the line for more labels, shown in order |
 | Sound | no | a sound effect, for example: birds, with an optional cue; repeat the line for more. It plays `sounds/birds.wav`, found in the video, the page theme or `shared/`; `reel check` rejects a sound that is nowhere (decision 50) |
 | Transition | no | `dissolve` for a soft dissolve into this scene; left out, the scene comes in with a hard cut |

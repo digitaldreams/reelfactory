@@ -152,6 +152,15 @@ class Job(BaseModel):
         )
         return self.model_copy(update={"records": (*kept, record)})
 
+    def without_record(self, scene_number: int | None, station: Station) -> Self:
+        """Return a job without the record of a station for one scene (it no longer applies)."""
+        kept = tuple(
+            existing
+            for existing in self.records
+            if (existing.scene_number, existing.station) != (scene_number, station)
+        )
+        return self.model_copy(update={"records": kept})
+
     @property
     def flags(self) -> tuple[WeakResultFlag, ...]:
         """The weak-result flags of the scenes in the brief, and of the whole video.
@@ -166,3 +175,12 @@ class Job(BaseModel):
             if record.scene_number is None or record.scene_number in scene_numbers
             for flag in record.flags
         )
+
+
+def made_a_clip(motion: StationRecord, picture: StationRecord) -> bool:
+    """True when a Motion record holds a clip folder.
+
+    When the motion tool makes nothing, the record holds the picture itself as its result
+    (with a flag), so a result that is not the picture's means a clip was made.
+    """
+    return motion.result != picture.result

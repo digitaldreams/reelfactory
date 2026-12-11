@@ -140,16 +140,56 @@ def _comparable(text: str) -> str:
     return unicodedata.normalize("NFC", text).casefold()
 
 
-def _flagged_in(scene: Scene, words: list[str]) -> list[str]:
-    """The flagged words found in the scene's picture descriptions.
+def descriptions_of(scene: Scene) -> str:
+    """The scene's picture and backup descriptions as one comparable text.
 
-    A word matches inside longer words on purpose, so word endings are caught in any language
-    (in Bangla «কফি গাছ» also finds «কফি গাছের»). In English this can over-match, for example
-    "art" in "start"; it is only a warning.
+    Public because Validate's people-word check reads the same text as the warnings here.
     """
     descriptions = [text for text in (scene.picture, scene.backup) if text is not None]
-    haystack = _comparable(" ".join(descriptions))
-    return [word for word in words if _comparable(word) in haystack]
+    return _comparable(" ".join(descriptions))
+
+
+def contains_inside_a_word(text: str, word: str) -> bool:
+    """True when `word` is anywhere in `text`, also inside a longer word (for the warnings).
+
+    So word endings are caught in any language (in Bangla «কফি গাছ» also finds «কফি গাছের»).
+    In English this can over-match, for example "art" in "start"; it is only a warning.
+    `text` must come from `descriptions_of`.
+    """
+    return _comparable(word) in text
+
+
+def starts_a_word(text: str, word: str) -> bool:
+    """True when some word of `text` begins with `word` (for checks that refuse a brief).
+
+    "hands" matches the people word "hand"; "surface" does not match "face". A listed word of
+    two words must start at a word and then follow in the text. Words are split on spaces and
+    punctuation (every Unicode "P" character, such as dashes, quotes, slashes and the Bangla
+    danda). Bangla vowel signs are marks, not punctuation, so they stay inside the word.
+    `text` must come from `descriptions_of`.
+    """
+    wanted = _comparable(word).split()
+    found = _without_punctuation(text).split()
+    for index in range(len(found)):
+        starts_here = found[index : index + len(wanted)]
+        if len(starts_here) == len(wanted) and all(
+            piece.startswith(part) for piece, part in zip(starts_here, wanted, strict=True)
+        ):
+            return True
+    return False
+
+
+def _without_punctuation(text: str) -> str:
+    """The text with every punctuation character (Unicode category "P...") turned into a space."""
+    return "".join(
+        " " if unicodedata.category(character).startswith("P") else character for character in text
+    )
+
+
+def _flagged_in(scene: Scene, words: list[str]) -> list[str]:
+    """The flagged words found in the scene's picture descriptions."""
+    text = descriptions_of(scene)
+    return [word for word in words if contains_inside_a_word(text, word)]
 
 
 def flagged_words(brief: Brief, settings: CheckSettings) -> list[Finding]:
@@ -294,10 +334,9 @@ def picture_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -
 
 def still_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
     """Something must change every few seconds: a camera move or a moving clip, not labels."""
-    scenes_with_motion = {scene.number for scene in brief.scenes if scene.motion is not None}
     findings: list[Finding] = []
     for entry in timeline.entries:
-        if _scene_is_moving(entry) or entry.scene_number in scenes_with_motion:
+        if _scene_is_moving(entry) or entry.clip_folder is not None:
             continue
         what = "nothing changes for"
         findings += _measure_finding(entry.scene_number, what, entry.length, settings, " s")

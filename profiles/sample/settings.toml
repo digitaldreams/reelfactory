@@ -109,6 +109,12 @@ give_up_after_hours = 6
 [pictures]
 options = 4
 
+# A scene with a Motion line may not have these words in its picture description: a motion tool
+# draws people badly. A word matches at the start of a word ("hand" catches "hands", not "chandelier"), so a short
+# word also catches longer words that start with it. Words are in the page's language.
+[motion]
+people_words = ["person", "people", "man", "woman", "hand", "face", "child"]
+
 # Taste checks. They are named in the engine; the profile turns them on and sets the limits.
 [checks.words_per_voice_line]
 on = true

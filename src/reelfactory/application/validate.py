@@ -11,7 +11,7 @@ import unicodedata
 from collections.abc import Sequence
 from pathlib import Path, PurePath
 
-from reelfactory.application.checks import run_checks
+from reelfactory.application.checks import descriptions_of, run_checks, starts_a_word
 from reelfactory.application.outcome import RunOutcome
 from reelfactory.domain.brief import Brief, Fact, Scene
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
@@ -72,6 +72,7 @@ def run_validate(
         problem = camera_problem(scene, profile.settings.camera)
         if problem is not None:
             problems.append(problem)
+        problems += _moving_scene_problems(scene, profile)
     if profile.settings.facts.required:
         problems += _fact_problems(brief.facts)
     if problems:
@@ -193,6 +194,57 @@ def camera_problem(scene: Scene, camera: CameraSettings) -> str | None:
         f"scene {scene.number}: camera '{scene.camera}' is not a move of the profile, "
         f"known moves: {known}"
     )
+
+
+def _moving_scene_problems(scene: Scene, profile: Profile) -> list[str]:
+    """B43: a scene with a `Motion` line has no camera move, no timing cue and no people.
+
+    Wan draws people badly, and a cue cannot land on a clip that loops (README 90).
+    """
+    if scene.motion is None:
+        return []
+    return (
+        _moving_camera_problems(scene, profile.settings.camera)
+        + _moving_cue_problems(scene)
+        + _moving_people_problems(scene, profile.settings.motion.people_words)
+    )
+
+
+def _moving_camera_problems(scene: Scene, camera: CameraSettings) -> list[str]:
+    """A moving scene gets the profile's still move; it may only name a move that holds still."""
+    if camera.still_move_name() is None:
+        return [
+            f"scene {scene.number}: a moving scene needs a still camera move, the profile has none"
+        ]
+    named = camera.moves.get(scene.camera) if scene.camera is not None else None
+    if named is None or named.zoom_from == named.zoom_to:
+        return []  # no camera named, or an unknown one that `camera_problem` reports
+    return [
+        f"scene {scene.number}: a moving scene has no camera move, "
+        f"but it names camera '{scene.camera}'"
+    ]
+
+
+def _moving_cue_problems(scene: Scene) -> list[str]:
+    cued = [
+        item.text
+        for item in (*scene.labels, *scene.sounds)
+        if item.cue_word is not None or item.cue_seconds is not None
+    ]
+    return [
+        f"scene {scene.number}: a moving scene has no timing cues, but '{text}' has one"
+        for text in cued
+    ]
+
+
+def _moving_people_problems(scene: Scene, people_words: list[str]) -> list[str]:
+    text = descriptions_of(scene)
+    return [
+        f"scene {scene.number}: a moving scene has no people, "
+        f"but its picture description has the word '{word}'"
+        for word in people_words
+        if starts_a_word(text, word)
+    ]
 
 
 def _check_profile_files(profile: Profile, video_folder: Path, files: ProjectFiles) -> Path:

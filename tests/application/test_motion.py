@@ -17,22 +17,58 @@ def test_a_brief_with_one_motion_scene_makes_exactly_one_clip(factory: FactoryLi
     assert factory.animator.calls[0].arguments == (
         factory.video_folder / "pictures" / "scene-2-1.png",
         "mist drifts",
-        factory.video_folder / "clips" / "scene-2.mp4",
+        factory.video_folder / "clips" / "scene-2",
     )
     assert result.record_for(1, Station.MOTION) is None
     record = result.record_for(2, Station.MOTION)
     assert record is not None
-    assert record.result == "clips/scene-2.mp4"
-    assert (factory.video_folder / record.result).is_file()
+    assert record.result == "clips/scene-2"
+    assert (factory.video_folder / record.result / "0000.jpg").is_file()
+    assert record.flags == ()
 
 
-def test_b90_station_side_the_second_run_calls_no_tool(factory: FactoryLine) -> None:
+def test_b44_a_second_run_keeps_the_clip_and_calls_no_tool(factory: FactoryLine) -> None:
     first = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
 
     second = factory.motion.run(first)
 
     assert len(factory.animator.calls) == 1
     assert second == first
+
+
+def test_b94_a_tool_that_makes_no_clip_leaves_the_picture_flagged_and_the_run_goes_on(
+    factory: FactoryLine,
+) -> None:
+    job = factory.made_before_motion(job_of("One.|A ship|mist drifts", "Two.|A sea|waves roll"))
+    factory.animator.make_nothing_next()
+
+    result = factory.motion.run(job)
+
+    first = result.record_for(1, Station.MOTION)
+    assert first is not None
+    assert first.result == "pictures/scene-1-1.png"  # the still picture itself
+    (flag,) = first.flags
+    assert (flag.scene_number, flag.station) == (1, Station.MOTION)
+    assert flag.what == "the motion tool made no clip; the scene stays a still picture"
+    second = result.record_for(2, Station.MOTION)
+    assert second is not None
+    assert second.result == "clips/scene-2"
+    assert result.flags == (flag,)
+
+
+def test_a_scene_whose_clip_was_not_made_is_tried_again_on_the_next_run(
+    factory: FactoryLine,
+) -> None:
+    job = factory.made_before_motion(job_of("One.|A ship|mist drifts"))
+    factory.animator.make_nothing_next()
+    first = factory.motion.run(job)
+
+    second = factory.motion.run(first)
+
+    assert len(factory.animator.calls) == 2
+    record = second.record_for(1, Station.MOTION)
+    assert record is not None
+    assert (record.result, record.flags) == ("clips/scene-1", ())
 
 
 def test_b90_station_side_a_changed_picture_makes_the_clip_again(factory: FactoryLine) -> None:
@@ -69,3 +105,25 @@ def test_a_picture_file_that_vanished_is_an_unknown_error_naming_it(
     ):
         factory.motion.run(job)
     assert factory.animator.calls == []
+
+
+def test_removing_the_motion_line_drops_the_old_record(factory: FactoryLine) -> None:
+    first = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
+    without_motion = job_of("One.|A ship").model_copy(update={"records": first.records})
+
+    second = factory.motion.run(without_motion)
+
+    assert second.record_for(1, Station.MOTION) is None
+
+
+def test_removing_the_motion_line_of_a_flagged_scene_clears_its_flag(
+    factory: FactoryLine,
+) -> None:
+    factory.animator.make_nothing_next()
+    flagged = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
+    assert len(flagged.flags) == 1
+    without_motion = job_of("One.|A ship").model_copy(update={"records": flagged.records})
+
+    second = factory.motion.run(without_motion)
+
+    assert second.flags == ()

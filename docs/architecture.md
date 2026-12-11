@@ -21,7 +21,7 @@ A profile holds:
 
 | Part | Content |
 |---|---|
-| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how many options a picture description gets (`[pictures]`, decision 80), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
+| Settings (`settings.toml`) | language, video size and frame rate, camera moves, text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how many options a picture description gets (`[pictures]`, decision 80), the words that keep people out of moving scenes (`[motion]`, decision 90), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
 | Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md` (the judging prompt plus the check and fact questions, decision 79), `prompts/picture-rank.md` (decision 76), `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library |
@@ -49,7 +49,7 @@ Inside `videos/<id>/`:
 | `input/`: images and clips you supply | you or the studio |
 | `pictures/`: every generated option, and the chosen ones | engine |
 | `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
-| `clips/`: motion clips | engine |
+| `clips/`: motion clips, one folder of frames per scene (decision 87) | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete |
 | `output/`: final video, its look sheet (decision 59) and thumbnail; each build is a new numbered file, never overwritten (decision 38) | engine |
 | `preview.png` (decision 59), `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
@@ -88,7 +88,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English | Bangla |
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
-| Motion generator | still picture → clip | Wan | none |
+| Motion generator | still picture → clip (a folder of frames), or nothing made (decisions 86, 87) | Wan | none |
 | Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview and look sheets (decisions 50, 51); which characters a font cannot draw (decision 54) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64, 68, 69) | ffmpeg | |
 | Job store | save and load job state | the video's folder, JSON files | |

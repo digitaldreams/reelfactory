@@ -125,6 +125,115 @@ def test_a_camera_the_profile_names_passes(files: FakeProjectFiles, video_folder
     assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
+def moving_problems(scene_lines: str, files: FakeProjectFiles, folder: Path) -> tuple[str, ...]:
+    brief = read_brief(brief_text(scene_lines=f"- Picture: A ship\n{scene_lines}"))
+    profile = load_profile_named_by_brief(brief, files)
+    return problems_of(brief, profile, folder, files)
+
+
+def test_b43_a_moving_scene_that_names_a_camera_move_fails(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    (problem,) = moving_problems("- Motion: mist\n- Camera: slow push in\n", files, video_folder)
+
+    assert problem == (
+        "scene 1: a moving scene has no camera move, but it names camera 'slow push in'"
+    )
+
+
+def test_b43_a_profile_with_no_still_move_cannot_have_a_moving_scene(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Motion: mist\n"))
+    texts = dict(files.read_profile("sample"))
+    still = "[camera.moves.still]\nzoom_from = 1.0\nzoom_to = 1.0"
+    assert still in texts["settings.toml"]
+    texts["settings.toml"] = texts["settings.toml"].replace(
+        still, still.replace("zoom_to = 1.0", "zoom_to = 1.3")
+    )
+    profile = load_profile("sample", texts)
+    assert profile.settings.camera.still_move_name() is None
+
+    (problem,) = problems_of(brief, profile, video_folder, files)
+
+    assert problem == ("scene 1: a moving scene needs a still camera move, the profile has none")
+
+
+def test_b43_a_moving_scene_may_name_the_still_camera(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(
+        brief_text(scene_lines="- Picture: A ship\n- Motion: mist\n- Camera: still\n")
+    )
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
+
+
+def test_a_camera_move_on_a_scene_without_motion_is_still_fine(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Camera: slow push in\n"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
+
+
+@pytest.mark.parametrize("cue", ["@ coffee", "@ 0.5s"])
+def test_b43_a_moving_scene_with_a_timing_cue_on_a_text_fails(
+    cue: str, files: FakeProjectFiles, video_folder: Path
+) -> None:
+    (problem,) = moving_problems(f"- Motion: mist\n- Text: Hills {cue}\n", files, video_folder)
+
+    assert problem == "scene 1: a moving scene has no timing cues, but 'Hills' has one"
+
+
+def test_b43_a_moving_scene_with_a_text_and_no_cue_passes(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Motion: mist\n- Text: Hills\n"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
+
+
+def test_b43_a_people_word_in_the_picture_or_the_backup_fails(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    lines = "- Motion: mist\n- Backup: A Woman on the shore\n"
+    brief = read_brief(brief_text(scene_lines=f"- Picture: A man on a ship\n{lines}"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    problems = problems_of(brief, profile, video_folder, files)
+
+    assert problems == (
+        "scene 1: a moving scene has no people, but its picture description has the word 'man'",
+        "scene 1: a moving scene has no people, but its picture description has the word 'woman'",
+    )
+
+
+def test_b43_a_people_word_is_fine_in_a_scene_that_does_not_move(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A man on a ship\n"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
+
+
+def test_b43_every_problem_of_a_moving_scene_is_reported_together(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    lines = "- Motion: mist\n- Camera: slow push in\n- Text: Hills @ 0.5s\n"
+    brief = read_brief(brief_text(scene_lines=f"- Picture: A child\n{lines}"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    problems = problems_of(brief, profile, video_folder, files)
+
+    assert len(problems) == 3
+    assert all(problem.startswith("scene 1:") for problem in problems)
+
+
 def sound_brief(name: str) -> Brief:
     return read_brief(brief_text(scene_lines=f"- Picture: A ship\n- Sound: {name}\n"))
 

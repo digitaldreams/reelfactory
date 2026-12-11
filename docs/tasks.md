@@ -544,23 +544,27 @@ The owner runs a descriptions-only brief and watches the video.
 
 **Goal:** moving scenes work, and the report lists problems.
 
-### T4.1 Motion: Wan
-- **Status:** todo
-- **Small fix (T3.5 review nits):** `tests/test_painted_real.py` docstring says Strata needs the model "loaded"; say "listed (loaded or not)" (README 85). Parametrize the "unloaded"/"loading" readiness test in `tests/adapters/strata/test_strata_vision_model.py` instead of a loop.
+### T4.1a Motion in the pipeline
+- **Status:** done
 - **Needs:** gate 3
-- **Do:**
-  - Motion applied to the sharp picture: the video model makes the motion, optical flow bends the original (B40). A thing stays fixed at its base, motion grows towards its top, the background moves less, settings in the profile (B41). Port the method from the coffee project's `move.py`.
-  - The renderer plays a clip forward then backward so it loops without a jump (B42).
-  - Clips join the timeline here (in step 1 the timeline holds only pictures and voice; see T1.9b).
-  - Validation: a moving scene has no people, no camera move and no timing cues (B43).
-  - Clips are reused on a rebuild (B44).
-- **Behaviours:** B40, B41, B42, B43, B44
-- **Open before this task (from T1.6 review):** the motion port returns nothing, so under README 32 a motion tool that makes nothing cannot say so. Decide whether it returns made/not made like the image generator and voice.
-- **Done when:** a clip keeps the still's sharpness; a rebuild makes no motion call; a breaking brief fails `reel check`.
+- **Small fix (T3.5 review nits):** `tests/test_painted_real.py` docstring says Strata needs the model "loaded"; say "listed (loaded or not)" (README 85). Parametrize the "unloaded"/"loading" readiness test in `tests/adapters/strata/test_strata_vision_model.py` instead of a loop.
+- **Decided (README 86, 87, 90):** the motion port says whether it made a clip; a clip that was not made leaves the still picture, flagged. A clip is a folder of frames, frame 0 the still; the renderer plays it forward then backward over the scene; a moving scene gets the still camera. Validation refuses a moving scene with a camera move, a timing cue or a people word from `[motion] people_words`.
+- **Do:** the port change and the fake; the Motion station records the clip folder or flags a missing one; clips join the timeline (in step 1 the timeline holds only pictures and voice; see T1.9b) and the Pillow renderer draws the clip's frames forward then backward (B42); the moving scene's camera is still; validation (B43); clips reused on a rebuild (B44). All with the fake motion generator.
+- **Behaviours:** B42, B43, B44
+- **Done when:** a fake clip plays forward then backward with no jump at the turn; a breaking brief fails `reel check`; a rebuild makes no motion call.
+
+### T4.1b Motion generator: Wan in Draw Things
+- **Status:** doing
+- **Needs:** T4.1a
+- **Small fix (T4.1a review nits):** in `adapters/pillow/renderer.py`, work out the clip frame as `first_video_frame_of(seconds, fps) - first_video_frame_of(entry.start, fps)` so a preview moment can never give a negative index; and make `first_video_frame_of`'s docstring true (it is the same test as `_entry_index_at` but for a tiny allowance).
+- **Decided (README 88, 89):** Wan 2.2 in Draw Things, then optical flow bends the sharp original (port `move.py`); OpenCV and NumPy only in this adapter (import-linter contract); the weights are a vertical ramp from the ground line; coffee's values as option defaults.
+- **Do:** the adapter, its options, readiness (Draw Things up; the Wan model shows only at the first clip, like the painter), its contract tests (real ones marked `real`); a moving scene added to the painted demo; the README Getting started names the Wan model to download.
+- **Behaviours:** B40, B41
+- **Done when:** a clip's frames keep the still's sharpness; the painted demo makes a moving scene for real.
 
 ### T4.2 Check station
 - **Status:** todo
-- **Needs:** T4.1
+- **Needs:** T4.1b
 - **Do:** the technical check of the finished video by time and scene, every fault listed in B60, from the coffee project's `check_reel.py`; a contact sheet of every scene change and flagged moment (B61); every scene still checked by the vision model, problems listed, never stopping the build (B62); the hook checks: full first frame, readable title, motion within the first second, voice at once (B54).
 - **Behaviours:** B54, B60, B61, B62
 - **Open before this task (from T1.6 review):** inspecting the finished video (B60, B61) has no port yet; decide it with the owner.

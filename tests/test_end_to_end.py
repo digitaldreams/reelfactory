@@ -42,6 +42,18 @@ def test_check_says_the_sample_brief_is_ready(tmp_path: Path) -> None:
     assert "The brief is ready." in result.output
 
 
+def test_b43_check_fails_a_moving_scene_that_has_a_person(tmp_path: Path) -> None:
+    brief = copy_sample_project(tmp_path)
+    text = brief.read_text(encoding="utf-8")
+    assert "- Motion: mist drifts" in text
+    brief.write_text(text.replace("- Picture: ", "- Picture: A woman, ", 1), encoding="utf-8")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert "a moving scene has no people" in result.output
+
+
 def test_b80_b82_make_runs_every_station_and_writes_the_three_part_report(tmp_path: Path) -> None:
     brief = copy_sample_project(tmp_path)
     video = brief.parent

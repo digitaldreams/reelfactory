@@ -8,7 +8,9 @@ Where things come from:
 - a scene lasts until its last spoken word ends, plus the profile's short tail
 - a label or sound with a word cue starts when that spoken word starts (decision 41); with a
   seconds cue, at those seconds; with no cue, at the scene start
-- a scene's camera move is the move its `Camera` names, or the profile's default
+- a scene's camera move is the move its `Camera` names, or the profile's default; a moving
+  scene (one with a clip, README 87) keeps a still move: the one it names, else the profile's
+  first still move
 - a scene comes in with a dissolve when the brief says so, otherwise with a cut; the first scene
   always comes in with a cut, because nothing comes before it
 - the text style is the profile's `[text]` table, with the font's full path from the asset lookup
@@ -23,9 +25,9 @@ from pathlib import Path
 
 from reelfactory.domain.brief import Scene, TimedItem, Transition
 from reelfactory.domain.errors import UnknownError
-from reelfactory.domain.job import Job, Station, StationRecord
+from reelfactory.domain.job import Job, Station, StationRecord, made_a_clip
 from reelfactory.domain.profile import CameraSettings, Profile
-from reelfactory.domain.project_layout import sound_file_name
+from reelfactory.domain.project_layout import clip_frame_file_name, sound_file_name
 from reelfactory.domain.spoken import cue_position
 from reelfactory.domain.timeline import (
     CameraMove,
@@ -40,9 +42,32 @@ from reelfactory.domain.timeline import (
 from reelfactory.ports.project_files import ProjectFiles
 
 
-def move_name(scene: Scene, camera: CameraSettings) -> str:
-    """The name of the scene's camera move: the one its brief names, else the profile's default."""
-    return scene.camera or camera.default
+def move_name(scene: Scene, camera: CameraSettings, has_clip: bool = False) -> str:
+    """The name of the scene's camera move: the one its brief names, else the profile's default.
+
+    A scene with a clip keeps a still move (README 87, 90): the one its brief names (Validate
+    checked that it holds still), else the profile's first still move.
+    """
+    if not has_clip:
+        return scene.camera or camera.default
+    still = scene.camera or camera.still_move_name()
+    if still is None:
+        raise UnknownError(f"scene {scene.number}: the profile has no still camera move")
+    return still
+
+
+def clip_of(job: Job, scene: Scene) -> StationRecord | None:
+    """The scene's Motion record when it holds a clip; None when the scene stays a picture.
+
+    A scene without a Motion line has no clip, even if an old record is still there.
+    """
+    if scene.motion is None:
+        return None
+    motion = job.record_for(scene.number, Station.MOTION)
+    picture = job.record_for(scene.number, Station.PICTURES)
+    if motion is None or picture is None or not made_a_clip(motion, picture):
+        return None
+    return motion
 
 
 def scene_records(job: Job, scene: Scene) -> tuple[StationRecord, StationRecord]:
@@ -89,6 +114,7 @@ class TimelineBuilder:
         timing = self._profile.settings.timing
         picture, voice = scene_records(job, scene)
         dissolves = scene.transition is Transition.DISSOLVE and not is_first
+        clip = clip_of(job, scene)
         return TimelineEntry(
             scene_number=scene.number,
             start=start,
@@ -96,7 +122,8 @@ class TimelineBuilder:
             picture_path=self._found(scene, picture.result),
             voice_path=self._found(scene, voice.result),
             word_timings=voice.word_timings,
-            camera=self._camera_move(scene),
+            clip_folder=None if clip is None else self._clip_folder(scene, clip.result),
+            camera=self._camera_move(scene, has_clip=clip is not None),
             comes_in=Transition.DISSOLVE if dissolves else Transition.CUT,
             dissolve_seconds=timing.dissolve_seconds if dissolves else 0,
             labels=tuple(
@@ -110,9 +137,13 @@ class TimelineBuilder:
             sounds=tuple(self._sound(scene, sound, voice) for sound in scene.sounds),
         )
 
-    def _camera_move(self, scene: Scene) -> CameraMove:
+    def _clip_folder(self, scene: Scene, clip: str) -> Path:
+        """The clip's folder, found through its first frame (the still picture)."""
+        return self._found(scene, f"{clip}/{clip_frame_file_name(0)}").parent
+
+    def _camera_move(self, scene: Scene, has_clip: bool) -> CameraMove:
         camera = self._profile.settings.camera
-        name = move_name(scene, camera)
+        name = move_name(scene, camera, has_clip)
         if name not in camera.moves:
             raise UnknownError(f"scene {scene.number}: camera '{name}' is not a profile move")
         return camera.moves[name]

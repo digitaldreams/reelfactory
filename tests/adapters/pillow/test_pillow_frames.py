@@ -4,6 +4,7 @@ The pictures are made here with Pillow itself, in plain colours, so every pixel 
 The frames are small (270x480 at 20 fps) so the tests stay fast.
 """
 
+from itertools import pairwise
 from pathlib import Path
 
 import pytest
@@ -22,6 +23,7 @@ from reelfactory.domain.timeline import (
     Timeline,
     TimelineEntry,
     Title,
+    ping_pong,
 )
 
 WIDTH, HEIGHT, FPS = 270, 480, 20
@@ -302,3 +304,99 @@ def test_a_line_of_bangla_renders_with_the_hind_siliguri_font() -> None:
     white = sprite.image.getchannel("R").tobytes().count(255)  # only the text is that red
     assert white > 200  # real text is drawn in the label colour
     assert sprite.image.width > 2 * style.label_padding + 80  # and it is a whole phrase wide
+
+
+def clip_of_greys(folder: Path, greys: tuple[int, ...]) -> Path:
+    """A clip folder whose frame k is plain grey `greys[k]` (JPEG, so only nearly that grey)."""
+    clip = folder / "clip"
+    clip.mkdir()
+    for number, grey in enumerate(greys):
+        Image.new("RGB", (WIDTH, HEIGHT), (grey, grey, grey)).save(clip / f"{number:04d}.jpg")
+    return clip
+
+
+def test_b42_the_renderer_plays_the_clip_forward_then_backward(tmp_path: Path) -> None:
+    greys = (30, 130, 230)
+    entry = scene(tmp_path, 1, 0.0, FIRST_GREY).model_copy(
+        update={"clip_folder": clip_of_greys(tmp_path, greys)}
+    )
+
+    frames = draw(timeline_of(entry), tmp_path)
+
+    shown = [
+        pixel_at(frame_at(frames, number / FPS), (WIDTH // 2, HEIGHT - 5))[0]
+        for number in range(2 * len(greys) + 2)
+    ]
+    expected = [greys[ping_pong(number, len(greys))] for number in range(2 * len(greys) + 2)]
+    assert shown == pytest.approx(expected, abs=6)
+    assert expected == [30, 130, 230, 130, 30, 130, 230, 130]  # no jump at the turn
+
+
+def test_b42_a_moving_scene_ignores_its_still_picture_after_frame_zero(tmp_path: Path) -> None:
+    entry = scene(tmp_path, 1, 0.0, FIRST_GREY).model_copy(
+        update={"clip_folder": clip_of_greys(tmp_path, (30, 230))}
+    )
+
+    frames = draw(timeline_of(entry), tmp_path)
+
+    first, second = (frame_at(frames, number / FPS) for number in (0, 1))
+    assert pixel_at(first, (5, HEIGHT - 5))[0] == pytest.approx(30, abs=6)
+    assert pixel_at(second, (5, HEIGHT - 5))[0] == pytest.approx(230, abs=6)
+
+
+def test_b42_a_clip_moves_one_frame_per_video_frame_when_the_scene_starts_between_frames(
+    tmp_path: Path,
+) -> None:
+    greys = (0, 20, 40, 60, 80, 100, 120, 140, 160, 180)
+    first = scene(tmp_path, 1, 0.0, FIRST_GREY)
+    moving = scene(tmp_path, 2, 1.025, FIRST_GREY).model_copy(  # half a frame at 20 fps
+        update={"clip_folder": clip_of_greys(tmp_path, greys)}
+    )
+    frames = draw(timeline_of(first, moving), tmp_path)
+
+    shown = [
+        pixel_at(frame_at(frames, number / FPS), (WIDTH // 2, HEIGHT - 5))[0]
+        for number in range(21, 29)
+    ]
+
+    assert shown[0] == pytest.approx(0, abs=8)  # frame 21 is the first one drawn: clip frame 0
+    steps = [later - earlier for earlier, later in pairwise(shown)]
+    assert steps == pytest.approx([20] * len(steps), abs=8)  # never 0 or 40
+
+
+def test_b42_a_dissolve_into_a_moving_scene_starts_from_its_first_clip_frame(
+    tmp_path: Path,
+) -> None:
+    greys = (100, 200, 200, 200)  # a clip whose frame 1 is far from frame 0
+    moving = scene(tmp_path, 2, 1.025, 0).model_copy(
+        update={
+            "clip_folder": clip_of_greys(tmp_path, greys),
+            "comes_in": Transition.DISSOLVE,
+            "dissolve_seconds": 0.1,
+        }
+    )
+    frames = draw(timeline_of(scene(tmp_path, 1, 0.0, 0), moving), tmp_path)
+
+    first = pixel_at(frame_at(frames, 21 / FPS), (WIDTH // 2, HEIGHT - 5))[0]
+
+    # A quarter of the way in: a quarter of clip frame 0 (100) over the black scene before.
+    assert first == pytest.approx(25, abs=6)
+
+
+def test_a_clip_frame_is_drawn_with_the_scenes_camera(tmp_path: Path) -> None:
+    # Frame 0 of the clip: black with a white square in the middle; zooming in grows the square.
+    clip = tmp_path / "clip"
+    clip.mkdir()
+    picture = Image.new("RGB", (100, 200), (0, 0, 0))
+    picture.paste((255, 255, 255), (40, 90, 60, 110))
+    picture.save(clip / "0000.jpg")
+    picture.save(clip / "0001.jpg")
+    move = CameraMove(zoom_from=1, zoom_to=3, seconds=0.5)
+    entry = scene(tmp_path, 1, 0.0, 0).model_copy(update={"camera": move, "clip_folder": clip})
+    frames = draw(timeline_of(entry), tmp_path)
+
+    def white_pixels(seconds: float) -> int:
+        brightness = frame_at(frames, seconds).convert("L").crop((0, 150, WIDTH, 330)).tobytes()
+        return sum(1 for level in brightness if level > 200)
+
+    assert white_pixels(0.0) < white_pixels(0.5)

@@ -36,6 +36,18 @@ class CameraMove(_TimelinePart):
     seconds: float = Field(gt=0, strict=True)
 
 
+def ping_pong(frame: int, count: int) -> int:
+    """Which of `count` clip frames to show at video frame `frame`: forward, then backward.
+
+    It goes 0, 1, ... count-1, count-2, ... 1, 0, 1, ... Neither end is shown twice in a row,
+    so the clip loops with no jump (B42). A clip of one frame is that frame always.
+    """
+    if count <= 1:
+        return 0
+    position = frame % (2 * (count - 1))
+    return position if position < count else 2 * (count - 1) - position
+
+
 class Label(_TimelinePart):
     """A text on the screen: the second it appears, and how long it fades out at the end.
 
@@ -61,6 +73,9 @@ class TimelineEntry(_TimelinePart):
     Both locations are full paths: an entry is built for one render and never stored, while the
     job stores paths relative to the video folder. A cut has no dissolve length.
 
+    A moving scene has a `clip_folder`: numbered frames, frame 0 the picture itself. Its camera
+    is the still move, and the renderer plays the frames forward then backward (B42).
+
     A dissolve starts at this entry's start and blends from the previous entry's last frame over
     `dissolve_seconds`; entries never overlap, so the voice stays where `start` puts it.
     """
@@ -71,6 +86,7 @@ class TimelineEntry(_TimelinePart):
     picture_path: Path
     voice_path: Path
     camera: CameraMove
+    clip_folder: Path | None = None
     word_timings: tuple[WordTiming, ...] = ()
     comes_in: Transition = Transition.CUT
     dissolve_seconds: float = Field(default=0, ge=0)

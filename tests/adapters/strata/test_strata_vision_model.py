@@ -519,12 +519,14 @@ def test_readiness_finds_the_model_by_an_alias(strata: PlayedStrata) -> None:
     model_at(strata.url, model="short").check_ready()
 
 
-def test_readiness_passes_when_the_model_is_listed_but_unloaded(strata: PlayedStrata) -> None:
+@pytest.mark.parametrize("status", ["unloaded", "loading"])
+def test_readiness_passes_when_the_model_is_listed_but_not_loaded(
+    strata: PlayedStrata, status: str
+) -> None:
     """Decision 85: Strata's idle unload is expected; it loads the model on the next question."""
-    for status in ("unloaded", "loading"):
-        strata.models = models_reply({**LOADED, "status": {"value": status}})
+    strata.models = models_reply({**LOADED, "status": {"value": status}})
 
-        model_at(strata.url).check_ready()
+    model_at(strata.url).check_ready()
 
 
 def test_readiness_names_the_fix_when_the_model_is_not_listed(strata: PlayedStrata) -> None:

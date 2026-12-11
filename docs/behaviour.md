@@ -84,7 +84,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
 | B40 | Motion is applied to the sharp picture: the video model makes the motion, optical flow bends the original, so colours and brush detail stay | move.py | motion adapter | a clip's frames keep the still's sharpness |
-| B41 | A thing stays fixed at its base, motion grows towards its top, and the background moves less | move.py | motion adapter options | settings in the profile |
+| B41 | The picture stays fixed at its ground, and motion grows towards its top (decision 89) | move.py | motion adapter options | settings in the profile |
 | B42 | A clip plays forward then backward, so it loops without a jump | move.py | Renderer | no jump at the loop point (Check B60 finds none) |
 | B43 | A moving scene has no people, no camera move and no timing cues | L15, move.py | Validate | a brief breaking this fails `reel check` |
 | B44 | Clips are kept and reused on a rebuild | move.py cache | resume rule | a rebuild makes no motion call |
@@ -179,6 +179,7 @@ These are writing and design rules a script cannot judge. They go into the coffe
 | The fallback checker (gemma when Strata is down) | one adapter per port; a tool that is down stops the run with a clear message (B95) |
 | Several briefs in one command (plan_reel.py) | one brief per run; run the command again for the next |
 | Every picked picture going into the library automatically | the library grows only by your choice |
+| The background moving less than the props (B41, move.py) | coffee drew props on separate layers; a painted picture is one layer, so there is no background to hold back (decision 89) |
 
 ## Open decisions this list depends on
 

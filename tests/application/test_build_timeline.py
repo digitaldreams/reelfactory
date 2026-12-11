@@ -8,12 +8,13 @@ from factory_line import FACTS, FRONT, SAMPLE, FactoryLine
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.render import RenderStation
+from reelfactory.application.timeline import move_name
 from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import ProfileWrongError, UnknownError
 from reelfactory.domain.job import Job, Station
-from reelfactory.domain.profile import PROFILE_FILES
+from reelfactory.domain.profile import PROFILE_FILES, CameraSettings
 from reelfactory.domain.spoken import SpokenLine, SpokenPiece
-from reelfactory.domain.timeline import Timeline
+from reelfactory.domain.timeline import CameraMove, Timeline
 
 # Spoken: "In one hundred forty years coffee grew here." The fake aligner gives every spoken word
 # 0.4 s, so "one" starts at 0.4 and "years" at 1.6. Eight words end at 3.2 s.
@@ -374,3 +375,86 @@ def test_a_cue_word_that_is_not_in_the_spoken_line_is_an_unknown_error(
 
     with pytest.raises(UnknownError, match="scene 1: the cue 'years' has no spoken word"):
         factory.render.run(with_voice_record_changed(made, spoken_line=other_line))
+
+
+def test_b42_a_moving_scene_has_the_clip_and_the_still_camera(factory: FactoryLine) -> None:
+    job = factory.motion.run(factory.made_before_motion(job_of_scenes("- Motion: mist\n", "")))
+
+    factory.render.run(job)
+    timeline = factory.renderer.calls[-1].arguments[0]
+    assert isinstance(timeline, Timeline)
+    moving, resting = timeline.entries
+    assert moving.clip_folder == factory.video_folder / "clips" / "scene-1"
+    assert (moving.camera.zoom_from, moving.camera.zoom_to) == (1.0, 1.0)
+    assert resting.clip_folder is None
+    assert resting.camera.zoom_to == 1.2  # the profile's default move, as before
+
+
+def test_a_scene_whose_clip_was_not_made_stays_a_picture_with_its_camera(
+    factory: FactoryLine,
+) -> None:
+    factory.animator.make_nothing_next()
+    job = factory.motion.run(factory.made_before_motion(job_of_scenes("- Motion: mist\n")))
+
+    factory.render.run(job)
+
+    timeline = factory.renderer.calls[-1].arguments[0]
+    assert isinstance(timeline, Timeline)
+    (entry,) = timeline.entries
+    assert entry.clip_folder is None
+    assert entry.camera.zoom_to == 1.2
+
+
+def test_a_new_clip_renders_again(factory: FactoryLine) -> None:
+    job = factory.motion.run(factory.made_before_motion(job_of_scenes("- Motion: mist\n")))
+    rendered = factory.render.run(job)
+    changed_clip = job_of_scenes("- Motion: rain\n").model_copy(
+        update={"records": rendered.records}
+    )
+
+    factory.render.run(factory.motion.run(changed_clip))
+
+    assert len(factory.renders) == 2
+
+
+def job_with_motion_line_removed(job: Job) -> Job:
+    """The same job after the owner deleted the Motion line of scene 1 (the records stay)."""
+    return job_of_scenes("").model_copy(update={"records": job.records})
+
+
+def test_removing_the_motion_line_makes_the_scene_a_picture_again_and_renders_again(
+    factory: FactoryLine,
+) -> None:
+    moving = factory.motion.run(factory.made_before_motion(job_of_scenes("- Motion: mist\n")))
+    factory.render.run(moving)
+
+    still = factory.motion.run(job_with_motion_line_removed(moving))
+    factory.render.run(still)
+
+    timeline = factory.renderer.calls[-1].arguments[0]
+    assert isinstance(timeline, Timeline)
+    (entry,) = timeline.entries
+    assert entry.clip_folder is None
+    assert entry.camera.zoom_to == 1.2  # its own camera again
+    assert len(factory.renders) == 2
+
+
+def test_a_moving_scene_keeps_the_still_move_its_brief_names(factory: FactoryLine) -> None:
+    hold = "\n[camera.moves.hold]\nzoom_from = 1.0\nzoom_to = 1.0\nseconds = 2\n"
+    station = station_with(factory, extra=hold)
+    job = factory.motion.run(
+        factory.made_before_motion(job_of_scenes("- Camera: hold\n- Motion: mist\n", ""))
+    )
+
+    timeline = built_timeline(factory, job, station)
+
+    assert timeline.entries[0].camera.seconds == 2  # "hold", not the profile's first still move
+
+
+def test_a_moving_scene_with_no_profile_still_move_is_an_unknown_error() -> None:
+    scene = job_of_scenes("").brief.scenes[0]
+    push = CameraMove(zoom_from=1.1, zoom_to=1.2, seconds=3)
+    camera = CameraSettings(default="push", moves={"push": push})
+
+    with pytest.raises(UnknownError, match="scene 1: the profile has no still camera move"):
+        move_name(scene, camera, has_clip=True)

@@ -77,6 +77,17 @@ class CameraSettings(_Setting):
             raise ValueError(f"the default move '{self.default}' is not one of the moves: {known}")
         return self
 
+    def still_move_name(self) -> str | None:
+        """The name of a move whose zoom does not change, or None when the profile has none.
+
+        The engine does not fix a move's name: any move that holds one size counts as still.
+        A moving scene (a clip) gets this move instead of its camera move (README 87).
+        """
+        for name, move in self.moves.items():
+            if move.zoom_from == move.zoom_to:
+                return name
+        return None
+
 
 class TimingSettings(_Setting):
     """Seconds the renderer needs.
@@ -136,6 +147,20 @@ class PicturesSettings(_Setting):
     options: int = Field(ge=1, strict=True)
 
 
+class MotionSettings(_Setting):
+    """Words that keep a scene from moving: a motion tool draws people badly (README 90)."""
+
+    people_words: list[str] = Field(strict=True)
+
+    @field_validator("people_words")
+    @classmethod
+    def _no_blank_word(cls, words: list[str]) -> list[str]:
+        """A blank word would match every description, so it is a profile error."""
+        if any(not word.strip() for word in words):
+            raise ValueError("a people word may not be empty or blank")
+        return words
+
+
 class CheckSettings(_Setting):
     """One named check: switched on or off, with optional limits and, for one check, words."""
 
@@ -179,6 +204,7 @@ class ProfileSettings(_Setting):
     facts: FactsSettings
     waiting: WaitingSettings
     pictures: PicturesSettings
+    motion: MotionSettings
     checks: dict[str, CheckSettings] = Field(default_factory=dict)
     adapters: dict[ToolPort, AdapterSettings]
 

@@ -27,12 +27,25 @@ AUDIO_FILE = "audio.wav"  # inside the work folder; the mix is always a WAV file
 # The renderer writes them and the finisher reads them, so the names are fixed here, once.
 FRAME_FILE_PATTERN = "frame-%06d.png"  # numbered from 1, six digits
 FRAME_FILES_GLOB = "frame-*.png"  # every frame in a folder
+# A clip is a folder `clips/scene-N/` of numbered frames; frame 0 is the still picture (README 87).
+CLIP_FRAME_PATTERN = "%04d.jpg"  # numbered from 0, four digits
+CLIP_FRAMES_GLOB = "*.jpg"  # every frame in a clip folder
 OUTPUT_FOLDER = "output"
 JOB_FILE = "job.json"  # directly in the video's folder: the saved job
 BRIEF_FILE = "brief.md"  # directly in the video's folder: the brief the human wrote
 ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
 PREVIEW_FILE = "preview.png"  # directly in the video's folder: the still pictures before rendering
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
+
+
+def clip_folder_name(scene_number: int) -> str:
+    """The clip folder of a scene, relative to the video's folder."""
+    return f"{CLIPS_FOLDER}/scene-{scene_number}"
+
+
+def clip_frame_file_name(number: int) -> str:
+    """The file name of clip frame `number`, counting from 0: frame 0 is the still picture."""
+    return CLIP_FRAME_PATTERN % number
 
 
 def frame_file_name(number: int) -> str:

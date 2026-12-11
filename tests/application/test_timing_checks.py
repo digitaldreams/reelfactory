@@ -36,16 +36,9 @@ def entry(number: int, length: float = 4.0, **changes: object) -> TimelineEntry:
     return entry_of(number, (number - 1) * 10.0, length, FOLDER).model_copy(update=changes)
 
 
-def timeline_and_brief(
-    *entries: TimelineEntry, motion_in: tuple[int, ...] = ()
-) -> tuple[Timeline, Brief]:
-    """The timeline of these scenes, and a brief with the same scenes, `motion_in` having motion."""
-    scenes = [
-        f"Line {item.scene_number}. | A picture | mist"
-        if item.scene_number in motion_in
-        else f"Line {item.scene_number}. | A picture"
-        for item in entries
-    ]
+def timeline_and_brief(*entries: TimelineEntry) -> tuple[Timeline, Brief]:
+    """The timeline of these scenes, and a brief with the same scenes."""
+    scenes = [f"Line {item.scene_number}. | A picture" for item in entries]
     return timeline_of(*entries), read_brief(brief_text_of(*scenes))
 
 
@@ -178,14 +171,23 @@ def test_b07_each_timing_check_triggers_at_its_limit_and_a_looser_limit_gives_no
     assert timing_warnings(name, timeline, brief, **looser) == ()
 
 
-def test_b07_still_seconds_ignores_a_scene_with_a_camera_move_or_motion() -> None:
+def test_b07_still_seconds_ignores_a_scene_with_a_camera_move_or_a_clip() -> None:
     timeline, brief = timeline_and_brief(
-        entry(1, 9.0, camera=ZOOM), entry(2, 9.0), entry(3, 9.0), motion_in=(2,)
+        entry(1, 9.0, camera=ZOOM), entry(2, 9.0, clip_folder=Path("clip")), entry(3, 9.0)
     )
 
     warnings = timing_warnings("still_seconds", timeline, brief, max=4.5)
 
     assert [warning.scene_number for warning in warnings] == [3]  # only the plain still scene
+
+
+def test_b07_a_scene_whose_brief_asks_for_motion_but_has_no_clip_is_a_still_scene() -> None:
+    timeline, _ = timeline_and_brief(entry(1, 9.0))
+    brief = read_brief(brief_text_of("Line 1. | A picture | mist"))
+
+    warnings = timing_warnings("still_seconds", timeline, brief, max=4.5)
+
+    assert [warning.scene_number for warning in warnings] == [1]
 
 
 def test_b07_the_messages_name_the_scene_and_the_numbers_with_one_decimal() -> None:

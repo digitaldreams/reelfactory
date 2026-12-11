@@ -306,3 +306,21 @@ def test_a_profile_without_a_pictures_table_is_a_profile_error() -> None:
 def test_zero_picture_options_is_a_profile_error() -> None:
     problems = problems_of(sample_settings().replace("options = 4", "options = 0"))
     assert any("pictures.options" in problem for problem in problems), problems
+
+
+def test_the_sample_profile_lists_its_people_words() -> None:
+    profile = load_profile("sample", sample_files())
+    assert "woman" in profile.settings.motion.people_words
+
+
+def test_a_blank_people_word_is_a_profile_error() -> None:
+    old = 'people_words = ["person"'
+    assert old in sample_settings()
+    problems = problems_of(sample_settings().replace(old, 'people_words = ["  ", "person"'))
+    assert any("people_words" in problem and "blank" in problem for problem in problems), problems
+
+
+def test_a_profile_without_a_motion_table_is_a_profile_error() -> None:
+    files = {**sample_files(), SETTINGS_FILE: sample_settings().replace("[motion]", "[other]")}
+    problems = problems_of_files(files)
+    assert any("motion: missing setting" in problem for problem in problems), problems

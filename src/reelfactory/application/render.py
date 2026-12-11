@@ -15,6 +15,7 @@ from reelfactory.application.checks import run_timing_checks
 from reelfactory.application.made_from import adapter_text, digest_of_made_from, is_up_to_date
 from reelfactory.application.timeline import (
     TimelineBuilder,
+    clip_of,
     move_name,
     scene_records,
 )
@@ -139,7 +140,8 @@ class RenderStation:
         """What one scene adds: its picture and voice, and what the timeline took from the brief."""
         picture, voice = scene_records(job, scene)
         camera = self._profile.settings.camera
-        name = move_name(scene, camera)
+        clip = clip_of(job, scene)
+        name = move_name(scene, camera, has_clip=clip is not None)
         move = camera.moves.get(name)
         number = scene.number
         made_from = {
@@ -151,6 +153,8 @@ class RenderStation:
             f"scene.{number}.labels": ", ".join(item.model_dump_json() for item in scene.labels),
             f"scene.{number}.sounds": ", ".join(item.model_dump_json() for item in scene.sounds),
         }
+        if clip is not None:
+            made_from[f"depends.motion.{number}"] = digest_of_made_from(clip.made_from)
         for sound in scene.sounds:
             file_name = sound_file_name(sound.text)
             made_from[f"file.{file_name}"] = self._fingerprint_of(file_name)
