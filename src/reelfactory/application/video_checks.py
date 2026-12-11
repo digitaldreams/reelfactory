@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from functools import cached_property
 from itertools import pairwise
 
-from reelfactory.domain.inspection import GreyFrame, VideoFacts
+from reelfactory.domain.inspection import GreyFrame, SoundSamples, VideoFacts
 from reelfactory.domain.profile import CheckSettings
 
 type Finding = tuple[int | None, str]
@@ -39,7 +39,8 @@ BIG_CHANGE = 2.0
 JUMP_TIMES_AROUND = 4
 # ...where "around" is this many frame changes before and after.
 JUMP_LOOK_FRAMES = 3
-# A change within this many frames of a planned change (a cut, the end card) is planned.
+# A change within this many frames of a planned change (a cut, the end card, a label popping in)
+# is planned.
 PLANNED_CHANGE_FRAMES = 1
 # An odd frame: the frames either side of it match, to within this share of how far it strays.
 ODD_FRAME_BACK_SHARE = 0.3
@@ -54,6 +55,12 @@ EMPTY_CELL_CONTRAST = 8.0
 NEW_VIEW_CHANGE = 15.0
 # How often the held view looks (seconds); looking at every frame would only be slower.
 HELD_VIEW_STEP_SECONDS = 0.1
+
+# The hook compares the picture's change over this long from frame 0 with the change over the
+# same time after it, to find a picture that is still filling in...
+HOOK_POP_SECONDS = 0.5
+# ...and this long from the start for something moving.
+HOOK_MOTION_SECONDS = 1.0
 
 
 @dataclass(frozen=True)
@@ -78,6 +85,7 @@ class VideoSeen:
     `frames` are the small grey frames, `fps` of them per second. `planned_changes` are the
     seconds where the timeline plans a sudden change: a scene that comes in with a cut, the end
     card, and the start of each label (labels pop in). A dissolve is not planned as sudden.
+    `sound` is read only when a sound check is switched on; it is None otherwise.
     """
 
     facts: VideoFacts
@@ -85,6 +93,7 @@ class VideoSeen:
     fps: int
     scenes: tuple[SceneSpan, ...]
     planned_changes: tuple[float, ...] = ()
+    sound: SoundSamples | None = None
 
     @cached_property
     def changes(self) -> tuple[float, ...]:
@@ -123,9 +132,9 @@ def black_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     """Black frames mean a render or joining fault; the profile says how long a stretch may last."""
     is_black = [frame.mean_level() < BLACK_LEVEL for frame in seen.frames]
     findings: list[Finding] = []
-    for first, after_last in _runs_of_true(is_black):
+    for first, after_last in runs_of_true(is_black):
         seconds = (after_last - first) / seen.fps
-        if _is_longer(seconds, settings.max):
+        if is_longer(seconds, settings.max):
             start = first / seen.fps
             end = after_last / seen.fps
             findings.append(
@@ -149,11 +158,11 @@ def frozen_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
         is_still = [
             change < FROZEN_CHANGE for change in seen.changes[first : max(first, after_last - 1)]
         ]
-        for first_pair, after_last_pair in _runs_of_true(is_still):
+        for first_pair, after_last_pair in runs_of_true(is_still):
             # A run of n still pairs is n + 1 frames on screen with the same picture.
             start, end = first_pair, after_last_pair + 1
             seconds = (end - start) / seen.fps
-            if _is_longer(seconds, settings.max):
+            if is_longer(seconds, settings.max):
                 findings.append(
                     (
                         scene.number,
@@ -240,6 +249,76 @@ def empty_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     return findings
 
 
+def hook_full_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """The first frame must be complete, not mostly plain background (B54).
+
+    The profile's max is the share of the frame, top to bottom, that may be plain (0 to 1). It
+    is the same measure as `empty_frame`, taken on frame 0 where the viewer decides to stay.
+    """
+    if settings.max is None or not seen.frames:
+        return []
+    share = _plain_band_share(seen.frames[0])
+    if share <= settings.max:
+        return []
+    return [
+        (
+            seen.scene_at(0),
+            f"{share:.0%} of the first frame (top to bottom) is plain background, "
+            f"the most is {settings.max:.0%}",
+        )
+    ]
+
+
+def hook_pop_in(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """The picture must be complete on frame 0, not still filling in just after it (B54).
+
+    Coffee compares frame 0 with the frame half a second later. Our scenes push the camera in
+    from the first frame, which alone changes the picture by 6 to 10 in that half second, so
+    that would flag every video. Instead the first half second is compared with the next one:
+    a camera move changes the picture about as much in both, while a picture that fills in
+    changes far more in the first. The profile's max is how much more (average shade per pixel).
+
+    Its blind spot: a picture that fills in slowly, over a second or more, changes both halves
+    alike and is not caught (a fade from black still is, by the full first frame).
+    """
+    half = round(HOOK_POP_SECONDS * seen.fps)
+    if settings.max is None or 2 * half >= len(seen.frames):
+        return []
+    first_half = seen.frames[0].mean_difference(seen.frames[half])
+    next_half = seen.frames[half].mean_difference(seen.frames[2 * half])
+    if first_half - next_half <= settings.max:
+        return []
+    return [
+        (
+            seen.scene_at(0),
+            f"the picture is still filling in: it changes by {first_half:.1f} in the first "
+            f"{HOOK_POP_SECONDS} s and {next_half:.1f} in the next, the most more is "
+            f"{settings.max:.1f}; have it complete on frame 0",
+        )
+    ]
+
+
+def hook_motion(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """Something must move in the first second (B54).
+
+    The profile's min is the average change in shade per pixel from one frame to the next over
+    that second. A scene that holds still from the first frame fails, by design.
+    """
+    changes = seen.changes[: round(HOOK_MOTION_SECONDS * seen.fps)]
+    if settings.min is None or not changes:
+        return []
+    moving = sum(changes) / len(changes)
+    if moving >= settings.min:
+        return []
+    return [
+        (
+            seen.scene_at(0),
+            f"almost nothing moves in the first second "
+            f"(change {moving:.2f}, the least is {settings.min:.2f})",
+        )
+    ]
+
+
 def held_view(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     """One view on screen for longer than the profile allows.
 
@@ -252,7 +331,7 @@ def held_view(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     step = max(1, round(HELD_VIEW_STEP_SECONDS * seen.fps))
     for first, after_last in _views(seen.frames, step):
         seconds = (after_last - first) / seen.fps
-        if _is_longer(seconds, settings.max):
+        if is_longer(seconds, settings.max):
             start = first / seen.fps
             findings.append(
                 (
@@ -299,7 +378,7 @@ def _has_contrast(frame: GreyFrame, rows: range, left: int, size: int) -> bool:
     return variance**0.5 > EMPTY_CELL_CONTRAST
 
 
-def _is_longer(seconds: float, limit: float | None) -> bool:
+def is_longer(seconds: float, limit: float | None) -> bool:
     """Is `seconds` over the profile's limit? Rounded, so 1.0000000000000002 s is not over 1 s.
 
     A stretch is a whole number of frames divided by the rate, which floating-point may land
@@ -308,7 +387,7 @@ def _is_longer(seconds: float, limit: float | None) -> bool:
     return limit is not None and round(seconds, 2) > limit
 
 
-def _runs_of_true(flags: list[bool]) -> Iterator[tuple[int, int]]:
+def runs_of_true(flags: list[bool]) -> Iterator[tuple[int, int]]:
     """(first index, index after the last) of each stretch of True in a row."""
     start: int | None = None
     for index, flag in enumerate(flags):

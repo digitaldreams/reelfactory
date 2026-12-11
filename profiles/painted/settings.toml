@@ -225,6 +225,38 @@ max = 0.65
 on = true
 max = 9
 
+# The hook: what the viewer sees and hears in the first moments. Coffee's numbers.
+# The first frame may have at most this share (0 to 1) of its height plain background.
+[checks.hook_full_frame]
+on = true
+max = 0.5
+
+# The picture may change by at most this much more (average shade per pixel) over the first half
+# second than over the next half second: it is complete on frame 0, not still filling in. A
+# camera push changes both halves alike, so it is not flagged.
+[checks.hook_pop_in]
+on = true
+max = 4.0
+
+# Over the first second the picture must change by at least this (average shade per pixel, from
+# one frame to the next): something moves. A still first scene fails by design.
+[checks.hook_motion]
+on = true
+min = 0.08
+
+# The voice (as loud as the engine counts a voice) must start within this many seconds.
+[checks.hook_voice]
+on = true
+max = 0.5
+
+# The sound at full scale (a peak cut flat). Our finisher aims at -1.5 dBTP, so a clean video never does.
+[checks.audio_clipping]
+on = true
+
+# A sudden jump in the sound, far bigger than the jumps around it: a click or a pop.
+[checks.audio_click]
+on = true
+
 # One adapter for each tool port.
 # Paints the pictures with the Draw Things app: open it and turn on its API server (HTTP).
 # Every option below is optional; the values shown are the defaults:

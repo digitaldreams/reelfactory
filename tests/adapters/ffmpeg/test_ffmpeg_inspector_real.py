@@ -8,9 +8,15 @@ from dataclasses import replace
 from pathlib import Path
 
 import pytest
-from inspect_parts import FPS, make_video
+from inspect_parts import FPS, make_still_picture_video, make_video
 
 from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
+from reelfactory.application.sound_checks import (
+    SOUND_RATE,
+    audio_click,
+    audio_clipping,
+    hook_voice,
+)
 from reelfactory.application.video_checks import (
     SMALL_FRAME_HEIGHT,
     SMALL_FRAME_WIDTH,
@@ -20,6 +26,8 @@ from reelfactory.application.video_checks import (
     empty_frame,
     frozen_seconds,
     held_view,
+    hook_motion,
+    hook_pop_in,
     jump,
     odd_frame,
 )
@@ -36,7 +44,8 @@ def seen_in(video: Path, scenes: tuple[SceneSpan, ...] | None = None) -> VideoSe
     frames = inspector.grey_frames(video, FPS, SMALL_FRAME_WIDTH, SMALL_FRAME_HEIGHT)
     if scenes is None:
         scenes = (SceneSpan(1, 0, facts.seconds, moving_until=facts.seconds),)
-    return VideoSeen(facts, frames, FPS, scenes)
+    sound = inspector.sound_samples(video, SOUND_RATE)
+    return VideoSeen(facts, frames, FPS, scenes, sound=sound)
 
 
 def test_b60_a_black_video_is_flagged_black_from_its_start(tmp_path: Path) -> None:
@@ -142,6 +151,52 @@ def test_b60_a_moving_real_video_has_something_in_it_and_no_fault(tmp_path: Path
     assert odd_frame(seen, CheckSettings()) == []
 
 
+def test_b60_a_step_in_the_sound_is_a_click_at_its_time(tmp_path: Path) -> None:
+    video = make_video(
+        tmp_path / "click.mp4", seconds=2, sound_source="'0.1*sin(2*PI*220*t)+0.3*gte(t,1.2)'"
+    )
+
+    findings = audio_click(seen_in(video), CheckSettings())
+
+    assert len(findings) == 1
+    assert findings[0][1].startswith("audio click at 1.20 s")
+
+
+def test_b60_a_clean_tone_has_no_click_or_clipping(tmp_path: Path) -> None:
+    video = make_video(tmp_path / "tone.mp4", seconds=2, sound_source="'0.3*sin(2*PI*220*t)'")
+    seen = seen_in(video)
+
+    assert audio_click(seen, CheckSettings()) == []
+    assert audio_clipping(seen, CheckSettings()) == []
+
+
+def test_b60_a_tone_cut_flat_at_full_scale_is_clipping_from_its_start(tmp_path: Path) -> None:
+    video = make_video(
+        tmp_path / "clipped.mp4", seconds=2, sound_source="'clip(3*sin(2*PI*220*t),-1,1)'"
+    )
+
+    findings = audio_clipping(seen_in(video), CheckSettings())
+
+    assert findings[0][1].startswith("audio clipping at 0.0")
+
+
+def test_b54_a_voice_after_a_second_of_silence_starts_late(tmp_path: Path) -> None:
+    video = make_video(
+        tmp_path / "late.mp4", seconds=3, sound_source="'0.3*sin(2*PI*220*t)*gte(t,1)'"
+    )
+
+    findings = hook_voice(seen_in(video), CheckSettings(max=0.5))
+
+    assert findings == [(1, "the voice starts late, at 1.00 s, the most is 0.50 s")]
+
+
+def test_b54_a_tone_from_the_first_moment_is_a_voice_at_once(tmp_path: Path) -> None:
+    video = make_video(tmp_path / "early.mp4", seconds=2)
+
+    assert hook_voice(seen_in(video), CheckSettings(max=0.5)) == []
+    assert hook_motion(seen_in(video), CheckSettings(min=0.08)) == []
+
+
 def test_decision_91_the_sound_has_the_tone_the_video_was_made_with(tmp_path: Path) -> None:
     video = make_video(tmp_path / "tone.mp4", seconds=1)
 
@@ -155,3 +210,33 @@ def test_b95_the_inspector_is_not_ready_without_ffmpeg(monkeypatch: pytest.Monke
 
     with pytest.raises(ToolNotReadyError, match="ffmpeg is not installed"):
         FfmpegVideoInspector().check_ready()
+
+
+# A push in on a still picture, the way a scene's camera moves from its first frame.
+ZOOM_PUSH = (
+    "scale=w='2*trunc(540*(1+0.1*t/3)/2)':h='2*trunc(960*(1+0.1*t/3)/2)':eval=frame,crop=540:960"
+)
+
+
+def test_b54_a_camera_push_on_a_complete_first_frame_does_not_pop_in_and_moves(
+    tmp_path: Path,
+) -> None:
+    seen = seen_in(make_still_picture_video(tmp_path / "push.mp4", ZOOM_PUSH))
+
+    assert hook_pop_in(seen, CheckSettings(max=4.0)) == []
+    assert hook_motion(seen, CheckSettings(min=0.08)) == []
+
+
+def test_b54_a_picture_that_fades_in_from_black_is_still_filling_in(tmp_path: Path) -> None:
+    video = make_still_picture_video(tmp_path / "fade.mp4", ZOOM_PUSH + ",fade=t=in:d=0.4")
+
+    findings = hook_pop_in(seen_in(video), CheckSettings(max=4.0))
+
+    assert [scene for scene, _ in findings] == [1]
+    assert "still filling in" in findings[0][1]
+
+
+def test_b54_a_still_opening_does_not_move_in_the_first_second(tmp_path: Path) -> None:
+    seen = seen_in(make_still_picture_video(tmp_path / "still.mp4", "null"))
+
+    assert [scene for scene, _ in hook_motion(seen, CheckSettings(min=0.08))] == [1]

@@ -27,6 +27,7 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from itertools import groupby
 
+from reelfactory.application.sound_checks import audio_click, audio_clipping, hook_voice
 from reelfactory.application.video_checks import (
     Finding,
     VideoCheck,
@@ -35,6 +36,9 @@ from reelfactory.application.video_checks import (
     empty_frame,
     frozen_seconds,
     held_view,
+    hook_full_frame,
+    hook_motion,
+    hook_pop_in,
     jump,
     odd_frame,
     video_seconds,
@@ -65,6 +69,7 @@ class KnownCheck:
     takes_only_a_min: bool = False
     takes_only_a_max: bool = False
     takes_words: bool = False
+    needs_sound: bool = False
 
 
 def _limit_finding(
@@ -461,9 +466,25 @@ CHECKS: dict[str, KnownCheck] = {
     "odd_frame": KnownCheck(on_video=odd_frame),
     "empty_frame": KnownCheck(on_video=empty_frame, takes_limits=True, takes_only_a_max=True),
     "held_view": KnownCheck(on_video=held_view, takes_limits=True, takes_only_a_max=True),
+    "hook_full_frame": KnownCheck(
+        on_video=hook_full_frame, takes_limits=True, takes_only_a_max=True
+    ),
+    "hook_pop_in": KnownCheck(on_video=hook_pop_in, takes_limits=True, takes_only_a_max=True),
+    "hook_motion": KnownCheck(on_video=hook_motion, takes_limits=True, takes_only_a_min=True),
+    # Sound checks: the Check station reads the video's sound only when one of these is on.
+    "audio_clipping": KnownCheck(on_video=audio_clipping, needs_sound=True),
+    "audio_click": KnownCheck(on_video=audio_click, needs_sound=True),
+    "hook_voice": KnownCheck(
+        on_video=hook_voice, takes_limits=True, takes_only_a_max=True, needs_sound=True
+    ),
 }
 
 VIDEO_CHECK_NAMES = tuple(name for name, known in CHECKS.items() if known.on_video is not None)
+
+
+def sound_is_checked(checks: dict[str, CheckSettings]) -> bool:
+    """Is any switched-on video check one that reads the sound?"""
+    return any(known.needs_sound for _, known, _ in _switched_on(checks))
 
 
 def check_settings_problems(checks: dict[str, CheckSettings]) -> list[str]:

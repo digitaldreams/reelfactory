@@ -593,14 +593,14 @@ The owner runs a descriptions-only brief and watches the video.
 - **Behaviours:** B60 (jump, flicker, empty, held), B42 (a clip loops with no jump: Check finds none)
 - **Done when:** a sample with each fault is flagged at the right time and scene; the painted demo's moving scene gives no jump.
 
-### T4.2c Check: sound, the hook, label width and contrast
-- **Status:** todo
+### T4.2c Check: sound and the hook
+- **Status:** done
 - **Needs:** T4.2b
 - **Small fix (T4.2b review nits):** in `application/video_checks.py` the comment above `PLANNED_CHANGE_FRAMES` also names "a label popping in"; optionally, exact-edge tests for `ODD_FRAME_BACK_SHARE` (`<`), `EMPTY_CELL_CONTRAST` (`>`) and the scene's middle frame (`int`).
-- **Decided (README 92, 96):** sound and hook faults are named checks; label width and contrast are `reel check` warnings before the build.
-- **Do:** an audio click and clipping; the hook: a full first frame, nothing popping in, motion within the first second, voice at once; the renderer says which texts have a word wider than the widest line; `[checks.label_contrast]`.
-- **Behaviours:** B54 (all but the readable title), B60 (click, clipping, label too wide, low contrast)
-- **Done when:** a sample with each fault is flagged at the right time; a too-wide word and a low-contrast pill are warned by `reel check`.
+- **Decided (README 92):** sound and hook faults are named checks on the finished video.
+- **Do:** from `check_reel.py`: an audio click and clipping (from the inspector's sound samples); the hook: a full first frame (not mostly plain), nothing popping in (the first half second against the next, decision 92), motion within the first second, voice at once.
+- **Behaviours:** B54 (all but the readable title, which is T4.2d), B60 (click, clipping)
+- **Done when:** a sample with each fault is flagged at the right time; our demo videos are clean.
 
 ### T4.2d Check: contact sheet and the vision check
 - **Status:** todo
@@ -610,9 +610,18 @@ The owner runs a descriptions-only brief and watches the video.
 - **Behaviours:** B61, B62, B54 (readable title)
 - **Done when:** the sheet exists and shows the flagged times; a fake "no" answer appears as a flag and the job goes on; the painted demo is checked for real.
 
+### T4.2e reel check: label width and contrast
+- **Status:** doing (before T4.2d, which needs Strata)
+- **Needs:** T4.2c
+- **Small fix (T4.2c review nits):** the `audio_clipping` comment in the three profiles names the finisher's `true_peak_dbtp` instead of repeating "-1.5 dBTP"; `tests/inspect_parts.py` uses `FINISHED_SOUND_RATE` instead of the literal `anullsrc=r=48000`; one comment on the loose `startswith("audio clipping at 0.0")` in the real ffmpeg clipping test (AAC priming moves the first full-scale sample to about 0.01 s).
+- **Decided (README 96):** both come from the brief and the profile, so `reel check` warns before the build: the renderer says which texts have a word wider than `[text] widest_line` (like the font check, 54); `[checks.label_contrast] min` (4.5) against the label colour and its pill colour.
+- **Do:** the renderer port's new question and its Pillow answer with contract tests; the two warnings in validation; the check in every profile.
+- **Behaviours:** B60 (label too wide, low contrast)
+- **Done when:** a too-wide word and a low-contrast pill are warned by `reel check`; our demo briefs are clean.
+
 ### T4.3 Review station
 - **Status:** todo
-- **Needs:** T4.2d
+- **Needs:** T4.2d, T4.2e
 - **Do:** a frame sheet (one frame every 1.5 s) scored next to the sheet of the profile's approved reference video (B70, B74); scores 1 to 10 on the profile's parts, ready = the profile's bar, every fix names a time, a scene and a lesson (B71); a broken answer is asked once more and the raw answer kept (B73); the review only advises and never starts a rebuild (B72). Which adapter answers the review is set in the profile.
 - **Behaviours:** B70, B71, B72, B73, B74
 - **Open before this task (from T1.6 review):** the review answer (B70 to B74) has no port in README 29, though this task says the profile chooses its adapter; decide it with the owner.

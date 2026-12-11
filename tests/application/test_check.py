@@ -5,6 +5,7 @@ and the test reads where the station says it is. The scene times come from the r
 builder, so a fault in scene 2 is found by scene 2's own start.
 """
 
+from array import array
 from collections.abc import Callable
 
 import pytest
@@ -12,11 +13,17 @@ from factory_line import FACTS, FRONT, FactoryLine, brief_text_of, job_of, sampl
 
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.check import CheckStation
+from reelfactory.application.sound_checks import SOUND_RATE
 from reelfactory.application.timeline import TimelineBuilder
-from reelfactory.application.video_checks import SceneSpan, VideoSeen, black_seconds, frozen_seconds
+from reelfactory.application.video_checks import (
+    SceneSpan,
+    VideoSeen,
+    black_seconds,
+    frozen_seconds,
+)
 from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
-from reelfactory.domain.inspection import GreyFrame, VideoFacts
+from reelfactory.domain.inspection import GreyFrame, SoundSamples, VideoFacts
 from reelfactory.domain.job import Job, Station, WeakResultFlag
 from reelfactory.domain.profile import CheckSettings, EndCardSettings, Profile
 from reelfactory.domain.timeline import Timeline
@@ -680,6 +687,107 @@ def test_b60_the_fake_inspectors_default_picture_is_clean_for_every_video_check(
         odd_frame={},
         empty_frame={"max": 0.65},
         held_view={"max": 9},
+        hook_full_frame={"max": 0.5},
+        hook_pop_in={"max": 4},
+        hook_motion={"min": 0.08},
+        hook_voice={"max": 0.5},
+        audio_clipping={},
+        audio_click={},
     )
 
     assert flags_of(station.run(rendered)) == ()
+
+
+# --- sound and the hook through the station ------------------------------------------------------
+
+
+def sound_of(timeline: Timeline, level_at: Callable[[float], float]) -> SoundSamples:
+    """The sound for the whole timeline at the rate the station asks for, from a level function."""
+    count = round(timeline.entries[-1].end * SOUND_RATE)
+    return SoundSamples(SOUND_RATE, array("f", (level_at(n / SOUND_RATE) for n in range(count))))
+
+
+def test_b60_the_sound_is_read_only_when_a_sound_check_is_on(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    station_with(factory, black_seconds={"max": 0}, hook_motion={"min": 0.08}).run(rendered)
+    assert "sound_samples" not in [call.method for call in factory.inspector.calls]
+
+    station_with(factory, audio_click={}).run(rendered)
+
+    sound_calls = [call for call in factory.inspector.calls if call.method == "sound_samples"]
+    assert [call.arguments[1] for call in sound_calls] == [SOUND_RATE]
+
+
+def test_b60_clipping_in_scene_2_is_flagged_at_its_time_and_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    at = timeline.entries[1].start + 0.5
+    factory.inspector.sound = sound_of(timeline, lambda t: 1.0 if at <= t < at + 0.01 else 0.3)
+
+    flags = flags_of(station_with(factory, audio_clipping={}).run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(2, ("check audio_clipping",))]
+    assert flags[0].what.startswith(f"audio clipping at {at:.2f} s")
+
+
+def test_b60_a_click_in_scene_3_is_flagged_at_its_time_and_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    at = timeline.entries[2].start + 0.5
+    factory.inspector.sound = sound_of(timeline, lambda t: 0.1 if t < at else 0.4)
+
+    flags = flags_of(station_with(factory, audio_click={}).run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(3, ("check audio_click",))]
+    assert flags[0].what.startswith(f"audio click at {at:.2f} s")
+
+
+def test_b54_a_voice_that_starts_late_is_flagged_in_the_scene_it_starts_in(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.sound = sound_of(timeline, lambda t: 0.3 if t >= 0.8 else 0.0)
+
+    flags = flags_of(station_with(factory, hook_voice={"max": 0.5}).run(rendered))
+
+    scene = next(entry.scene_number for entry in timeline.entries if entry.end > 0.8)
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(scene, ("check hook_voice",))]
+    assert flags[0].what == "the voice starts late, at 0.80 s, the most is 0.50 s"
+
+
+def test_b54_a_plain_first_frame_is_flagged_in_scene_1(factory: FactoryLine, rendered: Job) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = big_frames_of(timeline, 0, 0.1)
+    station = station_with(factory, hook_full_frame={"max": 0.5})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [
+        (1, ("check hook_full_frame",))
+    ]
+    assert flags[0].what.startswith("100% of the first frame")
+
+
+def test_b54_a_picture_that_fills_in_after_frame_0_is_flagged_for_pop_in_and_not_for_motion(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = video_of(timeline, lambda t: 100 if t < 0.2 else 200)
+    station = station_with(factory, hook_motion={"min": 0.08}, hook_pop_in={"max": 4})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(1, ("check hook_pop_in",))]
+
+
+def test_b54_a_frozen_opening_is_flagged_for_motion(factory: FactoryLine, rendered: Job) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = video_of(timeline, lambda t: 100)
+    station = station_with(factory, hook_motion={"min": 0.08})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(1, ("check hook_motion",))]

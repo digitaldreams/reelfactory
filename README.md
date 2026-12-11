@@ -419,6 +419,11 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     held view (T4.2b) or `picture_seconds`, never "frozen".
     A picture is meant to change at once at a cut, at the end card and when a label appears (labels pop in, they
     do not fade in), so a one-frame jump at those moments is planned, not a fault.
+    The hook's "nothing popping in" (B54) compares the change in the first half second with the change in the next
+    half second, not frame 0 with the frame at 0.5 s as coffee did: our first scene pushes the camera in from frame
+    0, which alone changes the picture by 6 to 10, while a picture that fills in changes much more at first.
+    Its blind spot: a picture that fills in slowly, over a second or more, changes both halves alike and is not
+    caught (a fade from black still is, by the full first frame).
 93. (11 Dec 2026) The contact sheet (B61) is drawn by the renderer, like the look sheet (51), from the frames the
     inspector saved: one small picture for every scene change and every flagged moment, with its time and scene
     under it, in `output/<id>-<n>-check.png`.

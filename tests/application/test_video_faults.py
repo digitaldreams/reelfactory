@@ -12,6 +12,9 @@ from reelfactory.application.video_checks import (
     VideoSeen,
     empty_frame,
     held_view,
+    hook_full_frame,
+    hook_motion,
+    hook_pop_in,
     jump,
     odd_frame,
 )
@@ -479,3 +482,180 @@ def test_b60_the_held_view_looks_at_the_rate_the_video_has(fps: int) -> None:
     assert held_view(seen, CheckSettings(max=9)) == [
         (1, "one view held for 10.0 s from 0.00 s with no big change")
     ]
+
+
+# --- exact edges of the picture rules (T4.2b review) ---------------------------------------------
+
+
+def test_b60_a_return_of_exactly_30_percent_is_not_an_odd_frame_but_less_is() -> None:
+    """In 13, out 10, back 3: back is 0.3 of the smaller of the two, so the frames do not match."""
+    level = [100] * 5 + [113] + [103] * 5
+    closer = [100] * 5 + [113] + [102] * 5
+
+    assert odd_frame(seen_of(level), ANY) == []
+    assert len(odd_frame(seen_of(closer), ANY)) == 1
+
+
+def test_b60_shades_that_vary_by_exactly_8_are_plain_and_by_9_are_not() -> None:
+    plain = GreyFrame(WIDE, TALL, striped_rows(range(TALL), low=120, high=136))
+
+    varied = GreyFrame(WIDE, TALL, striped_rows(range(TALL), low=120, high=138))
+
+    assert len(empty_frame(one_scene(plain), CheckSettings(max=0.65))) == 1
+    assert empty_frame(one_scene(varied), CheckSettings(max=0.65)) == []
+
+
+def test_b60_the_middle_of_a_scene_is_the_frame_cut_down_not_rounded() -> None:
+    """A scene of 1.05 s has its middle at 15.75: frame 15 is full, frame 16 is plain."""
+    frames = (frame_with_bands(16),) * 16 + (frame_with_bands(0),) * 15
+    seen = VideoSeen(VideoFacts(1.05), frames, FPS, (SceneSpan(1, 0, 1.05, moving_until=0),))
+
+    assert empty_frame(seen, CheckSettings(max=0.65)) == []
+
+
+# --- hook: a full first frame, nothing popping in, motion in the first second -----------------
+
+
+def seen_from_frames(frames: tuple[GreyFrame, ...]) -> VideoSeen:
+    return VideoSeen(VideoFacts(len(frames) / FPS), frames, FPS, (SceneSpan(1, 0, 9, 9),))
+
+
+def test_b54_a_first_frame_mostly_plain_is_flagged_with_its_share() -> None:
+    seen = seen_from_frames((frame_with_bands(4),) * FPS)
+
+    findings = hook_full_frame(seen, CheckSettings(max=0.5))
+
+    assert findings == [
+        (1, "75% of the first frame (top to bottom) is plain background, the most is 50%")
+    ]
+
+
+def test_b54_a_first_frame_with_half_of_it_plain_is_full_enough_but_a_band_more_is_not() -> None:
+    at_limit = seen_from_frames((frame_with_bands(8),) * FPS)
+    one_more = seen_from_frames((frame_with_bands(7),) * FPS)
+
+    assert hook_full_frame(at_limit, CheckSettings(max=0.5)) == []
+    assert len(hook_full_frame(one_more, CheckSettings(max=0.5))) == 1
+
+
+def test_b54_only_the_first_frame_counts_for_a_full_first_frame() -> None:
+    seen = seen_from_frames((frame_with_bands(16), frame_with_bands(0)))
+
+    assert hook_full_frame(seen, CheckSettings(max=0.5)) == []
+
+
+def test_b54_the_hook_checks_say_nothing_without_frames_or_a_limit() -> None:
+    empty = seen_from_frames(())
+    full = seen_from_frames((frame_with_bands(0),) * FPS)
+
+    assert hook_full_frame(empty, CheckSettings(max=0.5)) == []
+    assert hook_full_frame(full, ANY) == []
+    assert hook_pop_in(empty, CheckSettings(max=4)) == []
+    assert hook_pop_in(full, ANY) == []
+    assert hook_motion(empty, CheckSettings(min=0.08)) == []
+    assert hook_motion(full, ANY) == []
+
+
+def frames_at_half_seconds(first: int, second: int, third: int) -> tuple[GreyFrame, ...]:
+    """Flat frames that are `first` at frame 0, `second` at frame 15 (half a second in) and
+    `third` at frame 30; the frames between hold the shade before them."""
+    shades = {0: first, 15: second, 30: third}
+    levels: list[int] = []
+    for number in range(45):
+        levels.append(shades.get(number, levels[-1] if levels else first))
+    return tuple(frame_of(level) for level in levels)
+
+
+def test_b54_a_picture_that_changes_far_more_at_first_is_still_filling_in() -> None:
+    """Change 20 in the first half second and 5 in the next: 15 more, over the 4 allowed."""
+    seen = seen_from_frames(frames_at_half_seconds(100, 120, 125))
+
+    findings = hook_pop_in(seen, CheckSettings(max=4))
+
+    assert findings == [
+        (
+            1,
+            "the picture is still filling in: it changes by 20.0 in the first 0.5 s and 5.0 "
+            "in the next, the most more is 4.0; have it complete on frame 0",
+        )
+    ]
+
+
+def test_b54_a_camera_move_changes_the_picture_as_much_in_the_next_half_second() -> None:
+    """Change 20 in both halves is a push in, not a picture filling in."""
+    assert (
+        hook_pop_in(seen_from_frames(frames_at_half_seconds(100, 120, 140)), CheckSettings(max=4))
+        == []
+    )
+
+
+def test_b54_a_picture_that_changes_less_at_first_is_not_filling_in() -> None:
+    assert (
+        hook_pop_in(seen_from_frames(frames_at_half_seconds(100, 105, 140)), CheckSettings(max=4))
+        == []
+    )
+
+
+def test_b54_4_more_in_the_first_half_second_is_allowed_and_5_more_is_not() -> None:
+    allowed = seen_from_frames(frames_at_half_seconds(100, 109, 114))
+    too_much = seen_from_frames(frames_at_half_seconds(100, 110, 115))
+
+    assert hook_pop_in(allowed, CheckSettings(max=4)) == []
+    assert len(hook_pop_in(too_much, CheckSettings(max=4))) == 1
+
+
+def test_b54_the_difference_may_be_a_fraction_so_the_limit_is_not_rounded() -> None:
+    """Half the pixels up by 8 and one more by 1 is 4.0625 on average; the next half is still."""
+    moved = GreyFrame(4, 4, bytes([108]) * 8 + bytes([100]) * 7 + bytes([101]))
+    frames = (frame_of(100),) * 15 + (moved,) * 30
+
+    assert len(hook_pop_in(seen_from_frames(frames), CheckSettings(max=4))) == 1
+
+
+def test_b54_only_the_frames_at_0_half_and_one_second_are_compared() -> None:
+    """Every other frame is far from its neighbours, and none of that counts."""
+    frames = tuple(frame_of(200 if number in (1, 14, 16, 29, 31) else 100) for number in range(45))
+
+    assert hook_pop_in(seen_from_frames(frames), CheckSettings(max=4)) == []
+
+
+def test_b54_a_video_shorter_than_a_second_has_no_pop_in_to_judge() -> None:
+    assert (
+        hook_pop_in(
+            seen_from_frames(frames_at_half_seconds(0, 255, 255)[:30]), CheckSettings(max=4)
+        )
+        == []
+    )
+    assert (
+        len(
+            hook_pop_in(
+                seen_from_frames(frames_at_half_seconds(0, 255, 255)[:31]), CheckSettings(max=4)
+            )
+        )
+        == 1
+    )
+
+
+def changing_first_second(changes: int, at: int = 0) -> VideoSeen:
+    """Flat frames where `changes` of the frame-to-frame changes (from index `at`) are 1 shade."""
+    steps = [1 if at <= index < at + changes else 0 for index in range(60)]
+    return seen_of(levels_of(steps))
+
+
+def test_b54_a_still_first_second_is_flagged_with_its_change() -> None:
+    findings = hook_motion(changing_first_second(0), CheckSettings(min=0.08))
+
+    assert findings == [
+        (1, "almost nothing moves in the first second (change 0.00, the least is 0.08)")
+    ]
+
+
+def test_b54_the_change_over_the_first_second_must_average_at_least_the_minimum() -> None:
+    """Three of the 30 changes in the first second are 1: an average of exactly 0.1."""
+    assert hook_motion(changing_first_second(3), CheckSettings(min=0.1)) == []
+    assert len(hook_motion(changing_first_second(2), CheckSettings(min=0.1))) == 1
+
+
+def test_b54_the_change_in_the_30th_frame_pair_counts_and_the_31st_does_not() -> None:
+    assert hook_motion(changing_first_second(1, at=29), CheckSettings(min=0.03)) == []
+    assert len(hook_motion(changing_first_second(1, at=30), CheckSettings(min=0.03))) == 1

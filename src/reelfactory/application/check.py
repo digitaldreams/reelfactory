@@ -12,8 +12,9 @@ check settings, so changing a limit checks again (README 95).
 
 from pathlib import Path
 
-from reelfactory.application.checks import VIDEO_CHECK_NAMES, run_video_checks
+from reelfactory.application.checks import VIDEO_CHECK_NAMES, run_video_checks, sound_is_checked
 from reelfactory.application.made_from import digest_of_made_from, is_up_to_date
+from reelfactory.application.sound_checks import SOUND_RATE
 from reelfactory.application.timeline import TimelineBuilder
 from reelfactory.application.video_checks import (
     SMALL_FRAME_HEIGHT,
@@ -76,8 +77,9 @@ class CheckStation:
         return job.with_record(record)
 
     def _look_at(self, video: Path, job: Job) -> VideoSeen:
-        """Ask the inspector for the length and the small frames, and add the scene times."""
+        """Ask the inspector for the length, the frames and, if a check needs it, the sound."""
         timeline = self._timeline_builder.build(job)
+        wants_sound = sound_is_checked(self._profile.settings.checks)
         return VideoSeen(
             facts=self._inspector.measure(video),
             frames=self._inspector.grey_frames(
@@ -86,6 +88,7 @@ class CheckStation:
             fps=timeline.fps,
             scenes=_scene_spans(timeline),
             planned_changes=_planned_changes(timeline),
+            sound=self._inspector.sound_samples(video, SOUND_RATE) if wants_sound else None,
         )
 
     def _check_settings_made_from(self) -> dict[str, str]:
