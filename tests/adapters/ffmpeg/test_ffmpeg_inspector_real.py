@@ -4,6 +4,7 @@ Run with `--real`. The contract tests cover the port; these check the values the
 """
 
 import shutil
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -16,7 +17,11 @@ from reelfactory.application.video_checks import (
     SceneSpan,
     VideoSeen,
     black_seconds,
+    empty_frame,
     frozen_seconds,
+    held_view,
+    jump,
+    odd_frame,
 )
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.profile import CheckSettings
@@ -76,6 +81,65 @@ def test_b60_a_picture_that_freezes_in_the_middle_is_found_at_its_time(tmp_path:
     findings = frozen_seconds(seen_in(video), CheckSettings(max=1))
 
     assert findings == [(1, "the picture is frozen from 0.90 s to 2.40 s (1.5 s)")]
+
+
+WHITE_FROM_FRAME_12 = "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='gte(n,12)'"
+WHITE_ON_FRAME_12 = "drawbox=x=0:y=0:w=iw:h=ih:color=white:t=fill:enable='eq(n,12)'"
+
+
+def test_b60_a_sudden_change_in_a_real_video_is_a_jump_at_its_time(tmp_path: Path) -> None:
+    """A black picture turns white from frame 12 of 10 per second: 1.2 s."""
+    video = make_video(
+        tmp_path / "jump.mp4", black=True, seconds=3, picture_filter=WHITE_FROM_FRAME_12
+    )
+
+    findings = jump(seen_in(video), CheckSettings())
+
+    assert [(scene, text.split(" (")[0]) for scene, text in findings] == [
+        (1, "one-frame jump at 1.20 s")
+    ]
+
+
+def test_b60_a_box_that_appears_at_once_is_a_jump_unless_a_label_is_planned_there(
+    tmp_path: Path,
+) -> None:
+    """A label pops in: a white box fills the lower half of a black picture from 1.2 s."""
+    box = "drawbox=x=0:y=ih/2:w=iw:h=ih/2:color=white:t=fill:enable='gte(n,12)'"
+    video = make_video(tmp_path / "label.mp4", black=True, seconds=3, picture_filter=box)
+    seen = seen_in(video)
+    planned = replace(seen, planned_changes=(1.2,))
+
+    assert len(jump(seen, CheckSettings())) == 1
+    assert jump(planned, CheckSettings()) == []
+
+
+def test_b60_one_white_frame_in_a_real_video_is_an_odd_frame_not_a_jump(tmp_path: Path) -> None:
+    video = make_video(
+        tmp_path / "odd.mp4", black=True, seconds=3, picture_filter=WHITE_ON_FRAME_12
+    )
+    seen = seen_in(video)
+
+    assert [text.split(" (")[0] for _, text in odd_frame(seen, CheckSettings())] == [
+        "one odd frame at 1.20 s"
+    ]
+    assert jump(seen, CheckSettings()) == []
+
+
+def test_b60_a_black_real_video_is_empty_and_one_held_view(tmp_path: Path) -> None:
+    seen = seen_in(make_video(tmp_path / "plain.mp4", black=True, seconds=3))
+
+    empty = empty_frame(seen, CheckSettings(max=0.65))
+    held = held_view(seen, CheckSettings(max=2))
+
+    assert [(scene, text[:4]) for scene, text in empty] == [(1, "100%")]
+    assert held == [(1, "one view held for 3.0 s from 0.00 s with no big change")]
+
+
+def test_b60_a_moving_real_video_has_something_in_it_and_no_fault(tmp_path: Path) -> None:
+    seen = seen_in(make_video(tmp_path / "moving.mp4", seconds=2))
+
+    assert empty_frame(seen, CheckSettings(max=0.65)) == []
+    assert odd_frame(seen, CheckSettings()) == []
 
 
 def test_decision_91_the_sound_has_the_tone_the_video_was_made_with(tmp_path: Path) -> None:

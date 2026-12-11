@@ -10,6 +10,7 @@ message that names the time, for example "black frames from 3.20 s to 3.60 s".
 
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
+from functools import cached_property
 from itertools import pairwise
 
 from reelfactory.domain.inspection import GreyFrame, VideoFacts
@@ -31,6 +32,29 @@ BLACK_LEVEL = 12.0
 # is frozen. Coffee's number. A real clip changes 0.18 or more, a slow push in 0.75 or more.
 FROZEN_CHANGE = 0.02
 
+# A jump or an odd frame is a change from one frame to the next of at least this (average shade
+# per pixel). A real clip changes 0.18 or more and a camera move far less than this.
+BIG_CHANGE = 2.0
+# A jump is also this many times the biggest change in the frames around it...
+JUMP_TIMES_AROUND = 4
+# ...where "around" is this many frame changes before and after.
+JUMP_LOOK_FRAMES = 3
+# A change within this many frames of a planned change (a cut, the end card) is planned.
+PLANNED_CHANGE_FRAMES = 1
+# An odd frame: the frames either side of it match, to within this share of how far it strays.
+ODD_FRAME_BACK_SHARE = 0.3
+
+# A frame is cut into this many horizontal bands, and each band into square cells as high as it.
+EMPTY_BANDS = 16
+# A cell has something in it when its shades vary by more than this (standard deviation, 0 to 255).
+EMPTY_CELL_CONTRAST = 8.0
+
+# A new view starts when the picture is this far (average shade per pixel) from where the view
+# began: more than a label or a prop appearing, as a card or a big camera move is.
+NEW_VIEW_CHANGE = 15.0
+# How often the held view looks (seconds); looking at every frame would only be slower.
+HELD_VIEW_STEP_SECONDS = 0.1
+
 
 @dataclass(frozen=True)
 class SceneSpan:
@@ -51,13 +75,35 @@ class SceneSpan:
 class VideoSeen:
     """What the Check station learned about the finished video, handed to each check.
 
-    `frames` are the small grey frames, `fps` of them per second.
+    `frames` are the small grey frames, `fps` of them per second. `planned_changes` are the
+    seconds where the timeline plans a sudden change: a scene that comes in with a cut, the end
+    card, and the start of each label (labels pop in). A dissolve is not planned as sudden.
     """
 
     facts: VideoFacts
     frames: tuple[GreyFrame, ...]
     fps: int
     scenes: tuple[SceneSpan, ...]
+    planned_changes: tuple[float, ...] = ()
+
+    @cached_property
+    def changes(self) -> tuple[float, ...]:
+        """How much the picture changes from each frame to the next, worked out once.
+
+        The frozen, jump and odd frame checks all read it, and comparing frames is the slow part.
+        """
+        # cached_property writes the result into the instance's own __dict__, which "frozen" does
+        # not guard (it only blocks attribute assignment); it would break with slots=True.
+        return tuple(
+            frame.mean_difference(next_frame) for frame, next_frame in pairwise(self.frames)
+        )
+
+    def is_planned_change(self, frame_number: int) -> bool:
+        """Is the frame at, or next to, a change the timeline planned?"""
+        return any(
+            abs(frame_number - round(seconds * self.fps)) <= PLANNED_CHANGE_FRAMES
+            for seconds in self.planned_changes
+        )
 
     def scene_at(self, seconds: float) -> int | None:
         for scene in self.scenes:
@@ -99,7 +145,10 @@ def frozen_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     for scene in seen.scenes:
         first = round(scene.start * seen.fps)
         after_last = min(round(scene.moving_until * seen.fps), len(seen.frames))
-        is_still = _is_still_to_next(seen.frames[first:after_last])
+        # max(...) only keeps the slice end from reaching -1 when the scene has no moving frames.
+        is_still = [
+            change < FROZEN_CHANGE for change in seen.changes[first : max(first, after_last - 1)]
+        ]
         for first_pair, after_last_pair in _runs_of_true(is_still):
             # A run of n still pairs is n + 1 frames on screen with the same picture.
             start, end = first_pair, after_last_pair + 1
@@ -115,11 +164,139 @@ def frozen_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     return findings
 
 
-def _is_still_to_next(frames: tuple[GreyFrame, ...]) -> list[bool]:
-    """For each frame but the last: does the next frame show the same picture?"""
-    return [
-        frame.mean_difference(next_frame) < FROZEN_CHANGE for frame, next_frame in pairwise(frames)
-    ]
+def jump(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """One frame where the picture leaps, far more than the frames around it, with no plan for it.
+
+    A cut, the end card and a label popping in are leaps on purpose, and the timeline plans them.
+    A dropped or repeated frame, or a bad join in a clip, leaps by accident. Coffee's rule and
+    numbers.
+    """
+    changes = seen.changes
+    look = JUMP_LOOK_FRAMES
+    findings: list[Finding] = []
+    for index in range(look, len(changes) - look):
+        around = max(changes[index - look : index] + changes[index + 1 : index + 1 + look])
+        leaps = changes[index] > max(BIG_CHANGE, JUMP_TIMES_AROUND * around)
+        frame_number = index + 1  # the first frame that shows the new picture
+        if leaps and not seen.is_planned_change(frame_number):
+            seconds = frame_number / seen.fps
+            findings.append(
+                (
+                    seen.scene_at(seconds),
+                    f"one-frame jump at {seconds:.2f} s ({changes[index]:.1f} against "
+                    f"{around:.1f} around it)",
+                )
+            )
+    return findings
+
+
+def odd_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """One frame that differs from the frame before and the frame after, which match each other.
+
+    That is a flicker: a stray picture between two that agree. Coffee's rule and numbers.
+    """
+    changes = seen.changes
+    findings: list[Finding] = []
+    for index in range(len(changes) - 1):
+        into, out_of = changes[index], changes[index + 1]
+        if into <= BIG_CHANGE or out_of <= BIG_CHANGE:
+            continue
+        back = seen.frames[index].mean_difference(seen.frames[index + 2])
+        if back < ODD_FRAME_BACK_SHARE * min(into, out_of):
+            seconds = (index + 1) / seen.fps
+            findings.append(
+                (
+                    seen.scene_at(seconds),
+                    f"one odd frame at {seconds:.2f} s (in {into:.1f}, back {back:.1f})",
+                )
+            )
+    return findings
+
+
+def empty_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """A picture that is mostly plain background: the painter gave too little.
+
+    The profile's max is the share of the frame, top to bottom, that may be plain (0 to 1).
+    Each scene is looked at once, in its middle: a scene shows one picture, and the end card is
+    not a scene. Coffee's rule.
+    """
+    findings: list[Finding] = []
+    if settings.max is None:
+        return findings
+    for scene in seen.scenes:
+        seconds = (scene.start + scene.end) / 2
+        number = int(seconds * seen.fps)
+        if number >= len(seen.frames):
+            continue
+        share = _plain_band_share(seen.frames[number])
+        if share > settings.max:
+            findings.append(
+                (
+                    scene.number,
+                    f"{share:.0%} of the frame (top to bottom) is plain background "
+                    f"at {seconds:.2f} s, the most is {settings.max:.0%}",
+                )
+            )
+    return findings
+
+
+def held_view(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+    """One view on screen for longer than the profile allows.
+
+    A view is what the viewer sees with no big change. It starts where the picture is
+    `NEW_VIEW_CHANGE` away from where the previous view started, so two scenes that show the same
+    picture are one view, and a label or a small move never starts a new one. This is not
+    `picture_seconds`, which counts the scenes that use one picture file.
+    """
+    findings: list[Finding] = []
+    step = max(1, round(HELD_VIEW_STEP_SECONDS * seen.fps))
+    for first, after_last in _views(seen.frames, step):
+        seconds = (after_last - first) / seen.fps
+        if _is_longer(seconds, settings.max):
+            start = first / seen.fps
+            findings.append(
+                (
+                    seen.scene_at(start),
+                    f"one view held for {seconds:.1f} s from {start:.2f} s with no big change",
+                )
+            )
+    return findings
+
+
+def _views(frames: tuple[GreyFrame, ...], step: int) -> Iterator[tuple[int, int]]:
+    """(first frame, frame after the last) of each view; only every `step`th frame is compared."""
+    if not frames:
+        return
+    first = 0
+    for number in range(step, len(frames), step):
+        if frames[first].mean_difference(frames[number]) >= NEW_VIEW_CHANGE:
+            yield first, number
+            first = number
+    yield first, len(frames)
+
+
+def _plain_band_share(frame: GreyFrame) -> float:
+    """The share of the frame's horizontal bands that have nothing in them (0 to 1)."""
+    band_height = frame.height // EMPTY_BANDS
+    cells = frame.width // band_height
+    plain = 0
+    for band in range(EMPTY_BANDS):
+        rows = range(band * band_height, (band + 1) * band_height)
+        if not any(
+            _has_contrast(frame, rows, cell * band_height, band_height) for cell in range(cells)
+        ):
+            plain += 1
+    return plain / EMPTY_BANDS
+
+
+def _has_contrast(frame: GreyFrame, rows: range, left: int, size: int) -> bool:
+    """Do the shades in this square vary by more than `EMPTY_CELL_CONTRAST`?"""
+    shades = b"".join(
+        frame.pixels[row * frame.width + left : row * frame.width + left + size] for row in rows
+    )
+    mean = sum(shades) / len(shades)
+    variance = sum((shade - mean) ** 2 for shade in shades) / len(shades)
+    return variance**0.5 > EMPTY_CELL_CONTRAST
 
 
 def _is_longer(seconds: float, limit: float | None) -> bool:

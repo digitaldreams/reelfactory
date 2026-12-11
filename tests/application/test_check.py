@@ -8,16 +8,17 @@ builder, so a fault in scene 2 is found by scene 2's own start.
 from collections.abc import Callable
 
 import pytest
-from factory_line import FACTS, FRONT, FactoryLine, job_of, sample_profile
+from factory_line import FACTS, FRONT, FactoryLine, brief_text_of, job_of, sample_profile
 
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.check import CheckStation
 from reelfactory.application.timeline import TimelineBuilder
 from reelfactory.application.video_checks import SceneSpan, VideoSeen, black_seconds, frozen_seconds
+from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.inspection import GreyFrame, VideoFacts
 from reelfactory.domain.job import Job, Station, WeakResultFlag
-from reelfactory.domain.profile import CheckSettings, Profile
+from reelfactory.domain.profile import CheckSettings, EndCardSettings, Profile
 from reelfactory.domain.timeline import Timeline
 
 SCENES = ("One.|A ship", "Two.|A sea", "Three.|A port")
@@ -39,12 +40,14 @@ def timeline_of_job(factory: FactoryLine, job: Job) -> Timeline:
     return TimelineBuilder(sample_profile(), factory.video_folder, factory.files).build(job)
 
 
-def video_of(timeline: Timeline, level_at: Callable[[float], int | None]) -> tuple[GreyFrame, ...]:
-    """One frame per 1/FPS second for the whole timeline.
+def video_of(
+    timeline: Timeline, level_at: Callable[[float], int | None], extra_seconds: float = 0
+) -> tuple[GreyFrame, ...]:
+    """One frame per 1/FPS second for the whole timeline, and `extra_seconds` more (an end card).
 
     `level_at` gives a frame's shade; returning None means a busy frame.
     """
-    count = round(timeline.entries[-1].end * FPS)
+    count = round((timeline.entries[-1].end + extra_seconds) * FPS)
     frames: list[GreyFrame] = []
     for number in range(count):
         level = level_at(number / FPS)
@@ -53,18 +56,25 @@ def video_of(timeline: Timeline, level_at: Callable[[float], int | None]) -> tup
     return tuple(frames)
 
 
+def profile_with(checks: dict[str, dict[str, float]], end_card_seconds: float = 0) -> Profile:
+    """The sample profile with only these video checks, each with these limits.
+
+    A positive `end_card_seconds` also gives it an end card, the file `end.png`.
+    """
+    profile = sample_profile()
+    changes: dict[str, object] = {
+        "checks": {name: CheckSettings.model_validate(limits) for name, limits in checks.items()}
+    }
+    if end_card_seconds > 0:
+        changes["end_card"] = EndCardSettings(file="end.png", seconds=end_card_seconds)
+    settings = profile.settings.model_copy(update=changes)
+    return Profile.model_validate(profile.model_dump() | {"settings": settings.model_dump()})
+
+
 def station_with(factory: FactoryLine, **checks: dict[str, float]) -> CheckStation:
     """A Check station whose profile has only these video checks, each with these limits."""
-    profile = sample_profile()
-    settings = profile.settings.model_copy(
-        update={
-            "checks": {
-                name: CheckSettings.model_validate(limits) for name, limits in checks.items()
-            }
-        }
-    )
-    changed = Profile.model_validate(profile.model_dump() | {"settings": settings.model_dump()})
-    return CheckStation(factory.inspector, changed, factory.video_folder, factory.files)
+    profile = profile_with(checks)
+    return CheckStation(factory.inspector, profile, factory.video_folder, factory.files)
 
 
 def flags_of(job: Job) -> tuple[WeakResultFlag, ...]:
@@ -416,3 +426,260 @@ def test_b60_a_clip_that_stalls_after_the_camera_moves_time_is_flagged_to_the_sc
     assert [flag.what for flag in flags] == [
         f"the picture is frozen from 4.00 s to {entry.end:.2f} s ({stalled:.1f} s)"
     ]
+
+
+# --- faults of the picture: jump, odd frame, empty frame, held view (B60) ----------------------
+
+
+def step_at(seconds: float, before: int = 100, after: int = 200) -> Callable[[float], int | None]:
+    """A picture that holds one shade and changes at once to another at `seconds`."""
+    return lambda t: before if t < seconds - 0.001 else after
+
+
+def test_b60_a_jump_in_the_middle_of_a_scene_is_flagged_at_its_time_and_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    second = timeline.entries[1]
+    when = round((second.start + second.length / 2) * FPS) / FPS  # on a frame
+    factory.inspector.frames = video_of(timeline, step_at(when))
+    station = station_with(factory, jump={})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(2, ("check jump",))]
+    assert flags[0].what == f"one-frame jump at {when:.2f} s (100.0 against 0.0 around it)"
+
+
+def test_b60_the_same_change_where_a_scene_cuts_in_is_planned_and_not_a_jump(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = video_of(timeline, step_at(timeline.entries[1].start))
+    station = station_with(factory, jump={})
+
+    assert flags_of(station.run(rendered)) == ()
+
+
+def test_b60_a_change_a_frame_after_the_cut_is_planned_and_two_frames_after_is_a_jump(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    cut = timeline.entries[1].start
+    one_frame_late = step_at(cut + 1 / FPS)
+    two_frames_late = step_at(cut + 2 / FPS)
+    station = station_with(factory, jump={})
+
+    factory.inspector.frames = video_of(timeline, one_frame_late)
+    assert flags_of(station.run(rendered)) == ()
+    factory.inspector.frames = video_of(timeline, two_frames_late)
+    assert len(flags_of(station.run(rendered))) == 1
+
+
+def dissolving_job() -> Job:
+    """Scene 2 dissolves in; scenes 1 and 3 cut in."""
+    text = brief_text_of(*SCENES).replace(
+        "## Scene 2\n- Line: Two.\n", "## Scene 2\n- Transition: dissolve\n- Line: Two.\n"
+    )
+    return Job(brief=read_brief(text))
+
+
+def test_b60_a_dissolve_blends_smoothly_so_it_is_not_flagged_but_is_not_a_planned_cut(
+    factory: FactoryLine,
+) -> None:
+    job = factory.render.run(factory.made_before_motion(dissolving_job()))
+    timeline = timeline_of_job(factory, job)
+    second = timeline.entries[1]
+    assert second.comes_in is Transition.DISSOLVE
+
+    def blending(t: float) -> int:
+        """100 before the dissolve, then a straight slope up to 200 over the dissolve."""
+        return round(100 + 100 * min(max((t - second.start) / second.dissolve_seconds, 0), 1))
+
+    station = station_with(factory, jump={})
+    factory.inspector.frames = video_of(timeline, blending)
+    assert flags_of(station.run(job)) == ()
+    factory.inspector.frames = video_of(timeline, step_at(second.start))
+    assert [flag.scene_number for flag in flags_of(station.run(job))] == [2]
+
+
+def job_with_label_in_scene_2(*extra_fields: str) -> Job:
+    """The three scenes, with these `- Text:` lines added to scene 2."""
+    fields = "".join(f"- Text: {field}\n" for field in extra_fields)
+    text = brief_text_of(*SCENES).replace("- Line: Two.\n", f"- Line: Two.\n{fields}")
+    return Job(brief=read_brief(text))
+
+
+def test_b60_a_label_pops_in_at_once_so_a_big_step_at_its_start_is_not_a_jump(
+    factory: FactoryLine,
+) -> None:
+    """A label does not fade in: a wide pill is a big change in one frame, planned (README 92)."""
+    job = factory.render.run(factory.made_before_motion(job_with_label_in_scene_2("Late @ 0.2s")))
+    timeline = timeline_of_job(factory, job)
+    second = timeline.entries[1]
+    assert second.length >= 0.7
+    appears = round((second.start + 0.2) * FPS) / FPS
+    elsewhere = round((second.start + 0.5) * FPS) / FPS
+    station = station_with(factory, jump={})
+
+    factory.inspector.frames = video_of(timeline, step_at(appears))
+    assert flags_of(station.run(job)) == ()
+    factory.inspector.frames = video_of(timeline, step_at(elsewhere))
+    assert [flag.scene_number for flag in flags_of(station.run(job))] == [2]
+
+
+def test_b60_a_label_with_no_cue_in_a_dissolving_scene_is_planned_at_the_scenes_start(
+    factory: FactoryLine,
+) -> None:
+    text = brief_text_of(*SCENES).replace(
+        "- Line: Two.\n", "- Transition: dissolve\n- Line: Two.\n- Text: Early\n"
+    )
+    job = factory.render.run(factory.made_before_motion(Job(brief=read_brief(text))))
+    timeline = timeline_of_job(factory, job)
+    second = timeline.entries[1]
+    assert second.comes_in is Transition.DISSOLVE
+    assert second.labels[0].start == 0
+    factory.inspector.frames = video_of(timeline, step_at(second.start))
+    station = station_with(factory, jump={})
+
+    assert flags_of(station.run(job)) == ()
+
+
+def test_b60_the_change_to_the_end_card_is_planned_and_not_a_jump(factory: FactoryLine) -> None:
+    job = factory.render.run(factory.made_before_motion(job_of(*SCENES)))
+    (factory.video_folder / "end.png").write_bytes(b"x")
+    timeline = timeline_of_job(factory, job)
+    card_starts = timeline.entries[-1].end
+    factory.inspector.frames = video_of(timeline, step_at(card_starts), extra_seconds=2)
+
+    profile = profile_with({"jump": {}}, end_card_seconds=2)
+    with_card = CheckStation(factory.inspector, profile, factory.video_folder, factory.files)
+    without_card = station_with(factory, jump={})
+
+    assert flags_of(with_card.run(job)) == ()
+    assert len(flags_of(without_card.run(job))) == 1
+
+
+def test_b60_one_odd_frame_in_a_scene_is_flagged_at_its_time_and_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    second = timeline.entries[1]
+    when = round((second.start + second.length / 2) * FPS) / FPS
+    factory.inspector.frames = video_of(timeline, lambda t: 200 if abs(t - when) < 0.001 else 100)
+    station = station_with(factory, odd_frame={})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(2, ("check odd_frame",))]
+    assert flags[0].what == f"one odd frame at {when:.2f} s (in 100.0, back 0.0)"
+
+
+def test_b60_a_planned_cut_is_not_an_odd_frame(factory: FactoryLine, rendered: Job) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = video_of(timeline, step_at(timeline.entries[1].start))
+    station = station_with(factory, odd_frame={})
+
+    assert flags_of(station.run(rendered)) == ()
+
+
+def big_frames_of(timeline: Timeline, plain_from: float, plain_to: float) -> tuple[GreyFrame, ...]:
+    """Full size frames, all full of detail but plain between the two seconds."""
+    stripes = bytes([0, 255] * 54) * 192
+    detailed = GreyFrame(108, 192, stripes)
+    plain = GreyFrame.flat(128, 108, 192)
+    count = round(timeline.entries[-1].end * FPS)
+    return tuple(plain if plain_from <= n / FPS < plain_to else detailed for n in range(count))
+
+
+def test_b60_an_empty_frame_in_a_scene_is_flagged_with_the_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    second = timeline.entries[1]
+    factory.inspector.frames = big_frames_of(timeline, second.start, second.end)
+    station = station_with(factory, empty_frame={"max": 0.65})
+
+    flags = flags_of(station.run(rendered))
+
+    middle = (second.start + second.end) / 2
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(2, ("check empty_frame",))]
+    assert flags[0].what == (
+        f"100% of the frame (top to bottom) is plain background at {middle:.2f} s, the most is 65%"
+    )
+
+
+def test_b60_a_scene_with_enough_in_it_is_not_empty(factory: FactoryLine, rendered: Job) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = big_frames_of(timeline, 0, 0)
+    station = station_with(factory, empty_frame={"max": 0.65})
+
+    assert flags_of(station.run(rendered)) == ()
+
+
+def test_b60_scenes_that_show_one_picture_are_one_held_view(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.inspector.frames = video_of(timeline, lambda _: 100)
+    total = timeline.entries[-1].end
+    station = station_with(factory, held_view={"max": total - 0.5})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [(1, ("check held_view",))]
+    assert flags[0].what == f"one view held for {total:.1f} s from 0.00 s with no big change"
+
+
+def test_b60_scenes_that_show_different_pictures_are_separate_views(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    first, second, third = timeline.entries
+    shades = {1: 50, 2: 150, 3: 50}
+
+    def level_at(t: float) -> int:
+        number = 1 if t < second.start else (2 if t < third.start else 3)
+        return shades[number]
+
+    factory.inspector.frames = video_of(timeline, level_at)
+    longest = max(entry.length for entry in (first, second, third))
+    station = station_with(factory, held_view={"max": longest + 0.2})
+
+    assert flags_of(station.run(rendered)) == ()
+
+
+def test_b60_a_held_view_that_starts_in_a_later_scene_names_that_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    """The picture changes 0.2 s into scene 2; what follows is held for the rest of the video."""
+    timeline = timeline_of_job(factory, rendered)
+    second = timeline.entries[1]
+    change = round((second.start + 0.2) * 10) / 10  # the held view looks every 0.1 s
+    factory.inspector.frames = video_of(timeline, lambda t: 50 if t < change - 0.001 else 150)
+    held = timeline.entries[-1].end - change
+    station = station_with(factory, held_view={"max": held - 0.1})
+
+    flags = flags_of(station.run(rendered))
+
+    assert [(flag.scene_number, flag.what) for flag in flags] == [
+        (2, f"one view held for {held:.1f} s from {change:.2f} s with no big change")
+    ]
+
+
+def test_b60_the_fake_inspectors_default_picture_is_clean_for_every_video_check(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    """A run of fakes is clean until a test plants a fault, however long the video is."""
+    factory.inspector.seconds = 30
+    station = station_with(
+        factory,
+        black_seconds={"max": 0},
+        frozen_seconds={"max": 1},
+        jump={},
+        odd_frame={},
+        empty_frame={"max": 0.65},
+        held_view={"max": 9},
+    )
+
+    assert flags_of(station.run(rendered)) == ()

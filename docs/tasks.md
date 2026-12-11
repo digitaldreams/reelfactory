@@ -573,7 +573,7 @@ The owner runs a descriptions-only brief and watches the video.
 ### T4.1c Real moving demo
 - **Status:** todo (a first try with Strata loaded was stopped before Wan: they do not fit in 16 GB together, decision 97)
 - **Needs:** T4.1d, and Strata answering
-- **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time.
+- **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time. Check runs on the rendered painted video with motion: no jump, odd frame or frozen flag on the moving scene (T4.2b's B42 proof was on raw clip frames only).
 - **Behaviours:** B40, B41 (for real)
 - **Done when:** the painted demo makes a moving scene for real, and the README time is true.
 
@@ -586,7 +586,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** a sample video with each of these faults is flagged at the right time and scene; a clean one is not; a rebuilt video is checked again.
 
 ### T4.2b Check: jumps, odd frames, empty frames, held views
-- **Status:** todo
+- **Status:** done (B42 on a rendered video with motion moved to T4.1c)
 - **Needs:** T4.2a
 - **Small fix (T4.1d review nits):** in `adapters/strata/vision_model.py` move `NETWORK_ERRORS` above the comment "The format lines are protocol…" so that comment sits on `ANSWERS_FORMAT` again; in `tests/adapters/strata/test_strata_vision_model.py` give the two quiet-return release tests `release_wait_seconds=0.05, release_check_seconds=0.01`, so a regression fails at once instead of hanging 3 minutes.
 - **Do:** from `check_reel.py`: a one-frame jump that is not a planned cut (the timeline says where the cuts are), a single odd frame between two that match, a mostly empty frame, one view held too long; each a named check.
@@ -596,6 +596,7 @@ The owner runs a descriptions-only brief and watches the video.
 ### T4.2c Check: sound, the hook, label width and contrast
 - **Status:** todo
 - **Needs:** T4.2b
+- **Small fix (T4.2b review nits):** in `application/video_checks.py` the comment above `PLANNED_CHANGE_FRAMES` also names "a label popping in"; optionally, exact-edge tests for `ODD_FRAME_BACK_SHARE` (`<`), `EMPTY_CELL_CONTRAST` (`>`) and the scene's middle frame (`int`).
 - **Decided (README 92, 96):** sound and hook faults are named checks; label width and contrast are `reel check` warnings before the build.
 - **Do:** an audio click and clipping; the hook: a full first frame, nothing popping in, motion within the first second, voice at once; the renderer says which texts have a word wider than the widest line; `[checks.label_contrast]`.
 - **Behaviours:** B54 (all but the readable title), B60 (click, clipping, label too wide, low contrast)

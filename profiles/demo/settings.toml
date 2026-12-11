@@ -180,6 +180,30 @@ max = 0
 on = true
 max = 1
 
+# A change of one frame that is far bigger than the frames around it, and that the timeline did
+# not plan (a cut, the end card, a label popping in), is a jump. A dropped or repeated frame, or a
+# bad join, does this. The numbers that tell a jump from noise are in the engine; the profile
+# only turns it on.
+[checks.jump]
+on = true
+
+# One frame that differs from the frame before and after, which match each other: a flicker.
+[checks.odd_frame]
+on = true
+
+# The middle of each scene may have at most this share (0 to 1) of its frame, top to bottom,
+# plain background. The end card is not a scene.
+[checks.empty_frame]
+on = true
+max = 0.65
+
+# The viewer sees one view (no big change in the picture) for at most this many seconds. Scenes
+# that show the same picture are one view. `picture_seconds` is different: it counts the scenes
+# that use one picture file, from the timeline, however the picture moves.
+[checks.held_view]
+on = true
+max = 9
+
 # One adapter for each tool port. "fake" is the in-memory stand-in; steps 3 and 4 make the three below real.
 [adapters.image_generator]
 use = "fake"

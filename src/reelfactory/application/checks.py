@@ -32,7 +32,11 @@ from reelfactory.application.video_checks import (
     VideoCheck,
     VideoSeen,
     black_seconds,
+    empty_frame,
     frozen_seconds,
+    held_view,
+    jump,
+    odd_frame,
     video_seconds,
 )
 from reelfactory.domain.brief import Brief, Scene, Transition
@@ -453,6 +457,10 @@ CHECKS: dict[str, KnownCheck] = {
     "video_seconds": KnownCheck(on_video=video_seconds, takes_limits=True, takes_only_a_max=True),
     "black_seconds": KnownCheck(on_video=black_seconds, takes_limits=True, takes_only_a_max=True),
     "frozen_seconds": KnownCheck(on_video=frozen_seconds, takes_limits=True, takes_only_a_max=True),
+    "jump": KnownCheck(on_video=jump),
+    "odd_frame": KnownCheck(on_video=odd_frame),
+    "empty_frame": KnownCheck(on_video=empty_frame, takes_limits=True, takes_only_a_max=True),
+    "held_view": KnownCheck(on_video=held_view, takes_limits=True, takes_only_a_max=True),
 }
 
 VIDEO_CHECK_NAMES = tuple(name for name, known in CHECKS.items() if known.on_video is not None)

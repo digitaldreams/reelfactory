@@ -44,13 +44,13 @@ EFFORTS = ("none", "minimal", "low", "medium", "high")
 CHECK_THE_OPTIONS = "check the vision model options in the profile (url, model, efforts)"
 LONGEST_SERVER_TEXT = 200  # characters of the server's own words kept in an error message
 
-# The format lines are protocol, not taste: the engine needs the reply in this shape.
 NETWORK_ERRORS = (
     urllib.error.URLError,
     TimeoutError,
     ConnectionError,
     http.client.HTTPException,
 )
+# The format lines are protocol, not taste: the engine needs the reply in this shape.
 ANSWERS_FORMAT = 'Reply with ONLY one JSON object: {"answers": [true, ...]}'
 ORDER_FORMAT = 'Reply with ONLY one JSON object: {"order": [best_index, ...]}'
 

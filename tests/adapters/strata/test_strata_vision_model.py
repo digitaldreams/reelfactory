@@ -619,7 +619,9 @@ def test_b97_a_second_release_after_a_wait_does_not_look_again(
 def test_b97_release_returns_quietly_when_strata_is_gone(
     strata: PlayedStrata, picture: Path
 ) -> None:
-    vision = used_for_one_question(strata, picture)
+    vision = used_for_one_question(
+        strata, picture, release_wait_seconds=0.05, release_check_seconds=0.01
+    )
     strata.stop()
 
     vision.release()  # the test passes when nothing is raised
@@ -641,7 +643,9 @@ BAD_MODEL_LISTS = [
 def test_b97_release_returns_quietly_on_a_list_in_another_shape(
     strata: PlayedStrata, picture: Path, bad_list: bytes
 ) -> None:
-    vision = used_for_one_question(strata, picture)
+    vision = used_for_one_question(
+        strata, picture, release_wait_seconds=0.05, release_check_seconds=0.01
+    )
     strata.models = bad_list
 
     vision.release()
@@ -652,7 +656,9 @@ def test_b97_release_returns_quietly_on_a_list_in_another_shape(
 def test_b97_a_model_missing_from_the_list_counts_as_not_loaded(
     strata: PlayedStrata, picture: Path
 ) -> None:
-    vision = used_for_one_question(strata, picture)
+    vision = used_for_one_question(
+        strata, picture, release_wait_seconds=0.05, release_check_seconds=0.01
+    )
     strata.models = models_reply()
 
     vision.release()

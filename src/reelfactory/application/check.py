@@ -21,6 +21,7 @@ from reelfactory.application.video_checks import (
     SceneSpan,
     VideoSeen,
 )
+from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
 from reelfactory.domain.profile import Profile
@@ -84,6 +85,7 @@ class CheckStation:
             ),
             fps=timeline.fps,
             scenes=_scene_spans(timeline),
+            planned_changes=_planned_changes(timeline),
         )
 
     def _check_settings_made_from(self) -> dict[str, str]:
@@ -99,6 +101,20 @@ def _scene_spans(timeline: Timeline) -> tuple[SceneSpan, ...]:
         SceneSpan(entry.scene_number, entry.start, entry.end, _moving_until(entry))
         for entry in timeline.entries
     )
+
+
+def _planned_changes(timeline: Timeline) -> tuple[float, ...]:
+    """The seconds where the picture is meant to change at once (README 92).
+
+    That is each cut, the end card, and each label's start: a label pops in, it does not fade in.
+    A label with no cue starts with its scene, so that second is planned as well.
+    """
+    planned = [entry.start for entry in timeline.entries if entry.comes_in is Transition.CUT]
+    if timeline.end_card is not None:
+        planned.append(timeline.end_card.start)
+    for entry in timeline.entries:
+        planned.extend(entry.start + label.start for label in entry.labels)
+    return tuple(planned)
 
 
 def _moving_until(entry: TimelineEntry) -> float:

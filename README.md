@@ -417,6 +417,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     timeline says the picture moves (a camera move's `seconds`, a playing clip), the change from frame to frame stays
     under a tiny level for longer than `[checks.frozen_seconds] max` (1 s). Holds are planned, so a long one is the
     held view (T4.2b) or `picture_seconds`, never "frozen".
+    A picture is meant to change at once at a cut, at the end card and when a label appears (labels pop in, they
+    do not fade in), so a one-frame jump at those moments is planned, not a fault.
 93. (11 Dec 2026) The contact sheet (B61) is drawn by the renderer, like the look sheet (51), from the frames the
     inspector saved: one small picture for every scene change and every flagged moment, with its time and scene
     under it, in `output/<id>-<n>-check.png`.

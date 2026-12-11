@@ -7,8 +7,10 @@ from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.inspection import GreyFrame, SoundSamples, VideoFacts
 
-# The two shades the default frames swap between, so no frame looks like the one before it.
-BUSY_SHADES = (100, 200)
+# The default frames are striped, so no band is plain, and their light stripe sweeps to and fro
+# between these shades, two a frame. That changes the picture a little every frame, never
+# suddenly, and far enough over a few seconds to count as a new view.
+LIGHTEST_SHADE, DARKEST_SHADE, SHADE_STEP = 160, 100, 2
 
 
 class FakeVideoInspector(FakeTool):
@@ -39,8 +41,9 @@ class FakeVideoInspector(FakeTool):
         self._must_exist(video)
         if self.frames is not None:
             return self.frames
-        busy = tuple(GreyFrame.flat(shade, width, height) for shade in BUSY_SHADES)
-        return tuple(busy[number % len(busy)] for number in range(round(self.seconds * fps)))
+        return tuple(
+            _moving_frame(number, width, height) for number in range(round(self.seconds * fps))
+        )
 
     def sound_samples(self, video: Path, rate: int) -> SoundSamples:
         self._start_work("sound_samples", video, rate)
@@ -57,3 +60,13 @@ class FakeVideoInspector(FakeTool):
     def _must_exist(video: Path) -> None:
         if not video.is_file():
             raise UnknownError(f"the video {video.name} cannot be read: no such file")
+
+
+def _moving_frame(number: int, width: int, height: int) -> GreyFrame:
+    """Frame `number`: dark and light stripes, the light one sweeping between two shades."""
+    steps = (LIGHTEST_SHADE - DARKEST_SHADE) // SHADE_STEP
+    position = number % (2 * steps)
+    position = min(position, 2 * steps - position)
+    light = DARKEST_SHADE + position * SHADE_STEP
+    pixels = (bytes([light, 0]) * (width * height))[: width * height]
+    return GreyFrame(width, height, pixels)
