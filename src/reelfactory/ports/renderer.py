@@ -27,3 +27,11 @@ class Renderer(Tool, Protocol):
         It is made from the frames already drawn by `render`.
         """
         ...
+
+    def characters_it_cannot_draw(self, text: str, font_path: Path) -> tuple[str, ...]:
+        """The characters of `text` that the font file has no picture for, for validation (B05).
+
+        Each missing character comes once, in the order it first appears in the text. Spaces and
+        invisible format characters are never reported.
+        """
+        ...

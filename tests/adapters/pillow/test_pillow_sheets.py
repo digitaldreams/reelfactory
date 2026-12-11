@@ -77,8 +77,9 @@ def test_b57_the_preview_has_a_row_for_each_scene_and_a_column_for_each_moment(
 
 
 def test_b57_the_moments_come_from_the_profile(tmp_path: Path) -> None:
-    sheets = sheets_of().model_copy(update={"picture_width": PICTURE_WIDTH})
-    sheets = sheets.model_copy(update={"preview_moments": (0.0, 0.5, 1.0)})
+    sheets = sheets_of().model_copy(
+        update={"picture_width": PICTURE_WIDTH, "preview_moments": (0.0, 0.5, 1.0)}
+    )
     timeline = timeline_of(scenes_in(tmp_path, 2), sheets)
     path = tmp_path / "preview.png"
 

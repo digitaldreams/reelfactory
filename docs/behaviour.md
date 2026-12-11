@@ -23,7 +23,7 @@ and `teachvid` for the voice.
 | B02 | The brief's id must match its folder name | produce.py | Validate | a mismatch fails `reel check` |
 | B03 | Every image named in the brief exists, looked up video → page theme → `shared/` | produce.py (ai: keys) | Validate | a missing file fails, a file in `shared/` passes |
 | B04 | Every fact has a source link, when the profile asks for facts | produce.py check_facts | Validate | facts without a link fail for coffee, pass for a fiction profile |
-| B05 | A warning when the font cannot draw a character of the on-screen text | L75 | Validate | an en dash with Hind Siliguri warns |
+| B05 | A warning when the font cannot draw a character of the on-screen text | L75 | Validate | a Bangla label with Inter warns; with Hind Siliguri it does not (decision 62: these Hind Siliguri files do have the en dash) |
 | B06 | Validation alone runs in seconds, so the studio agent can fix its own brief before the factory starts | plan_reel.py | `reel check` | `reel check` on a 12-scene brief finishes in under 5 s |
 | B07 | Taste checks warn and never stop the build; their limits come from the profile (list below) | validate_story | Validate + profile | each check has a sample brief that triggers it; changing the profile limit changes the result |
 

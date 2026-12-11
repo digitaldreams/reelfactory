@@ -88,7 +88,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     the voice result. A cue that points at a number takes the time of the first spoken word of the piece that holds
     it. Converting the cue word alone cannot work: in Bangla «৩৫০ টাকা» is spoken as a whole, «সাড়ে তিনশো টাকা».
 42. (8 Dec 2026) A number the normalizer cannot say is a wrong brief: the run stops with exit 2 and names the
-    number. `reel check` does not find it, because it builds no tool.
+    number. `reel check` does not find it, because it builds no text normalizer (it builds only the renderer, 60).
 43. (8 Dec 2026) English years: a four-digit number from 1100 to 2099 written without a comma is read as a year
     (`1885` → "eighteen eighty-five", `2005` → "two thousand five"); a count that size is written with a comma
     (`1,500`). A number with a unit, a percent or a currency, as a sign or a word, is an amount, never a year
@@ -163,3 +163,6 @@ The same engine serves any business or story page: coffee, products or tales, in
 61. (11 Dec 2026) The Render station builds the timeline and runs the timing checks on every run, even when the
     video itself is up to date and nothing is drawn again, so their warnings always reach the report. A timing
     check takes the timeline and the brief; its name and limits live in the same one list of checks (55).
+62. (11 Dec 2026) B05's proof changes, not the behaviour: the font files in `shared/fonts/` (the same files as
+    coffee's) do have the en dash, so the old example from L75 cannot fail. The proof is now a Bangla label with
+    Inter, which warns, and the same label with Hind Siliguri, which does not.

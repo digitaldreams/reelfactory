@@ -1,5 +1,6 @@
 """A fake renderer: one placeholder frame file per scene, a placeholder audio file and sheets."""
 
+import unicodedata
 from pathlib import Path
 
 from reelfactory.adapters.fakes.fake_tool import FakeTool
@@ -7,6 +8,25 @@ from reelfactory.domain.timeline import Timeline
 
 
 class FakeRenderer(FakeTool):
+    """`cannot_draw` holds the characters this fake says its font lacks (none by default).
+
+    `fonts_asked_about` keeps the font of every question, apart from `calls`, which hold only work.
+    """
+
+    def __init__(self, cannot_draw: str = "", not_ready: str | None = None) -> None:
+        super().__init__(not_ready)
+        self._cannot_draw = cannot_draw
+        self.fonts_asked_about: list[Path] = []
+
+    def characters_it_cannot_draw(self, text: str, font_path: Path) -> tuple[str, ...]:
+        self.fonts_asked_about.append(font_path)
+        missing = (
+            character
+            for character in text
+            if character in self._cannot_draw and _is_visible(character)
+        )
+        return tuple(dict.fromkeys(missing))
+
     def render(self, timeline: Timeline, frames_folder: Path, audio_path: Path) -> None:
         self._start_work("render", timeline, frames_folder, audio_path)
         frames_folder.mkdir(parents=True, exist_ok=True)
@@ -28,3 +48,8 @@ class FakeRenderer(FakeTool):
 def _write_placeholder(path: Path, content: bytes) -> None:
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_bytes(content)
+
+
+def _is_visible(character: str) -> bool:
+    """False for whitespace and `Cf` (format) characters, which the port never reports."""
+    return not character.isspace() and unicodedata.category(character) != "Cf"

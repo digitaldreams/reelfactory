@@ -21,6 +21,18 @@ def renderer(request: pytest.FixtureRequest) -> Renderer:
     return request.param()
 
 
+FONTS = Path(__file__).parents[2] / "shared" / "fonts"
+INTER = FONTS / "InterDisplay-Bold.ttf"
+
+
+@pytest.fixture(params=[FakeRenderer, PillowRenderer], ids=["fake", "pillow"])
+def font_renderer(request: pytest.FixtureRequest) -> Renderer:
+    """The same, but a fake told what its font lacks: Bangla letters, as Inter has none."""
+    if request.param is FakeRenderer:
+        return FakeRenderer(cannot_draw="\u0995\u09ab\u09bf \u200d")
+    return PillowRenderer()
+
+
 @pytest.fixture
 def timeline(tmp_path: Path) -> Timeline:
     """One two-second scene whose picture and voice exist as real, tiny files."""
@@ -68,3 +80,19 @@ def test_the_look_sheet_file_exists_after_the_call(
 
     assert sheet.is_file()
     assert sheet.stat().st_size > 0
+
+
+def test_b05_a_letter_the_font_has_is_not_reported(font_renderer: Renderer) -> None:
+    assert font_renderer.characters_it_cannot_draw("coffee", INTER) == ()
+
+
+def test_b05_spaces_and_invisible_characters_are_never_reported(font_renderer: Renderer) -> None:
+    assert font_renderer.characters_it_cannot_draw("a b\u00a0c\n\u200d", INTER) == ()
+
+
+def test_b05_each_missing_character_is_reported_once_in_order_of_appearance(
+    font_renderer: Renderer,
+) -> None:
+    missing = font_renderer.characters_it_cannot_draw("\u09ab a \u0995 \u09ab \u0995", INTER)
+
+    assert missing == ("\u09ab", "\u0995")

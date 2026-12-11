@@ -12,6 +12,7 @@ from pathlib import Path
 
 from PIL import Image, features
 
+from reelfactory.adapters.pillow.glyphs import characters_without_glyph
 from reelfactory.adapters.pillow.mix import write_mix
 from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
 from reelfactory.adapters.pillow.sheets import grid_sheet
@@ -47,6 +48,10 @@ class PillowRenderer:
 
     def release(self) -> None:
         """Nothing is loaded between calls."""
+
+    def characters_it_cannot_draw(self, text: str, font_path: Path) -> tuple[str, ...]:
+        """The characters of `text` this font file cannot draw (B05)."""
+        return characters_without_glyph(text, font_path)
 
     def render(self, timeline: Timeline, frames_folder: Path, audio_path: Path) -> None:
         """Write the mixed sound to `audio_path` and the frames into `frames_folder`.

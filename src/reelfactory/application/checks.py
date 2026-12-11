@@ -134,11 +134,11 @@ def check_settings_problems(checks: dict[str, CheckSettings]) -> list[str]:
         if known is None:
             problems.append(f"{where}: unknown check, the known ones are: {', '.join(CHECKS)}")
             continue
-        problems += [f"{where}: {problem}" for problem in _needs_of(known, settings)]
+        problems += [f"{where}: {problem}" for problem in _problems_with_settings(known, settings)]
     return problems
 
 
-def _needs_of(known: KnownCheck, settings: CheckSettings) -> list[str]:
+def _problems_with_settings(known: KnownCheck, settings: CheckSettings) -> list[str]:
     """What is wrong with the limits and words one check was given."""
     problems: list[str] = []
     has_limit = settings.min is not None or settings.max is not None
@@ -149,7 +149,7 @@ def _needs_of(known: KnownCheck, settings: CheckSettings) -> list[str]:
     if settings.min is not None and settings.max is not None and settings.min > settings.max:
         problems.append("min is more than max")
     if settings.words and not known.takes_words:
-        problems.append("only flagged_words takes a list of words")
+        problems.append("this check takes no list of words")
     if known.takes_words and settings.on and not settings.words:
         problems.append("needs a list of words")
     if any(not word.strip() for word in settings.words):

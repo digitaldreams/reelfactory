@@ -36,7 +36,7 @@ from reelfactory.ports.job_store import JobStore
 from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
-from reelfactory.wiring.adapters import build_tools, check_choices
+from reelfactory.wiring.adapters import build_renderer, build_tools, check_choices
 
 
 @dataclass(frozen=True)
@@ -117,7 +117,11 @@ def show_status(project_folder: Path) -> RunOutcome:
 
 
 def check_brief(brief_path: Path) -> RunOutcome:
-    """Intake, the profile's choices and validate only: no tool is built, so it is fast (B06)."""
+    """Intake, the profile's choices and validate only, so it is fast (B06).
+
+    Only the renderer is built, to ask it about the font (B05). Nothing is checked for readiness
+    and nothing is loaded, so a stopped tool never stops `reel check`.
+    """
     warnings = run_setup(lambda: _warnings_of(brief_path))
     if isinstance(warnings, RunOutcome):
         return warnings
@@ -136,7 +140,10 @@ def _open_project(brief_path: Path) -> OpenProject:
 def _warnings_of(brief_path: Path) -> tuple[ValidationWarning, ...]:
     project = _open_project(brief_path)
     check_choices(project.profile)
-    return run_validate(project.brief, project.profile, project.place.video_folder, project.files)
+    renderer = build_renderer(project.profile)
+    return run_validate(
+        project.brief, project.profile, project.place.video_folder, project.files, renderer
+    )
 
 
 def prepare_run(brief_path: Path) -> PreparedRun:
@@ -148,7 +155,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     clock = SystemClock()
     folder = project.place.video_folder
     stations: list[StationRunner] = [
-        ValidateStation(profile, folder, files),
+        ValidateStation(profile, folder, files, tools.renderer),
         PicturesStation(tools.image_generator, profile, folder, files),
         VoiceStation(
             tools.text_normalizer, tools.speech_synthesizer, tools.aligner, profile, folder

@@ -150,6 +150,15 @@ def build_tools(profile: Profile) -> Tools:
     )
 
 
+def build_renderer(profile: Profile) -> Renderer:
+    """Build only the renderer the profile names, for `reel check` (README 60).
+
+    Validate asks it which characters the font cannot draw. No readiness check is called.
+    Raises ProfileWrongError for an unknown adapter name or option.
+    """
+    return _build(profile, ToolPort.RENDERER, RENDERERS)
+
+
 def check_choices(profile: Profile) -> None:
     """Check that every adapter name and option in the profile is one the engine knows.
 

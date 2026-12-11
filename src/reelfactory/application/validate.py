@@ -2,10 +2,12 @@
 
 Errors stop the run, so every problem found is raised together as one BriefWrongError and
 the human can fix them all in one go. A missing end card or font is a wrong profile: it is
-reported alone, before the brief is checked. Warnings (the taste checks) never stop a run.
-The station only asks the project files port; it opens no file itself.
+reported alone, before the brief is checked. Warnings (the taste checks and the font warning)
+never stop a run. The station asks the project files port and the renderer, which knows what its
+font can draw; it opens no file itself.
 """
 
+import unicodedata
 from collections.abc import Sequence
 from pathlib import Path, PurePath
 
@@ -23,37 +25,46 @@ from reelfactory.domain.project_layout import (
 )
 from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.project_files import ProjectFiles
+from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.tool import Tool
 
 LINK_STARTS = ("http://", "https://")
+# Not a profile check: it is always on, so it is not in the list of check names (README 60).
+FONT_CHECK = "font_cannot_draw"
 
 
 class ValidateStation:
     """Validate in the station shape, so the pipeline runs it like the others.
 
-    It is fast and uses no tool, so it always runs and has no "made from" to compare.
+    It is fast, so it always runs and has no "made from" to compare. Its only tool is the
+    renderer, asked which characters the font cannot draw, and released after the station.
     """
 
-    def __init__(self, profile: Profile, video_folder: Path, files: ProjectFiles) -> None:
+    def __init__(
+        self, profile: Profile, video_folder: Path, files: ProjectFiles, renderer: Renderer
+    ) -> None:
         self._profile = profile
         self._video_folder = video_folder
         self._files = files
+        self._renderer = renderer
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:
-        return ()
+        return (self._renderer,)
 
     def run(self, job: Job) -> Job:
         """Raise BriefWrongError on errors; otherwise keep the warnings in the job."""
-        warnings = run_validate(job.brief, self._profile, self._video_folder, self._files)
+        warnings = run_validate(
+            job.brief, self._profile, self._video_folder, self._files, self._renderer
+        )
         return job.model_copy(update={"warnings": warnings})
 
 
 def run_validate(
-    brief: Brief, profile: Profile, video_folder: Path, files: ProjectFiles
+    brief: Brief, profile: Profile, video_folder: Path, files: ProjectFiles, renderer: Renderer
 ) -> tuple[ValidationWarning, ...]:
     """Raise BriefWrongError with every error found; otherwise return the taste-check warnings."""
-    _check_profile_files(profile, video_folder, files)
+    font_path = _check_profile_files(profile, video_folder, files)
     problems = _id_problems(brief, video_folder)
     for scene in brief.scenes:
         problems += _image_problems(scene, video_folder, profile, files)
@@ -65,7 +76,8 @@ def run_validate(
         problems += _fact_problems(brief.facts)
     if problems:
         raise BriefWrongError(problems)
-    return run_checks(brief, profile.settings.checks)
+    taste_warnings = run_checks(brief, profile.settings.checks)
+    return taste_warnings + _font_warnings(brief, profile, font_path, renderer)
 
 
 def check_outcome(warnings: Sequence[ValidationWarning]) -> RunOutcome:
@@ -84,6 +96,30 @@ def check_outcome(warnings: Sequence[ValidationWarning]) -> RunOutcome:
 def _warning_line(warning: ValidationWarning) -> str:
     where = "whole video" if warning.scene_number is None else f"scene {warning.scene_number}"
     return f"- {warning.check}, {where}: {warning.message}"
+
+
+def _font_warnings(
+    brief: Brief, profile: Profile, font_path: Path, renderer: Renderer
+) -> tuple[ValidationWarning, ...]:
+    """B05: a warning for each character of the title or a label that the `[text]` font lacks.
+
+    `font_path` is where the lookup found the profile's font.
+    """
+    font_name = profile.settings.text.font
+    on_screen: list[tuple[int | None, str, str]] = [(None, "title", brief.title)]
+    for scene in brief.scenes:
+        on_screen += [(scene.number, "label", label.text) for label in scene.labels]
+    warnings: list[ValidationWarning] = []
+    for scene_number, kind, text in on_screen:
+        for character in renderer.characters_it_cannot_draw(text, font_path):
+            name = unicodedata.name(character, "no name")
+            message = (
+                f"the font '{font_name}' cannot draw '{character}' ({name}) in the {kind} '{text}'"
+            )
+            warnings.append(
+                ValidationWarning(check=FONT_CHECK, scene_number=scene_number, message=message)
+            )
+    return tuple(warnings)
 
 
 def _id_problems(brief: Brief, video_folder: Path) -> list[str]:
@@ -144,19 +180,24 @@ def camera_problem(scene: Scene, camera: CameraSettings) -> str | None:
     )
 
 
-def _check_profile_files(profile: Profile, video_folder: Path, files: ProjectFiles) -> None:
-    """A profile whose end card or font file is nowhere is a wrong profile, not a wrong brief."""
-    wanted: list[tuple[str, str]] = [("font", profile.settings.text.font)]
-    end_card = profile.settings.end_card
-    if end_card is not None:
-        wanted.append(("end card", end_card.file))
+def _check_profile_files(profile: Profile, video_folder: Path, files: ProjectFiles) -> Path:
+    """A profile whose end card or font file is nowhere is a wrong profile, not a wrong brief.
+
+    Returns the font's path, found by the same lookup, for the font warnings.
+    """
+    font_name = profile.settings.text.font
+    font_path = files.find_asset(font_name, video_folder, profile.name)
+    wanted = [("end card", profile.settings.end_card.file)] if profile.settings.end_card else []
     problems = [
         f"profile '{profile.name}': the {kind} '{name}' was not found"
         for kind, name in wanted
         if files.find_asset(name, video_folder, profile.name) is None
     ]
-    if problems:
+    if font_path is None:
+        problems.append(f"profile '{profile.name}': the font '{font_name}' was not found")
+    if problems or font_path is None:
         raise ProfileWrongError(problems)
+    return font_path
 
 
 def _fact_problems(facts: tuple[Fact, ...]) -> list[str]:

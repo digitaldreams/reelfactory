@@ -5,9 +5,15 @@ from pathlib import Path
 import pytest
 
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
+from reelfactory.adapters.fakes.renderer import FakeRenderer
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
-from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
+from reelfactory.application.validate import (
+    FONT_CHECK,
+    ValidateStation,
+    check_outcome,
+    run_validate,
+)
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.exit_codes import ExitCode
@@ -69,14 +75,14 @@ def problems_of(
     brief: Brief, profile: Profile, folder: Path, files: FakeProjectFiles
 ) -> tuple[str, ...]:
     with pytest.raises(BriefWrongError) as caught:
-        run_validate(brief, profile, folder, files)
+        run_validate(brief, profile, folder, files, FakeRenderer())
     return caught.value.problems
 
 
 def test_a_good_brief_passes_with_no_warnings(files: FakeProjectFiles, video_folder: Path) -> None:
     brief = read_brief(brief_text())
     profile = load_profile_named_by_brief(brief, files)
-    assert run_validate(brief, profile, video_folder, files) == ()
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
 def test_b02_an_id_that_differs_from_the_folder_name_fails(
@@ -116,7 +122,7 @@ def test_a_camera_the_profile_names_passes(files: FakeProjectFiles, video_folder
     brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Camera: still\n"))
     profile = load_profile_named_by_brief(brief, files)
 
-    assert run_validate(brief, profile, video_folder, files) == ()
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
 def sound_brief(name: str) -> Brief:
@@ -140,7 +146,7 @@ def test_b55_a_sound_in_shared_passes(files: FakeProjectFiles, video_folder: Pat
     brief = sound_brief("birds")
     profile = load_profile_named_by_brief(brief, files)
 
-    assert run_validate(brief, profile, video_folder, files) == ()
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
 @pytest.mark.parametrize("name", ["../../x", "a/b", "a\\b", ".."])
@@ -163,7 +169,7 @@ def test_an_end_card_that_is_nowhere_is_a_profile_error(
     profile = load_profile("sample", texts)
 
     with pytest.raises(ProfileWrongError, match=r"end card 'end\.png' was not found"):
-        run_validate(read_brief(brief_text()), profile, video_folder, files)
+        run_validate(read_brief(brief_text()), profile, video_folder, files, FakeRenderer())
 
 
 def test_a_font_that_is_nowhere_is_a_profile_error(
@@ -173,7 +179,7 @@ def test_a_font_that_is_nowhere_is_a_profile_error(
     profile = load_profile("sample", dict(files.read_profile("sample")))
 
     with pytest.raises(ProfileWrongError) as raised:
-        run_validate(read_brief(brief_text()), profile, video_folder, files)
+        run_validate(read_brief(brief_text()), profile, video_folder, files, FakeRenderer())
 
     assert raised.value.problems == (
         "profile 'sample': the font 'fonts/InterDisplay-Bold.ttf' was not found",
@@ -188,7 +194,13 @@ def test_a_missing_font_and_end_card_are_reported_together(
     texts["settings.toml"] += '\n[end_card]\nfile = "end.png"\nseconds = 2\n'
 
     with pytest.raises(ProfileWrongError) as raised:
-        run_validate(read_brief(brief_text()), load_profile("sample", texts), video_folder, files)
+        run_validate(
+            read_brief(brief_text()),
+            load_profile("sample", texts),
+            video_folder,
+            files,
+            FakeRenderer(),
+        )
 
     assert len(raised.value.problems) == 2
 
@@ -199,7 +211,9 @@ def test_an_end_card_in_shared_passes(files: FakeProjectFiles, video_folder: Pat
     texts["settings.toml"] += '\n[end_card]\nfile = "end.png"\nseconds = 2\n'
     profile = load_profile("sample", texts)
 
-    assert run_validate(read_brief(brief_text()), profile, video_folder, files) == ()
+    assert (
+        run_validate(read_brief(brief_text()), profile, video_folder, files, FakeRenderer()) == ()
+    )
 
 
 @pytest.mark.parametrize("name", ["logo.png", "input/ship.jpg"])
@@ -208,7 +222,7 @@ def test_b03_an_image_in_shared_or_the_video_folder_passes(
 ) -> None:
     brief = image_brief(name)
     profile = load_profile_named_by_brief(brief, files)
-    assert run_validate(brief, profile, video_folder, files) == ()
+    assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
 @pytest.mark.parametrize("name", ["../secret.png", "/etc/passwd"])
@@ -248,8 +262,8 @@ def test_b04_a_fiction_profile_accepts_no_facts_and_facts_without_a_link(
     fiction = profile_with_facts(files, required=False)
     no_facts = read_brief(brief_text(facts=""))
     no_link = read_brief(brief_text(facts=FACT_HEAD + "| A dragon lives here. | | |\n"))
-    assert run_validate(no_facts, fiction, video_folder, files) == ()
-    assert run_validate(no_link, fiction, video_folder, files) == ()
+    assert run_validate(no_facts, fiction, video_folder, files, FakeRenderer()) == ()
+    assert run_validate(no_link, fiction, video_folder, files, FakeRenderer()) == ()
 
 
 def test_several_problems_come_back_at_once(files: FakeProjectFiles, video_folder: Path) -> None:
@@ -264,7 +278,7 @@ def test_b07_warnings_are_returned_and_never_raised(
 ) -> None:
     brief = read_brief(brief_text(line="Too short."))  # the sample wants eight words or more
     profile = load_profile_named_by_brief(brief, files)
-    (warning,) = run_validate(brief, profile, video_folder, files)
+    (warning,) = run_validate(brief, profile, video_folder, files, FakeRenderer())
     assert warning.check == "words_per_voice_line"
     assert warning.scene_number == 1
 
@@ -277,17 +291,18 @@ def test_b07_errors_still_raise_when_there_are_warnings_too(
     assert len(problems_of(brief, profile, video_folder, files)) == 1
 
 
-def test_the_validate_station_keeps_warnings_in_the_job_and_uses_no_tool(
+def test_the_validate_station_keeps_warnings_in_the_job_and_uses_the_renderer(
     files: FakeProjectFiles, video_folder: Path
 ) -> None:
     brief = read_brief(brief_text(line="Too short."))
     profile = load_profile_named_by_brief(brief, files)
-    station = ValidateStation(profile, video_folder, files)
+    renderer = FakeRenderer()
+    station = ValidateStation(profile, video_folder, files, renderer)
 
     job = station.run(Job(brief=brief))
 
     assert [warning.check for warning in job.warnings] == ["words_per_voice_line"]
-    assert station.tools_used == ()
+    assert station.tools_used == (renderer,)
 
 
 def test_the_validate_station_raises_on_errors(files: FakeProjectFiles, video_folder: Path) -> None:
@@ -295,7 +310,93 @@ def test_the_validate_station_raises_on_errors(files: FakeProjectFiles, video_fo
     profile = load_profile_named_by_brief(brief, files)
 
     with pytest.raises(BriefWrongError):
-        ValidateStation(profile, video_folder, files).run(Job(brief=brief))
+        ValidateStation(profile, video_folder, files, FakeRenderer()).run(Job(brief=brief))
+
+
+def labelled_brief(title: str, *labels: str) -> Brief:
+    """A one-scene brief with the given title and one `Text` line for each label."""
+    text_lines = "".join(f"- Text: {label}\n" for label in labels)
+    text = brief_text(scene_lines="- Picture: A ship\n" + text_lines).replace(
+        'title = "T"', f'title = "{title}"'
+    )
+    return read_brief(text)
+
+
+def font_warnings_of(
+    brief: Brief, files: FakeProjectFiles, video_folder: Path, cannot_draw: str
+) -> tuple[ValidationWarning, ...]:
+    profile = load_profile_named_by_brief(brief, files)
+    return run_validate(brief, profile, video_folder, files, FakeRenderer(cannot_draw))
+
+
+def test_b05_a_missing_character_in_the_title_warns_for_the_whole_video(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("Kopi \u0995")
+
+    (warning,) = font_warnings_of(brief, files, video_folder, "\u0995")
+
+    assert warning.check == FONT_CHECK
+    assert warning.scene_number is None
+    assert warning.message == (
+        "the font 'fonts/InterDisplay-Bold.ttf' cannot draw '\u0995' (BENGALI LETTER KA) "
+        "in the title 'Kopi \u0995'"
+    )
+
+
+def test_b05_a_missing_character_in_a_label_warns_for_its_scene(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("T", "fine", "\u0995\u09ab\u09bf")
+
+    (warning,) = font_warnings_of(brief, files, video_folder, "\u0995")
+
+    assert (warning.check, warning.scene_number) == (FONT_CHECK, 1)
+    assert "cannot draw '\u0995' (BENGALI LETTER KA) in the label '\u0995\u09ab\u09bf'" in (
+        warning.message
+    )
+
+
+def test_b05_a_repeated_character_is_reported_once_per_text(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("T", "\u0995\u0995\u0995")
+
+    warnings = font_warnings_of(brief, files, video_folder, "\u0995")
+
+    assert len(warnings) == 1
+
+
+def test_b05_a_font_warning_does_not_stop_the_run(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = labelled_brief("T", "\u0995")
+    profile = load_profile_named_by_brief(brief, files)
+    station = ValidateStation(profile, video_folder, files, FakeRenderer("\u0995"))
+
+    job = station.run(Job(brief=brief))
+
+    assert [warning.check for warning in job.warnings] == [FONT_CHECK]
+
+
+def test_b05_the_font_asked_about_is_the_profiles_text_font(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    renderer = FakeRenderer()
+    brief = labelled_brief("T", "x")
+    profile = load_profile_named_by_brief(brief, files)
+
+    run_validate(brief, profile, video_folder, files, renderer)
+
+    assert set(renderer.fonts_asked_about) == {ROOT / "shared" / "fonts" / "InterDisplay-Bold.ttf"}
+
+
+def test_the_font_check_is_not_a_profile_check(files: FakeProjectFiles) -> None:
+    texts = dict(files.read_profile("sample"))
+    texts["settings.toml"] += f"\n[checks.{FONT_CHECK}]\non = true\n"
+
+    with pytest.raises(ProfileWrongError, match=f"{FONT_CHECK}: unknown check"):
+        load_profile("sample", texts)
 
 
 def test_check_outcome_means_ready_or_ready_with_things_to_look_at() -> None:

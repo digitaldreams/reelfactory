@@ -141,8 +141,8 @@ def test_b57_the_preview_is_asked_for_before_the_render_and_lies_in_the_video_fo
     assert preview_seen_by_render == [True]
     methods = [call.method for call in factory.renderer.calls]
     assert methods == ["make_preview_sheet", "render", "make_look_sheet"]
-    assert factory.renderer.calls[0].arguments[1] == factory.video_folder / "preview.png"
-    assert (factory.video_folder / "preview.png").is_file()
+    assert factory.renderer.calls[0].arguments[1] == preview
+    assert preview.is_file()
     assert (factory.video_folder / "output" / "demo.mp4").is_file()
 
 

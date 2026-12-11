@@ -144,7 +144,49 @@ def test_check_with_an_unknown_adapter_name_exits_2(tmp_path: Path) -> None:
     assert "unknown adapter 'magic'" in result.output
 
 
-def test_b06_check_on_a_12_scene_brief_is_fast_and_builds_no_tool(
+BANGLA_LABEL = "\u0995\u09ab\u09bf"  # "coffee"
+
+
+def pillow_renderer_settings() -> str:
+    """The sample settings with the real Pillow renderer in place of the fake."""
+    fake = '[adapters.renderer]\nuse = "fake"'
+    settings = all_fake_settings()
+    assert fake in settings  # the replace must find its place, or these tests prove nothing
+    return settings.replace(fake, '[adapters.renderer]\nuse = "pillow"')
+
+
+def bangla_label_brief(tmp_path: Path, font: str) -> Path:
+    """A project with the real Pillow renderer, the given font and a scene with a Bangla label."""
+    settings = pillow_renderer_settings().replace("fonts/InterDisplay-Bold.ttf", font)
+    brief = build_project(tmp_path, [GOOD_LINE], settings)
+    text = brief.read_text(encoding="utf-8")
+    brief.write_text(
+        text.replace(f"- Line: {GOOD_LINE}\n", f"- Line: {GOOD_LINE}\n- Text: {BANGLA_LABEL}\n"),
+        encoding="utf-8",
+    )
+    return brief
+
+
+def test_b05_check_warns_about_a_bangla_label_when_the_font_is_inter(tmp_path: Path) -> None:
+    brief = bangla_label_brief(tmp_path, "fonts/InterDisplay-Bold.ttf")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT
+    assert "- font_cannot_draw, scene 1:" in result.output
+    assert "'\u0995' (BENGALI LETTER KA)" in result.output
+
+
+def test_b05_check_does_not_warn_about_the_same_label_with_hind_siliguri(tmp_path: Path) -> None:
+    brief = bangla_label_brief(tmp_path, "fonts/HindSiliguri-Bold.ttf")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert result.output.strip() == "The brief is ready."
+
+
+def test_b06_check_on_a_12_scene_brief_is_fast_and_builds_only_the_renderer(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
     built: list[Profile] = []
@@ -166,6 +208,17 @@ def test_b06_check_on_a_12_scene_brief_is_fast_and_builds_no_tool(
 
 def not_ready(port: str, fix: str) -> str:
     return f'\n[adapters.{port}.options]\nnot_ready = "{fix}"\n'
+
+
+def test_check_is_not_stopped_by_a_renderer_that_is_not_ready(tmp_path: Path) -> None:
+    """README 60: `reel check` makes no readiness check, so a stopped tool never stops it."""
+    settings = all_fake_settings() + not_ready("renderer", "install ffmpeg")
+    brief = build_project(tmp_path, settings=settings)
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert "The brief is ready." in result.output
 
 
 def test_b95_doctor_names_a_tool_that_is_not_ready_with_its_fix(tmp_path: Path) -> None:

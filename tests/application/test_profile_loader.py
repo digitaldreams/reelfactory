@@ -231,7 +231,7 @@ def settings_with(checks_text: str) -> str:
         ("[checks.flagged_words]\non = true\n", "checks.flagged_words: needs a list of words"),
         (
             '[checks.words_in_title]\nmax = 5\nwords = ["x"]\n',
-            "checks.words_in_title: only flagged_words takes a list of words",
+            "checks.words_in_title: this check takes no list of words",
         ),
     ],
 )

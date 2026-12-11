@@ -28,13 +28,13 @@ def grid_sheet(
     for frame in frames:
         if len(cells) == columns * rows:
             break
-        height = _cell_height(frame.width, frame.height, picture_width)
-        cells.append(frame.resize((picture_width, height), Image.Resampling.LANCZOS))
+        small_height = _cell_height(frame.width, frame.height, picture_width)
+        cells.append(frame.resize((picture_width, small_height), Image.Resampling.LANCZOS))
     if not cells:
         raise ValueError("a sheet needs at least one frame")
-    height = cells[0].height
-    sheet = Image.new("RGB", (columns * picture_width, rows * height), BACKGROUND)
+    cell_height = cells[0].height
+    sheet = Image.new("RGB", (columns * picture_width, rows * cell_height), BACKGROUND)
     for index, cell in enumerate(cells):
         row, column = divmod(index, columns)
-        sheet.paste(cell, (column * picture_width, row * height))
+        sheet.paste(cell, (column * picture_width, row * cell_height))
     return sheet

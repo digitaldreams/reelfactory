@@ -127,7 +127,7 @@ def test_a_number_the_normalizer_cannot_say_ends_make_with_exit_2_naming_it(tmp_
 
 
 def test_check_does_not_find_a_number_the_voice_cannot_say(tmp_path: Path) -> None:
-    """Decision 42: `reel check` builds no tool, so it cannot know."""
+    """README 42, 60: `reel check` builds only the renderer, so it cannot know."""
     brief = copy_sample_project_with_unsayable_number(tmp_path)
 
     result = runner.invoke(app, ["check", str(brief)])

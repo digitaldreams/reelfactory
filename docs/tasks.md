@@ -418,7 +418,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** the preview image appears before the video; one 4×3 look sheet lies next to the video.
 
 ### T2.5a Font warning
-- **Status:** todo
+- **Status:** done (approved in review round 2, 11 Dec)
 - **Needs:** T2.4d, P12
 - **Split (11 Dec):** the font warning here, the timing checks in T2.5b.
 - **Do:**
@@ -428,11 +428,12 @@ Then the owner says whether step 2 may start.
 - **Small fixes left from the T2.4d review:** in `tests/application/test_render.py` (~144), use the `preview` variable in both asserts; in `adapters/pillow/sheets.py`, name the sheet's cell height `cell_height` (not a second `height`); in `tests/adapters/pillow/test_pillow_sheets.py` (~80), merge the two `model_copy` calls.
 - **Small fixes left from the T1.8b review (`application/checks.py`):** the words-on-the-wrong-check message names `flagged_words` outside the table; make it neutral ("this check takes no list of words"); rename `_needs_of` to say what it returns.
 - **Behaviours:** B05
-- **Done when:** an en dash with Hind Siliguri warns in `reel check`; the same text with Inter does not.
+- **Done when:** a Bangla label with Inter warns in `reel check`; the same label with Hind Siliguri does not (README 62: the en dash example of L75 does not hold for these font files).
 
 ### T2.5b Timing checks
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T2.5a, P13
+- **Small fixes left from the T2.5a review:** in `application/validate.py` `_check_profile_files`, write plain steps, font first (drop the one-item list; a short comment says the `None` test is for the type checker); in `tests/cli/test_cli.py`, the B06 test also spies on `build_renderer` and asserts it ran once.
 - **Do:**
   - The taste checks that need timings (B07), run in the Render station on its timeline on every run (README 55, 61), as warnings in the report: a label on screen long enough, and never cued in the last part of its line; one picture held at most this long; nothing changing at most this long; the same picture too often in a video or in a row; camera moves and moving scenes per video; sound effects per scene and the loudest effect; a short scene coming in with a hard cut.
   - Their names join the one list in `application/checks.py`, so an unknown check name is still a profile error. The sample profile switches on a few with the coffee limits from `docs/behaviour.md`.

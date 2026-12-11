@@ -147,13 +147,16 @@ def test_b97_each_tool_is_released_right_after_its_station_and_not_before(
 
     factory.run(list(probes))
 
+    # The renderer serves two stations (Validate and Render), so it is released after each.
     released_so_far: list[Tool] = []
     for probe in probes:
-        expected = [1 if fake in released_so_far else 0 for fake in factory.tool_fakes]
+        expected = [released_so_far.count(fake) for fake in factory.tool_fakes]
         assert probe.release_counts_at_start == expected
         released_so_far.extend(probe.tools_used)
-    assert len(released_so_far) == len(factory.tool_fakes)  # every fake belongs to a station
-    assert [fake.release_count for fake in factory.tool_fakes] == [1] * len(factory.tool_fakes)
+    assert [fake.release_count for fake in factory.tool_fakes] == [
+        released_so_far.count(fake) for fake in factory.tool_fakes
+    ]
+    assert all(fake in released_so_far for fake in factory.tool_fakes)  # each has a station
 
 
 def test_b97_tools_are_released_when_their_station_raises(factory: FactoryLine) -> None:
