@@ -1,5 +1,6 @@
-"""The ffmpeg finisher: encodes the frames and the sound into the platform's video (README 64)."""
+"""The ffmpeg adapters: the finisher encodes the video (README 64), the inspector reads it (91)."""
 
 from reelfactory.adapters.ffmpeg.video_finisher import FfmpegVideoFinisher
+from reelfactory.adapters.ffmpeg.video_inspector import FfmpegVideoInspector
 
-__all__ = ["FfmpegVideoFinisher"]
+__all__ = ["FfmpegVideoFinisher", "FfmpegVideoInspector"]

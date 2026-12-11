@@ -13,9 +13,10 @@ from reelfactory.adapters.fakes import (
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
     FakeVideoFinisher,
+    FakeVideoInspector,
     FakeVisionModel,
 )
-from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher
+from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
@@ -35,6 +36,7 @@ from reelfactory.ports.tool import Tool
         FakeMotionGenerator,
         FakeRenderer,
         FakeVideoFinisher,
+        FakeVideoInspector,
         TerminalNotifier,
         EnglishTextNormalizer,
         PauseAligner,
@@ -43,6 +45,7 @@ from reelfactory.ports.tool import Tool
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
         pytest.param(FfmpegVideoFinisher, marks=pytest.mark.real),
+        pytest.param(FfmpegVideoInspector, marks=pytest.mark.real),
     ],
     ids=lambda adapter: adapter.__name__,
 )

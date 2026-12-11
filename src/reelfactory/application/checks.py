@@ -4,16 +4,18 @@ The engine only names the checks. Whether one runs, and every number or word it 
 from the profile's check settings, so no limit is written here. A check never raises: it
 returns findings, and a check that finds nothing returns an empty list.
 
-There are three kinds of check, and a check is exactly one of them:
+There are four kinds of check, and a check is exactly one of them:
 
 - a brief check reads only the brief, so Validate runs it and `reel check` shows it;
 - a library check reads the brief and also needs to know which scenes use a library picture (an
   `Image` found in the page theme or `shared/`). Only the project files can tell, so Validate works
   that out and hands it over; `reel check` shows it too;
 - a timing check reads the timeline too (how long a scene really lasts, when a label starts), which
-  exists only after the voice is made, so the Render station runs it (README 55, 61).
+  exists only after the voice is made, so the Render station runs it (README 55, 61);
+- a video check reads the finished video, so only the Check station can run it (README 91, 92).
+  Its functions are in `video_checks.py`.
 
-`KnownCheck` says which kind it is by which of its three functions is filled in.
+`KnownCheck` says which kind it is by which of its four functions is filled in.
 
 To add a check: write its function, then add one line to `CHECKS` below. That table is the only
 place a check's name, its kind, and what it needs from the profile, is written.
@@ -25,13 +27,18 @@ from collections.abc import Callable, Iterator
 from dataclasses import dataclass
 from itertools import groupby
 
+from reelfactory.application.video_checks import (
+    Finding,
+    VideoCheck,
+    VideoSeen,
+    black_seconds,
+    frozen_seconds,
+    video_seconds,
+)
 from reelfactory.domain.brief import Brief, Scene, Transition
 from reelfactory.domain.profile import CheckSettings
 from reelfactory.domain.timeline import Label, Timeline, TimelineEntry
 from reelfactory.domain.validation import ValidationWarning
-
-type Finding = tuple[int | None, str]
-"""Where (a scene number, or None for the whole video) and what; the table adds the check's name."""
 
 type BriefCheck = Callable[[Brief, CheckSettings], list[Finding]]
 type LibraryCheck = Callable[[frozenset[int], Brief, CheckSettings], list[Finding]]
@@ -42,12 +49,14 @@ type TimingCheck = Callable[[Timeline, Brief, CheckSettings], list[Finding]]
 class KnownCheck:
     """A check and what the profile must give it for it to do anything.
 
-    Fill in one of `on_brief`, `on_library` or `on_timeline`, never two: that is the check's kind.
+    Fill in one of `on_brief`, `on_library`, `on_timeline` or `on_video`, never two: that is
+    the check's kind.
     """
 
     on_brief: BriefCheck | None = None
     on_library: LibraryCheck | None = None
     on_timeline: TimingCheck | None = None
+    on_video: VideoCheck | None = None
     takes_limits: bool = False
     takes_only_a_min: bool = False
     takes_only_a_max: bool = False
@@ -440,7 +449,13 @@ CHECKS: dict[str, KnownCheck] = {
     "short_scene_dissolve": KnownCheck(
         on_timeline=short_scene_dissolve, takes_limits=True, takes_only_a_min=True
     ),
+    # Video checks: they read the finished video, so the Check station runs them.
+    "video_seconds": KnownCheck(on_video=video_seconds, takes_limits=True, takes_only_a_max=True),
+    "black_seconds": KnownCheck(on_video=black_seconds, takes_limits=True, takes_only_a_max=True),
+    "frozen_seconds": KnownCheck(on_video=frozen_seconds, takes_limits=True, takes_only_a_max=True),
 }
+
+VIDEO_CHECK_NAMES = tuple(name for name, known in CHECKS.items() if known.on_video is not None)
 
 
 def check_settings_problems(checks: dict[str, CheckSettings]) -> list[str]:
@@ -522,4 +537,15 @@ def run_timing_checks(
     for name, known, settings in _switched_on(checks):
         if known.on_timeline is not None:
             warnings += _as_warnings(name, known.on_timeline(timeline, brief, settings))
+    return tuple(warnings)
+
+
+def run_video_checks(
+    seen: VideoSeen, checks: dict[str, CheckSettings]
+) -> tuple[ValidationWarning, ...]:
+    """Run the video checks the profile switches on; each finding names its time and scene."""
+    warnings: list[ValidationWarning] = []
+    for name, known, settings in _switched_on(checks):
+        if known.on_video is not None:
+            warnings += _as_warnings(name, known.on_video(seen, settings))
     return tuple(warnings)

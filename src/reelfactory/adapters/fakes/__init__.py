@@ -11,6 +11,7 @@ from reelfactory.adapters.fakes.renderer import FakeRenderer
 from reelfactory.adapters.fakes.speech_synthesizer import FakeSpeechSynthesizer
 from reelfactory.adapters.fakes.text_normalizer import FakeTextNormalizer
 from reelfactory.adapters.fakes.video_finisher import FakeVideoFinisher
+from reelfactory.adapters.fakes.video_inspector import FakeVideoInspector
 from reelfactory.adapters.fakes.vision_model import FakeVisionModel
 
 __all__ = [
@@ -25,5 +26,6 @@ __all__ = [
     "FakeSpeechSynthesizer",
     "FakeTextNormalizer",
     "FakeVideoFinisher",
+    "FakeVideoInspector",
     "FakeVisionModel",
 ]

@@ -107,7 +107,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B60 | Technical check of the finished video, by time and scene: too long or too big, one view held too long, a label too short or too wide or low contrast, a mostly empty frame, black frames, a frozen picture, a one-frame jump, a single odd frame, an audio click, clipping | check_reel.py | Check station | a sample video with each fault is reported at the right time |
+| B60 | Technical check of the finished video, by time and scene: too long or too big, one view held too long, a label too short or too wide or low contrast, a mostly empty frame, black frames, a frozen picture, a one-frame jump, a single odd frame, an audio click, clipping (a too big video is refused by the finisher, decision 92) | check_reel.py | Check station | a sample video with each fault is reported at the right time |
 | B61 | A contact sheet of every scene change and every flagged moment | check_reel.py | Check station | the sheet exists and shows the flagged times |
 | B62 | Every scene still is checked by the vision model: labels fully visible, subject visible, one consistent look. Problems are listed, never stop the build | produce.py preview | Check station + vision port | a fake "no" answer appears in the report; the job goes on |
 
@@ -140,7 +140,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | B93 | A usage limit is waited out: until the reset time the reply names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours (numbers in the profile, decision 36) | L56 | adapter reports a temporary error; manager waits | a fake limit reply makes the manager wait the right time |
 | B94 | One failed option or line never stops a night run unless nothing usable is left | L71 | Pictures station + manager | a single failure is skipped and reported |
 | B95 | Before a run, the needed local apps are checked; a missing one gets a clear hint (turn on the Draw Things API, `ollama serve`, pull this model) and the run exits before any work | assets.py preflight | `reel doctor` + adapter readiness check | a stopped app is named with its fix, and nothing is made |
-| B97 | A model is released when its station is done (Strata takes about 11 GB of 16) | strata skill, assets.py | adapter close + pipeline; the release call is always made and safe, but Strata and Draw Things free their memory only by their own idle settings (decisions 73, 77) | the fake adapter records being closed after its station |
+| B97 | A model is released when its station is done (Strata takes about 11 GB of 16) | strata skill, assets.py | adapter close + pipeline; the release call is always made and safe, but Strata and Draw Things free their memory only by their own idle settings (decisions 73, 77); Strata's release waits until its model is unloaded (decision 97) | the fake adapter records being closed after its station |
 | B98 | A liked build is never overwritten silently | L59, L74 | output folder (decision 38) | a rebuild keeps the earlier video |
 
 ## 10. Lessons and verdicts

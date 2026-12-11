@@ -141,10 +141,11 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     ambiguous; the message says to cue a neighbouring word or write a time such as `@ 2s`.
 29. (8 Dec 2026) The profile chooses the adapter for the nine tool ports: image generator, vision model, text
     normalizer, speech synthesizer, aligner, motion generator, renderer, video finisher, notifier. Project files,
-    job store and clock have one adapter each, fixed in the wiring; tests replace them with fakes.
+    job store and clock have one adapter each, fixed in the wiring; tests replace them with fakes. (The video
+    inspector, 91, is fixed in the wiring too.)
 30. (8 Dec 2026) A profile's prompts and guide have fixed names: `prompts/picture-style.md`,
     `prompts/picture-check.md`, `prompts/review.md` and `guide.md`. A missing one is an error naming its path.
-    (76 adds `prompts/picture-rank.md`.)
+    (76 adds `prompts/picture-rank.md`, 94 adds `prompts/video-check.md`.)
 31. (8 Dec 2026) Readable code first: simple, plain code that a Python learner can follow, never at the cost of
     the layers and ports.
 32. (8 Dec 2026) A tool that makes nothing, even after its own retries, says so as its answer, not as an error.
@@ -397,3 +398,41 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     people word matches only at the start of a word ("hands", «মানুষের» match; "surface", "Germany" do not), unlike
     the warning checks, which match inside words. A short word still catches longer ones that start with it
     ("man" catches "many"); such a moving scene is reworded.
+91. (11 Dec 2026) The Check station reads the finished video through a new port, the video inspector: the video's
+    length, small grey frames at the frame rate, the sound as samples, and the frame at a moment saved
+    as a picture. Its one adapter is ffmpeg, fixed in the wiring like project files (29) (the fake one beside the fake
+    finisher, whose "video" is a placeholder), and `reel doctor` checks it like any tool. The fault rules (B54, B60)
+    run in the station in plain Python on the small frames and samples, so they are tested with made-up frames and
+    need no new dependency (coffee's `check_reel.py` read and judged in one script with NumPy; NumPy stays in the
+    motion adapter, 88).
+92. (11 Dec 2026) Each fault of the finished video is a named check in `[checks.*]`, like the brief checks: the
+    engine names it, the profile turns it on and sets its limit (for example `[checks.held_view] max = 9` seconds,
+    coffee's numbers as the starting values). The numbers a detector needs to tell a fault from noise (the small
+    frame size, what counts as no change) are named constants in the engine. A fault is a flag of the Check station
+    naming the time and the scene; it never stops the build. A too big video is not a Check fault: the finisher
+    already refuses it (`[finish] max_megabytes`, 64). A frozen picture is coffee's rule, not a long hold: where the
+    timeline says the picture moves (a camera move's `seconds`, a playing clip), the change from frame to frame stays
+    under a tiny level for longer than `[checks.frozen_seconds] max` (1 s). Holds are planned, so a long one is the
+    held view (T4.2b) or `picture_seconds`, never "frozen".
+93. (11 Dec 2026) The contact sheet (B61) is drawn by the renderer, like the look sheet (51), from the frames the
+    inspector saved: one small picture for every scene change and every flagged moment, with its time and scene
+    under it, in `output/<id>-<n>-check.png`.
+94. (11 Dec 2026) The vision check of the finished video (B62, and the hook's readable title, B54) uses the vision
+    port with a new fixed prompt, `prompts/video-check.md`: `## Scene questions` are asked of a frame from the middle
+    of each scene, `## Hook questions` of the first frame, and `## Whole video questions` of the contact sheet (one
+    consistent look). A "no" or no answer is a flag; the build goes on.
+95. (11 Dec 2026) Check is up to date only while the video file is the same: its "made from" holds the fingerprint
+    of the recorded video and its file name (a rebuild can be byte for byte the same), its check settings and
+    `prompts/video-check.md`. A video deleted by hand and rebuilt is
+    checked again (the T2.6b note).
+96. (11 Dec 2026) A label that is too wide or of low contrast is found by `reel check` before the build, since both
+    come from the brief and the profile, not from pixels: the renderer says which texts have a word wider than
+    `[text] widest_line` (a warning, like 54), and `[checks.label_contrast] min` (4.5, the usual contrast ratio)
+    is compared with the label colour against its pill colour. A label shown too briefly is `[checks.label_seconds]`.
+97. (11 Dec 2026) Strata's vision model (about 11 GB) and Wan cannot be in memory together on a 16 GB Mac: Strata
+    crashed while Wan made a clip. So Strata's release, called by the pipeline when the Pictures station is done
+    (B97), now waits until Strata says its model is unloaded, which its own "Unload after idle seconds" (120) does;
+    it checks every few seconds, up to `release_wait_seconds` (an adapter option, 180 by default). It waits only when
+    this run asked Strata something and the model is still loaded, so an unchanged rerun does not wait. It still
+    raises nothing (the tool port's rule) and never calls the private unload (77). A build that checks pictures is
+    about 2 minutes longer. Whether Draw Things holds Wan when Strata is needed again is measured in T4.2d.

@@ -1,0 +1,57 @@
+"""What the video inspector reports about a finished video: plain values, no tool inside.
+
+The Check station judges these in plain Python, so its rules are tested with made-up values
+and need no video library (README decision 91).
+"""
+
+from array import array
+from dataclasses import dataclass
+from operator import sub
+
+
+@dataclass(frozen=True)
+class VideoFacts:
+    """How long the video plays, in seconds."""
+
+    seconds: float
+
+
+@dataclass(frozen=True)
+class GreyFrame:
+    """One small picture of the video in shades of grey, 0 (black) to 255 (white).
+
+    `pixels` holds `width * height` bytes, row after row. It is small on purpose: the checks
+    look for black and for change, not for detail.
+    """
+
+    width: int
+    height: int
+    pixels: bytes
+
+    def __post_init__(self) -> None:
+        if len(self.pixels) != self.width * self.height:
+            raise ValueError("a grey frame needs exactly width times height pixels")
+
+    @classmethod
+    def flat(cls, level: int, width: int, height: int) -> GreyFrame:
+        """A frame of one shade, for a fake inspector and for tests."""
+        return cls(width, height, bytes([level]) * (width * height))
+
+    def mean_level(self) -> float:
+        """The average shade: near 0 for a black frame."""
+        return sum(self.pixels) / len(self.pixels)
+
+    def mean_difference(self, other: GreyFrame) -> float:
+        """The average change in shade, per pixel, from this frame to `other` (same size)."""
+        if len(other.pixels) != len(self.pixels):
+            raise ValueError("frames of different sizes cannot be compared")
+        # The loop runs in C (map and sum), not in Python: a minute of frames is millions of pixels.
+        return sum(map(abs, map(sub, self.pixels, other.pixels, strict=True))) / len(self.pixels)
+
+
+@dataclass(frozen=True)
+class SoundSamples:
+    """The video's sound as one channel of numbers from -1 to 1, `rate` of them per second."""
+
+    rate: int
+    samples: array[float]

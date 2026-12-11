@@ -18,9 +18,10 @@ from reelfactory.adapters.fakes import (
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
     FakeVideoFinisher,
+    FakeVideoInspector,
     FakeVisionModel,
 )
-from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher
+from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
@@ -37,6 +38,7 @@ from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
 from reelfactory.ports.text_normalizer import TextNormalizer
 from reelfactory.ports.tool import Tool
 from reelfactory.ports.video_finisher import VideoFinisher
+from reelfactory.ports.video_inspector import VideoInspector
 from reelfactory.ports.vision_model import VisionModel
 
 
@@ -167,9 +169,17 @@ NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {
 }
 
 
+# The inspector is not a profile port; `reel doctor` names it by this.
+VIDEO_INSPECTOR_NAME = "video_inspector"
+
+
 @dataclass(frozen=True)
 class Tools:
-    """One adapter for each tool port, as the profile chose them."""
+    """One adapter for each tool port, as the profile chose them.
+
+    The video inspector is the exception: the profile does not choose it (README 91). It is
+    ffmpeg, except beside the fake finisher, whose placeholder file is no video ffmpeg can read.
+    """
 
     image_generator: ImageGenerator
     vision_model: VisionModel
@@ -180,9 +190,10 @@ class Tools:
     renderer: Renderer
     video_finisher: VideoFinisher
     notifier: Notifier
+    video_inspector: VideoInspector
 
     def by_port(self) -> dict[str, Tool]:
-        """Every tool under the name of its port, in the order of the profile's ports."""
+        """Every tool by the name of its port: the profile's ports in order, then the inspector."""
         return {
             ToolPort.IMAGE_GENERATOR.value: self.image_generator,
             ToolPort.VISION_MODEL.value: self.vision_model,
@@ -193,6 +204,7 @@ class Tools:
             ToolPort.RENDERER.value: self.renderer,
             ToolPort.VIDEO_FINISHER.value: self.video_finisher,
             ToolPort.NOTIFIER.value: self.notifier,
+            VIDEO_INSPECTOR_NAME: self.video_inspector,
         }
 
 
@@ -211,7 +223,15 @@ def build_tools(profile: Profile) -> Tools:
         renderer=_build(profile, ToolPort.RENDERER, RENDERERS),
         video_finisher=_build(profile, ToolPort.VIDEO_FINISHER, VIDEO_FINISHERS),
         notifier=_build(profile, ToolPort.NOTIFIER, NOTIFIERS),
+        video_inspector=_build_video_inspector(profile),
     )
+
+
+def _build_video_inspector(profile: Profile) -> VideoInspector:
+    """ffmpeg, unless the finisher is the fake: it writes a placeholder, not a video."""
+    if profile.settings.adapters[ToolPort.VIDEO_FINISHER].use == "fake":
+        return FakeVideoInspector()
+    return FfmpegVideoInspector()
 
 
 def build_renderer(profile: Profile) -> Renderer:

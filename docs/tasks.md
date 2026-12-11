@@ -562,26 +562,55 @@ The owner runs a descriptions-only brief and watches the video.
 - **Behaviours:** B40, B41
 - **Done when:** a clip's frames keep the still's sharpness (one real Wan clip and the real contract test passed, 11 Dec); the real painted run is T4.1c.
 
+### T4.1d Strata lets go before Wan
+- **Status:** doing
+- **Needs:** T4.1b
+- **Decided (README 97):** Strata's release waits until Strata says the model is unloaded, every few seconds, up to `release_wait_seconds` (180); only when this run asked Strata something and the model is still loaded; raises nothing; no private unload.
+- **Do:** the release in `adapters/strata/vision_model.py` with its option and tests on the played server (loaded → unloaded; never unloads → returns after the limit; not used this run → no wait); the option shown, commented, in the painted profile.
+- **Behaviours:** B97
+- **Done when:** the tests pass; the T4.1c run makes the moving scene with Strata still answering afterwards.
+
 ### T4.1c Real moving demo
-- **Status:** waiting for the owner (Strata is down)
-- **Owner, at the machine (11 Dec):** Strata stopped answering at 127.0.0.1:47831 while Wan ran (likely memory). Quit Strata fully (Strata menu → Quit), open it again, load `inkling-2-mini-sq-10`, then check `curl -s http://127.0.0.1:47831/v1/models` lists it. Then tell the manager "Strata started"; the full painted run with the moving hook follows.
-- **Needs:** T4.1b, and Strata answering
+- **Status:** todo (a first try with Strata loaded was stopped before Wan: they do not fit in 16 GB together, decision 97)
+- **Needs:** T4.1d, and Strata answering
 - **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time.
 - **Behaviours:** B40, B41 (for real)
 - **Done when:** the painted demo makes a moving scene for real, and the README time is true.
 
-### T4.2 Check station
-- **Status:** todo
+### T4.2a Check: the video inspector and the picture faults
+- **Status:** done (after 3 rounds the owner allowed the reviewer's last one-value test fix without a 4th review; the manager checked it catches the mutant)
 - **Needs:** T4.1b
-- **Do:** the technical check of the finished video by time and scene, every fault listed in B60, from the coffee project's `check_reel.py`; a contact sheet of every scene change and flagged moment (B61); every scene still checked by the vision model, problems listed, never stopping the build (B62); the hook checks: full first frame, readable title, motion within the first second, voice at once (B54).
-- **Behaviours:** B54, B60, B61, B62
-- **Open before this task (from T1.6 review):** inspecting the finished video (B60, B61) has no port yet; decide it with the owner.
-- **Note (from T2.6b review):** Check and Review are up to date by the Render record's "made from" only; a video deleted by hand and rebuilt under a new number has the same "made from". Decide whether the recorded video's name counts in Check's "made from".
-- **Done when:** a sample video with each fault is reported at the right time.
+- **Decided (README 91, 92, 95):** a new port, the video inspector (length, size, small grey frames, sound samples, a frame saved as a picture), with one ffmpeg adapter fixed in the wiring; the fault rules in the Check station in plain Python; each fault a named `[checks.*]` check with coffee's numbers as the profile values; a fault is a Check flag naming the time and the scene; Check's "made from" holds the video's fingerprint.
+- **Do:** the port, its fake and the ffmpeg adapter with contract tests (real ones make tiny sample videos with ffmpeg); the Check station reads the recorded video and flags: too long, black frames, a frozen picture (from `~/Sites/coffee/check_reel.py`; too big is the finisher's, decision 92); the profiles get the new checks.
+- **Behaviours:** B60 (limits, black, frozen)
+- **Done when:** a sample video with each of these faults is flagged at the right time and scene; a clean one is not; a rebuilt video is checked again.
+
+### T4.2b Check: jumps, odd frames, empty frames, held views
+- **Status:** todo
+- **Needs:** T4.2a
+- **Do:** from `check_reel.py`: a one-frame jump that is not a planned cut (the timeline says where the cuts are), a single odd frame between two that match, a mostly empty frame, one view held too long; each a named check.
+- **Behaviours:** B60 (jump, flicker, empty, held), B42 (a clip loops with no jump: Check finds none)
+- **Done when:** a sample with each fault is flagged at the right time and scene; the painted demo's moving scene gives no jump.
+
+### T4.2c Check: sound, the hook, label width and contrast
+- **Status:** todo
+- **Needs:** T4.2b
+- **Decided (README 92, 96):** sound and hook faults are named checks; label width and contrast are `reel check` warnings before the build.
+- **Do:** an audio click and clipping; the hook: a full first frame, nothing popping in, motion within the first second, voice at once; the renderer says which texts have a word wider than the widest line; `[checks.label_contrast]`.
+- **Behaviours:** B54 (all but the readable title), B60 (click, clipping, label too wide, low contrast)
+- **Done when:** a sample with each fault is flagged at the right time; a too-wide word and a low-contrast pill are warned by `reel check`.
+
+### T4.2d Check: contact sheet and the vision check
+- **Status:** todo
+- **Needs:** T4.2c
+- **Decided (README 93, 94):** the renderer draws the contact sheet from the inspector's frames; `prompts/video-check.md` with scene, hook and whole-video questions, asked through the vision port.
+- **Do:** the contact sheet of every scene change and flagged moment; the vision check of each scene's middle frame, the first frame (readable title) and the contact sheet; the prompt file in every profile.
+- **Behaviours:** B61, B62, B54 (readable title)
+- **Done when:** the sheet exists and shows the flagged times; a fake "no" answer appears as a flag and the job goes on; the painted demo is checked for real.
 
 ### T4.3 Review station
 - **Status:** todo
-- **Needs:** T4.2
+- **Needs:** T4.2d
 - **Do:** a frame sheet (one frame every 1.5 s) scored next to the sheet of the profile's approved reference video (B70, B74); scores 1 to 10 on the profile's parts, ready = the profile's bar, every fix names a time, a scene and a lesson (B71); a broken answer is asked once more and the raw answer kept (B73); the review only advises and never starts a rebuild (B72). Which adapter answers the review is set in the profile.
 - **Behaviours:** B70, B71, B72, B73, B74
 - **Open before this task (from T1.6 review):** the review answer (B70 to B74) has no port in README 29, though this task says the profile chooses its adapter; decide it with the owner.

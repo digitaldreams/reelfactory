@@ -11,7 +11,8 @@ from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
-from reelfactory.adapters.fakes import FakeImageGenerator
+from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
+from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
@@ -95,10 +96,26 @@ def test_every_port_accepts_the_not_ready_option(port: ToolPort) -> None:
     assert raised.value.fix_hint == "fix it"
 
 
-def test_tools_are_listed_by_port_in_the_order_of_the_profiles_ports() -> None:
+def test_tools_are_listed_by_port_in_the_order_of_the_profiles_ports_then_the_inspector() -> None:
     tools = build_tools(profile_with(all_fake_settings()))
 
-    assert list(tools.by_port()) == [port.value for port in ToolPort]
+    assert list(tools.by_port()) == [*(port.value for port in ToolPort), "video_inspector"]
+
+
+def test_decision_91_the_video_inspector_is_ffmpeg_with_a_real_finisher() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.video_finisher]\nuse = "fake"', '[adapters.video_finisher]\nuse = "ffmpeg"'
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.video_inspector, FfmpegVideoInspector)
+
+
+def test_decision_91_the_video_inspector_is_a_fake_beside_the_fake_finisher() -> None:
+    tools = build_tools(profile_with(all_fake_settings()))
+
+    assert isinstance(tools.video_inspector, FakeVideoInspector)
 
 
 def test_stations_come_in_running_order_with_the_profiles_adapters(tmp_path: Path) -> None:

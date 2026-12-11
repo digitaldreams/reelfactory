@@ -179,6 +179,23 @@ min = 3
 # One more check reads only the brief, so `reel check` shows it too:
 #   moving_scenes_per_video  max: scenes with motion in the brief (the coffee page uses 6)
 
+# Video checks read the finished video, so the Check station runs them. They only flag; nothing stops.
+# The video plays at most this many seconds.
+[checks.video_seconds]
+on = true
+max = 80
+
+# Black frames last at most this many seconds (0: any black frame is flagged).
+[checks.black_seconds]
+on = true
+max = 0
+
+# Where the timeline says the picture moves (a camera move, a playing clip), it may stop changing
+# for at most this many seconds. A long hold is planned, so it is never frozen.
+[checks.frozen_seconds]
+on = true
+max = 1
+
 # One adapter for each tool port. "fake" is the in-memory stand-in used for development.
 [adapters.image_generator]
 use = "fake"
