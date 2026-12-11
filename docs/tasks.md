@@ -441,7 +441,7 @@ Then the owner says whether step 2 may start.
 - **Done when:** each check has a sample that triggers it and a profile limit that changes it; the warnings appear in the report.
 
 ### T2.6a Video finisher: ffmpeg
-- **Status:** todo
+- **Status:** done (approved in review round 2, 11 Dec)
 - **Needs:** T2.4d
 - **Split (11 Dec):** the ffmpeg finisher here (B56), numbered builds in T2.6b (B98).
 - **Do:** a `[finish]` table in the profile (README 63); the finisher port receives the targets and the frame rate; the ffmpeg adapter encodes the frames and the mix, sets the loudness in two passes, shrinks once when over the size limit, then measures the result and raises a plain error naming what is off (README 64). Readiness checks ffmpeg and ffprobe are installed. The adapter joins the wiring (`use = "ffmpeg"`) and the video finisher contract tests (its runs marked `real`).

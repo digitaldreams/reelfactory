@@ -3,11 +3,15 @@
 from pathlib import Path
 
 import pytest
-from factory_line import FactoryLine, job_of
+from factory_line import SAMPLE, FactoryLine, job_of
+from finish_parts import targets_of
 
+from reelfactory.application.profile_loader import load_profile
+from reelfactory.application.render import RenderStation
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Station
+from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE
 from reelfactory.domain.timeline import Timeline
 
 
@@ -46,6 +50,8 @@ def test_a_finished_video_appears_in_the_output_folder(factory: FactoryLine) -> 
         factory.video_folder / "work" / "frames",
         factory.video_folder / "work" / "audio.wav",
         factory.video_folder / "output" / "demo.mp4",
+        30,  # the sample profile's frame rate
+        targets_of(),
     )
 
 
@@ -78,6 +84,29 @@ def test_b90_station_side_a_changed_voice_line_renders_again(factory: FactoryLin
 
     assert len(factory.renders) == 2
     assert second.record_for(None, Station.RENDER) != first.record_for(None, Station.RENDER)
+
+
+def test_b56_b90_a_changed_finish_target_finishes_the_video_again(
+    factory: FactoryLine,
+) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of("One.|A ship")))
+    texts = {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}
+    texts[SETTINGS_FILE] = texts[SETTINGS_FILE].replace("max_megabytes = 80", "max_megabytes = 50")
+    stricter = RenderStation(
+        factory.renderer,
+        factory.finisher,
+        load_profile("sample", texts),
+        factory.video_folder,
+        factory.files,
+    )
+
+    stricter.run(first)
+
+    assert len(factory.finisher.calls) == 2
+    second_call = factory.finisher.calls[1]
+    assert second_call.method == "finish"
+    *_, targets_asked_for = second_call.arguments
+    assert targets_asked_for == targets_of(max_megabytes=50)
 
 
 def test_a_scene_without_picture_and_voice_records_is_an_unknown_error(

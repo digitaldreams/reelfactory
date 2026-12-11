@@ -167,7 +167,7 @@ The same engine serves any business or story page: coffee, products or tales, in
     coffee's) do have the en dash, so the old example from L75 cannot fail. The proof is now a Bangla label with
     Inter, which warns, and the same label with Hind Siliguri, which does not.
 63. (11 Dec 2026) The finishing targets are the platform's, not the tool's, so they live in a `[finish]` table of the
-    profile: loudness (−14 LUFS), true peak (−1.5 dBTP) and the largest file (80 MB) (B56). The finisher port receives
+    profile: loudness (−14 LUFS), true peak (−1.5 dBTP) and the largest file (80 MB, counted as 80 million bytes, the stricter reading) (B56). The finisher port receives
     them with the frame rate. How the tool reaches them (the H.264 quality, the audio bitrate) are the ffmpeg
     adapter's options.
 64. (11 Dec 2026) The ffmpeg finisher encodes the frames and the mix (H.264, AAC), sets the loudness in two passes
@@ -178,3 +178,8 @@ The same engine serves any business or story page: coffee, products or tales, in
 65. (11 Dec 2026) Numbered builds (38): the project files port answers whether a file exists in the video's folder,
     so the Render station picks the next free number, `output/<id>-1.mp4`, `-2`, ...; the look sheet takes the same
     number (`<id>-2-look.png`). The report names the newest video.
+66. (11 Dec 2026) Two details of finishing. (a) The loudness is measured on the mix WAV and corrected inside the one
+    encode of frames and sound, so the sound is compressed once; the correction aims the true peak 1.5 dB under the
+    target, because the AAC encoder adds up to about that much (loud speech-like bursts went from −2.1 to −0.6 dBTP
+    when encoded twice). (b) What the renderer writes and the finisher reads is fixed in one place, the project layout:
+    frames `frame-000001.png`, `frame-000002.png`, ... from second 0 at the frame rate, and the mix as a WAV file.

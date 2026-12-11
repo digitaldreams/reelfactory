@@ -75,6 +75,15 @@ look_rows = 3
 # Pixels across one small picture in both sheets. The height follows the video's shape.
 picture_width = 270
 
+[finish]
+# What the platform asks of the finished video; the finisher raises an error when the video misses one.
+# Integrated loudness, in LUFS.
+loudness_lufs = -14
+# The loudest the sound may peak, in dBTP.
+true_peak_dbtp = -1.5
+# The largest file, in millions of bytes.
+max_megabytes = 80
+
 # An end card is optional: remove this table for a video without one.
 # [end_card]
 # file = "end-card.png"       # looked up like any asset: the video, the page theme, then shared/
@@ -185,6 +194,12 @@ use = "fake"
 
 [adapters.video_finisher]
 use = "fake"
+# The real finisher is `use = "ffmpeg"` (it needs ffmpeg and ffprobe: `brew install ffmpeg`).
+# Every option below is optional:
+# [adapters.video_finisher.options]
+# crf = 20                  # H.264 quality: lower is sharper and bigger (0 to 51)
+# audio_bitrate = "128k"    # AAC bitrate
+# timeout_seconds = 900     # how long one ffmpeg run may take
 
 [adapters.notifier]
 use = "terminal"

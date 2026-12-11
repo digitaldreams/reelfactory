@@ -30,6 +30,26 @@ class Picture(BaseModel):
         return self
 
 
+class FinishTargets(BaseModel):
+    """What the platform asks of the finished video (README decision 63, B56).
+
+    Written once here: the profile's `[finish]` table is this, and the finisher port receives it.
+    The targets belong to the platform, not to the tool that reaches them.
+
+    - `loudness_lufs`: the integrated loudness to reach, in LUFS; from -70 to -5, the span in
+      which a video's sound can be told apart from silence and from full scale
+    - `true_peak_dbtp`: the loudest the sound may peak, in dBTP; from -9 to 0, because above 0
+      the sound clips and below -9 there is no room left to be heard
+    - `max_megabytes`: the largest file allowed, in millions of bytes
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    loudness_lufs: float = Field(ge=-70, le=-5, strict=True)
+    true_peak_dbtp: float = Field(ge=-9, le=0, strict=True)
+    max_megabytes: float = Field(gt=0, strict=True)
+
+
 class WordTiming(BaseModel):
     """When one spoken word starts and ends, in seconds from the start of its audio."""
 

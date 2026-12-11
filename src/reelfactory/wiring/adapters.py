@@ -19,6 +19,7 @@ from reelfactory.adapters.fakes import (
     FakeVideoFinisher,
     FakeVisionModel,
 )
+from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
@@ -95,7 +96,8 @@ RENDERERS: dict[str, AdapterRecipe[Renderer]] = {
     "pillow": AdapterRecipe(PillowRenderer),
 }
 VIDEO_FINISHERS: dict[str, AdapterRecipe[VideoFinisher]] = {
-    "fake": AdapterRecipe(FakeVideoFinisher, NOT_READY)
+    "fake": AdapterRecipe(FakeVideoFinisher, NOT_READY),
+    "ffmpeg": AdapterRecipe(FfmpegVideoFinisher, ("crf", "audio_bitrate", "timeout_seconds")),
 }
 NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {
     "fake": AdapterRecipe(FakeNotifier, NOT_READY),

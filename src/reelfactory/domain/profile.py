@@ -9,6 +9,7 @@ from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from reelfactory.domain.media import FinishTargets
 from reelfactory.domain.timeline import CameraMove, SheetLook, TextLook
 
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
@@ -166,6 +167,7 @@ class ProfileSettings(_Setting):
     text: TextSettings
     sound: SoundSettings
     sheets: SheetLook
+    finish: FinishTargets
     end_card: EndCardSettings | None = None  # left out: the video has no end card
     facts: FactsSettings
     waiting: WaitingSettings

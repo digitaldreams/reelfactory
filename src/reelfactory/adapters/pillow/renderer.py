@@ -18,10 +18,9 @@ from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame,
 from reelfactory.adapters.pillow.sheets import grid_sheet
 from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
 from reelfactory.domain.errors import ToolNotReadyError
+from reelfactory.domain.project_layout import FRAME_FILES_GLOB, frame_file_name
 from reelfactory.domain.timeline import Timeline, TimelineEntry
 
-FRAME_FILE = "frame-{number:06d}.png"
-FRAME_PATTERN = "frame-*.png"
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
 RAQM_FIX_HINT = (
@@ -65,13 +64,13 @@ class PillowRenderer:
     def draw_frames(self, timeline: Timeline, frames_folder: Path) -> None:
         """Write `frame-000001.png`, `frame-000002.png`, ... into `frames_folder`."""
         frames_folder.mkdir(parents=True, exist_ok=True)
-        for old_frame in frames_folder.glob(FRAME_PATTERN):
+        for old_frame in frames_folder.glob(FRAME_FILES_GLOB):
             old_frame.unlink()  # a shorter re-render must not leave the old end behind
         drawing = _Drawing(timeline)
         for number in range(1, frame_count(timeline) + 1):
             frame = drawing.frame_at((number - 1) / timeline.fps)
             frame.save(
-                frames_folder / FRAME_FILE.format(number=number),
+                frames_folder / frame_file_name(number),
                 format="PNG",
                 compress_level=PNG_COMPRESSION,
             )
@@ -96,7 +95,7 @@ class PillowRenderer:
     def make_look_sheet(self, timeline: Timeline, frames_folder: Path, sheet_path: Path) -> None:
         """Frames spread evenly over the drawn video, left to right and top to bottom."""
         sheets = timeline.sheets
-        frame_files = sorted(frames_folder.glob(FRAME_PATTERN))
+        frame_files = sorted(frames_folder.glob(FRAME_FILES_GLOB))
         picked = _spread_evenly(frame_files, sheets.look_columns * sheets.look_rows)
         sheet = grid_sheet(
             _open_all(picked), sheets.look_columns, sheets.look_rows, sheets.picture_width

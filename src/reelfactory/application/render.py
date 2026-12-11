@@ -76,10 +76,17 @@ class RenderStation:
         """Preview, render, finish, make the look sheet and record it."""
         frames_folder = self._video_folder / WORK_FOLDER / FRAMES_FOLDER
         audio_path = self._video_folder / WORK_FOLDER / AUDIO_FILE
+        settings = self._profile.settings
         result = f"{OUTPUT_FOLDER}/{job.brief.id}.mp4"
         self._renderer.make_preview_sheet(timeline, self._video_folder / PREVIEW_FILE)
         self._renderer.render(timeline, frames_folder, audio_path)
-        self._video_finisher.finish(frames_folder, audio_path, self._video_folder / result)
+        self._video_finisher.finish(
+            frames_folder,
+            audio_path,
+            self._video_folder / result,
+            settings.video.fps,
+            settings.finish,
+        )
         look_sheet = self._video_folder / look_sheet_file(job.brief.id)
         self._renderer.make_look_sheet(timeline, frames_folder, look_sheet)
         record = StationRecord(
@@ -97,6 +104,7 @@ class RenderStation:
             "timing": settings.timing.model_dump_json(),
             "text": settings.text.model_dump_json(),
             "sheets": settings.sheets.model_dump_json(),
+            "finish": settings.finish.model_dump_json(),
             f"file.{settings.text.font}": self._fingerprint_of(settings.text.font),
             "sound.effects_level": str(settings.sound.effects_level),
             "end_card": self._end_card_text(),

@@ -12,6 +12,7 @@ from timeline_parts import entry_of, timeline_of
 
 from reelfactory.adapters.fakes import FakeRenderer
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.domain.project_layout import frame_file_name
 from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.renderer import Renderer
 
@@ -56,6 +57,19 @@ def test_render_fills_the_frames_folder_and_writes_the_audio(
     assert any(frames.iterdir())
     assert audio.is_file()
     assert audio.stat().st_size > 0
+
+
+def test_render_names_the_frames_by_the_project_layout(
+    renderer: Renderer, timeline: Timeline, tmp_path: Path
+) -> None:
+    """Decision 66: the finisher reads `frame-000001.png` and on, counting from 1."""
+    frames = tmp_path / "frames"
+
+    renderer.render(timeline, frames, tmp_path / "audio.wav")
+
+    names = sorted(file.name for file in frames.iterdir())
+    assert names[0] == frame_file_name(1)
+    assert names == [frame_file_name(number) for number in range(1, len(names) + 1)]
 
 
 def test_the_preview_sheet_file_exists_after_the_call(

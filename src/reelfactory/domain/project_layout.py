@@ -22,13 +22,22 @@ CLIPS_FOLDER = "clips"
 SOUNDS_FOLDER = "sounds"  # sound effects are assets: `sounds/<name>.wav`
 WORK_FOLDER = "work"
 FRAMES_FOLDER = "frames"  # inside the work folder
-AUDIO_FILE = "audio.wav"  # inside the work folder
+AUDIO_FILE = "audio.wav"  # inside the work folder; the mix is always a WAV file
+# The frames, from second 0 at the frame rate: `frame-000001.png` is the first (README decision 66).
+# The renderer writes them and the finisher reads them, so the names are fixed here, once.
+FRAME_FILE_PATTERN = "frame-%06d.png"  # numbered from 1, six digits
+FRAME_FILES_GLOB = "frame-*.png"  # every frame in a folder
 OUTPUT_FOLDER = "output"
 JOB_FILE = "job.json"  # directly in the video's folder: the saved job
 BRIEF_FILE = "brief.md"  # directly in the video's folder: the brief the human wrote
 ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
 PREVIEW_FILE = "preview.png"  # directly in the video's folder: the still pictures before rendering
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
+
+
+def frame_file_name(number: int) -> str:
+    """The file name of frame `number`, counting from 1: frame 1 shows second 0 of the video."""
+    return FRAME_FILE_PATTERN % number
 
 
 @dataclass(frozen=True)

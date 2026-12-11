@@ -11,8 +11,8 @@ The keys are plain and readable:
 - `language`: the profile's language
 - `file.<name>`: the fingerprint of a file that was read, for example `file.sounds/birds.wav`
 - `brief.scene_order`: the scene numbers in brief order, for a result laid out in that order
-- `video.size`, `timing`, `sound.effects_level`, `sheets`, `end_card`: the profile's numbers the
-  timeline uses
+- `video.size`, `timing`, `sound.effects_level`, `sheets`, `finish`, `end_card`: the profile's
+  numbers the timeline and the finisher use
 - `brief.title`: the title shown at the start
 - `scene.<n>.camera`, `scene.<n>.camera_move`, `scene.<n>.transition`, `scene.<n>.labels`,
   `scene.<n>.sounds`: what the brief and the profile say about one scene's look and sound

@@ -3,6 +3,7 @@
 from pathlib import Path
 
 import pytest
+from finish_parts import targets_of
 from timeline_parts import entry_of, timeline_of
 
 from reelfactory.adapters.fakes import (
@@ -113,5 +114,6 @@ def test_the_fake_renderer_writes_one_frame_per_scene_and_records_the_call(
 def test_the_fake_finisher_records_everything_it_was_asked(tmp_path: Path) -> None:
     finisher = FakeVideoFinisher()
     frames, audio, output = tmp_path / "frames", tmp_path / "a.wav", tmp_path / "v.mp4"
-    finisher.finish(frames, audio, output)
-    assert finisher.calls == [Call("finish", (frames, audio, output))]
+    targets = targets_of()
+    finisher.finish(frames, audio, output, 30, targets)
+    assert finisher.calls == [Call("finish", (frames, audio, output, 30, targets))]
