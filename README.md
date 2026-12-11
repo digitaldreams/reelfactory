@@ -71,6 +71,28 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 
    See [docs/brief-format.md](docs/brief-format.md) for what a brief holds.
 
+8. To make a video from descriptions, with no pictures supplied, use the `painted` page. It paints each scene with
+   Draw Things and checks the pictures with Strata. This part needs two more apps:
+   - Draw Things (free on the Mac App Store): open it, turn on its API server (protocol HTTP, port 7860) and
+     download the model `flux_3_klein_i4x.ckpt` in the app and select it; `reel doctor` cannot check the model.
+   - Strata (the Strata app, an open-source local model server; its home is the Niko1221 project on GitHub): open it
+     and load the model `inkling-2-mini-sq-10`. Then, in Strata, Settings → Serving → "Unload after idle seconds",
+     set it to 120. Strata then gives its memory back when idle and loads the model again on the next question, a few
+     seconds slower; `reel doctor` counts the model as ready whether it is loaded or not, as long as Strata lists it.
+
+   Memory: Strata takes about 11 GB, so on a 16 GB Mac close other big apps. The engine uses the two apps one at a
+   time: it paints a round of pictures, then checks them. With the idle unload on, Strata frees its 11 GB while Draw
+   Things paints and loads it again for the checks. Draw Things keeps its model in memory.
+
+   ```sh
+   uv run reel doctor videos/painted/brief.md
+   uv run reel make videos/painted/brief.md
+   ```
+
+   A first build takes about 15 minutes on an M-series Mac with 16 GB, because every picture is painted and then checked.
+   `report.md` lists any picture that only nearly passed (or that was the closest of its options), with
+   the question it missed, so you know which pictures to look at in the look sheet.
+
 ## Decisions so far (7 Dec 2026)
 
 1. Local and command line only. Posting the video stays manual.
@@ -342,3 +364,7 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     `[pictures] options = 3` (the hook paints all 3), and coffee's prompts: the picture-book painting style, the
     standard check and fact questions (79) and the art director's ranking brief (76). The demo stays all supplied
     pictures, so a newcomer can make a first video without Draw Things or Strata.
+85. (11 Dec 2026) Strata is ready when it lists the model, loaded or not. With "Unload after idle seconds" set (coffee:
+    120 s, under Settings → Serving), Strata frees its 11 GB while pictures are painted and loads the model again on
+    the next question, a few seconds slower (coffee's strata notes). Requiring "loaded" would stop `reel doctor` and
+    `reel make` whenever the idle unload had already happened. A model Strata does not list is still not ready.

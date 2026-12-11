@@ -526,11 +526,12 @@ The owner watches the video. Then says whether step 3 may start.
 - **Done when:** each has a sample that triggers it.
 
 ### T3.5 Real generated demo
-- **Status:** doing
+- **Status:** done
 - **Needs:** T3.4
 - **Small fix (T3.4 review nit):** parametrize `test_b07_the_word_checks_need_a_list_of_words` over the two check names.
 - **Do:** a second demo brief whose scenes are descriptions only (`Picture`, `Backup`, `Must show`), on a profile that uses Draw Things and Strata with the real voice, renderer and finisher; a real end-to-end test marked `real`; the README Getting started names Draw Things and Strata (what to open, which model to load, the memory note) and how to run this demo.
 - **Decided (README 84):** `profiles/painted` and `videos/painted/brief.md`; Draw Things and Strata; 3 options; coffee's prompts.
+- **Decided in review (README 85):** Strata is ready when it lists the model, loaded or not (its idle unload reloads on the next question).
 - **Done when:** `reel make` on it turns descriptions into a watchable video, and the report lists any near pass.
 
 ### Owner gate 3
@@ -544,6 +545,7 @@ The owner runs a descriptions-only brief and watches the video.
 
 ### T4.1 Motion: Wan
 - **Status:** todo
+- **Small fix (T3.5 review nits):** `tests/test_painted_real.py` docstring says Strata needs the model "loaded"; say "listed (loaded or not)" (README 85). Parametrize the "unloaded"/"loading" readiness test in `tests/adapters/strata/test_strata_vision_model.py` instead of a loop.
 - **Needs:** gate 3
 - **Do:**
   - Motion applied to the sharp picture: the video model makes the motion, optical flow bends the original (B40). A thing stays fixed at its base, motion grows towards its top, the background moves less, settings in the profile (B41). Port the method from the coffee project's `move.py`.

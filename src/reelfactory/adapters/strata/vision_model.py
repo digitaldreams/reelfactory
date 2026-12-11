@@ -170,7 +170,7 @@ class StrataVisionModel:
         return _complete_order(order, len(picture_paths))
 
     def check_ready(self) -> None:
-        """Check Strata answers and has the model loaded; nothing is loaded here (decision 48)."""
+        """Check Strata answers and lists the model, loaded or not (decisions 48, 85)."""
         request = urllib.request.Request(self._url + "/models")
         try:
             with urllib.request.urlopen(request, timeout=self._ready_timeout_seconds) as response:
@@ -184,7 +184,7 @@ class StrataVisionModel:
             raise ToolNotReadyError(
                 f"Strata does not answer at {self._url}", self._open_and_load()
             ) from error
-        self._require_the_model_loaded(listed)
+        self._require_the_model_listed(listed)
 
     def release(self) -> None:
         """Does nothing: Strata has no public unload call (decision 77).
@@ -196,12 +196,15 @@ class StrataVisionModel:
     def _open_and_load(self) -> str:
         return f"open Strata and load {self._model}"
 
-    def _require_the_model_loaded(self, listed: bytes) -> None:
-        """Raise unless the model, by id or alias, is listed with the status "loaded"."""
+    def _require_the_model_listed(self, listed: bytes) -> None:
+        """Raise unless Strata lists the model, by id or alias, whatever its status.
+
+        With "Unload after idle seconds" set, Strata unloads the model while idle and loads it
+        again on the next question, so "unloaded" is as ready as "loaded" (decision 85).
+        """
         try:
             models = json.loads(listed)["data"]
             mine = [model for model in models if self._model in _names_of(model)]
-            status = mine[0]["status"]["value"] if mine else None
         except json.JSONDecodeError, KeyError, TypeError:
             raise ToolNotReadyError(
                 f"Strata at {self._url} did not list its models as expected",
@@ -210,11 +213,6 @@ class StrataVisionModel:
         if not mine:
             raise ToolNotReadyError(
                 f"Strata does not list the model {self._model}", self._open_and_load()
-            )
-        if status != "loaded":
-            raise ToolNotReadyError(
-                f"Strata has the model {self._model} but it is {status}, not loaded",
-                self._open_and_load(),
             )
 
     def _ask(

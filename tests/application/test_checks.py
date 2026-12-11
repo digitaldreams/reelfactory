@@ -185,10 +185,10 @@ def test_b07_printed_words_change_with_the_profile_words_and_work_in_bangla() ->
     assert warnings_of(brief, "printed_words", words=["logo"]) == ()
 
 
-def test_b07_the_word_checks_need_a_list_of_words() -> None:
-    for name in ("question_words", "printed_words"):
-        problems = check_settings_problems({name: CheckSettings()})
-        assert problems == [f"checks.{name}: needs a list of words"]
+@pytest.mark.parametrize("name", ["question_words", "printed_words"])
+def test_b07_the_word_checks_need_a_list_of_words(name: str) -> None:
+    problems = check_settings_problems({name: CheckSettings()})
+    assert problems == [f"checks.{name}: needs a list of words"]
 
 
 def library_warnings(
