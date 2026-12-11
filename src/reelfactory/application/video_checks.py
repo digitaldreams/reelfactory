@@ -19,7 +19,21 @@ from reelfactory.domain.profile import CheckSettings
 type Finding = tuple[int | None, str]
 """Where (a scene number, or None for the whole video) and what; the table adds the check's name."""
 
-type VideoCheck = Callable[[VideoSeen, CheckSettings], list[Finding]]
+
+@dataclass(frozen=True)
+class VideoFinding:
+    """What a video check found: its scene, its message, and the second it is about, if it has one.
+
+    The Check station shows each `at_seconds` on the contact sheet (README 93), so it never has
+    to pick a time out of the wording. A fault of the whole video has no second.
+    """
+
+    scene_number: int | None
+    message: str
+    at_seconds: float | None = None
+
+
+type VideoCheck = Callable[[VideoSeen, CheckSettings], list[VideoFinding]]
 
 # The small frame the checks look at. Coffee's size: enough to see black and change, and
 # 1800 frames (a minute) take a second or two to compare in plain Python.
@@ -121,36 +135,44 @@ class VideoSeen:
         return None
 
 
-def video_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def video_seconds(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """A video over the platform's length is cut short or ignored."""
     if settings.max is None or seen.facts.seconds <= settings.max:
         return []
-    return [(None, f"the video is {seen.facts.seconds:.1f} s, the most is {settings.max:.1f} s")]
+    return [
+        VideoFinding(
+            None, f"the video is {seen.facts.seconds:.1f} s, the most is {settings.max:.1f} s"
+        )
+    ]
 
 
-def black_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def black_seconds(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """Black frames mean a render or joining fault; the profile says how long a stretch may last."""
     is_black = [frame.mean_level() < BLACK_LEVEL for frame in seen.frames]
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     for first, after_last in runs_of_true(is_black):
         seconds = (after_last - first) / seen.fps
         if is_longer(seconds, settings.max):
             start = first / seen.fps
             end = after_last / seen.fps
             findings.append(
-                (seen.scene_at(start), f"black frames from {start:.2f} s to {end:.2f} s")
+                VideoFinding(
+                    seen.scene_at(start),
+                    f"black frames from {start:.2f} s to {end:.2f} s",
+                    start,
+                )
             )
     return findings
 
 
-def frozen_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def frozen_seconds(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """A picture that should be moving but does not change, for longer than the profile allows.
 
     The timeline says where a scene moves: during its camera move, and while a clip plays. Only
     there is a picture that stops changing a fault. A hold after the move, or a still scene,
     is planned, so it is never frozen (a long one is `picture_seconds` or the held view).
     """
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     for scene in seen.scenes:
         first = round(scene.start * seen.fps)
         after_last = min(round(scene.moving_until * seen.fps), len(seen.frames))
@@ -163,17 +185,16 @@ def frozen_seconds(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
             start, end = first_pair, after_last_pair + 1
             seconds = (end - start) / seen.fps
             if is_longer(seconds, settings.max):
-                findings.append(
-                    (
-                        scene.number,
-                        f"the picture is frozen from {(first + start) / seen.fps:.2f} s "
-                        f"to {(first + end) / seen.fps:.2f} s ({seconds:.1f} s)",
-                    )
+                from_seconds = (first + start) / seen.fps
+                message = (
+                    f"the picture is frozen from {from_seconds:.2f} s "
+                    f"to {(first + end) / seen.fps:.2f} s ({seconds:.1f} s)"
                 )
+                findings.append(VideoFinding(scene.number, message, from_seconds))
     return findings
 
 
-def jump(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def jump(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """One frame where the picture leaps, far more than the frames around it, with no plan for it.
 
     A cut, the end card and a label popping in are leaps on purpose, and the timeline plans them.
@@ -182,7 +203,7 @@ def jump(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     """
     changes = seen.changes
     look = JUMP_LOOK_FRAMES
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     for index in range(look, len(changes) - look):
         around = max(changes[index - look : index] + changes[index + 1 : index + 1 + look])
         leaps = changes[index] > max(BIG_CHANGE, JUMP_TIMES_AROUND * around)
@@ -190,22 +211,23 @@ def jump(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
         if leaps and not seen.is_planned_change(frame_number):
             seconds = frame_number / seen.fps
             findings.append(
-                (
+                VideoFinding(
                     seen.scene_at(seconds),
                     f"one-frame jump at {seconds:.2f} s ({changes[index]:.1f} against "
                     f"{around:.1f} around it)",
+                    seconds,
                 )
             )
     return findings
 
 
-def odd_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def odd_frame(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """One frame that differs from the frame before and the frame after, which match each other.
 
     That is a flicker: a stray picture between two that agree. Coffee's rule and numbers.
     """
     changes = seen.changes
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     for index in range(len(changes) - 1):
         into, out_of = changes[index], changes[index + 1]
         if into <= BIG_CHANGE or out_of <= BIG_CHANGE:
@@ -214,22 +236,23 @@ def odd_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
         if back < ODD_FRAME_BACK_SHARE * min(into, out_of):
             seconds = (index + 1) / seen.fps
             findings.append(
-                (
+                VideoFinding(
                     seen.scene_at(seconds),
                     f"one odd frame at {seconds:.2f} s (in {into:.1f}, back {back:.1f})",
+                    seconds,
                 )
             )
     return findings
 
 
-def empty_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def empty_frame(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """A picture that is mostly plain background: the painter gave too little.
 
     The profile's max is the share of the frame, top to bottom, that may be plain (0 to 1).
     Each scene is looked at once, in its middle: a scene shows one picture, and the end card is
     not a scene. Coffee's rule.
     """
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     if settings.max is None:
         return findings
     for scene in seen.scenes:
@@ -240,16 +263,17 @@ def empty_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
         share = _plain_band_share(seen.frames[number])
         if share > settings.max:
             findings.append(
-                (
+                VideoFinding(
                     scene.number,
                     f"{share:.0%} of the frame (top to bottom) is plain background "
                     f"at {seconds:.2f} s, the most is {settings.max:.0%}",
+                    seconds,
                 )
             )
     return findings
 
 
-def hook_full_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def hook_full_frame(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """The first frame must be complete, not mostly plain background (B54).
 
     The profile's max is the share of the frame, top to bottom, that may be plain (0 to 1). It
@@ -261,7 +285,7 @@ def hook_full_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     if share <= settings.max:
         return []
     return [
-        (
+        VideoFinding(
             seen.scene_at(0),
             f"{share:.0%} of the first frame (top to bottom) is plain background, "
             f"the most is {settings.max:.0%}",
@@ -269,7 +293,7 @@ def hook_full_frame(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     ]
 
 
-def hook_pop_in(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def hook_pop_in(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """The picture must be complete on frame 0, not still filling in just after it (B54).
 
     Coffee compares frame 0 with the frame half a second later. Our scenes push the camera in
@@ -289,7 +313,7 @@ def hook_pop_in(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     if first_half - next_half <= settings.max:
         return []
     return [
-        (
+        VideoFinding(
             seen.scene_at(0),
             f"the picture is still filling in: it changes by {first_half:.1f} in the first "
             f"{HOOK_POP_SECONDS} s and {next_half:.1f} in the next, the most more is "
@@ -298,7 +322,7 @@ def hook_pop_in(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     ]
 
 
-def hook_motion(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def hook_motion(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """Something must move in the first second (B54).
 
     The profile's min is the average change in shade per pixel from one frame to the next over
@@ -311,7 +335,7 @@ def hook_motion(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     if moving >= settings.min:
         return []
     return [
-        (
+        VideoFinding(
             seen.scene_at(0),
             f"almost nothing moves in the first second "
             f"(change {moving:.2f}, the least is {settings.min:.2f})",
@@ -319,7 +343,7 @@ def hook_motion(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     ]
 
 
-def held_view(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def held_view(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """One view on screen for longer than the profile allows.
 
     A view is what the viewer sees with no big change. It starts where the picture is
@@ -327,16 +351,17 @@ def held_view(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     picture are one view, and a label or a small move never starts a new one. This is not
     `picture_seconds`, which counts the scenes that use one picture file.
     """
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     step = max(1, round(HELD_VIEW_STEP_SECONDS * seen.fps))
     for first, after_last in _views(seen.frames, step):
         seconds = (after_last - first) / seen.fps
         if is_longer(seconds, settings.max):
             start = first / seen.fps
             findings.append(
-                (
+                VideoFinding(
                     seen.scene_at(start),
                     f"one view held for {seconds:.1f} s from {start:.2f} s with no big change",
+                    start,
                 )
             )
     return findings

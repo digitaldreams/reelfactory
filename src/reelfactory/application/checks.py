@@ -33,6 +33,7 @@ from reelfactory.application.sound_checks import audio_click, audio_clipping, ho
 from reelfactory.application.video_checks import (
     Finding,
     VideoCheck,
+    VideoFinding,
     VideoSeen,
     black_seconds,
     empty_frame,
@@ -578,8 +579,24 @@ def _switched_on(
 
 def _as_warnings(name: str, findings: list[Finding]) -> list[ValidationWarning]:
     return [
-        ValidationWarning(check=name, scene_number=scene_number, message=message)
+        ValidationWarning(
+            check=name,
+            scene_number=scene_number,
+            message=message,
+        )
         for scene_number, message in findings
+    ]
+
+
+def _as_video_warnings(name: str, findings: list[VideoFinding]) -> list[ValidationWarning]:
+    return [
+        ValidationWarning(
+            check=name,
+            scene_number=finding.scene_number,
+            message=finding.message,
+            at_seconds=finding.at_seconds,
+        )
+        for finding in findings
     ]
 
 
@@ -623,5 +640,5 @@ def run_video_checks(
     warnings: list[ValidationWarning] = []
     for name, known, settings in _switched_on(checks):
         if known.on_video is not None:
-            warnings += _as_warnings(name, known.on_video(seen, settings))
+            warnings += _as_video_warnings(name, known.on_video(seen, settings))
     return tuple(warnings)

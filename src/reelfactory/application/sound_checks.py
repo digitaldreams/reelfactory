@@ -12,7 +12,7 @@ from array import array
 from itertools import accumulate, pairwise
 
 from reelfactory.application.video_checks import (
-    Finding,
+    VideoFinding,
     VideoSeen,
     is_longer,
     runs_of_true,
@@ -44,27 +44,28 @@ VOICE_WINDOW_SECONDS = 0.05
 VOICE_SEARCH_SECONDS = 2.0
 
 
-def audio_clipping(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def audio_clipping(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """Samples at full scale: the sound was too loud and its peaks were cut."""
     sound = _sound_of(seen)
     at_full_scale = [abs(sample) >= CLIP_LEVEL for sample in sound.samples]
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     last_reported: float | None = None
     for first, after_last in runs_of_true(at_full_scale):
         seconds = first / sound.rate
         if _is_new_fault(seconds, last_reported):
             last_reported = seconds
             findings.append(
-                (
+                VideoFinding(
                     seen.scene_at(seconds),
                     f"audio clipping at {seconds:.2f} s "
                     f"({after_last - first} samples at full scale)",
+                    seconds,
                 )
             )
     return findings
 
 
-def audio_click(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def audio_click(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """A sudden jump in the sound with nothing like it around: a click or a pop.
 
     Each jump between neighbouring samples is compared with the average jump around it. The
@@ -75,7 +76,7 @@ def audio_click(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     jumps = array("d", (abs(after - before) for before, after in pairwise(sound.samples)))
     running_total = array("d", accumulate(jumps, initial=0.0))  # running_total[n] is sum(jumps[:n])
     reach = round(CLICK_AROUND_SECONDS * sound.rate)
-    findings: list[Finding] = []
+    findings: list[VideoFinding] = []
     last_reported: float | None = None
     for index, size in enumerate(jumps):
         if size <= CLICK_MIN:
@@ -91,16 +92,17 @@ def audio_click(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
         if _is_new_fault(seconds, last_reported):
             last_reported = seconds
             findings.append(
-                (
+                VideoFinding(
                     seen.scene_at(seconds),
                     f"audio click at {seconds:.2f} s "
                     f"(a jump of {size:.2f}, the jumps around it average {around:.3f})",
+                    seconds,
                 )
             )
     return findings
 
 
-def hook_voice(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
+def hook_voice(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """The voice must start at once, within the profile's max seconds (B54)."""
     if settings.max is None:
         return []
@@ -108,13 +110,14 @@ def hook_voice(seen: VideoSeen, settings: CheckSettings) -> list[Finding]:
     search_seconds = max(VOICE_SEARCH_SECONDS, settings.max)
     start = _voice_start(sound, search_seconds)
     if start is None:
-        return [(seen.scene_at(0), f"no voice in the first {search_seconds:g} s")]
+        return [VideoFinding(seen.scene_at(0), f"no voice in the first {search_seconds:g} s")]
     if not is_longer(start, settings.max):
         return []
     return [
-        (
+        VideoFinding(
             seen.scene_at(start),
             f"the voice starts late, at {start:.2f} s, the most is {settings.max:.2f} s",
+            start,
         )
     ]
 

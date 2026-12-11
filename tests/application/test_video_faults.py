@@ -6,9 +6,11 @@ that need the timeline (where the cuts are) are in `test_check.py`.
 """
 
 import pytest
+from finding_pairs import pairs, second_named_in
 
 from reelfactory.application.video_checks import (
     SceneSpan,
+    VideoCheck,
     VideoSeen,
     empty_frame,
     held_view,
@@ -76,7 +78,7 @@ def test_b60_a_sudden_change_in_a_still_picture_is_a_jump_at_its_time() -> None:
 
     findings = jump(seen, ANY)
 
-    assert findings == [(1, "one-frame jump at 1.00 s (100.0 against 0.0 around it)")]
+    assert pairs(findings) == [(1, "one-frame jump at 1.00 s (100.0 against 0.0 around it)")]
 
 
 def test_b60_a_picture_that_never_changes_has_no_jump() -> None:
@@ -135,7 +137,7 @@ def test_b60_the_jump_is_named_by_the_scene_on_screen_then() -> None:
     scenes = (SceneSpan(1, 0, 1, moving_until=0), SceneSpan(2, 1, 3, moving_until=1))
     seen = VideoSeen(VideoFacts(3), frames, FPS, scenes)
 
-    assert [scene for scene, _ in jump(seen, ANY)] == [2]
+    assert [scene for scene, _ in pairs(jump(seen, ANY))] == [2]
 
 
 def test_b42_a_clip_played_forward_then_backward_has_no_jump_and_no_odd_frame() -> None:
@@ -154,7 +156,7 @@ def test_b42_the_same_clip_looped_straight_round_jumps_where_it_starts_again() -
 
     findings = jump(seen_of(levels), ANY)
 
-    assert [text.split(" (")[0] for _, text in findings] == [
+    assert [text.split(" (")[0] for _, text in pairs(findings)] == [
         f"one-frame jump at {len(clip) * loop / FPS:.2f} s" for loop in range(1, 5)
     ]
 
@@ -171,7 +173,7 @@ def test_b60_a_quarter_size_change_up_to_three_frames_away_hides_the_jump(distan
 def test_b60_the_same_change_four_frames_away_no_longer_hides_the_jump(distance: int) -> None:
     changes = changes_with(100, {15 + distance: 25})
 
-    times = [text.split(" (")[0] for _, text in jump(seen_of(levels_of(changes)), ANY)]
+    times = [text.split(" (")[0] for _, text in pairs(jump(seen_of(levels_of(changes)), ANY))]
 
     assert "one-frame jump at 0.53 s" in times  # change 15 shows the new picture at frame 16
 
@@ -226,7 +228,7 @@ def test_b60_one_different_frame_between_two_that_match_is_an_odd_frame() -> Non
 
     findings = odd_frame(seen, ANY)
 
-    assert findings == [(1, "one odd frame at 1.00 s (in 100.0, back 0.0)")]
+    assert pairs(findings) == [(1, "one odd frame at 1.00 s (in 100.0, back 0.0)")]
 
 
 def test_b60_a_change_that_stays_is_not_an_odd_frame() -> None:
@@ -253,7 +255,7 @@ def test_b60_the_frame_after_must_match_to_within_a_third_of_the_change() -> Non
 def test_b60_an_odd_frame_in_the_second_frame_of_the_video_is_found() -> None:
     seen = seen_of([100, 200, 100] + [100] * 10)
 
-    assert odd_frame(seen, ANY) == [(1, "one odd frame at 0.03 s (in 100.0, back 0.0)")]
+    assert pairs(odd_frame(seen, ANY)) == [(1, "one odd frame at 0.03 s (in 100.0, back 0.0)")]
 
 
 def test_b60_an_odd_frame_in_the_second_last_frame_of_the_video_is_found() -> None:
@@ -318,7 +320,7 @@ def one_scene(frame: GreyFrame, count: int = FPS) -> VideoSeen:
 def test_b60_a_mostly_plain_frame_is_empty_and_the_share_is_told() -> None:
     findings = empty_frame(one_scene(frame_with_bands(4)), CheckSettings(max=0.65))
 
-    assert findings == [
+    assert pairs(findings) == [
         (1, "75% of the frame (top to bottom) is plain background at 0.50 s, the most is 65%")
     ]
 
@@ -352,7 +354,7 @@ def test_b60_a_band_with_a_texture_of_nine_shades_is_not_plain() -> None:
 def test_b60_five_bands_with_something_in_them_leave_69_percent_plain() -> None:
     findings = empty_frame(one_scene(frame_with_bands(5)), CheckSettings(max=0.5))
 
-    assert [text[:3] for _, text in findings] == ["69%"]
+    assert [text[:3] for _, text in pairs(findings)] == ["69%"]
 
 
 def test_b60_a_square_with_contrast_in_the_last_place_of_a_band_still_counts() -> None:
@@ -381,7 +383,7 @@ def test_b60_an_empty_frame_is_looked_for_in_the_middle_of_each_scene() -> None:
     middle = VideoSeen(VideoFacts(3), plain_in_the_middle, FPS, scenes)
     start = VideoSeen(VideoFacts(3), plain_only_at_the_start, FPS, scenes)
 
-    assert [scene for scene, _ in empty_frame(middle, CheckSettings(max=0.65))] == [2]
+    assert [scene for scene, _ in pairs(empty_frame(middle, CheckSettings(max=0.65)))] == [2]
     assert empty_frame(start, CheckSettings(max=0.65)) == []
 
 
@@ -422,7 +424,7 @@ def test_b60_one_view_for_longer_than_the_limit_is_flagged_with_its_start() -> N
 
     findings = held_view(seen, CheckSettings(max=9))
 
-    assert findings == [(1, "one view held for 12.0 s from 3.00 s with no big change")]
+    assert pairs(findings) == [(1, "one view held for 12.0 s from 3.00 s with no big change")]
 
 
 def test_b60_a_view_of_exactly_the_limit_is_not_held_too_long() -> None:
@@ -463,7 +465,7 @@ def test_b60_the_view_that_goes_on_to_the_last_frame_is_counted() -> None:
 def test_b60_no_frames_is_no_held_view() -> None:
     seen = VideoSeen(VideoFacts(0), (), FPS, ())
 
-    assert held_view(seen, CheckSettings(max=9)) == []
+    assert pairs(held_view(seen, CheckSettings(max=9))) == []
 
 
 def test_b60_the_held_view_names_the_scene_where_it_starts() -> None:
@@ -471,7 +473,7 @@ def test_b60_the_held_view_names_the_scene_where_it_starts() -> None:
     scenes = (SceneSpan(1, 0, 2, moving_until=0), SceneSpan(2, 2, 14, moving_until=2))
     seen = VideoSeen(VideoFacts(14), frames, FPS, scenes)
 
-    assert [scene for scene, _ in held_view(seen, CheckSettings(max=9))] == [2]
+    assert [scene for scene, _ in pairs(held_view(seen, CheckSettings(max=9)))] == [2]
 
 
 @pytest.mark.parametrize("fps", [24, 30])
@@ -479,7 +481,7 @@ def test_b60_the_held_view_looks_at_the_rate_the_video_has(fps: int) -> None:
     frames = (frame_of(100),) * (10 * fps)
     seen = VideoSeen(VideoFacts(10), frames, fps, (SceneSpan(1, 0, 10, moving_until=0),))
 
-    assert held_view(seen, CheckSettings(max=9)) == [
+    assert pairs(held_view(seen, CheckSettings(max=9))) == [
         (1, "one view held for 10.0 s from 0.00 s with no big change")
     ]
 
@@ -525,7 +527,7 @@ def test_b54_a_first_frame_mostly_plain_is_flagged_with_its_share() -> None:
 
     findings = hook_full_frame(seen, CheckSettings(max=0.5))
 
-    assert findings == [
+    assert pairs(findings) == [
         (1, "75% of the first frame (top to bottom) is plain background, the most is 50%")
     ]
 
@@ -572,7 +574,7 @@ def test_b54_a_picture_that_changes_far_more_at_first_is_still_filling_in() -> N
 
     findings = hook_pop_in(seen, CheckSettings(max=4))
 
-    assert findings == [
+    assert pairs(findings) == [
         (
             1,
             "the picture is still filling in: it changes by 20.0 in the first 0.5 s and 5.0 "
@@ -645,7 +647,7 @@ def changing_first_second(changes: int, at: int = 0) -> VideoSeen:
 def test_b54_a_still_first_second_is_flagged_with_its_change() -> None:
     findings = hook_motion(changing_first_second(0), CheckSettings(min=0.08))
 
-    assert findings == [
+    assert pairs(findings) == [
         (1, "almost nothing moves in the first second (change 0.00, the least is 0.08)")
     ]
 
@@ -659,3 +661,36 @@ def test_b54_the_change_over_the_first_second_must_average_at_least_the_minimum(
 def test_b54_the_change_in_the_30th_frame_pair_counts_and_the_31st_does_not() -> None:
     assert hook_motion(changing_first_second(1, at=29), CheckSettings(min=0.03)) == []
     assert len(hook_motion(changing_first_second(1, at=30), CheckSettings(min=0.03))) == 1
+
+
+# --- the second a finding carries (B61) ----------------------------------------------------------
+
+
+def odd_frame_seen() -> VideoSeen:
+    return seen_of([100] * 30 + [200] + [100] * 30)
+
+
+def empty_frame_seen() -> VideoSeen:
+    return one_scene(frame_with_bands(4))
+
+
+def held_view_seen() -> VideoSeen:
+    return seen_of([100] * 3 * FPS + [200] * 12 * FPS)
+
+
+@pytest.mark.parametrize(
+    ("check", "seen", "settings"),
+    [
+        (jump, seen_of([100] * 30 + [200] * 30), ANY),
+        (odd_frame, odd_frame_seen(), ANY),
+        (empty_frame, empty_frame_seen(), CheckSettings(max=0.65)),
+        (held_view, held_view_seen(), CheckSettings(max=9)),
+    ],
+    ids=["jump", "odd_frame", "empty_frame", "held_view"],
+)
+def test_b61_the_second_a_finding_carries_is_the_second_its_message_names(
+    check: VideoCheck, seen: VideoSeen, settings: CheckSettings
+) -> None:
+    (finding,) = check(seen, settings)
+
+    assert finding.at_seconds == pytest.approx(second_named_in(finding), abs=0.005)

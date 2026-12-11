@@ -22,6 +22,7 @@ CLIPS_FOLDER = "clips"
 SOUNDS_FOLDER = "sounds"  # sound effects are assets: `sounds/<name>.wav`
 WORK_FOLDER = "work"
 FRAMES_FOLDER = "frames"  # inside the work folder
+CHECK_FRAMES_FOLDER = "check"  # inside the work folder: the frames the Check station looks at
 AUDIO_FILE = "audio.wav"  # inside the work folder; the mix is always a WAV file
 # The frames, from second 0 at the frame rate: `frame-000001.png` is the first (README decision 66).
 # The renderer writes them and the finisher reads them, so the names are fixed here, once.
@@ -115,6 +116,19 @@ def video_file(video_id: str, number: int) -> str:
 def look_sheet_file(video_id: str, number: int) -> str:
     """Where the look sheet of build `number` lies: it takes the video's number (README 65)."""
     return f"{OUTPUT_FOLDER}/{video_id}-{number}-look.png"
+
+
+def check_sheet_file(video_id: str, number: int) -> str:
+    """Where the contact sheet of build `number` lies: it takes the video's number (README 93)."""
+    return f"{OUTPUT_FOLDER}/{video_id}-{number}-check.png"
+
+
+def check_frame_file(seconds: float) -> str:
+    """Where Check saves the frame at `seconds`, relative to the video's folder.
+
+    Named by the millisecond, so one moment is one file however many checks want it.
+    """
+    return f"{WORK_FOLDER}/{CHECK_FRAMES_FOLDER}/at-{round(seconds * 1000):07d}.png"
 
 
 def build_number_of(video_id: str, recorded_video: str) -> int | None:

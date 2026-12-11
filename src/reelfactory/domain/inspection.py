@@ -7,6 +7,7 @@ and need no video library (README decision 91).
 from array import array
 from dataclasses import dataclass
 from operator import sub
+from pathlib import Path
 
 
 @dataclass(frozen=True)
@@ -55,3 +56,11 @@ class SoundSamples:
 
     rate: int
     samples: array[float]
+
+
+@dataclass(frozen=True)
+class ContactTile:
+    """One small picture of the contact sheet and the caption written under it (README 93)."""
+
+    picture_path: Path
+    caption: str

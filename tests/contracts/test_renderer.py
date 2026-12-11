@@ -12,6 +12,7 @@ from timeline_parts import entry_of, timeline_of
 
 from reelfactory.adapters.fakes import FakeRenderer
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import frame_file_name
 from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.renderer import Renderer
@@ -93,6 +94,19 @@ def test_the_look_sheet_file_exists_after_the_call(
     sheet = tmp_path / "made" / "look.png"
 
     renderer.make_look_sheet(timeline, frames, sheet)
+
+    assert sheet.is_file()
+    assert sheet.stat().st_size > 0
+
+
+def test_b61_the_contact_sheet_file_exists_after_the_call(
+    renderer: Renderer, timeline: Timeline, tmp_path: Path
+) -> None:
+    picture = tmp_path / "1.png"  # made by the `timeline` fixture
+    tiles = [ContactTile(picture, "0.00 s  #1"), ContactTile(picture, "1.20 s  #1  jump")]
+    sheet = tmp_path / "made" / "check.png"
+
+    renderer.make_contact_sheet(timeline, tiles, sheet)
 
     assert sheet.is_file()
     assert sheet.stat().st_size > 0

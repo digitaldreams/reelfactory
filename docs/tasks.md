@@ -573,7 +573,7 @@ The owner runs a descriptions-only brief and watches the video.
 ### T4.1c Real moving demo
 - **Status:** todo (a first try with Strata loaded was stopped before Wan: they do not fit in 16 GB together, decision 97)
 - **Needs:** T4.1d, and Strata answering
-- **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time. Check runs on the rendered painted video with motion: no jump, odd frame or frozen flag on the moving scene (T4.2b's B42 proof was on raw clip frames only).
+- **Do:** `reel make videos/painted/brief.md` with the moving hook; look at frames of scene 1 in the video; the painted real test once (`uv run pytest --real -m real --no-cov tests/test_painted_real.py`), timed; update README Getting started's first-build time with the measured fresh time. Check runs on the rendered painted video with motion: no jump, odd frame or frozen flag on the moving scene (T4.2b's B42 proof was on raw clip frames only). Check's vision questions run for real after Wan (README 97: does Draw Things still hold Wan when Strata loads?); look at the contact sheet.
 - **Behaviours:** B40, B41 (for real)
 - **Done when:** the painted demo makes a moving scene for real, and the README time is true.
 
@@ -603,13 +603,13 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** a sample with each fault is flagged at the right time; our demo videos are clean.
 
 ### T4.2d Check: contact sheet and the vision check
-- **Status:** doing (built with fakes; the real check waits for Strata to unload, see T4.1c)
+- **Status:** done (the real check after Wan is in T4.1c)
 - **Needs:** T4.2c
 - **Small fix (T4.2e review nits):** the decision 98 validator in `domain/profile.py` lists both the pill and the outline when both are too wide, in one message; the `widest_line` comment in the three profiles says that with twice `label_padding` or twice `title_outline_width` it must fit the video width (README 98); rename the decision 98 test in `tests/application/test_profile_loader.py` to "one more pixel of padding".
 - **Decided (README 93, 94):** the renderer draws the contact sheet from the inspector's frames; `prompts/video-check.md` with scene, hook and whole-video questions, asked through the vision port.
 - **Do:** the contact sheet of every scene change and flagged moment; the vision check of each scene's middle frame, the first frame (readable title) and the contact sheet; the prompt file in every profile.
 - **Behaviours:** B61, B62, B54 (readable title)
-- **Done when:** the sheet exists and shows the flagged times; a fake "no" answer appears as a flag and the job goes on; the painted demo is checked for real.
+- **Done when:** the sheet exists and shows the flagged times; a fake "no" answer appears in the report and the job goes on. (The painted demo checked for real, with Wan before it, is in T4.1c.)
 
 ### T4.2e reel check: label width and contrast
 - **Status:** done

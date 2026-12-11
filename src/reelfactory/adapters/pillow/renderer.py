@@ -8,7 +8,7 @@ The sound mix is in `mix.py`.
 """
 
 import math
-from collections.abc import Iterator
+from collections.abc import Iterator, Sequence
 from pathlib import Path
 
 from PIL import Image, features
@@ -16,9 +16,10 @@ from PIL import Image, features
 from reelfactory.adapters.pillow.glyphs import characters_without_glyph
 from reelfactory.adapters.pillow.mix import write_mix
 from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
-from reelfactory.adapters.pillow.sheets import grid_sheet
+from reelfactory.adapters.pillow.sheets import contact_sheet, grid_sheet
 from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite, words_wider_than
 from reelfactory.domain.errors import ToolNotReadyError
+from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
 from reelfactory.domain.timeline import Timeline, TimelineEntry, ping_pong
 
@@ -48,6 +49,19 @@ class PillowRenderer:
 
     def release(self) -> None:
         """Nothing is loaded between calls."""
+
+    def make_contact_sheet(
+        self, timeline: Timeline, tiles: Sequence[ContactTile], sheet_path: Path
+    ) -> None:
+        """The given pictures in a grid, each with its caption under it (README 93)."""
+        sheets = timeline.sheets
+        sheet = contact_sheet(
+            _open_tiles(tiles),
+            sheets.look_columns,
+            sheets.picture_width,
+            timeline.text_style.font_path,
+        )
+        _save_sheet(sheet, sheet_path)
 
     def characters_it_cannot_draw(self, text: str, font_path: Path) -> tuple[str, ...]:
         """The characters of `text` this font file cannot draw (B05)."""
@@ -133,6 +147,12 @@ def _open_all(files: list[Path]) -> Iterator[Image.Image]:
     for file in files:
         with Image.open(file) as frame:
             yield frame.convert("RGB")
+
+
+def _open_tiles(tiles: Sequence[ContactTile]) -> Iterator[tuple[Image.Image, str]]:
+    for tile in tiles:
+        with Image.open(tile.picture_path) as picture:
+            yield picture.convert("RGB"), tile.caption
 
 
 def _save_sheet(sheet: Image.Image, sheet_path: Path) -> None:

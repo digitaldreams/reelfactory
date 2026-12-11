@@ -42,6 +42,7 @@ scene_tail_seconds = 0.3
 # A Bangla page names a font that draws Bangla, for example "fonts/HindSiliguri-Bold.ttf".
 font = "fonts/InterDisplay-Bold.ttf"
 # The widest a line of text may be before it wraps.
+# Plus twice label_padding, or twice title_outline_width, it must still fit the video width (README 98).
 widest_line = 960
 
 # The title: size, colour, and where its centre sits (pixels from the top of the frame).

@@ -1,4 +1,4 @@
-"""Tests for the Check station and the video checks (B60, README 91, 92, 95).
+"""Tests for the Check station and the video checks (B60, B61, B62, B54, README 91 to 95).
 
 A fake inspector hands the station made-up small frames, so each fault is put at a known time
 and the test reads where the station says it is. The scene times come from the real timeline
@@ -7,25 +7,40 @@ builder, so a fault in scene 2 is found by scene 2's own start.
 
 from array import array
 from collections.abc import Callable
+from pathlib import Path
+from typing import cast
 
 import pytest
 from factory_line import FACTS, FRONT, FactoryLine, brief_text_of, job_of, sample_profile
+from finding_pairs import pairs, second_named_in
+from timeline_parts import entry_of
 
+from reelfactory.adapters.fakes.fake_tool import Call
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.check import CheckStation
+from reelfactory.application.check_moments import scene_question_seconds
 from reelfactory.application.sound_checks import SOUND_RATE
 from reelfactory.application.timeline import TimelineBuilder
 from reelfactory.application.video_checks import (
     SceneSpan,
+    VideoFinding,
     VideoSeen,
     black_seconds,
     frozen_seconds,
 )
 from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
-from reelfactory.domain.inspection import GreyFrame, SoundSamples, VideoFacts
-from reelfactory.domain.job import Job, Station, WeakResultFlag
-from reelfactory.domain.profile import CheckSettings, EndCardSettings, Profile
+from reelfactory.domain.inspection import ContactTile, GreyFrame, SoundSamples, VideoFacts
+from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
+from reelfactory.domain.profile import (
+    AdapterSettings,
+    CheckSettings,
+    EndCardSettings,
+    Profile,
+    ToolPort,
+    VideoCheckPrompt,
+)
+from reelfactory.domain.project_layout import check_frame_file, check_sheet_file
 from reelfactory.domain.timeline import Timeline
 
 SCENES = ("One.|A ship", "Two.|A sea", "Three.|A port")
@@ -81,7 +96,14 @@ def profile_with(checks: dict[str, dict[str, float]], end_card_seconds: float = 
 def station_with(factory: FactoryLine, **checks: dict[str, float]) -> CheckStation:
     """A Check station whose profile has only these video checks, each with these limits."""
     profile = profile_with(checks)
-    return CheckStation(factory.inspector, profile, factory.video_folder, factory.files)
+    return CheckStation(
+        factory.inspector,
+        factory.renderer,
+        factory.vision,
+        profile,
+        factory.video_folder,
+        factory.files,
+    )
 
 
 def flags_of(job: Job) -> tuple[WeakResultFlag, ...]:
@@ -224,7 +246,7 @@ def test_b60_a_camera_move_that_stops_changing_is_flagged_at_its_time() -> None:
 
     findings = frozen_seconds(seen, CheckSettings(max=1))
 
-    assert findings == [(1, "the picture is frozen from 1.00 s to 3.00 s (2.0 s)")]
+    assert pairs(findings) == [(1, "the picture is frozen from 1.00 s to 3.00 s (2.0 s)")]
 
 
 def test_b60_a_playing_clip_that_stops_changing_is_flagged() -> None:
@@ -233,7 +255,7 @@ def test_b60_a_playing_clip_that_stops_changing_is_flagged() -> None:
 
     findings = frozen_seconds(seen, CheckSettings(max=1))
 
-    assert findings == [(1, "the picture is frozen from 0.50 s to 3.50 s (3.0 s)")]
+    assert pairs(findings) == [(1, "the picture is frozen from 0.50 s to 3.50 s (3.0 s)")]
 
 
 def test_b60_a_hold_after_the_camera_move_is_not_frozen() -> None:
@@ -348,8 +370,9 @@ def test_a_recorded_video_that_is_gone_is_an_unknown_error(
         factory.check.run(rendered)
 
 
-def test_check_uses_the_video_inspector(factory: FactoryLine) -> None:
-    assert factory.check.tools_used == (factory.inspector,)
+def test_check_uses_the_inspector_the_renderer_and_the_vision_model(factory: FactoryLine) -> None:
+    """So the pipeline releases each one after Check, the vision model too (README 97)."""
+    assert factory.check.tools_used == (factory.inspector, factory.renderer, factory.vision)
 
 
 def test_b60_black_frames_to_the_end_and_after_the_last_scene_are_flagged_without_a_scene() -> None:
@@ -358,7 +381,7 @@ def test_b60_black_frames_to_the_end_and_after_the_last_scene_are_flagged_withou
 
     findings = black_seconds(seen, CheckSettings(max=0))
 
-    assert findings == [(None, "black frames from 0.17 s to 0.33 s")]
+    assert pairs(findings) == [(None, "black frames from 0.17 s to 0.33 s")]
 
 
 LONG_LINE = " ".join(["word"] * 20) + "."  # 8 s spoken: longer than any camera move in the profile
@@ -560,7 +583,14 @@ def test_b60_the_change_to_the_end_card_is_planned_and_not_a_jump(factory: Facto
     factory.inspector.frames = video_of(timeline, step_at(card_starts), extra_seconds=2)
 
     profile = profile_with({"jump": {}}, end_card_seconds=2)
-    with_card = CheckStation(factory.inspector, profile, factory.video_folder, factory.files)
+    with_card = CheckStation(
+        factory.inspector,
+        factory.renderer,
+        factory.vision,
+        profile,
+        factory.video_folder,
+        factory.files,
+    )
     without_card = station_with(factory, jump={})
 
     assert flags_of(with_card.run(job)) == ()
@@ -791,3 +821,384 @@ def test_b54_a_frozen_opening_is_flagged_for_motion(factory: FactoryLine, render
     flags = flags_of(station.run(rendered))
 
     assert [(flag.scene_number, flag.reasons) for flag in flags] == [(1, ("check hook_motion",))]
+
+
+# --- the contact sheet and the vision check (B61, B62, B54, README 93, 94, 95) ---
+
+TEXT_FADE_OUT_SECONDS = sample_profile().settings.timing.text_fade_out_seconds
+SCENE_QUESTIONS = ("Is every label visible?", "Is the subject clear?")
+HOOK_QUESTIONS = ("Is the title readable?",)
+WHOLE_QUESTIONS = ("One consistent look?",)
+
+
+def profile_asking(prompt: VideoCheckPrompt) -> Profile:
+    """The sample profile with its video-check prompt changed to this one."""
+    return sample_profile().model_copy(update={"video_check": prompt})
+
+
+def station_asking(factory: FactoryLine, prompt: VideoCheckPrompt) -> CheckStation:
+    """A Check station with no video check on: only the contact sheet and the vision check run."""
+    profile = profile_asking(prompt)
+    settings = profile.settings.model_copy(update={"checks": {}})
+    profile = profile.model_copy(update={"settings": settings})
+    return CheckStation(
+        factory.inspector,
+        factory.renderer,
+        factory.vision,
+        profile,
+        factory.video_folder,
+        factory.files,
+    )
+
+
+ALL_QUESTIONS = VideoCheckPrompt(
+    judging_prompt="Judge it.",
+    scene_questions=SCENE_QUESTIONS,
+    hook_questions=HOOK_QUESTIONS,
+    whole_video_questions=WHOLE_QUESTIONS,
+)
+
+
+def frame_file(factory: FactoryLine, seconds: float) -> Path:
+    """Where Check saves the frame at `seconds`."""
+    return factory.video_folder / check_frame_file(seconds)
+
+
+def scene_end_frame_of(factory: FactoryLine, timeline: Timeline, index: int) -> Path:
+    """Where Check saves the frame it asks scene `index + 1`'s questions of (README 94).
+
+    That is one frame before the text starts to fade out at the end of the scene.
+    """
+    entry = timeline.entries[index]
+    return frame_file(factory, entry.end - TEXT_FADE_OUT_SECONDS - 1 / FPS)
+
+
+def sheet_calls(factory: FactoryLine) -> list[Call]:
+    return [call for call in factory.renderer.calls if call.method == "make_contact_sheet"]
+
+
+def sheet_tiles(factory: FactoryLine) -> list[tuple[ContactTile, ...]]:
+    """The tiles of every contact sheet the renderer was asked to draw."""
+    return [cast("tuple[ContactTile, ...]", call.arguments[1]) for call in sheet_calls(factory)]
+
+
+def video_check_calls(factory: FactoryLine) -> list[Call]:
+    """The vision model's questions about the video, not the ones Pictures asked earlier."""
+    return [
+        call
+        for call in factory.vision.calls
+        if call.method == "answer_yes_no"
+        and "pictures" not in cast("Path", call.arguments[0]).parts
+    ]
+
+
+def questions_asked(factory: FactoryLine) -> list[tuple[Path, tuple[str, ...]]]:
+    return [
+        (cast("Path", call.arguments[0]), cast("tuple[str, ...]", call.arguments[1]))
+        for call in video_check_calls(factory)
+    ]
+
+
+def test_b61_the_sheet_has_a_tile_for_every_scene_change_with_its_time_and_scene(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    station = station_asking(factory, ALL_QUESTIONS)
+
+    station.run(rendered)
+
+    (tiles,) = sheet_tiles(factory)
+    assert [tile.caption for tile in tiles] == [
+        f"{entry.start:.2f} s  #{entry.scene_number}" for entry in timeline.entries
+    ]
+    assert all(tile.picture_path.is_file() for tile in tiles)
+
+
+def test_b61_the_sheet_file_is_drawn_into_the_output_folder_with_the_builds_number(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    station_asking(factory, ALL_QUESTIONS).run(rendered)
+
+    sheet = factory.video_folder / check_sheet_file("demo", 1)
+    assert sheet.is_file()
+    assert [call.arguments[2] for call in sheet_calls(factory)] == [sheet]
+
+
+def test_b61_a_flagged_moment_has_its_own_tile_named_by_the_check_and_in_time_order(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    second = timeline.entries[1]
+    when = round((second.start + second.length / 2) * FPS) / FPS
+    factory.inspector.frames = video_of(timeline, step_at(when))
+    station = station_with(factory, jump={})
+
+    station.run(rendered)
+
+    (tiles,) = sheet_tiles(factory)
+    captions = [tile.caption for tile in tiles]
+    assert len(captions) == len(timeline.entries) + 1
+    assert f"{when:.2f} s  #2  jump" in captions
+    times = [float(caption.split(" s")[0]) for caption in captions]
+    assert times == sorted(times)
+    flagged = next(tile for tile in tiles if tile.caption.endswith("jump"))
+    assert flagged.picture_path == frame_file(factory, when)
+
+
+def test_b61_a_check_with_no_moment_of_its_own_adds_no_tile(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    factory.inspector.seconds = 90
+    station = station_with(factory, video_seconds={"max": 80})
+
+    station.run(rendered)
+
+    (tiles,) = sheet_tiles(factory)
+    assert len(tiles) == 3  # the three scene changes only
+
+
+def test_b62_a_no_to_a_scene_question_is_a_flag_naming_the_scene_and_the_question(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.vision.say_no_to(scene_end_frame_of(factory, timeline, 1), SCENE_QUESTIONS[1])
+
+    checked = station_asking(factory, ALL_QUESTIONS).run(rendered)
+
+    (flag,) = flags_of(checked)
+    assert flag.scene_number == 2
+    assert flag.station is Station.CHECK
+    assert flag.reasons == (f"missed: {SCENE_QUESTIONS[1]}",)
+    assert "end" in flag.what
+    assert checked.record_for(None, Station.CHECK) is not None  # the job goes on
+
+
+def test_b62_a_frame_near_the_end_of_every_scene_is_asked_the_scene_questions(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+
+    station_asking(factory, ALL_QUESTIONS).run(rendered)
+
+    asked = questions_asked(factory)
+    for index in range(3):
+        assert (scene_end_frame_of(factory, timeline, index), SCENE_QUESTIONS) in asked
+    assert {call.arguments[2] for call in video_check_calls(factory)} == {"Judge it."}
+
+
+def test_b54_a_no_to_a_hook_question_is_a_flag_for_the_first_frame(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    factory.vision.say_no_to(frame_file(factory, 0.0), HOOK_QUESTIONS[0])
+
+    (flag,) = flags_of(station_asking(factory, ALL_QUESTIONS).run(rendered))
+
+    assert flag.scene_number is None
+    assert flag.reasons == (f"missed: {HOOK_QUESTIONS[0]}",)
+    assert "first frame" in flag.what
+
+
+def test_b62_a_no_to_a_whole_video_question_is_a_flag_for_the_contact_sheet(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    sheet = factory.video_folder / check_sheet_file("demo", 1)
+    factory.vision.say_no_to(sheet, WHOLE_QUESTIONS[0])
+
+    (flag,) = flags_of(station_asking(factory, ALL_QUESTIONS).run(rendered))
+
+    assert flag.scene_number is None
+    assert flag.reasons == (f"missed: {WHOLE_QUESTIONS[0]}",)
+    assert "contact sheet" in flag.what
+
+
+def test_b62_no_answer_is_a_flag_that_says_the_checker_could_not_answer(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    timeline = timeline_of_job(factory, rendered)
+    factory.vision.no_answer_for(scene_end_frame_of(factory, timeline, 0))
+
+    flags = flags_of(station_asking(factory, ALL_QUESTIONS).run(rendered))
+
+    assert [(flag.scene_number, flag.reasons) for flag in flags] == [
+        (1, (f"could not answer: {question}",)) for question in SCENE_QUESTIONS
+    ]
+    assert all("no answer" in flag.what for flag in flags)
+
+
+def test_b62_a_question_list_that_is_empty_is_not_asked(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    prompt = ALL_QUESTIONS.model_copy(update={"hook_questions": (), "whole_video_questions": ()})
+
+    station_asking(factory, prompt).run(rendered)
+
+    assert len(questions_asked(factory)) == 3  # the three scenes' late frames only
+
+
+def test_b62_the_vision_flags_come_after_the_video_check_flags_and_the_run_goes_on(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    factory.inspector.seconds = 90
+    factory.vision.say_no_to(frame_file(factory, 0.0), HOOK_QUESTIONS[0])
+    profile = profile_with({"video_seconds": {"max": 80}}).model_copy(
+        update={"video_check": ALL_QUESTIONS}
+    )
+    station = CheckStation(
+        factory.inspector,
+        factory.renderer,
+        factory.vision,
+        profile,
+        factory.video_folder,
+        factory.files,
+    )
+
+    flags = flags_of(station.run(rendered))
+
+    assert [flag.reasons for flag in flags] == [
+        ("check video_seconds",),
+        (f"missed: {HOOK_QUESTIONS[0]}",),
+    ]
+
+
+def test_95_a_changed_video_check_prompt_checks_again(factory: FactoryLine, rendered: Job) -> None:
+    checked = station_asking(factory, ALL_QUESTIONS).run(rendered)
+    asked_before = len(questions_asked(factory))
+
+    station_asking(factory, ALL_QUESTIONS).run(checked)
+    assert len(questions_asked(factory)) == asked_before  # nothing changed: nothing asked
+
+    changed = ALL_QUESTIONS.model_copy(update={"scene_questions": ("Another question?",)})
+    station_asking(factory, changed).run(checked)
+    assert len(questions_asked(factory)) > asked_before
+
+
+def test_95_a_changed_judging_prompt_alone_checks_again(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    checked = station_asking(factory, ALL_QUESTIONS).run(rendered)
+    asked_before = len(questions_asked(factory))
+
+    stricter = ALL_QUESTIONS.model_copy(update={"judging_prompt": "Be strict."})
+    station_asking(factory, stricter).run(checked)
+
+    assert len(questions_asked(factory)) > asked_before
+
+
+def test_b61_a_recorded_video_with_no_build_number_cannot_name_its_sheet(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    old = factory.video_folder / "output" / "demo.mp4"
+    old.write_bytes(b"an old video")
+    old_record = StationRecord(scene_number=None, station=Station.RENDER, result="output/demo.mp4")
+
+    with pytest.raises(UnknownError, match="build number"):
+        station_asking(factory, ALL_QUESTIONS).run(rendered.with_record(old_record))
+
+
+@pytest.mark.parametrize(
+    ("check", "seen", "settings"),
+    [
+        (
+            frozen_seconds,
+            moving_scene_seen(busy(FPS) + same(2 * FPS) + busy(9 * FPS), moving_seconds=3),
+            CheckSettings(max=1),
+        ),
+        (
+            black_seconds,
+            VideoSeen(
+                VideoFacts(1),
+                (frame_of(200),) * 5 + (frame_of(0),) * 5,
+                FPS,
+                (SceneSpan(1, 0, 0.1, moving_until=0),),
+            ),
+            CheckSettings(max=0),
+        ),
+    ],
+    ids=["frozen_seconds", "black_seconds"],
+)
+def test_b61_the_second_a_finding_carries_is_the_second_its_message_names(
+    check: Callable[[VideoSeen, CheckSettings], list[VideoFinding]],
+    seen: VideoSeen,
+    settings: CheckSettings,
+) -> None:
+    (finding,) = check(seen, settings)
+
+    assert finding.at_seconds == pytest.approx(second_named_in(finding), abs=0.005)
+
+
+def test_b61_a_dissolving_scenes_tile_is_taken_once_the_dissolve_is_over(
+    factory: FactoryLine,
+) -> None:
+    """At the entry's start a dissolve still shows the previous scene (a cut has a length of 0)."""
+    job = factory.render.run(factory.made_before_motion(dissolving_job()))
+    second = timeline_of_job(factory, job).entries[1]
+    assert second.comes_in is Transition.DISSOLVE
+    arrived = second.start + second.dissolve_seconds
+
+    station_asking(factory, ALL_QUESTIONS).run(job)
+
+    (tiles,) = sheet_tiles(factory)
+    assert f"{arrived:.2f} s  #2" in [tile.caption for tile in tiles]
+    assert frame_file(factory, arrived) in [tile.picture_path for tile in tiles]
+    assert frame_file(factory, second.start) not in [tile.picture_path for tile in tiles]
+
+
+def test_b62_a_label_cued_late_is_on_screen_when_the_scene_is_asked_about(
+    factory: FactoryLine,
+) -> None:
+    """A label shows until its scene ends, so a moment near the end holds every one (README 94)."""
+    text = brief_text_of("One.|A ship", "One two three four five.|A sea").replace(
+        "- Line: One two three four five.\n",
+        "- Line: One two three four five.\n- Text: Late @ five\n",
+    )
+    job = factory.render.run(factory.made_before_motion(Job(brief=read_brief(text))))
+    second = timeline_of_job(factory, job).entries[1]
+    (label,) = second.labels
+
+    moment = scene_question_seconds(second, TEXT_FADE_OUT_SECONDS, FPS)
+
+    assert second.start + label.start <= moment  # the label has come in
+    assert moment <= second.end - label.fade_out_seconds  # and has not begun to fade out
+
+
+def test_b62_a_scene_shorter_than_its_fade_is_asked_about_when_it_has_arrived(
+    tmp_path: Path,
+) -> None:
+    entry = entry_of(1, 5.0, 0.2, tmp_path)
+
+    assert scene_question_seconds(entry, 0.28, FPS) == entry.start
+
+
+def test_95_a_changed_vision_model_adapter_checks_again(
+    factory: FactoryLine, rendered: Job
+) -> None:
+    checked = station_asking(factory, ALL_QUESTIONS).run(rendered)
+    asked_before = len(questions_asked(factory))
+    profile = profile_asking(ALL_QUESTIONS)
+    adapters = dict(profile.settings.adapters)
+    adapters[ToolPort.VISION_MODEL] = AdapterSettings(use="fake", options={"model": "another"})
+    settings = profile.settings.model_copy(update={"checks": {}, "adapters": adapters})
+    other = profile.model_copy(update={"settings": settings})
+
+    CheckStation(
+        factory.inspector,
+        factory.renderer,
+        factory.vision,
+        other,
+        factory.video_folder,
+        factory.files,
+    ).run(checked)
+
+    assert len(questions_asked(factory)) > asked_before
+
+
+def test_b62_a_no_in_a_full_run_reaches_the_report(factory: FactoryLine) -> None:
+    question = sample_profile().video_check.hook_questions[0]
+    factory.vision.say_no_to(frame_file(factory, 0.0), question)
+    factory.write_brief(*SCENES)
+
+    job = factory.run()
+
+    report = (factory.video_folder / "report.md").read_text(encoding="utf-8")
+    assert f"vision check: no for the first frame (missed: {question})" in report
+    assert job.record_for(None, Station.REPORT) is not None

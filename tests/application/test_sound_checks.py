@@ -9,9 +9,10 @@ from array import array
 from collections.abc import Callable
 
 import pytest
+from finding_pairs import pairs, second_named_in
 
 from reelfactory.application.sound_checks import audio_click, audio_clipping, hook_voice
-from reelfactory.application.video_checks import Finding, SceneSpan, VideoSeen
+from reelfactory.application.video_checks import SceneSpan, VideoFinding, VideoSeen
 from reelfactory.domain.inspection import SoundSamples, VideoFacts
 from reelfactory.domain.profile import CheckSettings
 
@@ -38,7 +39,7 @@ def test_b60_samples_at_full_scale_are_clipping_at_their_time_and_scene() -> Non
 
     findings = audio_clipping(seen_with(samples), ANY)
 
-    assert findings == [(2, "audio clipping at 1.50 s (3 samples at full scale)")]
+    assert pairs(findings) == [(2, "audio clipping at 1.50 s (3 samples at full scale)")]
 
 
 def test_b60_a_peak_at_the_negative_end_clips_too() -> None:
@@ -57,7 +58,7 @@ def test_b60_a_loud_but_clean_sound_is_not_clipping() -> None:
 def test_b60_clipping_at_the_very_start_and_the_very_end_is_found() -> None:
     findings = audio_clipping(seen_with([1.0, *quiet(500), 1.0]), ANY)
 
-    assert [text[:26] for _, text in findings] == [
+    assert [text[:26] for _, text in pairs(findings)] == [
         "audio clipping at 0.00 s (",
         "audio clipping at 0.50 s (",
     ]
@@ -75,7 +76,7 @@ def test_b60_clipping_again_within_a_quarter_second_is_the_same_fault() -> None:
 def test_b60_a_long_clipped_stretch_is_one_fault_not_one_for_every_sample() -> None:
     findings = audio_clipping(seen_with(quiet(10) + [1.0] * 500), ANY)
 
-    assert findings == [(1, "audio clipping at 0.01 s (500 samples at full scale)")]
+    assert pairs(findings) == [(1, "audio clipping at 0.01 s (500 samples at full scale)")]
 
 
 def test_b60_clipping_is_timed_where_the_stretch_starts_so_it_is_in_the_scene_it_starts_in() -> (
@@ -84,7 +85,7 @@ def test_b60_clipping_is_timed_where_the_stretch_starts_so_it_is_in_the_scene_it
     """Samples 998 and 999 are in scene 1; the stretch ends at 1.0 s, where scene 2 begins."""
     findings = audio_clipping(seen_with([*quiet(998), 1.0, 1.0, *quiet(500)]), ANY)
 
-    assert findings == [(1, "audio clipping at 1.00 s (2 samples at full scale)")]
+    assert pairs(findings) == [(1, "audio clipping at 1.00 s (2 samples at full scale)")]
 
 
 # --- click -------------------------------------------------------------------------------------
@@ -98,7 +99,7 @@ def step_at(index: int, size: float, count: int = 3000) -> list[float]:
 def test_b60_a_sudden_step_in_the_sound_is_a_click_at_its_time_and_scene() -> None:
     findings = audio_click(seen_with(step_at(1500, 0.3)), ANY)
 
-    assert findings == [
+    assert pairs(findings) == [
         (2, "audio click at 1.50 s (a jump of 0.30, the jumps around it average 0.000)")
     ]
 
@@ -107,7 +108,7 @@ def test_b60_a_click_is_timed_where_the_sound_lands_on_its_new_value() -> None:
     """The step lands on sample 1000, which is 1.0 s, the first moment of scene 2."""
     findings = audio_click(seen_with(step_at(1000, 0.3)), ANY)
 
-    assert [(scene, text[:19]) for scene, text in findings] == [(2, "audio click at 1.00")]
+    assert [(scene, text[:19]) for scene, text in pairs(findings)] == [(2, "audio click at 1.00")]
 
 
 def test_b60_a_clean_tone_has_no_click() -> None:
@@ -141,7 +142,7 @@ def test_b60_a_jump_of_exactly_40_times_the_jumps_around_it_is_not_a_click() -> 
 def test_b60_a_jump_of_a_little_over_40_times_the_jumps_around_it_is_a_click() -> None:
     findings = audio_click(seen_with(ramp_with_jump(41 * 2**-9)), ANY)
 
-    assert [scene for scene, _ in findings] == [1]
+    assert [scene for scene, _ in pairs(findings)] == [1]
 
 
 def test_b60_two_jumps_within_10_ms_hide_each_other_but_11_ms_apart_they_do_not() -> None:
@@ -152,15 +153,17 @@ def test_b60_two_jumps_within_10_ms_hide_each_other_but_11_ms_apart_they_do_not(
     apart[1011:] = quiet(len(apart) - 1011, 0.6)
 
     assert audio_click(seen_with(close), ANY) == []
-    assert [text[:19] for _, text in audio_click(seen_with(apart), ANY)] == ["audio click at 1.00"]
+    assert [text[:19] for _, text in pairs(audio_click(seen_with(apart), ANY))] == [
+        "audio click at 1.00"
+    ]
 
 
 def test_b60_a_click_at_the_first_and_last_sample_is_found() -> None:
     first = audio_click(seen_with([0.0, 0.5, 0.5, 0.5]), ANY)
     last = audio_click(seen_with([0.0, 0.0, 0.0, 0.5]), ANY)
 
-    assert [text[:19] for _, text in first] == ["audio click at 0.00"]
-    assert [text[:19] for _, text in last] == ["audio click at 0.00"]
+    assert [text[:19] for _, text in pairs(first)] == ["audio click at 0.00"]
+    assert [text[:19] for _, text in pairs(last)] == ["audio click at 0.00"]
 
 
 def test_b60_a_sound_of_one_or_no_sample_has_no_click_and_no_error() -> None:
@@ -194,7 +197,7 @@ def test_b54_a_voice_that_starts_within_half_a_second_is_fine() -> None:
 def test_b54_a_voice_starting_after_half_a_second_is_late_at_its_time() -> None:
     findings = hook_voice(seen_with(voice_from(550)), HOOK)
 
-    assert findings == [(1, "the voice starts late, at 0.55 s, the most is 0.50 s")]
+    assert pairs(findings) == [(1, "the voice starts late, at 0.55 s, the most is 0.50 s")]
 
 
 def test_b54_the_voice_is_timed_by_the_50_ms_window_it_first_is_loud_in() -> None:
@@ -217,13 +220,13 @@ def test_b54_35_db_below_full_scale_is_the_line_between_voice_and_hiss() -> None
 def test_b54_a_voice_in_the_last_window_of_the_first_two_seconds_is_late_but_heard() -> None:
     findings = hook_voice(seen_with(voice_from(1950)), HOOK)
 
-    assert findings == [(2, "the voice starts late, at 1.95 s, the most is 0.50 s")]
+    assert pairs(findings) == [(2, "the voice starts late, at 1.95 s, the most is 0.50 s")]
 
 
 def test_b54_no_voice_in_the_first_two_seconds_is_told_in_those_words() -> None:
     findings = hook_voice(seen_with(voice_from(2000)), HOOK)
 
-    assert findings == [(1, "no voice in the first 2 s")]
+    assert pairs(findings) == [(1, "no voice in the first 2 s")]
 
 
 def test_b54_a_voice_after_2_seconds_is_found_when_the_profile_allows_3() -> None:
@@ -234,11 +237,11 @@ def test_b54_a_voice_after_2_seconds_is_found_when_the_profile_allows_3() -> Non
 def test_b54_no_voice_is_told_with_the_search_length_the_profile_made_longer() -> None:
     findings = hook_voice(seen_with(voice_from(3500, count=4000)), CheckSettings(max=3.0))
 
-    assert findings == [(1, "no voice in the first 3 s")]
+    assert pairs(findings) == [(1, "no voice in the first 3 s")]
 
 
 def test_b54_a_video_with_no_sound_has_no_voice() -> None:
-    assert hook_voice(seen_with([]), HOOK) == [(1, "no voice in the first 2 s")]
+    assert pairs(hook_voice(seen_with([]), HOOK)) == [(1, "no voice in the first 2 s")]
 
 
 def test_b54_a_late_voice_is_judged_by_the_profiles_limit() -> None:
@@ -252,9 +255,28 @@ def test_b54_the_voice_check_without_a_limit_says_nothing() -> None:
 
 @pytest.mark.parametrize("check", [audio_clipping, audio_click, hook_voice])
 def test_a_sound_check_run_without_the_sound_read_is_an_error(
-    check: Callable[[VideoSeen, CheckSettings], list[Finding]],
+    check: Callable[[VideoSeen, CheckSettings], list[VideoFinding]],
 ) -> None:
     seen = VideoSeen(VideoFacts(1), (), 30, TWO_SCENES)
 
     with pytest.raises(ValueError, match="sound was not read"):
         check(seen, HOOK)
+
+
+@pytest.mark.parametrize(
+    ("check", "samples", "settings"),
+    [
+        (audio_clipping, [*quiet(1500), 1.0, *quiet(100)], ANY),
+        (audio_click, step_at(1500, 0.3), ANY),
+        (hook_voice, voice_from(550), HOOK),
+    ],
+    ids=["audio_clipping", "audio_click", "hook_voice"],
+)
+def test_b61_the_second_a_finding_carries_is_the_second_its_message_names(
+    check: Callable[[VideoSeen, CheckSettings], list[VideoFinding]],
+    samples: list[float],
+    settings: CheckSettings,
+) -> None:
+    (finding,) = check(seen_with(samples), settings)
+
+    assert finding.at_seconds == pytest.approx(second_named_in(finding), abs=0.005)

@@ -10,6 +10,7 @@ from PIL import Image
 from timeline_parts import STILL, sheets_of, style_of
 
 from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.timeline import SheetLook, Timeline, TimelineEntry, Title
 
 WIDTH, HEIGHT, FPS = 108, 192, 10
@@ -145,3 +146,101 @@ def test_a_look_sheet_without_any_frame_is_refused(tmp_path: Path) -> None:
 
     with pytest.raises(ValueError, match="at least one frame"):
         PillowRenderer().make_look_sheet(timeline, tmp_path / "frames", tmp_path / "look.png")
+
+
+def tiles_of(folder: Path, count: int, caption: str = "") -> list[ContactTile]:
+    return [
+        ContactTile(scene(folder, number, 0).picture_path, caption)
+        for number in range(1, count + 1)
+    ]
+
+
+def test_b61_the_contact_sheet_has_the_profiles_columns_and_a_row_for_each_four_tiles(
+    tmp_path: Path,
+) -> None:
+    timeline = timeline_of(scenes_in(tmp_path, 1))
+    path = tmp_path / "check.png"
+
+    PillowRenderer().make_contact_sheet(timeline, tiles_of(tmp_path, 5), path)
+
+    with Image.open(path) as sheet:
+        assert sheet.width == 4 * PICTURE_WIDTH  # look_columns is 4
+        assert sheet.height > 2 * CELL_HEIGHT  # two rows, each with room for its caption
+        assert sheet.height < 3 * CELL_HEIGHT
+        row_height = sheet.height // 2
+        for index in range(5):
+            column, row = index % 4, index // 4
+            middle = (column * PICTURE_WIDTH + PICTURE_WIDTH // 2, row * row_height + 10)
+            assert sheet.convert("RGB").getpixel(middle) == (grey_of(index + 1),) * 3
+
+
+def lit_pixels_under_the_picture(sheet: Image.Image, column: int) -> int:
+    """Pixels brighter than the background in the caption strip of the first row."""
+    strip = sheet.convert("L").crop(
+        (column * PICTURE_WIDTH, CELL_HEIGHT, (column + 1) * PICTURE_WIDTH, sheet.height)
+    )
+    return sum(strip.histogram()[129:])
+
+
+def test_b61_a_caption_is_drawn_under_its_picture_and_none_when_it_is_empty(
+    tmp_path: Path,
+) -> None:
+    timeline = timeline_of(scenes_in(tmp_path, 1))
+    tiles = [*tiles_of(tmp_path, 1, "12.40 s  #2  jump"), *tiles_of(tmp_path, 1, "")]
+    path = tmp_path / "check.png"
+
+    PillowRenderer().make_contact_sheet(timeline, tiles, path)
+
+    with Image.open(path) as sheet:
+        assert lit_pixels_under_the_picture(sheet, 0) > 20
+        assert lit_pixels_under_the_picture(sheet, 1) == 0
+
+
+def caption_strip_with_font(folder: Path, font_name: str, caption: str) -> bytes:
+    """The pixels of the caption strip of a one-tile contact sheet drawn with this font."""
+    timeline = timeline_of(scenes_in(folder, 1))
+    style = style_of(font_name)
+    timeline = timeline.model_copy(update={"text_style": style})
+    path = folder / f"{font_name}.png"
+
+    PillowRenderer().make_contact_sheet(timeline, tiles_of(folder, 1, caption), path)
+
+    with Image.open(path) as sheet:
+        strip = sheet.convert("L").crop((0, CELL_HEIGHT, PICTURE_WIDTH, sheet.height))
+        assert sum(strip.histogram()[129:]) > 0  # something was drawn, whichever font it was
+        return strip.tobytes()
+
+
+def test_b61_a_caption_is_drawn_with_the_profiles_font_so_bangla_can_be_shown(
+    tmp_path: Path,
+) -> None:
+    """Inter has no Bangla letters and draws a box for each, so only Hind Siliguri differs."""
+    bangla = "\u0995\u09ab\u09bf"
+
+    with_inter = caption_strip_with_font(tmp_path, "InterDisplay-Bold.ttf", bangla)
+    with_hind = caption_strip_with_font(tmp_path, "HindSiliguri-Bold.ttf", bangla)
+
+    assert with_inter != with_hind
+
+
+def test_b61_the_contact_sheet_uses_the_columns_of_the_profile(tmp_path: Path) -> None:
+    timeline = timeline_of(scenes_in(tmp_path, 1))
+    three = timeline.sheets.model_copy(update={"look_columns": 3})
+    path = tmp_path / "check.png"
+
+    PillowRenderer().make_contact_sheet(
+        timeline.model_copy(update={"sheets": three}), tiles_of(tmp_path, 4), path
+    )
+
+    with Image.open(path) as sheet:
+        assert sheet.width == 3 * PICTURE_WIDTH
+        assert (
+            2 * CELL_HEIGHT < sheet.height < 3 * CELL_HEIGHT
+        )  # four tiles in three columns: two rows
+
+
+def test_b61_a_sheet_of_no_tiles_is_refused(tmp_path: Path) -> None:
+    timeline = timeline_of(scenes_in(tmp_path, 1))
+
+    with pytest.raises(ValueError, match="at least one"):
+        PillowRenderer().make_contact_sheet(timeline, [], tmp_path / "check.png")

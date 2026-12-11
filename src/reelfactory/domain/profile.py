@@ -17,9 +17,17 @@ SETTINGS_FILE = "settings.toml"
 PICTURE_STYLE_FILE = "prompts/picture-style.md"
 PICTURE_CHECK_FILE = "prompts/picture-check.md"
 PICTURE_RANK_FILE = "prompts/picture-rank.md"
+VIDEO_CHECK_FILE = "prompts/video-check.md"
 REVIEW_FILE = "prompts/review.md"
 GUIDE_FILE = "guide.md"
-TEXT_FILES = (PICTURE_STYLE_FILE, PICTURE_CHECK_FILE, PICTURE_RANK_FILE, REVIEW_FILE, GUIDE_FILE)
+TEXT_FILES = (
+    PICTURE_STYLE_FILE,
+    PICTURE_CHECK_FILE,
+    PICTURE_RANK_FILE,
+    VIDEO_CHECK_FILE,
+    REVIEW_FILE,
+    GUIDE_FILE,
+)
 PROFILE_FILES = (SETTINGS_FILE, *TEXT_FILES)
 
 type OptionValue = str | int | float | bool | list[str | int | float | bool]
@@ -220,18 +228,36 @@ class ProfileSettings(_Setting):
         """The pill and outline sit outside `widest_line`, so a full line must still fit (98)."""
         video_width = self.video.width
         text = self.text
-        for name, extra in (
-            ("label_padding", text.label_padding),
-            ("title_outline_width", text.title_outline_width),
-        ):
-            total = text.widest_line + 2 * extra
-            if total > video_width:
-                raise ValueError(
-                    f"text.widest_line {text.widest_line} plus twice text.{name} {extra} is "
-                    f"{total}, wider than the video width {video_width}, so a word that fits "
-                    "its line would still run off the frame"
-                )
+        too_wide = [
+            f"text.widest_line {text.widest_line} plus twice text.{name} {extra} is "
+            f"{text.widest_line + 2 * extra}, wider than the video width {video_width}"
+            for name, extra in (
+                ("label_padding", text.label_padding),
+                ("title_outline_width", text.title_outline_width),
+            )
+            if text.widest_line + 2 * extra > video_width
+        ]
+        if too_wide:
+            raise ValueError(
+                "; ".join(too_wide) + ", so a word that fits its line would still run off the frame"
+            )
         return self
+
+
+class VideoCheckPrompt(BaseModel):
+    """What `prompts/video-check.md` says: the judging prompt and the questions (README 94).
+
+    The scene questions are asked of a frame near the end of each scene, once its labels are all
+    on screen, the hook questions of the first frame, and the whole video questions of the
+    contact sheet.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    judging_prompt: str
+    scene_questions: tuple[str, ...]
+    hook_questions: tuple[str, ...]
+    whole_video_questions: tuple[str, ...]
 
 
 class Profile(BaseModel):
@@ -246,5 +272,6 @@ class Profile(BaseModel):
     check_questions: tuple[str, ...]
     fact_questions: tuple[str, ...]
     picture_rank: str
+    video_check: VideoCheckPrompt
     review: str
     guide: str

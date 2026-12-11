@@ -89,7 +89,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip (a folder of frames), or nothing made (decisions 86, 87) | Wan 2.2 in Draw Things; optical flow bends the still (decisions 88, 89) | none |
-| Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview and look sheets (decisions 50, 51); which characters a font cannot draw (decision 54); which words are wider than a line (decision 96) | new small renderer, drawing with Pillow (decision 39) | |
+| Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview, look and contact sheets (decisions 50, 51, 93); which characters a font cannot draw (decision 54); which words are wider than a line (decision 96) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64, 68, 69) | ffmpeg | |
 | Video inspector | finished video → its length, small grey frames, the sound as samples, a frame at a moment saved as a picture (decision 91) | ffmpeg, fixed in the wiring (the fake beside the fake finisher) | |
 | Job store | save and load job state | the video's folder, JSON files | |

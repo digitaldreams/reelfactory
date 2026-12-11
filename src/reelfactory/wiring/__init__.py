@@ -164,7 +164,9 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         ),
         MotionStation(tools.motion_generator, profile, folder, files),
         RenderStation(tools.renderer, tools.video_finisher, profile, folder, files),
-        CheckStation(tools.video_inspector, profile, folder, files),
+        CheckStation(
+            tools.video_inspector, tools.renderer, tools.vision_model, profile, folder, files
+        ),
         ReviewStation(),
         ReportStation(folder, files, clock),
     ]

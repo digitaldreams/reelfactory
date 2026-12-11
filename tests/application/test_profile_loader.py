@@ -349,7 +349,7 @@ def test_98_a_line_plus_twice_the_pill_or_outline_that_exactly_fills_the_video_p
     ("setting", "name"),
     [("label_padding = 28", "label_padding"), ("title_outline_width = 12", "title_outline_width")],
 )
-def test_98_one_pixel_more_than_fits_is_a_profile_error_naming_the_numbers(
+def test_98_one_more_pixel_of_padding_is_a_profile_error_naming_the_numbers(
     setting: str, name: str
 ) -> None:
     text = settings_with_one_value(setting, f"{name} = 61")
@@ -361,3 +361,14 @@ def test_98_one_pixel_more_than_fits_is_a_profile_error_naming_the_numbers(
         in problem
         for problem in problems
     )
+
+
+def test_98_when_both_are_too_wide_one_message_names_the_pill_and_the_outline() -> None:
+    text = settings_with_one_value("label_padding = 28", "label_padding = 61")
+    text = text.replace("title_outline_width = 12", "title_outline_width = 61", 1)
+
+    problems = problems_of(text)
+
+    both = [problem for problem in problems if "label_padding 61" in problem]
+    assert len(both) == 1
+    assert "title_outline_width 61" in both[0]

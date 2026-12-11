@@ -4,6 +4,7 @@ ffmpeg writes what it reads (small frames, sound) to a file in a temporary folde
 module reads that file back, so the programs run through the same helpers as the finisher.
 """
 
+import math
 import tempfile
 from array import array
 from pathlib import Path
@@ -55,7 +56,7 @@ class FfmpegVideoInspector:
         run_ffmpeg(
             [
                 "-ss",
-                f"{max(at_seconds, 0):.3f}",
+                _seek_time(at_seconds),
                 "-i",
                 str(video),
                 "-frames:v",
@@ -73,3 +74,14 @@ class FfmpegVideoInspector:
             output = Path(folder) / "output.raw"
             run_ffmpeg(["-i", str(video), *output_arguments, str(output)], TIMEOUT_SECONDS)
             return output.read_bytes()
+
+
+def _seek_time(at_seconds: float) -> str:
+    """The `-ss` time for a frame: rounded down to the millisecond, never up.
+
+    ffmpeg shows the first frame at or after the time it is given. A frame at 2.0667 s written
+    as 2.067 would pass it and give the next frame, so the time goes down. The most that costs
+    is a millisecond, far less than the gap between two frames.
+    """
+    milliseconds = math.floor(max(at_seconds, 0) * 1000)
+    return f"{milliseconds // 1000}.{milliseconds % 1000:03d}"

@@ -1,9 +1,11 @@
 """A fake renderer: one placeholder frame file per scene, a placeholder audio file and sheets."""
 
 import unicodedata
+from collections.abc import Sequence
 from pathlib import Path
 
 from reelfactory.adapters.fakes.fake_tool import FakeTool
+from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import frame_file_name
 from reelfactory.domain.timeline import Timeline
 
@@ -60,6 +62,13 @@ class FakeRenderer(FakeTool):
     def make_look_sheet(self, timeline: Timeline, frames_folder: Path, sheet_path: Path) -> None:
         self._start_work("make_look_sheet", timeline, frames_folder, sheet_path)
         _write_placeholder(sheet_path, b"look sheet")
+
+    def make_contact_sheet(
+        self, timeline: Timeline, tiles: Sequence[ContactTile], sheet_path: Path
+    ) -> None:
+        self._start_work("make_contact_sheet", timeline, tuple(tiles), sheet_path)
+        captions = "\n".join(tile.caption for tile in tiles)
+        _write_placeholder(sheet_path, f"contact sheet\n{captions}".encode())
 
 
 def _write_placeholder(path: Path, content: bytes) -> None:

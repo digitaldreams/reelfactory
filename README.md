@@ -428,9 +428,10 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     inspector saved: one small picture for every scene change and every flagged moment, with its time and scene
     under it, in `output/<id>-<n>-check.png`.
 94. (11 Dec 2026) The vision check of the finished video (B62, and the hook's readable title, B54) uses the vision
-    port with a new fixed prompt, `prompts/video-check.md`: `## Scene questions` are asked of a frame from the middle
-    of each scene, `## Hook questions` of the first frame, and `## Whole video questions` of the contact sheet (one
-    consistent look). A "no" or no answer is a flag; the build goes on.
+    port with a new fixed prompt, `prompts/video-check.md`: `## Scene questions` are asked of a frame near the end
+    of each scene, once every label is on screen (a label shows until its scene ends) and before the text fades,
+    `## Hook questions` of the first frame, and `## Whole video questions` of the contact sheet (one consistent
+    look). A "no" or no answer is a flag; the build goes on.
 95. (11 Dec 2026) Check is up to date only while the video file is the same: its "made from" holds the fingerprint
     of the recorded video and its file name (a rebuild can be byte for byte the same), its check settings and
     `prompts/video-check.md`. A video deleted by hand and rebuilt is
@@ -446,7 +447,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     it checks every few seconds, up to `release_wait_seconds` (an adapter option, 180 by default). It waits only when
     this run asked Strata something and the model is still loaded, so an unchanged rerun does not wait. It still
     raises nothing (the tool port's rule) and never calls the private unload (77). A build that checks pictures is
-    about 2 minutes longer. Whether Draw Things holds Wan when Strata is needed again is measured in T4.2d.
+    about 2 minutes longer. Check asks Strata too (94), so a run whose video is checked also ends about 2 minutes
+    later, waiting for nothing after it; that is accepted to keep one rule. Whether Draw Things still holds Wan when
+    Check needs Strata is measured in T4.1c; until then the painted `reel make` is unproven.
 98. (11 Dec 2026) The label pill and the title's outline sit outside `[text] widest_line`, so a profile whose
     `widest_line` plus twice `label_padding`, or plus twice `title_outline_width`, is wider than the video is a profile
     error: a word that fits its line would still run off the frame. (Today: 960 + 2 × 28 = 1016 of 1080.)

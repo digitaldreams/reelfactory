@@ -10,6 +10,8 @@ from reelfactory.domain.project_layout import (
     asset_places,
     asset_places_as_text,
     build_number_of,
+    check_frame_file,
+    check_sheet_file,
     locate_brief,
     look_sheet_file,
     sound_file_name,
@@ -81,3 +83,13 @@ def test_b98_the_number_is_read_back_from_a_recorded_video() -> None:
 )
 def test_b98_a_recorded_path_without_a_number_gives_none(recorded: str) -> None:
     assert build_number_of("demo", recorded) is None
+
+
+def test_b61_the_contact_sheet_takes_the_builds_number() -> None:
+    assert check_sheet_file("demo", 2) == "output/demo-2-check.png"
+
+
+def test_b61_a_checked_frame_is_named_by_its_millisecond_inside_the_work_folder() -> None:
+    assert check_frame_file(12.4) == "work/check/at-0012400.png"
+    assert check_frame_file(0) == "work/check/at-0000000.png"
+    assert check_frame_file(1.0004) == check_frame_file(1.0)

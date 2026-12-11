@@ -1,8 +1,10 @@
 """The renderer port: composes the timeline into frames and mixed audio."""
 
+from collections.abc import Sequence
 from pathlib import Path
 from typing import Protocol
 
+from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.tool import Tool
 
@@ -29,6 +31,16 @@ class Renderer(Tool, Protocol):
         """Write one picture to `sheet_path`: frames from `frames_folder` spread evenly (B58).
 
         It is made from the frames already drawn by `render`.
+        """
+        ...
+
+    def make_contact_sheet(
+        self, timeline: Timeline, tiles: Sequence[ContactTile], sheet_path: Path
+    ) -> None:
+        """Write one picture to `sheet_path`: every tile small, its caption under it (B61).
+
+        The tiles come in the order given. The picture width, the number of columns and the font
+        come from the timeline's sheet and text settings; the rows follow the number of tiles.
         """
         ...
 

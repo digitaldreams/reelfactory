@@ -13,6 +13,7 @@ from pydantic import ValidationError
 from reelfactory.application.checks import check_settings_problems
 from reelfactory.application.picture_check_file import PictureCheckFile, read_picture_check_file
 from reelfactory.application.validation_messages import plain_problems
+from reelfactory.application.video_check_file import read_video_check_file
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.profile import (
@@ -23,6 +24,7 @@ from reelfactory.domain.profile import (
     PROFILE_FILES,
     REVIEW_FILE,
     SETTINGS_FILE,
+    VIDEO_CHECK_FILE,
     Profile,
     ProfileSettings,
     ToolPort,
@@ -49,6 +51,8 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
     problems += _missing_file_problems(name, files)
     picture_check, check_problems = _read_picture_check(files)
     problems += check_problems
+    video_check, video_problems = read_video_check_file(files.get(VIDEO_CHECK_FILE, ""))
+    problems += video_problems
     if settings is None or problems:
         # `settings is None` always comes with a problem; it is here so the type checker knows
         # that `settings` is a real ProfileSettings below.
@@ -61,6 +65,7 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
         check_questions=picture_check.check_questions,
         fact_questions=picture_check.fact_questions,
         picture_rank=files[PICTURE_RANK_FILE],
+        video_check=video_check,
         review=files[REVIEW_FILE],
         guide=files[GUIDE_FILE],
     )

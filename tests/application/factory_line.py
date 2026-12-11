@@ -110,7 +110,9 @@ class FactoryLine:
         self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
         self.motion = MotionStation(self.animator, profile, folder, files)
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)
-        self.check = CheckStation(self.inspector, profile, folder, files)
+        self.check = CheckStation(
+            self.inspector, self.renderer, self.vision, profile, folder, files
+        )
         self.validate = ValidateStation(profile, folder, files, self.renderer)
         self.brief_path = folder / "brief.md"
         self.clock = FakeClock(RUN_START)
