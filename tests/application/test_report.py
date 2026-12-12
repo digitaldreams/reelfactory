@@ -47,7 +47,7 @@ def run_with_time_passing(factory: FactoryLine) -> Job:
     return factory.run(stations)
 
 
-def test_b80_a_full_run_writes_a_report_with_three_parts_and_the_run_time(
+def test_b80_a_full_run_writes_a_report_with_four_parts_and_the_run_time(
     factory: FactoryLine,
 ) -> None:
     factory.write_brief("One two three.|A ship|Slow zoom", "Four five.|A sea")
@@ -56,7 +56,7 @@ def test_b80_a_full_run_writes_a_report_with_three_parts_and_the_run_time(
 
     report = read_report(factory)
     assert "# Report: T" in report
-    for heading in ("## Done", "## Look at", "## For a human"):
+    for heading in ("## Done", "## Look at", "## Art review", "## For a human"):
         assert heading in report
     assert "- Scenes: 2" in report
     assert "- Run time: 3 min 12 s" in report
@@ -198,6 +198,21 @@ def test_b81_every_review_fix_appears_with_where_problem_lesson_and_fix() -> Non
     assert "art review: not ready (overall 5)" in text
     assert "- Fix, 0:03 #1: flat light. Lesson: add rim. Fix: warm lamp" in text
     assert "- Fix, 0:09: no motion. Fix: slow zoom" in text
+
+
+def test_b81_a_fix_whose_problem_ends_with_a_full_stop_gets_no_second_one() -> None:
+    fix = ReviewFix(time="0:03", scene=1, problem="no scroll.", lesson="use one!", fix="add it")
+    verdict = WeakResultFlag(station=Station.REVIEW, what="art review: not ready (overall 5)")
+    job = job_of("One.|A ship").with_record(
+        StationRecord(
+            station=Station.REVIEW, result="r.json", flags=(verdict,), art_review=_review_of(fix)
+        )
+    )
+
+    text = report_text(job, RUN_TIME)
+
+    assert "- Fix, 0:03 #1: no scroll. Lesson: use one! Fix: add it" in text
+    assert ".." not in text
 
 
 def test_b81_a_ready_review_says_ready() -> None:

@@ -57,7 +57,7 @@ def test_b43_check_fails_a_moving_scene_that_has_a_person(tmp_path: Path) -> Non
     assert "a moving scene has no people" in result.output
 
 
-def test_b80_b82_make_runs_every_station_and_writes_the_three_part_report(tmp_path: Path) -> None:
+def test_b80_b82_make_runs_every_station_and_writes_the_four_part_report(tmp_path: Path) -> None:
     brief = copy_sample_project(tmp_path)
     video = brief.parent
 
@@ -69,7 +69,7 @@ def test_b80_b82_make_runs_every_station_and_writes_the_three_part_report(tmp_pa
     assert stations == {"pictures", "voice", "motion", "render", "check", "review", "report"}
     assert (video / "output" / "sample-1.mp4").is_file()
     report = (video / "report.md").read_text(encoding="utf-8")
-    for part in ("## Done", "## Look at", "## For a human", "Run time:"):
+    for part in ("## Done", "## Look at", "## Art review", "## For a human", "Run time:"):
         assert part in report
     # The spoken line, with the number in words, reaches the report.
     assert "one hundred and forty years ago" in report

@@ -88,6 +88,9 @@ def _flag_line(flag: WeakResultFlag) -> str:
     return f"- Weak result, {_where(flag.scene_number)}, {flag.station}: {flag.what}{detail}"
 
 
+SENTENCE_ENDINGS = (".", "!", "?", "।")
+
+
 def _art_review_part(job: Job) -> str:
     """B81: the review's verdict and every fix; no review when the answer could not be read."""
     record = job.record_for(None, Station.REVIEW)
@@ -103,8 +106,14 @@ def _art_review_part(job: Job) -> str:
 
 
 def _fix_line(fix: ReviewFix) -> str:
-    lesson = f" Lesson: {fix.lesson}." if fix.lesson else ""
-    return f"- Fix, {fix.where()}: {fix.problem}.{lesson} Fix: {fix.fix}"
+    lesson = f" Lesson: {_with_full_stop(fix.lesson)}" if fix.lesson else ""
+    return f"- Fix, {fix.where()}: {_with_full_stop(fix.problem)}{lesson} Fix: {fix.fix}"
+
+
+def _with_full_stop(text: str) -> str:
+    """The text ending in a sentence mark; none is added when it already has one (any language)."""
+    stripped = text.rstrip()
+    return stripped if stripped.endswith(SENTENCE_ENDINGS) else stripped + "."
 
 
 def _where(scene_number: int | None) -> str:

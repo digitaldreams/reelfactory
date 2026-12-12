@@ -312,8 +312,8 @@ use = "fake"
 # picture_size = 768                       # the longer side, in pixels, of each picture it is shown
 # timeout_seconds = 300                    # one question
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
-# Strata has no public unload call (the app's button uses a private one we do not use), so the
-# engine cannot free the memory. Strata frees it by itself when idle (its model list may still say "loaded").
+# Strata keeps its model loaded until the app closes, unless the app's "Unload after idle seconds" is set
+# (Models, Expert mode, Expert settings; off by default). The engine does not use Strata's unload call (decision 102).
 
 [adapters.art_reviewer]
 use = "fake"

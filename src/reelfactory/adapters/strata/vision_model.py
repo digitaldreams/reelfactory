@@ -199,11 +199,11 @@ class StrataVisionModel:
     def release(self) -> None:
         """Wait until Strata has unloaded its model, so Wan fits in memory (decisions 77, 97).
 
-        Strata's vision model and Wan do not fit in 16 GB together. Strata has no public unload
-        call (the app's button is private and undocumented, so we never use it); it frees its memory
-        by itself when idle, so this only waits for that (its model list may still say "loaded").
-        It waits only when this run asked something, checks every `release_check_seconds`, and gives
-        up after `release_wait_seconds`; then the next big model may not fit.
+        Strata keeps its model loaded until the app closes, unless its "Unload after idle seconds"
+        is set (off by default). The engine does not use Strata's unload call: it needs the
+        engine's own address and key (decision 102). So this only waits until the model list says
+        "unloaded". It waits only when this run asked something, checks every
+        `release_check_seconds`, and gives up after `release_wait_seconds` (0 means do not wait).
         It raises nothing: a Strata that is gone holds no memory.
         """
         if not self._asked_something:
@@ -234,8 +234,8 @@ class StrataVisionModel:
     def _require_the_model_listed(self, listed: bytes) -> None:
         """Raise unless Strata lists the model, by id or alias, whatever its status.
 
-        Strata frees the model's memory by itself when idle and loads it again on the next
-        question, so "unloaded" is as ready as "loaded" (decision 85).
+        When "Unload after idle seconds" is set in Strata, it unloads the model and loads it
+        again on the next question, so "unloaded" is as ready as "loaded" (decision 85).
         """
         try:
             models = json.loads(listed)["data"]
