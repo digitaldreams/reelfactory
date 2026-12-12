@@ -28,7 +28,9 @@ A profile holds:
 | Videos | one folder per video (see section 3) |
 
 Every prompt is a Markdown file, so each person can change the taste. The engine adds the required
-answer format to a prompt itself, so editing a prompt cannot break the pipeline.
+answer format to the picture check, picture ranking and video check prompts itself, so editing them cannot break the pipeline. The
+review prompt (`prompts/review.md`) holds its own answer shape; a broken answer is asked once more (decisions 100, 101).
+How to write each prompt: [prompts.md](prompts.md).
 
 ## 3. Where files live
 

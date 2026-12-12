@@ -15,6 +15,14 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Keep explanations short and plain. Recommend one option and say why.
 - Ask when a request is unclear.
 
+## Using the app (README 103)
+
+- Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel status`. Never drive
+  Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
+- Customize only when the user asks to change an existing reel: then change only that video's files in
+  `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel.
+- Setting up a Mac: after the user says yes, you may run the install commands `docs/setup.md` lists. Follow `.claude/skills/reelfactory-setup/SKILL.md` and `docs/setup.md`.
+
 ## Architecture rules
 
 - Ports and adapters. Dependencies point inward: adapters know ports, the domain knows nothing outside itself.

@@ -1,0 +1,139 @@
+---
+name: reelfactory-setup
+description: Set up or repair a reelfactory install and prove it works. Use on a new Mac, after a fresh clone, when `make check` or `uv sync` fails, when `reel doctor` reports a tool that is not ready (fribidi, ffmpeg, Ollama phonon, Draw Things, Strata, Claude Code), or before the first `painted` build.
+---
+
+# Setting up reelfactory
+
+The full guide is `docs/setup.md`. Prompt files are explained in `docs/prompts.md`. Read the section you need
+there. Do not copy it into your answers, and do not invent steps: if a step is not in `docs/setup.md`, say so.
+
+Work in the project folder. Run the steps in order. After each one, check what it says to check, and stop on
+the first failure: read the message (the tools name their own fix) and fix that, not something else.
+
+## The rule: everything goes through our commands
+
+- Check, build and prove only with our commands: `make check`, `uv run reel doctor`, `uv run reel check`,
+  `uv run reel make`, `uv run reel status`. Never talk to a tool directly (no `curl` to Draw Things, Strata or
+  Ollama, no hand-run `ffmpeg`, no one-off Python scripts): if a command does not say what you need, say so.
+- Customize only when the human asks to change an existing reel (README decision 103). Then change only that
+  video's files in `videos/<id>/` (its `brief.md`, a supplied picture), and finish with `uv run reel check` and
+  `uv run reel make` on it. Never change engine code, a profile or a prompt for one reel.
+- Besides those commands you may only look: `uname -m`, `which`, `ls`, `brew list`.
+- During setup only, after the human says yes, you may run the install commands `docs/setup.md` lists
+  (`brew install`, `brew services start ollama`, `ollama pull phonon`, the reference video `cp`).
+- You may not run `sudo`, `brew install`, or app installs without the human saying so. Never write into `shared/`.
+
+## Step 1: find out what is already there
+
+```sh
+uname -m
+which brew uv ollama ffmpeg claude
+ls /usr/local/lib/libfribidi.dylib
+```
+
+- `uname -m` must say `arm64`. If not, stop: the guide is for Apple silicon.
+- Anything missing from `which` or the fribidi file is a gap for step 2. A missing `phonon` voice shows in
+  step 4: `reel doctor` names it with its fix.
+
+## Step 2: install the tools (the human runs sudo)
+
+If something is missing, give the human these exact words and wait for them to say it is done.
+
+If `brew` is missing: "Please install Homebrew from https://brew.sh, then tell me."
+
+For the tools, offer to run this yourself, and ask first:
+
+```sh
+brew install uv ollama ffmpeg fribidi
+brew services start ollama
+ollama pull phonon
+```
+
+The fribidi link needs `sudo`. Tell the human: "Please run this in your terminal. It needs your password:
+`sudo mkdir -p /usr/local/lib && sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib /usr/local/lib/libfribidi.dylib`
+Tell me when it is done." If the file already exists, skip it.
+
+Check: `ls /usr/local/lib/libfribidi.dylib` finds the file. `reel doctor` in step 4 checks the rest.
+
+## Step 3: install the project and run the checks
+
+```sh
+uv sync
+make check
+```
+
+Check: `make check` ends with `passed` and no failure. It takes about 20 seconds. A failure in a fribidi or Bangla
+test means step 2 is not finished. Never edit a check, a lint rule or a test to make it pass.
+
+## Step 4: prove the demo works
+
+```sh
+uv run reel doctor videos/demo/brief.md
+uv run reel check videos/demo/brief.md
+uv run reel make videos/demo/brief.md
+```
+
+Check:
+
+- `doctor` lists every tool as ready and exits 0. If one is not ready, its message has the fix; see the
+  troubleshooting table in `docs/setup.md` section 7.
+- `check` ends with "The brief is ready."
+- `make` ends with a "Done" message and writes `videos/demo/output/demo-1.mp4` (or the next number). An exit code of
+  0 or 1 is a built video. 2 or 3 is a failure: read the message and `videos/demo/error.log` if it exists.
+
+Run `ls videos/demo/output` to see the file. Do not commit anything.
+
+## Step 5: the painted page (only when the human wants it)
+
+Skip this unless the human asked for pictures from descriptions. It needs the human for every part.
+
+First check what `doctor` says:
+
+```sh
+uv run reel doctor videos/painted/brief.md
+```
+
+Tell the human, in these words, for each tool that is not ready:
+
+- Draw Things: "Please install Draw Things from the Mac App Store. Open it, turn on its API server (protocol HTTP,
+  port 7860), then download the models `flux_3_klein_i4x.ckpt` (select it) and `wan_v2.2_5b_ti2v_q8p.ckpt` inside
+  the app. I cannot check the models from here."
+- Strata: "Please install the Strata app from github.com/Niko1221/Strata, open it and load the model
+  `inkling-2-mini-sq-10`. Run only this one Strata, no second server from the terminal."
+- Claude Code: "Please run `claude` once in your terminal and sign in. The art review sends two frame sheets to Claude
+  and uses your Claude usage."
+- Reference video: "Please copy your approved reference video to
+  `profiles/painted/theme/reference/painted-reference.mp4`. The coffee project has it at
+  `~/Sites/coffee/assets/reference/painted-reference.mp4`." You may run that `cp` yourself when the human says
+  yes. Check with `ls -l profiles/painted/theme/reference/`.
+
+Draw Things and Strata cannot be installed or have their models downloaded by you.
+
+Check: `reel doctor videos/painted/brief.md` exits 0. Doctor cannot see the Draw Things models, the Claude login,
+or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2 has the idle unload and
+`release_wait_seconds` settings. Do not change `profiles/painted/settings.toml` unless the human agrees.
+
+Do not run `reel make videos/painted/brief.md` unless the human asks. It takes 15 to 31 minutes, uses Draw Things,
+Strata and the human's Claude usage.
+
+## Step 6: the real tests (only when asked)
+
+```sh
+uv run pytest --real -m real --no-cov
+```
+
+They call real tools, and the Claude and painted ones take a long time or use Claude usage. To limit them, pick by
+name, for example `-k "ffmpeg or phonon"`.
+
+## How to prove success
+
+Report these, and nothing you did not run:
+
+1. `make check` passed (paste its last line).
+2. `uv run reel doctor videos/demo/brief.md` exited 0.
+3. `uv run reel make videos/demo/brief.md` made an `.mp4` in `videos/demo/output/` (give its path).
+4. For the painted page: what `doctor` said, and which steps still wait for the human.
+
+Say plainly what you could not check. Never say a Draw Things model, a Claude login or a Strata state is fine
+unless the human told you so.

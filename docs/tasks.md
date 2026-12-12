@@ -662,6 +662,12 @@ The owner runs a descriptions-only brief and watches the video.
 - **Behaviours:** B81
 - **Done when:** each appears in the sample report.
 
+### T4.5 Setup guide, prompts guide and the setup skill
+- **Status:** done (12 Dec; review 1 said CHANGES NEEDED, 8 fact fixes made by the manager, no code touched; decision 103 added at the owner's word: agents work only through our commands, customize only to change an existing reel)
+- **Needs:** T4.4
+- **Do:** `docs/setup.md`: a developer sets reelfactory up from scratch on a Mac, step by step, with what each step checks and the known traps (fribidi link, one Strata only, Strata's idle unload, Draw Things models, Claude Code logged in). `docs/prompts.md`: every prompt file of a profile, which station reads it, its headings and placeholders, what the engine adds, how to write one for a new page. `.claude/skills/reelfactory-setup/SKILL.md`: an agent sets the project up and proves it, stopping for what only the human can do. README's Getting started stays short and links to both. Coffee's Strata skill (`~/Sites/coffee/.claude/skills/strata/SKILL.md`) is corrected to decision 102.
+- **Done when:** every command in the docs runs as written; every fact matches the code and README decisions.
+
 ### Owner gate 4
 
 ---

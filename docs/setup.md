@@ -1,0 +1,274 @@
+# Setting up reelfactory
+
+This guide takes a developer from a clean Apple silicon Mac to a working install, step by step. Each step says
+what it checks and what usually goes wrong. The short version is in the README's "Getting started"; this is the
+long one.
+
+There are two levels. Sections 1 to 3 need no AI app: they give you the `demo` and `sample` videos. Section 4
+adds the apps for the `painted` page, which makes pictures from descriptions.
+
+A coding agent can do the same with the skill in `.claude/skills/reelfactory-setup/SKILL.md`. It stops at the
+steps that only you can do.
+
+Prompts are explained in [prompts.md](prompts.md). The brief is explained in [brief-format.md](brief-format.md).
+
+## 1. What you need
+
+- An Apple silicon Mac. The painted page has been run on an M-series Mac with 16 GB of memory.
+- [Homebrew](https://brew.sh).
+- Free disk space for the models. Known sizes: Ollama's `phonon` voice is 112 MB; Strata's model
+  `inkling-2-mini-sq-10` is about 10.5 GB on disk and about 11 GB of memory while loaded. The sizes of the two
+  Draw Things models were not measured.
+- Time. `make check` takes about 20 seconds. The demo video takes about half a minute. A painted video takes about
+  15 minutes, and 31 minutes with a moving scene, the checks and Claude's review (measured on 12 Dec 2026).
+
+## 2. Install the tools
+
+Run this once, in any terminal:
+
+```sh
+brew install uv ollama ffmpeg fribidi
+brew services start ollama
+ollama pull phonon
+sudo mkdir -p /usr/local/lib && sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib /usr/local/lib/libfribidi.dylib
+```
+
+What each does:
+
+| Tool | Why |
+|---|---|
+| `uv` | installs Python 3.14 and the project's libraries. It can also be installed with `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
+| `ollama` and `phonon` | the voice. `phonon` is Ollama's speech model |
+| `ffmpeg` | puts the frames and the sound together and measures the result |
+| `fribidi` and the link | lets the renderer shape text. See the trap below |
+
+**Trap: the fribidi link.** Pillow looks for the fribidi library in `/usr/local/lib`, and Homebrew puts it in
+`/opt/homebrew/lib`. The `ln` line bridges the two. It needs `sudo`, so you type it yourself. An environment
+variable cannot replace it, because macOS strips it from `make` (decision 58). Without the link, `reel doctor`
+and `reel make` stop before any work on every page that draws with the Pillow renderer (demo and painted), and print this fix. Do this step before `make check`: one
+test needs it.
+
+If `ln` says the file exists, the link is already there. Leave it.
+
+## 3. Install the project and prove it works
+
+In the project folder:
+
+```sh
+uv sync
+make check
+```
+
+- `uv sync` creates `.venv` and installs the libraries. It also installs Python 3.14 if you have none.
+- `make check` runs the style check, the type check, the layer check and the tests. It must end with
+  `passed`. This checks the code, not your tools: the tests use fakes.
+
+Now ask whether the tools are ready. The demo uses the real voice, the real renderer and ffmpeg:
+
+```sh
+uv run reel doctor videos/demo/brief.md
+```
+
+It lists every tool of the page as ready, or names the one that is not, with its fix. Exit code 0 means all ready.
+
+Check the brief without starting any tool, then make the video:
+
+```sh
+uv run reel check videos/demo/brief.md
+uv run reel make videos/demo/brief.md
+```
+
+The demo's pictures are files in `videos/demo/input/`, so it needs no AI app. When it ends you have, in
+`videos/demo/`:
+
+- `output/demo-1.mp4`, the finished video;
+- `output/demo-1-look.png`, a sheet of frames to glance at;
+- `report.md`, what was done and what to look at.
+
+Run `reel make` again: with nothing changed it makes nothing new. After a change it builds `demo-2.mp4` and keeps
+`demo-1.mp4`.
+
+`reel make` ends with an exit code. 0: built, nothing to look at. 1: built, the report lists things to look at.
+2: the brief or profile is wrong, nothing built. 3: a tool or the run failed, no video.
+
+The `sample` page uses fakes for the voice, the aligner, the renderer, the finisher and every picture tool. It needs
+no tool at all:
+
+```sh
+uv run reel make videos/sample/brief.md
+```
+
+Its "video" is a placeholder. It proves the engine runs, nothing more.
+
+To see a video's state at any time:
+
+```sh
+uv run reel status
+```
+
+## 4. The painted page
+
+The `painted` page makes pictures from descriptions. It needs three more apps and one large file. Do each step,
+then run `reel doctor` (step 4.5).
+
+### 4.1 Draw Things (the painter and the motion)
+
+1. Install Draw Things from the Mac App Store. It is free.
+2. Open it and turn on its API server: protocol HTTP, port 7860.
+3. In the app, download these two models:
+   - `flux_3_klein_i4x.ckpt` for the pictures. Select it.
+   - `wan_v2.2_5b_ti2v_q8p.ckpt` (Wan 2.2) for moving scenes. Only a scene with a `Motion:` line needs it. Each
+     moving scene takes about 5 more minutes.
+
+**Trap: `reel doctor` cannot see the models.** It checks only that the server answers. A missing picture model
+shows when the first picture is painted. A missing Wan model shows only when the first clip is made.
+
+Draw Things must stay open for the whole build.
+
+### 4.2 Strata (the picture checker)
+
+Strata is an open source model server that runs on the Mac (github.com/Niko1221/Strata).
+
+1. Install the Strata app and open it.
+2. In the app, load the model `inkling-2-mini-sq-10`.
+
+`reel doctor` passes when Strata lists the model, loaded or not.
+
+**Trap: run only one Strata.** A second server, started from the terminal with `strata launch`, holds another
+11 GB of memory. That has crashed a build. If you started one, stop it:
+
+```sh
+/Applications/Strata.app/Contents/Resources/control/bin/strata launch --stop
+```
+
+**Memory.** Strata holds about 11 GB while its model is loaded. By default it keeps the model until the app
+closes. On a 16 GB Mac, close other big apps. The build does not wait for Strata to let go. Wan runs beside it and
+macOS swaps to the SSD: slower, but it works (decision 102).
+
+If Strata or Draw Things fails while a scene is moving, make Strata let go on its own:
+
+1. In the Strata app, open Models, then Expert mode, then Expert settings. Set "Unload after idle seconds" to
+   `120`. It is off by default.
+2. In `profiles/painted/settings.toml`, change `release_wait_seconds = 0` to `release_wait_seconds = 180`.
+
+The build then waits up to 3 minutes after the pictures are checked for Strata to unload. Strata loads the model
+again on its next question, a few seconds slower. Do not look for this setting under "Settings", "Serving". It is
+not there.
+
+### 4.3 Claude Code (the art review)
+
+The review sends two frame sheets, the new video's and the reference's, to Claude and scores the look.
+
+1. Install Claude Code, so the `claude` command exists.
+2. Run `claude` once and sign in.
+
+Know two things. The sheets leave your Mac. The review uses your Claude usage. If you reach a usage limit, the
+build waits for the reset time Claude names, within the limits of the profile's `[waiting]` table, and stops if
+it would have to wait longer (decisions 36, 99).
+
+**Trap: `reel doctor` only looks for the `claude` program.** It does not test the login, because a test review
+would use up your usage. A missing login shows only when the review runs.
+
+The review only advises. A video that scores "not ready" is still built, and the report says so.
+
+### 4.4 The reference video
+
+The review compares your video with one the owner approved. The file is large (81 MB), so it is not in git. Copy it
+to this exact path:
+
+```sh
+mkdir -p profiles/painted/theme/reference
+cp ~/Sites/coffee/assets/reference/painted-reference.mp4 profiles/painted/theme/reference/painted-reference.mp4
+```
+
+The first line is safe to repeat. If the file is missing, the review stops and the message names this path.
+
+### 4.5 Check and build
+
+```sh
+uv run reel doctor videos/painted/brief.md
+uv run reel make videos/painted/brief.md
+```
+
+Open Draw Things and Strata before `make`. Expect 15 minutes, and 31 minutes with a moving scene. The report lists
+every picture that only nearly passed, with the question it missed, and every flag from the video check and the
+review.
+
+## 5. Running the real tests
+
+`make check` skips every test that calls a real tool. Run them on purpose:
+
+```sh
+uv run pytest --real -m real --no-cov
+```
+
+Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things and Strata for the painted ones,
+and `claude` for the review (that test uses your usage). A test of a tool that is down fails.
+
+To run the tests of some tools only, pick them by name (this also takes their contract tests in `tests/contracts/`):
+
+```sh
+uv run pytest --real -m real --no-cov -k "ffmpeg or phonon"
+```
+
+The two end to end tests, `tests/test_demo_real.py` and `tests/test_painted_real.py`, make a whole video in a
+temporary folder. The painted one takes about as long as a real build.
+
+## 6. Where files are written
+
+Everything made for a video goes in its own folder, `videos/<id>/`. The engine reads `shared/` and the page's
+`theme/` and never writes there.
+
+| Path in `videos/<id>/` | What | Safe to delete? |
+|---|---|---|
+| `brief.md`, `input/` | what you wrote or supplied | No. These are the only files that are yours |
+| `output/` | the finished videos, `<id>-1.mp4`, `<id>-2.mp4`, their sheets (`-look.png`, `-check.png`, `-review-sheet.png`) and the review's answers (`-review.txt`, `-review.json`) | Yes. A build never overwrites one, so old ones pile up. Delete by hand |
+| `report.md` | what was done and what to look at | Yes |
+| `preview.png` | a sheet of stills before the render | Yes |
+| `pictures/`, `voice/`, `clips/` | every painted option, the voice, the motion frames | Yes, but they cost minutes to make again |
+| `work/` | temporary frames and mixes | Yes |
+| `job.json` | what each result was made from, so a rerun redoes only what changed | Yes, but then the next run cannot tell what is up to date |
+| `error.log` | the trace of an unexpected error | Yes |
+
+To start a video over, delete everything except `brief.md` and `input/`.
+
+The reference video is ignored by git on purpose, so a fresh clone does not have it. Copy it in again (step 4.4).
+
+To make your own video, copy only the brief and its pictures. Copying the rest of `videos/demo` would make the
+next `reel make` resume the finished build:
+
+```sh
+mkdir -p videos/mine && cp -R videos/demo/brief.md videos/demo/input videos/mine/
+```
+
+Then edit `brief.md` and set its `id`.
+
+## 7. Troubleshooting
+
+Run `uv run reel doctor <brief>` first. It names the tool and the fix for most of these.
+
+| Symptom | Cause | Fix |
+|---|---|---|
+| `reel doctor` says Pillow cannot shape text, mentions fribidi | The fribidi link is missing | Step 2: `brew install fribidi`, then the `sudo ln` line |
+| The Bangla test fails in `make check` | The same | The same |
+| `ffmpeg is not installed` | ffmpeg is not on the PATH | `brew install ffmpeg` |
+| `Ollama is not running` | The service is stopped | `brew services start ollama` |
+| The model `phonon` is not installed | The voice was never pulled | `ollama pull phonon` |
+| A voice name is not found | The profile names a voice phonon lacks | Pick one from `ollama show phonon` |
+| `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
+| The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |
+| The first clip fails, pictures were fine | The Wan model is missing | In Draw Things, download `wan_v2.2_5b_ti2v_q8p.ckpt` |
+| The picture size is refused | Draw Things needs sides in multiples of 64, from 128 to 8192 | Set `width` and `height` of the image generator in the profile to such a size (default 896 by 1600) |
+| A clip times out | The Mac is busy or swapping | The manager treats it as a temporary error and waits and tries again. Close big apps |
+| `Strata does not answer` | The app is closed | Open Strata and load `inkling-2-mini-sq-10` |
+| `Strata does not list the model` | The model is not in the app | In Strata, get `inkling-2-mini-sq-10` and load it |
+| Strata or Draw Things crashes while a scene moves | Memory: Strata keeps 11 GB beside Wan | Close other big apps. Check that only one Strata runs (step 4.2). Then set the idle unload and `release_wait_seconds` as in step 4.2 |
+| Many good pictures fail one question | The question is vague or asks for what a painting cannot show | Rewrite it in `prompts/picture-check.md` or the brief's `Must show` ([prompts.md](prompts.md)) |
+| The report says "no answer" from the checker | Strata gave no readable reply twice | Look at Strata. The pictures are kept and flagged, not failed |
+| `claude is not installed` | Claude Code is missing | Install it, run `claude` once and sign in |
+| The build waits for a long time at the review | Your Claude usage limit is reached | Wait. The manager waits until the reset time the message names |
+| The review stops and names `profiles/painted/theme/reference/painted-reference.mp4` | The reference video is not copied in | Step 4.4 |
+| The report says "no review" | Claude's answer could not be read twice | The build is fine: the review only advises. Both raw answers are kept in `output/<id>-<n>-review.txt` |
+| `reel make` makes nothing new | Nothing changed since the last build | Change the brief or a prompt, or delete `output/` files |
+| The video is rebuilt from an old build | You copied a whole video folder | Copy only `brief.md` and `input/` |
+| `reel make` stops and names loudness, true peak or size | The finished video misses the platform target in `[finish]` | Read the message: it names what is off and by how much. Exit code 3 |

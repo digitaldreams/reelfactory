@@ -14,6 +14,8 @@ The same engine serves any business or story page: coffee, products or tales, in
 | [docs/build-order.md](docs/build-order.md) | What we build first, and how we know it works |
 | [docs/behaviour.md](docs/behaviour.md) | What the old coffee project does that must survive the rewrite |
 | [docs/tasks.md](docs/tasks.md) | The work list, task by task, with status and open points |
+| [docs/setup.md](docs/setup.md) | How to set the project up from scratch on a Mac, with the known traps |
+| [docs/prompts.md](docs/prompts.md) | The prompt files of a profile: who reads each, its headings and placeholders, how to write them |
 
 ## Getting started
 
@@ -72,36 +74,22 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 
    See [docs/brief-format.md](docs/brief-format.md) for what a brief holds.
 
-8. To make a video from descriptions, with no pictures supplied, use the `painted` page. It paints each scene with
-   Draw Things, checks the pictures with Strata and has Claude review the video. This part needs three more apps:
-   - Draw Things (free on the Mac App Store): open it, turn on its API server (protocol HTTP, port 7860) and
-     download the model `flux_3_klein_i4x.ckpt` in the app and select it; `reel doctor` cannot check the model.
-     A scene with a `Motion:` line also needs the model `wan_v2.2_5b_ti2v_q8p.ckpt` (Wan 2.2) downloaded in the
-     same app; `reel doctor` cannot check it either, and a missing one shows only when the first clip is made.
-     Each moving scene takes about 5 more minutes.
-   - Claude Code (the `claude` command), installed and logged in: run `claude` once. The review sends the video's
-     frame sheet and the reference sheet to Claude and uses your Claude usage (decision 99).
-   - Strata (the Strata app, an open-source local model server; its home is the Niko1221 project on GitHub): open it
-     and load the model `inkling-2-mini-sq-10`. Run only this one Strata: a second server started from the terminal
-     (`strata launch`) holds another 11 GB; stop it with
-     `/Applications/Strata.app/Contents/Resources/control/bin/strata launch --stop`.
-
-   Memory: Strata takes about 11 GB while its model is loaded, and by default it keeps the model loaded until the app
-   closes. On a 16 GB Mac close other big apps. Like the coffee project, the build does not wait for Strata to let go:
-   Wan runs beside it and macOS swaps to the SSD, which is slower but works (decision 102). If Strata or Draw Things
-   fails while a scene is moving, open Strata → Models → Expert mode → Expert settings, set "Unload after idle
-   seconds" to 120, and in `profiles/painted/settings.toml` change `release_wait_seconds` to 180.
+8. To make a video from descriptions, with no pictures supplied, use the `painted` page. It needs three more apps
+   (Draw Things, Strata and Claude Code) and a reference video that is not in git. Set them up as
+   [docs/setup.md](docs/setup.md) says (section 4), then:
 
    ```sh
    uv run reel doctor videos/painted/brief.md
    uv run reel make videos/painted/brief.md
    ```
 
-   A first build takes about 15 minutes on an M-series Mac with 16 GB, because every picture is painted and then checked.
-   With a moving scene, the video checks and Claude's review, the painted build took 31 minutes (12 Dec, with Wan
-   running beside Strata).
-   `report.md` lists any picture that only nearly passed (or that was the closest of its options), with
-   the question it missed, so you know which pictures to look at in the look sheet.
+   A first build takes about 15 minutes, and 31 minutes with a moving scene, the checks and Claude's review
+   (12 Dec, on an M-series Mac with 16 GB). `report.md` lists any picture that only nearly passed (or that was the
+   closest of its options), with the question it missed, so you know which pictures to look at in the look sheet.
+
+The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
+files of a profile are explained in [docs/prompts.md](docs/prompts.md). A coding agent can set the project up with
+the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
 
 ## Decisions so far (7 Dec 2026)
 
@@ -484,3 +472,10 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     we do not use it. The painted page now does what coffee did: it does not wait (`release_wait_seconds = 0`), and
     Wan runs beside Strata while macOS swaps. The 11 Dec crash happened while a second Strata server (started 8 Dec
     from the terminal) was also running; it was stopped. The wait stays an option for a Mac where this fails.
+103. (12 Dec 2026) An agent works reelfactory only through its commands: `make check`, `reel doctor`, `reel check`,
+    `reel make` and `reel status`. It never drives a tool by hand (no direct calls to Draw Things, Strata or Ollama,
+    no hand-run ffmpeg, no one-off scripts). It customizes only when the user asks to change an existing reel, and
+    then only that video's own files in `videos/<id>/`, ending with `reel check` and `reel make`; engine code, a
+    profile or a prompt never changes for one reel. During setup only, and after the user says yes, it may run the install
+    commands `docs/setup.md` lists (`brew install`, `brew services start ollama`, `ollama pull phonon`, the reference
+    video copy). The setup skill (`.claude/skills/reelfactory-setup/`) follows this.
