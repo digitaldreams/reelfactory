@@ -82,15 +82,15 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    - Claude Code (the `claude` command), installed and logged in: run `claude` once. The review sends the video's
      frame sheet and the reference sheet to Claude and uses your Claude usage (decision 99).
    - Strata (the Strata app, an open-source local model server; its home is the Niko1221 project on GitHub): open it
-     and load the model `inkling-2-mini-sq-10`. Strata gives its memory back by itself when idle and loads the
-     model again on the next question, a few seconds slower (seen 12 Dec: 0.2 of 13 GB in use while its model list
-     still said "loaded"); `reel doctor` counts the model as ready whether it is loaded or not, as long as Strata lists it.
+     and load the model `inkling-2-mini-sq-10`. Run only this one Strata: a second server started from the terminal
+     (`strata launch`) holds another 11 GB; stop it with
+     `/Applications/Strata.app/Contents/Resources/control/bin/strata launch --stop`.
 
-   Memory: Strata takes about 11 GB, so on a 16 GB Mac close other big apps. The engine uses the two apps one at a
-   time: it paints a round of pictures, then checks them. With the idle unload on, Strata frees its 11 GB while Draw
-   Things paints and loads it again for the checks. Draw Things keeps its model in memory. Strata and Wan do not fit
-   together, so after the pictures are checked the build waits until Strata has unloaded, up to 3 minutes; if
-   Strata's model list never says "unloaded", so this wait is being changed (T4.1e).
+   Memory: Strata takes about 11 GB while its model is loaded, and by default it keeps the model loaded until the app
+   closes. On a 16 GB Mac close other big apps. Like the coffee project, the build does not wait for Strata to let go:
+   Wan runs beside it and macOS swaps to the SSD, which is slower but works (decision 102). If Strata or Draw Things
+   fails while a scene is moving, open Strata → Models → Expert mode → Expert settings, set "Unload after idle
+   seconds" to 120, and in `profiles/painted/settings.toml` change `release_wait_seconds` to 180.
 
    ```sh
    uv run reel doctor videos/painted/brief.md
@@ -98,6 +98,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    ```
 
    A first build takes about 15 minutes on an M-series Mac with 16 GB, because every picture is painted and then checked.
+   With a moving scene, the video checks and Claude's review, the painted build took 31 minutes (12 Dec, with Wan
+   running beside Strata).
    `report.md` lists any picture that only nearly passed (or that was the closest of its options), with
    the question it missed, so you know which pictures to look at in the look sheet.
 
@@ -475,3 +477,10 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
     what each means), `{scenes}` (each scene with its start and end time) and `{sheet_seconds}`. Other braces, such as
     the JSON shape the answer must follow, are left as written. The reference video is an asset name in `[review]`
     (`reference/painted-reference.mp4`), looked up like any asset.
+102. (12 Dec 2026) Corrects 77 and 97 after reading Strata's own docs (github.com/Niko1221/Strata, docs/DETAILS.md,
+    "Sharing the GPU with other programs"): Strata keeps its model loaded until the app closes; its "Unload after idle
+    seconds" (`idle_unload_s`) is off by default and set in the app under Models → Expert mode → Expert settings. It
+    also has a documented unload call (`POST /unload`), but only on the engine's own address, which needs its API key;
+    we do not use it. The painted page now does what coffee did: it does not wait (`release_wait_seconds = 0`), and
+    Wan runs beside Strata while macOS swaps. The 11 Dec crash happened while a second Strata server (started 8 Dec
+    from the terminal) was also running; it was stopped. The wait stays an option for a Mac where this fails.

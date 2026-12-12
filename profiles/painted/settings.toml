@@ -307,7 +307,12 @@ use = "drawthings"
 # Every option below is optional; the values shown are the defaults:
 [adapters.vision_model]
 use = "strata"
-# [adapters.vision_model.options]
+[adapters.vision_model.options]
+# Strata keeps its model loaded until the app closes, unless the app's "Unload after idle seconds" is set
+# (Models, Expert mode, Expert settings). Like coffee, this page does not wait for it: Wan runs beside Strata
+# and macOS swaps (decision 102). If Strata or Draw Things fails while Wan runs, set that to 120 in the app
+# and change the wait below to 180.
+release_wait_seconds = 0                   # wait at most this long for Strata to unload (0 = do not wait)
 # url = "http://127.0.0.1:47831/v1"
 # model = "inkling-2-mini-sq-10"
 # check_effort = "low"                     # how hard it thinks about checks: none, minimal, low, medium, high
@@ -317,10 +322,6 @@ use = "strata"
 # picture_size = 768                       # the longer side, in pixels, of each picture it is shown
 # timeout_seconds = 300                    # one question
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
-# Strata and Wan do not fit in 16 GB together, so after the pictures are checked the engine waits until
-# Strata has unloaded its model, which the app does by itself when idle (its model list may still say
-# "loaded"). The engine never uses the app's private unload button.
-# release_wait_seconds = 180               # wait at most this long (0 = do not wait)
 # release_check_seconds = 5                # look this often
 
 # Makes a scene move with Wan 2.2 in the Draw Things app (the same app as the painter): download the
