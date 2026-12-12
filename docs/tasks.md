@@ -669,6 +669,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** every command in the docs runs as written; every fact matches the code and README decisions.
 
 ### Owner gate 4
+- **Status:** passed 12 Dec: the owner watched `videos/painted/output/painted-2.mp4` (moving hook, checks, Claude's review) and said it is ok
 
 ---
 

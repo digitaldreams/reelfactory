@@ -2,7 +2,7 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: building. The owner said start on 8 Dec 2026; steps 1 to 3 are done (gates 2 and 3 passed by the manager on the owner's instruction of 11 Dec), step 4 (motion, check, review) is in progress.**
+**Status: building. The owner said start on 8 Dec 2026; steps 1 to 4 are done (gate 4 passed by the owner on 12 Dec). Step 5 (studio) waits for the owner.**
 Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
