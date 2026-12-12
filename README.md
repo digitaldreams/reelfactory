@@ -472,6 +472,9 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
     we do not use it. The painted page now does what coffee did: it does not wait (`release_wait_seconds = 0`), and
     Wan runs beside Strata while macOS swaps. The 11 Dec crash happened while a second Strata server (started 8 Dec
     from the terminal) was also running; it was stopped. The wait stays an option for a Mac where this fails.
+    Later on 12 Dec the owner set Strata's "Unload after idle seconds" to 180 (it applies once the model is loaded
+    again). The painted page still does not wait: Strata now frees its memory about 3 minutes into a 5-minute Wan clip.
+    If a moving build fails, set `release_wait_seconds = 240` so Wan starts only after Strata has let go.
 103. (12 Dec 2026) An agent works reelfactory only through its commands: `make check`, `reel doctor`, `reel check`,
     `reel make` and `reel status`. It never drives a tool by hand (no direct calls to Draw Things, Strata or Ollama,
     no hand-run ffmpeg, no one-off scripts). It customizes only when the user asks to change an existing reel, and
