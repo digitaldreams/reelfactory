@@ -26,7 +26,9 @@ The rules, each with an example:
 - A range (`১০-১২`, with a hyphen or an en dash) is «দশ থেকে বারো».
 - A suffix stays joined: `২০০টা` «দুশোটা». After 1 to 10 the suffixes ম য় র্থ ষ্ঠ শ make an
   ordinal word (`৩য়` «তৃতীয়»); an ordinal beyond ten cannot be said. A percent comes first:
-  `৫০%-এ` is «পঞ্চাশ শতাংশ-এ». A day of the month has its own suffix: `১লা` «পয়লা», `২রা`
+  `৫০%-এ` is «পঞ্চাশ শতাংশে». A case suffix after a hyphen (`-এ`, `-এর`, `-তে`)
+  is joined the way it is said: `২০২৮-এ` «দুই হাজার আটাশে», `১৯৮০-এর` «উনিশশো আশির».
+  A day of the month has its own suffix: `১লা` «পয়লা», `২রা`
   «দোসরা», `৩রা` «তেসরা», `৪ঠা` «চৌঠা», `১৬ই` «ষোলোই», `২১শে` «একুশে»; those suffixes on
   any other number cannot be said.
 - A number that only looks like one is refused, never read wrongly: a leading minus or dot
@@ -287,8 +289,32 @@ def _say_day(number: str, suffix: str) -> str:
     raise CannotSayError(f"{number}{suffix}")
 
 
+# A hyphen suffix after a number is joined the way it is said (README 109). The first row of each
+# pair is for a word ending in a consonant sound, the second for a vowel ending; the third is
+# for a word ending in the letter ই or উ, which takes «য়» before «ের».
+_CASE_SUFFIXES = {
+    "এ": ("ে", "তে", "তে"),
+    "তে": ("ে", "তে", "তে"),
+    "এর": ("ের", "র", "য়ের"),
+}
+_VOWEL_SIGNS = "\u09be\u09bf\u09c0\u09c1\u09c2\u09c3\u09c7\u09c8\u09cb\u09cc"  # া ি ী ু ূ ৃ ে ৈ ো ৌ
+
+
+def _join_case_suffix(spoken: str, suffix: str) -> str:
+    """`২০২৮-এ` «আটাশে», `১৯৮০-এর` «আশির», `৯০-এর` «নব্বইয়ের»: a vowel ending needs another form."""
+    consonant, vowel, long_vowel = _CASE_SUFFIXES[suffix]
+    last = spoken[-1]
+    if last in "ইউ":
+        return f"{spoken}{long_vowel}"
+    if last in _VOWEL_SIGNS or "\u0985" <= last <= "\u0994":
+        return f"{spoken}{vowel}"
+    return f"{spoken}{consonant}"
+
+
 def _with_suffix(spoken: str, joint: str, suffix: str) -> str:
-    """Join the suffix as it was written: `২০০টা` «দুশোটা», `২০২৮-এ` «দুই হাজার আটাশ-এ»."""
+    """Join the suffix as it is said: `২০০টা` «দুশোটা», `২০২৮-এ` «দুই হাজার আটাশে»."""
+    if joint and suffix in _CASE_SUFFIXES:
+        return _join_case_suffix(spoken, suffix)
     return f"{spoken}{joint}{suffix}"
 
 

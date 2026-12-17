@@ -46,7 +46,7 @@ A cue word must be in the scene's line, or the brief is rejected. A cue on a num
 writes it (`@ 350`); the engine matches it to the spoken words after numbers become words (decision 41).
 In English a four-digit number from 1100 to 2099 without a comma is read as a year (`1885`); write a count
 with a comma (`1,500`); with a unit or a currency, as a sign or a word, it is always an amount (`1500 km`, `1850 taka`) (decision 43). A number the engine cannot say stops `reel make` as a wrong brief (decision 42).
-In Bangla a four-digit number from 1100 to 1999 is a year (`১৯৭১` «উনিশশো একাত্তর») unless it has a comma, a unit word, a percent, a sign, a count suffix (`টা`, `টি`, `জন`, `গুলো` ...) or is a half (`১৫০০` «দেড় হাজার»); any other suffix keeps a year (`১৯৭১-এর`); a year word after it (`সালে`, `খ্রিস্টাব্দে`) makes it a year whatever else (decision 106).
+In Bangla a four-digit number from 1100 to 1999 is a year (`১৯৭১` «উনিশশো একাত্তর») unless it has a comma, a unit word, a percent, a sign, a count suffix (`টা`, `টি`, `জন`, `গুলো` ...) or is a half (`১৫০০` «দেড় হাজার»); any other suffix keeps a year (`১৯৭১-এর`, said «উনিশশো একাত্তরের»: a hyphen suffix `-এ`, `-এর`, `-তে` is joined the way it is spoken, decision 109); a year word after it (`সালে`, `খ্রিস্টাব্দে`) makes it a year whatever else (decision 106).
 A range is one number for a cue: write the whole range (`@ 10-20`), not one end of it.
 A cue that looks like seconds but is also a word of the line (`@ 1990s` with "the 1990s" in the line) is rejected
 as ambiguous: cue a neighbouring word instead, or write a time such as `@ 2s`.

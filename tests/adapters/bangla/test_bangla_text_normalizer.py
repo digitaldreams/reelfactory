@@ -80,6 +80,16 @@ def test_a_cue_on_a_number_with_a_suffix_finds_its_one_spoken_word() -> None:
     assert (position.start, position.count) == (1, 1)
 
 
+def test_a_cue_on_a_number_with_a_joined_case_suffix_finds_its_spoken_words() -> None:
+    """README 109: `২০২৮-এ` is said «দুই হাজার আটাশে»; a cue on it covers three words."""
+    line = BanglaTextNormalizer().to_spoken("আমরা ২০২৮-এ ফিরব")
+
+    assert line.text == "আমরা দুই হাজার আটাশে ফিরব"
+    position = cue_position(line, "২০২৮-এ")
+    assert position is not None
+    assert (position.start, position.count) == (1, 3)
+
+
 def test_a_range_is_one_piece_and_a_cue_on_it_covers_its_spoken_words() -> None:
     line = BanglaTextNormalizer().to_spoken("১০-১২ মিনিট লাগে")
 

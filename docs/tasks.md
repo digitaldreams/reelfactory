@@ -7,6 +7,8 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 ## Where the last session stopped (17 Dec 2026): start at owner gate 6
 
+- **18 Dec:** gate 6 part 1 done: the owner took the manager's advice on the number table (README 109); T6.4 fixed it (done), on branch `step-6-gate` (made from `step-5-studio`). Next: gate 6 parts 2 and 3 (they spend ElevenLabs credits: ask the owner first). Both fact links in `videos/gate5-fresh-beans/brief.md` were checked by the manager on 18 Dec and hold.
+
 - **Built:** steps 1 to 6. T5.1 to T6.3 are committed on branch `step-5-studio` (made from
   `step-4-motion-check-review`; nothing merged or pushed). `make check` passes (1926 passed, 74 skipped).
 - **Next:** owner gate 6 (below, under Step 6). It is the owner's gate (README 104). Do it with the owner, in this order:
@@ -746,6 +748,11 @@ The owner runs a descriptions-only brief and watches the video.
 - **Needs:** T6.2
 - **Do:** fonts in the coffee theme; word timing with `।` as sentence punctuation; the font warning works on real coffee text.
 - **Built:** coffee-bd names the shared Hind Siliguri font, found by the asset lookup, not copied (`tests/test_coffee_fonts.py`); Bangla word timing with `।` and `,` proven on a built WAV (`tests/adapters/pauses/test_pause_bangla.py`), no aligner change; the font check proven on real coffee text with Hind Siliguri (no warning) and Inter (warns).
+
+### T6.4 Gate 6 fixes: a suffix joined the way it is said
+- **Status:** done (18 Dec; approved in review round 1, nits only: a comment says "pair" for a three-form entry, no `-এ` row after a final ই; README 109)
+- **Needs:** T6.3, the owner's table check (18 Dec: the owner took the manager's advice on all five points; README 109)
+- **Do:** in the Bangla text normalizer, a hyphen suffix `-এ`, `-এর`, `-তে` after a number is joined onto the last spoken word the way it is said (README 109): after a consonant sound «-ে» / «-ের», after a vowel «-তে» / «-র». Covers years, plain numbers and percent. Update the rows in `tests/adapters/bangla/examples.toml` (`২০২৮-এ`, `১৯৭১-এর যুদ্ধ`, `১৯৮০-এর দশকে`, `১৯৭১-তে`, `৫০%-এ`) and add rows for a vowel ending and a plain number. A cue on the written word still finds its spoken words (test). Nothing else in the table changes.
 
 ### Owner gate 6
 - **Status:** waiting for the owner (README 104: gate 6 is the owner's). To do: (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).

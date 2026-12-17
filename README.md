@@ -519,7 +519,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     টাকা» (with decimals, «... টাকা পঞ্চাশ পয়সা»); `৮০%` is «আশি শতাংশ»; a decimal says «দশমিক» and each digit, except
     a half after a whole number from 1 to 99 (`২.৫` «আড়াই»); a range `১০-১২` is «দশ থেকে বারো». A number is one piece
     (its unit word after it stays its own piece); a suffix stays joined (`২০০টা` «দুশোটা»), so a cue on the written
-    word still finds it. Ordinals `১ম` to `১০ম` are words («প্রথম» ... «দশম»); a percent is said before a suffix (`৫০%-এ` «পঞ্চাশ শতাংশ-এ»); the day suffixes belong to days only: `১লা` «পয়লা», `২রা`, `৩রা`, `৪ঠা`, `৫ই` to `১৮ই`, `১৯শে` to `৩১শে` («একুশে»), and on any other number raise the named error. A leading minus or dot, a leading zero (a phone number) and a comma that is not a grouping are refused too, never read wrongly. A number it
+    word still finds it. Ordinals `১ম` to `১০ম` are words («প্রথম» ... «দশম»); a percent is said before a suffix (`৫০%-এ` «পঞ্চাশ শতাংশে»); the day suffixes belong to days only: `১লা` «পয়লা», `২রা`, `৩রা`, `৪ঠা`, `৫ই` to `১৮ই`, `১৯শে` to `৩১শে` («একুশে»), and on any other number raise the named error. A leading minus or dot, a leading zero (a phone number) and a comma that is not a grouping are refused too, never read wrongly. A number it
     cannot say (over 10^14, an ordinal past ten, a broken shape) raises the named error (42).
 107. (17 Dec 2026) The ElevenLabs voice (T6.2): a new adapter `adapters/elevenlabs/`, chosen with `use = "elevenlabs"`,
     plain urllib (47). It speaks `POST /v1/text-to-speech/{voice}` with the model `eleven_v3` (the only one that speaks
@@ -555,3 +555,12 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     English words have no marks, so English timings are unchanged. Tests prove `।` and `,` cuts and that real
     phrase on a built WAV, and the font check on real coffee text: no missing character with Hind Siliguri, many with
     Inter (B05). B34's laugh or gasp and louder `[softly]` lines stay open (steps 6 gate or 7).
+109. (18 Dec 2026) Gate 6, the Bangla number table (amends 106; the owner took the manager's advice). A case suffix
+    written after a number with a hyphen (`-এ`, `-এর`, `-তে`) is joined onto the spoken word the way it is said:
+    after a word ending in a consonant sound `-এ` and `-তে` give «-ে» and `-এর` gives «-ের» (`২০২৮-এ` «দুই হাজার আটাশে»,
+    `১৯৭১-এর` «উনিশশো একাত্তরের», `১৯৭১-তে` «উনিশশো একাত্তরে», `৫০%-এ` «পঞ্চাশ শতাংশে»); after a word ending in a
+    vowel sign `-এ` and `-তে` give «-তে» and `-এর` gives «-র» (`১৯৮০-এর` «উনিশশো আশির»); after a final ই or উ
+    letter `-এর` gives «-য়ের» (`১৯৯০-এর` «উনিশশো নব্বইয়ের»). A year with such a suffix is
+    still a year. A cue on the written word still finds its spoken words. Kept as built: money from 1100 to 1999 said
+    in thousands (`৳১২০০` «এক হাজার দুশো টাকা», clear in a price); a count suffix makes an amount (`১৯৭১টা`); the
+    «উন» spellings (উনত্রিশ ...), which only the voice receives and which sound the same as «ঊন».
