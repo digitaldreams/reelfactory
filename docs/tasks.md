@@ -5,6 +5,30 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
+## Where the last session stopped (17 Dec 2026): start at owner gate 6
+
+- **Built:** steps 1 to 6. T5.1 to T6.3 are committed on branch `step-5-studio` (made from
+  `step-4-motion-check-review`; nothing merged or pushed). `make check` passes (1926 passed, 74 skipped).
+- **Next:** owner gate 6 (below, under Step 6). It is the owner's gate (README 104). Do it with the owner, in this order:
+  1. The owner reads the Bangla number table `tests/adapters/bangla/examples.toml` (about 170 rows) and names any
+     wrong spoken form. Least sure: the উন/ঊন spellings (উনত্রিশ), the count-suffix list, `২০২৮-এ` said
+     «দুই হাজার আটাশ-এ», money 1100 to 1999 said «এক হাজার দুশো টাকা». Fix the rows and the adapter as a small task.
+  2. **Spends ElevenLabs credits; ask first:** `uv run pytest --real --paid -m paid --no-cov` speaks two one-word
+     lines with George, so the owner hears the voice.
+  3. **Spends credits (about 700 characters) and runs Draw Things, Strata and Claude; ask first:** check the facts of
+     `videos/gate5-fresh-beans/brief.md` (the Consumer Reports and NCA fridge links came from search snippets), then
+     `uv run reel make videos/gate5-fresh-beans/brief.md`; the owner watches the video and says whether Bangla is good
+     enough to post.
+- **Then:** step 7 (T7.1), after re-reading its open notes at the top of Step 7 (B34 laugh/gasp, `[softly]`
+  loudness, the copied line-reading code).
+- **Owner's standing rules from this session:**
+  - Never spend ElevenLabs or OpenAI credits without asking, and say what it costs.
+  - The key lives in `.env` (git-ignored); never print it.
+  - The voice is George (a built-in voice; the free plan's API refuses library voices). The owner wants Rahat, which
+    needs a paid plan; a paid plan is needed anyway before posting.
+  - Every voice choice is a profile option.
+- **Tried and not taken:** OpenAI's voices (clear Bangla, but the owner liked none; README 104).
+
 ## How this file is used
 
 - The **manager** picks the next task, checks its gate, and hands it to the **builder**.
