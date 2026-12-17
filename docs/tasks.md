@@ -683,7 +683,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Do:** `profiles/coffee-bd/` with the coffee limits from B07, prompts, theme and reference video. No engine code changes.
 
 ### T5.2 Studio guide and brief template
-- **Status:** todo
+- **Status:** done (17 Dec; review 1 said CHANGES NEEDED, all 8 findings and the proof's 8 questions fixed, checked by the manager with `make check`; README 105)
 - **Needs:** T5.1
 - **Do:**
   - The studio guide with every rule from "Moves to the studio guide" in `docs/behaviour.md`, a brief template, and the verdict table (B101).
@@ -692,6 +692,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** an agent given only the guide writes a brief that passes `reel check` without hand edits.
 
 ### Owner gate 5
+- **Status:** passed 17 Dec by the manager (owner's choice of 17 Dec: gate 5 the manager's, gate 6 the owner's). A fresh agent given only `profiles/coffee-bd/guide.md` wrote `videos/gate5-fresh-beans/brief.md` (11 scenes, Bangla, 8 facts with links) and it passed `reel check` on its first run, clean, with no hand edits. Its facts are not checked for posting: two links (Consumer Reports, NCA on the fridge) were taken from search snippets.
 
 ---
 
@@ -700,7 +701,7 @@ The owner runs a descriptions-only brief and watches the video.
 **Goal:** a Bangla video sounds and reads well enough to post.
 
 ### T6.1 Bangla text normalizer
-- **Status:** todo
+- **Status:** doing
 - **Needs:** gate 5
 - **Do:** Bangla numbers into spoken Bangla words: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা». An example table chosen with the owner. Same contract tests as English.
 

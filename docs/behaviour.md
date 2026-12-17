@@ -147,12 +147,12 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B100 | Every lesson ends up where it can act: a check the engine can run (B07), or a rule in the studio guide | LESSONS.md "Where" | engine checks + studio guide | every L number is either a check or in the guide |
-| B101 | The owner's verdict on a video is recorded with the date, and the next brief is written with it | verdict.py | studio | the studio guide's verdict table grows; no engine code |
+| B100 | Every lesson ends up where it can act: a check the engine can run (B07), or a rule in the studio guide | LESSONS.md "Where" | engine checks + studio guide | every L number is either a check or in the guide. Done (T5.2): the map is `profiles/coffee-bd/lessons.md`, kept complete by `tests/test_lessons_map.py` |
+| B101 | The owner's verdict on a video is recorded with the date, and the next brief is written with it | verdict.py | studio | the studio guide's verdict table grows; no engine code. Done (T5.2): the table is in `profiles/coffee-bd/guide.md`, section Verdicts |
 
 ## Moves to the studio guide
 
-These are writing and design rules a script cannot judge. They go into the coffee profile's studio guide, not the engine:
+These are writing and design rules a script cannot judge. They go into the coffee profile's studio guide, not the engine (done in T5.2: `profiles/coffee-bd/guide.md`):
 
 - one idea or one hero per video (L30); every scene on the topic, no filler facts (L52)
 - spoken Bangla, how people talk, not how they write (L53, L54); about 100 to 110 words for 55 to 60 s (L34)
@@ -179,6 +179,9 @@ These are writing and design rules a script cannot judge. They go into the coffe
 | The fallback checker (gemma when Strata is down) | one adapter per port; a tool that is down stops the run with a clear message (B95) |
 | Several briefs in one command (plan_reel.py) | one brief per run; run the command again for the next |
 | Every picked picture going into the library automatically | the library grows only by your choice |
+| A cheaper model for the per-picture checks and the strong one for the planner (L57) | each tool's model is its adapter's option, and the engine has no planner |
+| Queueing at most 3 videos a night (L58) | one brief per run, and the owner decides what runs |
+| Ambient pollen and dust on paintings (L70) | the engine has no ambient effect; life comes from a Motion line and the camera |
 | The background moving less than the props (B41, move.py) | coffee drew props on separate layers; a painted picture is one layer, so there is no background to hold back (decision 89) |
 
 ## Open decisions this list depends on

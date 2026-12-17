@@ -94,7 +94,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 
 The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
 files of a profile are explained in [docs/prompts.md](docs/prompts.md). A coding agent can set the project up with
-the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
+the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, an agent follows
+`.claude/skills/reelfactory-write-brief/SKILL.md` and the page's studio guide (`profiles/coffee-bd/guide.md`).
 
 ## Decisions so far (7 Dec 2026)
 
@@ -485,7 +486,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
     `reel make` and `reel status`. It never drives a tool by hand (no direct calls to Draw Things, Strata or Ollama,
     no hand-run ffmpeg, no one-off scripts). It customizes only when the user asks to change an existing reel, and
     then only that video's own files in `videos/<id>/`, ending with `reel check` and `reel make`; engine code, a
-    profile or a prompt never changes for one reel. During setup only, and after the user says yes, it may run the install
+    profile or a prompt never changes for one reel (the verdict table of a page's guide is the one exception, decision 105). During setup only, and after the user says yes, it may run the install
     commands `docs/setup.md` lists (`brew install`, `brew services start ollama`, `ollama pull phonon`, the reference
     video copy). The setup skill (`.claude/skills/reelfactory-setup/`) follows this.
 104. (17 Dec 2026) The Bangla voice (T6.2) is ElevenLabs, through its API, the voice the coffee reels used. An
@@ -496,3 +497,12 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
     keys live in the project's `.env` (git-ignored, never committed); the adapter reads its key from there, and
     `reel doctor` names a missing key with its fix. Gate 5 is passed by the manager; gate 6 (does Bangla sound good
     enough to post, and the Bangla number table of T6.1) is the owner's.
+105. (17 Dec 2026) The studio guide of a page is one file an agent reads: `profiles/<page>/guide.md` (the fixed name,
+    decision 30). For coffee-bd it holds, in order: the page, how to work (write `videos/<id>/brief.md`, loop
+    `reel check`, never `reel make` unless asked, decision 103), the house rules (each with its lesson number),
+    spoken Bangla, the limits the engine checks (with the numbers of the profile), the brief template (between
+    `brief-template` markers, so a test reads it with the real brief reader) and the verdict table (B101). The map
+    from every L number of the old coffee project to where it went (an engine check, a guide rule, a prompt, an
+    engine behaviour, or "not taken") is `profiles/coffee-bd/lessons.md`, for humans; `tests/test_lessons_map.py`
+    keeps it complete (B100). A project skill, `.claude/skills/reelfactory-write-brief/`, tells an agent how to
+    write a brief from the guide and stop at a passing `reel check`. The guide's verdict table is the one profile file an agent may change: when the user gives a verdict on a video, the agent adds the row. The guide also tells which limits `reel check` shows and which only `reel make` tests, so the agent counts those itself.

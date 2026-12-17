@@ -1,0 +1,21 @@
+---
+name: reelfactory-write-brief
+description: Write the brief for a new reel and prove it passes `reel check`. Use when the user asks for a new video, reel or brief for a page, for example the coffee-bd page.
+---
+
+# Writing a brief for a new reel
+
+The page's own rules are in `profiles/<page>/guide.md` (for the Bangla coffee page: `profiles/coffee-bd/guide.md`).
+Read all of it first. It holds the house rules, the limits the engine checks, the language rules, the brief
+template and the verdict table. Do not rely on memory of another page.
+
+1. Pick the `id` (for example `12-hill-coffee`) and make `videos/<id>/`. The folder name equals the brief's `id`.
+2. Write `videos/<id>/brief.md` from the template in the guide. Facts need real source links.
+3. Run `uv run reel check videos/<id>/brief.md`. Fix every error and every warning you sensibly can, and run it
+   again until it passes. Tell the user about any warning you keep, and why.
+4. Stop and show the user the brief. Run `uv run reel make` only when the user asks for it.
+
+Never change engine code, a profile or a prompt for one reel (README decision 103). Work through our commands
+only; call no tool by hand. The one profile file you may change is the verdict table at the end of the guide:
+when the user gives a verdict on a video, add the row (date, video, the verdict in their words, what the next
+brief does differently). Change nothing else in the guide.

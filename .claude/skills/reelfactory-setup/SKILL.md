@@ -18,7 +18,7 @@ the first failure: read the message (the tools name their own fix) and fix that,
   Ollama, no hand-run `ffmpeg`, no one-off Python scripts): if a command does not say what you need, say so.
 - Customize only when the human asks to change an existing reel (README decision 103). Then change only that
   video's files in `videos/<id>/` (its `brief.md`, a supplied picture), and finish with `uv run reel check` and
-  `uv run reel make` on it. Never change engine code, a profile or a prompt for one reel.
+  `uv run reel make` on it. Never change engine code, a profile or a prompt for one reel (the one exception is the verdict table in a page's `guide.md`, README decision 105).
 - Besides those commands you may only look: `uname -m`, `which`, `ls`, `brew list`.
 - During setup only, after the human says yes, you may run the install commands `docs/setup.md` lists
   (`brew install`, `brew services start ollama`, `ollama pull phonon`, the reference video `cp`).

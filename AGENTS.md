@@ -2,7 +2,7 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: building. The owner said start on 8 Dec 2026; steps 1 to 4 are done (gate 4 passed by the owner on 12 Dec). Step 5 (studio) waits for the owner.**
+**Status: building. The owner said start on 8 Dec 2026; steps 1 to 5 are done (gate 5 passed on 17 Dec). Step 6 (Bangla) is in progress.**
 Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
@@ -20,7 +20,8 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel status`. Never drive
   Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
-  `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel.
+  `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`.
+- Writing a new reel: follow `.claude/skills/reelfactory-write-brief/SKILL.md` and the page's `guide.md`, and stop at a passing `reel check`.
 - Setting up a Mac: after the user says yes, you may run the install commands `docs/setup.md` lists. Follow `.claude/skills/reelfactory-setup/SKILL.md` and `docs/setup.md`.
 
 ## Architecture rules
