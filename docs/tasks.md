@@ -701,7 +701,7 @@ The owner runs a descriptions-only brief and watches the video.
 **Goal:** a Bangla video sounds and reads well enough to post.
 
 ### T6.1 Bangla text normalizer
-- **Status:** doing
+- **Status:** done (17 Dec; review 1 said CHANGES NEEDED: numbers said silently wrong, never a digit to the voice; all 8 findings fixed, checked by the manager with `make check` and spot checks; README 106. **Owner at gate 6:** read `tests/adapters/bangla/examples.toml`, about 170 rows; the builder was least sure of the ঊন/উন spellings, the count-suffix list, `২০২৮-এ` kept as «দুই হাজার আটাশ-এ», and money 1100-1999 said as «এক হাজার দুশো টাকা»)
 - **Needs:** gate 5
 - **Do:** Bangla numbers into spoken Bangla words: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা». An example table chosen with the owner. Same contract tests as English.
 
@@ -728,6 +728,8 @@ The owner runs a descriptions-only brief and watches the video.
 ## Step 7: Proof
 
 - **Note for later (T3.3b review):** changing only the checker (its prompt, questions or vision options) repaints every generated picture, because one made-from decides; re-checking the kept option files instead would save Draw Things time. New logic, so a later task if the owner wants it.
+
+- **Note for later (T6.1 review):** the English and Bangla text normalizers share about 120 lines of line-reading code (tokens, lone symbols, pronounce, pieces); the adapter-independence contract forbids sharing them. Decide whether a shared helper (for example in the domain) is worth it; the leading `-`/`.` drift was one bug from the copy.
 
 ### T7.1 Second profile, another image provider
 - **Status:** todo

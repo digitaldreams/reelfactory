@@ -87,7 +87,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 |---|---|---|---|
 | Image generator | description → picture at the profile's size, blank edges trimmed (decisions 71, 72, 73) | Draw Things | OpenAI images |
 | Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when Strata lists the model (decisions 75, 76, 77, 85) | Strata | Ollama, Claude |
-| Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English | Bangla |
+| Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English, Bangla (decision 106) | |
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English) | OpenAI TTS (planned), Piper, ElevenLabs |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip (a folder of frames), or nothing made (decisions 86, 87) | Wan 2.2 in Draw Things; optical flow bends the still (decisions 88, 89) | none |

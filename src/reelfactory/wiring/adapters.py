@@ -7,6 +7,7 @@ adapter is one new line in its port's table.
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
 
+from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
 from reelfactory.adapters.english import EnglishTextNormalizer
@@ -104,6 +105,7 @@ ART_REVIEWERS: dict[str, AdapterRecipe[ArtReviewer]] = {
 TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
     "fake": AdapterRecipe(FakeTextNormalizer, NOT_READY),
     "english": AdapterRecipe(EnglishTextNormalizer, ("pronounce",)),
+    "bangla": AdapterRecipe(BanglaTextNormalizer, ("pronounce",)),
 }
 SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
     "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKER_OPTIONS),

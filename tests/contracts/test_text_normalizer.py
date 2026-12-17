@@ -2,6 +2,7 @@
 
 import pytest
 
+from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import FakeTextNormalizer
 from reelfactory.domain.errors import NumberCannotBeSaidError
@@ -12,7 +13,10 @@ from reelfactory.ports.text_normalizer import TextNormalizer
 TOO_BIG = "1" + "0" * 15
 
 
-@pytest.fixture(params=[FakeTextNormalizer, EnglishTextNormalizer], ids=["fake", "english"])
+@pytest.fixture(
+    params=[FakeTextNormalizer, EnglishTextNormalizer, BanglaTextNormalizer],
+    ids=["fake", "english", "bangla"],
+)
 def normalizer(request: pytest.FixtureRequest) -> TextNormalizer:
     return request.param()
 

@@ -88,8 +88,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    closest of its options), with the question it missed, so you know which pictures to look at in the look sheet.
 
    The `coffee-bd` page (`profiles/coffee-bd`) is the Bangla coffee page: the painted page's tools, its prompts adapted for Bangladesh, Bangla
-   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer and voice are fakes until step 6 (T6.1,
-   T6.2), so `reel check` works on it now but a real video waits. It needs its own copy of the reference video
+   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer is Bangla (106); its voice is a fake until step 6 (T6.2),
+   so `reel check` works on it now but a real video waits. It needs its own copy of the reference video
    (docs/setup.md 4.4).
 
 The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
@@ -506,3 +506,18 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     engine behaviour, or "not taken") is `profiles/coffee-bd/lessons.md`, for humans; `tests/test_lessons_map.py`
     keeps it complete (B100). A project skill, `.claude/skills/reelfactory-write-brief/`, tells an agent how to
     write a brief from the guide and stop at a passing `reel check`. The guide's verdict table is the one profile file an agent may change: when the user gives a verdict on a video, the agent adds the row. The guide also tells which limits `reel check` shows and which only `reel make` tests, so the agent counts those itself.
+106. (17 Dec 2026) The Bangla text normalizer is a new adapter, `adapters/bangla/`, chosen with `use = "bangla"` and
+    the same `pronounce` option as English (B32). Own rules, no number library (40), driven by the example table
+    `tests/adapters/bangla/examples.toml`, which the owner checks at gate 6. Numbers are said as people in Bangladesh
+    say them: every number to 99 has its own word (a table); hundreds join «শো» («দুশো», «তিনশো বিশ»); above a
+    thousand the groups are হাজার, লাখ, কোটি (so `১,০০,০০০` is «এক লাখ»); halves have their own words («দেড়শো»,
+    «আড়াইশো», «সাড়ে তিনশো», «দেড় হাজার», «আড়াই লাখ»). Both digit scripts are read. Year rule: a four-digit number
+    from 1100 to 1999 is said in hundreds (`১৯৭১` «উনিশশো একাত্তর»), unless it has a comma, a unit word after it, a
+    percent, a count suffix (টা, টি, জন, গুলো ...; every other suffix keeps a year a year: `১৯৭১-এর`, `১৯৭১-তে`), or is
+    a half like `১৫০০` (an amount, «দেড় হাজার»); a year word after it (সাল, সালে, সনে, খ্রিস্টাব্দ, বঙ্গাব্দ) makes it a
+    year whatever else; every other number is plain (`২০২৮` «দুই হাজার আটাশ»). `৳৩৫০` is «সাড়ে তিনশো
+    টাকা» (with decimals, «... টাকা পঞ্চাশ পয়সা»); `৮০%` is «আশি শতাংশ»; a decimal says «দশমিক» and each digit, except
+    a half after a whole number from 1 to 99 (`২.৫` «আড়াই»); a range `১০-১২` is «দশ থেকে বারো». A number is one piece
+    (its unit word after it stays its own piece); a suffix stays joined (`২০০টা` «দুশোটা»), so a cue on the written
+    word still finds it. Ordinals `১ম` to `১০ম` are words («প্রথম» ... «দশম»); a percent is said before a suffix (`৫০%-এ` «পঞ্চাশ শতাংশ-এ»); the day suffixes belong to days only: `১লা` «পয়লা», `২রা`, `৩রা`, `৪ঠা`, `৫ই` to `১৮ই`, `১৯শে` to `৩১শে` («একুশে»), and on any other number raise the named error. A leading minus or dot, a leading zero (a phone number) and a comma that is not a grouping are refused too, never read wrongly. A number it
+    cannot say (over 10^14, an ordinal past ten, a broken shape) raises the named error (42).
