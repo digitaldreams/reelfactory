@@ -718,16 +718,19 @@ The owner runs a descriptions-only brief and watches the video.
 - **Built (17 Dec, decision 107):** `adapters/elevenlabs/`, the key read from `.env` by `wiring/secrets.py`, coffee-bd switched to it, no real call made. **B34's laugh and gasp are not part of T6.2** (manager's ruling): the brief has no way to write a sound inside a line, and adding one changes the brief contract, an owner decision. **Still open**, for T6.3 or a later step. Loudness of `[softly]` lines (about 9 dB quieter in coffee) is also not fixed; a note sits in the profile.
 
 ### T6.3 Bangla fonts and word timing
-- **Status:** doing
+- **Status:** done (17 Dec; review 1 said CHANGES NEEDED: a real coffee phrase was timed 0.24 s off, so the aligner now weighs a word by its letters, not its vowel signs; all findings fixed, checked by the manager with `make check`; README 108)
 - **Needs:** T6.2
 - **Do:** fonts in the coffee theme; word timing with `।` as sentence punctuation; the font warning works on real coffee text.
-- **Still open (from T6.2):** B34's laugh or gasp (needs a brief way to write it, an owner decision) and the quieter `[softly]` lines (about 9 dB).
+- **Built:** coffee-bd names the shared Hind Siliguri font, found by the asset lookup, not copied (`tests/test_coffee_fonts.py`); Bangla word timing with `।` and `,` proven on a built WAV (`tests/adapters/pauses/test_pause_bangla.py`), no aligner change; the font check proven on real coffee text with Hind Siliguri (no warning) and Inter (warns).
 
 ### Owner gate 6
+- **Status:** waiting for the owner (README 104: gate 6 is the owner's). To do: (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
 
 ---
 
 ## Step 7: Proof
+
+- **Still open (from T6.2, moved by T6.3):** B34's laugh or gasp (needs a brief way to write it, an owner decision about the brief) and the quieter `[softly]` lines (about 9 dB in coffee).
 
 - **Note for later (T3.3b review):** changing only the checker (its prompt, questions or vision options) repaints every generated picture, because one made-from decides; re-checking the kept option files instead would save Draw Things time. New logic, so a later task if the owner wants it.
 

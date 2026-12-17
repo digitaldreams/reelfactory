@@ -16,6 +16,7 @@ Audio must be 16-bit mono PCM, as the voice makes it.
 
 import math
 import struct
+import unicodedata
 import wave
 from dataclasses import dataclass
 from pathlib import Path
@@ -59,8 +60,14 @@ class Phrase:
 
 
 def word_weight(word: str) -> int:
-    """A longer word takes longer to say. The 2 gives a short word its share of time."""
-    return len(word) + 2
+    """A longer word takes longer to say. The 2 gives a short word its share of time.
+
+    Length counts the characters that are not combining marks. A vowel sign or a virama is said
+    together with its letter, so it adds no time: Bangla «সন্ন্যাসী» is 9 code points but 5 letters.
+    English has no marks, so its length is the plain number of characters.
+    """
+    letters = sum(1 for character in word if not unicodedata.category(character).startswith("M"))
+    return letters + 2
 
 
 class PauseAligner:

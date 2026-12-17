@@ -545,3 +545,13 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     (`make test-real`, which spends nothing here: the ElevenLabs ones are skipped) and `paid`; spending needs
     `--real --paid`, run only when the owner asks, and speaks 2 one-word lines (one in the speech contract test, one
     in `test_elevenlabs_real.py`). The readiness lookups in the tool contract test are free and need only `--real`.
+108. (17 Dec 2026) Bangla fonts and word timing (T6.3): "fonts in the coffee theme" is met by coffee-bd naming the
+    shared `fonts/HindSiliguri-Bold.ttf`. The asset lookup (video, theme, `shared/`) finds it there, and a global asset
+    is kept once and never copied (AGENTS.md), so nothing is copied into the theme. The pause aligner needed no change:
+    `।` is already in its default `sentence_punctuation`, so phrases cut there with no change. What did change: a word's
+    weight for sharing a phrase's time was its code-point count, and Bangla vowel signs and virama inflate it (a real
+    coffee phrase, «সন্ন্যাসী সেগুলো ছুঁড়ে ফেললেন...», came out about 0.24 s off, over B34's 0.2 s bar). It is now the
+    number of characters that are not combining marks (Unicode category M), plus 2 as before. That is language-neutral:
+    English words have no marks, so English timings are unchanged. Tests prove `।` and `,` cuts and that real
+    phrase on a built WAV, and the font check on real coffee text: no missing character with Hind Siliguri, many with
+    Inter (B05). B34's laugh or gasp and louder `[softly]` lines stay open (steps 6 gate or 7).
