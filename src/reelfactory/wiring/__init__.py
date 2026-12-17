@@ -36,7 +36,13 @@ from reelfactory.ports.job_store import JobStore
 from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
-from reelfactory.wiring.adapters import build_renderer, build_tools, check_choices
+from reelfactory.wiring.adapters import (
+    SECRET_NAMES,
+    build_renderer,
+    build_tools,
+    check_choices,
+)
+from reelfactory.wiring.secrets import read_secrets
 
 
 @dataclass(frozen=True)
@@ -153,7 +159,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     project = _open_project(brief_path)
     profile = project.profile
     files = project.files
-    tools = build_tools(profile)
+    tools = build_tools(profile, read_secrets(project.place.root, SECRET_NAMES))
     clock = SystemClock()
     folder = project.place.video_folder
     stations: list[StationRunner] = [

@@ -7,11 +7,13 @@ from pathlib import Path
 from threading import Thread
 
 import pytest
+from elevenlabs_server import PlayedElevenLabs
 from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
+from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
 from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
 from reelfactory.adapters.local_disk import LocalDiskJobStore
@@ -239,6 +241,75 @@ def test_a_bad_phonon_option_is_a_profile_error_naming_the_entry() -> None:
 
     with pytest.raises(ProfileWrongError, match="'curious' must look like"):
         build_tools(profile_with(settings))
+
+
+ELEVENLABS_SETTINGS = (
+    '[adapters.speech_synthesizer]\nuse = "elevenlabs"\n\n'
+    "[adapters.speech_synthesizer.options]\n"
+    'voice = "JBFqnCBsd6RMkjVDRZzb"\nmood_voices = ["excited = 2jEx4hVYePE2ZcBrZfqj"]\n'
+    'mood_tags = ["excited = [excited]"]\nspeed = 0.9\n'
+)
+
+
+def test_the_elevenlabs_voice_is_chosen_with_its_options_and_given_the_key() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"', ELEVENLABS_SETTINGS
+    )
+
+    tools = build_tools(profile_with(settings), {"ELEVENLABS_API_KEY": "the-key"})
+
+    voice = tools.speech_synthesizer
+    assert isinstance(voice, ElevenLabsSpeechSynthesizer)
+    assert voice.voice_for_mood("excited") == "2jEx4hVYePE2ZcBrZfqj"
+    assert voice.tag_for_mood("excited") == "[excited]"
+
+
+def test_b95_the_elevenlabs_voice_without_a_key_is_built_and_says_it_is_not_ready() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"', ELEVENLABS_SETTINGS
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    with pytest.raises(ToolNotReadyError, match="ELEVENLABS_API_KEY") as raised:
+        tools.speech_synthesizer.check_ready()
+    assert ".env" in raised.value.fix_hint
+
+
+def test_the_key_in_the_projects_env_file_reaches_the_voice_through_prepare_run(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, elevenlabs: PlayedElevenLabs
+) -> None:
+    monkeypatch.delenv("ELEVENLABS_API_KEY", raising=False)
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"',
+        '[adapters.speech_synthesizer]\nuse = "elevenlabs"\n\n'
+        "[adapters.speech_synthesizer.options]\n"
+        f'voice = "JBFqnCBsd6RMkjVDRZzb"\nurl = "{elevenlabs.url}"\n',
+    )
+    brief = build_project(tmp_path, settings=settings)
+    (tmp_path / ".env").write_text("ELEVENLABS_API_KEY=key-from-the-env-file\n", encoding="utf-8")
+
+    prepared = prepare_run(brief)
+    prepared.tools["speech_synthesizer"].check_ready()
+
+    assert elevenlabs.requests[0].headers["xi-api-key"] == "key-from-the-env-file"
+
+
+def test_the_key_is_not_an_option_of_the_profile() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"',
+        ELEVENLABS_SETTINGS + 'api_key = "pasted-by-mistake"\n',
+    )
+
+    with pytest.raises(ProfileWrongError, match="no option 'api_key'"):
+        build_tools(profile_with(settings))
+
+
+def test_the_elevenlabs_recipe_offers_every_option_except_the_key() -> None:
+    """Guards against a new constructor option the profile cannot set."""
+    constructor_options = set(inspect.signature(ElevenLabsSpeechSynthesizer).parameters)
+
+    assert set(SPEECH_SYNTHESIZERS["elevenlabs"].option_names) == constructor_options - {"api_key"}
 
 
 def test_the_pause_aligner_is_chosen_with_its_options_from_the_profile() -> None:

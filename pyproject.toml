@@ -46,6 +46,7 @@ testpaths = ["tests"]
 addopts = "--strict-markers --strict-config"
 markers = [
     "real: calls a real tool (Draw Things, Strata, a voice); skipped unless run with --real",
+    "paid: spends paid API credits (ElevenLabs); skipped unless run with --paid",
 ]
 
 [tool.coverage.run]

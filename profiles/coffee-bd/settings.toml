@@ -3,8 +3,7 @@
 # Voice lines, the title and labels are Bangla; picture descriptions and must-show questions are English, for the
 # painter and the checker. Every taste limit is coffee's (B07).
 #
-# One port is still a fake until step 6: the Bangla voice (T6.2). Until then `reel check` works on this page,
-# but `reel make` would make no real speech.
+# The voice is ElevenLabs (T6.2); it needs ELEVENLABS_API_KEY in the project's .env.
 
 # The language of the voice and the on-screen text. The engine never assumes one.
 language = "bn"
@@ -420,9 +419,31 @@ use = "bangla"
 # [adapters.text_normalizer.options]
 # pronounce = ["word = how to say it"]
 
-# The fake voice makes silent placeholder audio. T6.2 replaces it with the ElevenLabs Bangla voice (README 104).
+# The Bangla voice: ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
+# The API key is not an option: put ELEVENLABS_API_KEY=... in the project's .env (git-ignored). `reel doctor` names it if it is missing.
+# Only the model `eleven_v3` speaks Bangla. The free plan's API works for building but its sound is non-commercial:
+# a paid plan is needed before a reel is posted, and a library voice such as Rahat needs one even to build.
+# Every option written here (not commented) counts in "made from" (B31): changing one respeaks every line and
+# spends credits. Leave the commented ones alone unless you mean it; the defaults are what they show.
 [adapters.speech_synthesizer]
-use = "fake"
+use = "elevenlabs"
+[adapters.speech_synthesizer.options]
+voice = "JBFqnCBsd6RMkjVDRZzb"             # George, a built-in male storyteller voice (free plan). Speaks any mood without a voice of its own.
+# Rahat, the voice the owner wants, is a library voice that needs a paid plan: voice = "2jEx4hVYePE2ZcBrZfqj"
+# mood_voices = ["excited = <voice id>"]   # which voice speaks a mood
+# mood_tags = ["excited = [excited]", "softly = [softly]"]  # a v3 audio tag put before the text sent to ElevenLabs only.
+#                                          # Coffee found `[softly]` lines about 9 dB quieter; this page does not fix that yet.
+# nearest_moods = ["warmly = softly"]      # a mood without a voice or tag borrows this mood's (it must be listed above)
+model = "eleven_v3"                        # the only model that speaks Bangla
+language = "bn"                            # the language code sent with every line
+# stability = 0.5                          # voice settings: only those you set are sent (v3 takes 0.0, 0.5 or 1.0 for stability)
+# similarity_boost = 0.75
+# style = 0
+# speed = 1.0
+output_format = "pcm_24000"                # raw 16 bit mono sound at this rate, written as a WAV file (free plan)
+# url = "https://api.elevenlabs.io"
+# timeout_seconds = 120                    # one spoken line
+# ready_timeout_seconds = 15               # each answer in `reel doctor`
 
 # Finds the end of each phrase from the pauses in the audio. Pure code; its options are optional:
 # sentence_punctuation, loudness_level, shortest_pause_seconds, snap_within_seconds.

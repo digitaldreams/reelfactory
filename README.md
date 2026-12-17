@@ -521,3 +521,27 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     (its unit word after it stays its own piece); a suffix stays joined (`২০০টা` «দুশোটা»), so a cue on the written
     word still finds it. Ordinals `১ম` to `১০ম` are words («প্রথম» ... «দশম»); a percent is said before a suffix (`৫০%-এ` «পঞ্চাশ শতাংশ-এ»); the day suffixes belong to days only: `১লা` «পয়লা», `২রা`, `৩রা`, `৪ঠা`, `৫ই` to `১৮ই`, `১৯শে` to `৩১শে` («একুশে»), and on any other number raise the named error. A leading minus or dot, a leading zero (a phone number) and a comma that is not a grouping are refused too, never read wrongly. A number it
     cannot say (over 10^14, an ordinal past ten, a broken shape) raises the named error (42).
+107. (17 Dec 2026) The ElevenLabs voice (T6.2): a new adapter `adapters/elevenlabs/`, chosen with `use = "elevenlabs"`,
+    plain urllib (47). It speaks `POST /v1/text-to-speech/{voice}` with the model `eleven_v3` (the only one that speaks
+    Bangla) and asks for raw `pcm_24000`, which it writes as a WAV with Python's `wave` module, so the aligner and the
+    mix get the same file as from phonon. Every voice choice is a profile option, none is in code: `voice` (coffee-bd
+    starts with George, a built-in voice the free plan allows; Rahat is a library voice that needs a paid plan, a
+    one-line change), `mood_voices`, `mood_tags` (a v3 audio tag put before the text sent to ElevenLabs only, never into
+    the spoken text), `nearest_moods` (B33), `model`, `language`, `stability`, `similarity_boost`, `style`, `speed` (only
+    those set are sent), `output_format`, `url` and the two timeouts. The API key is not an option: it is read from the
+    project's `.env` (or the environment, which wins) by the wiring, which hands it to the adapter; the adapter reads
+    no file and no environment, and never prints the key or puts it in a message. So changing the key respeaks
+    nothing (B31), while changing a voice option does. Readiness only looks up the voices (free, decision 48): no key,
+    a key that is not accepted (401) and an unknown voice each stop with their fix. A paid-plan refusal while speaking
+    (402 `paid_plan_required`) is a clear stop with the fix, not a skipped line; 429 and 5xx are temporary errors (B93),
+    with the retry time when the answer has a `Retry-After`. Not done here: the brief has no way to write a laugh or
+    a gasp (B34 stays open, an owner decision about the brief), and `[softly]` lines are not louder yet (coffee
+    found them about 9 dB quieter). Errors are sorted by the body's error code before the status number (ElevenLabs'
+    own advice, both body shapes read): `quota_exceeded` (credits used up) is a stop, never a wait; so are
+    `detected_unusual_activity`, `paid_plan_required` and a bad key; only 429 (too many at once) and 5xx are
+    temporary. Every option written in the profile counts in "made from" (B31), so changing one respeaks every line
+    and spends credits: coffee-bd leaves `url` and the two timeouts as commented defaults. No test calls the real
+    API, because it costs credits: tests use a played local server. The real tests carry two markers: `real`
+    (`make test-real`, which spends nothing here: the ElevenLabs ones are skipped) and `paid`; spending needs
+    `--real --paid`, run only when the owner asks, and speaks 2 one-word lines (one in the speech contract test, one
+    in `test_elevenlabs_real.py`). The readiness lookups in the tool contract test are free and need only `--real`.

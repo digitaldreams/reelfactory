@@ -706,7 +706,7 @@ The owner runs a descriptions-only brief and watches the video.
 - **Do:** Bangla numbers into spoken Bangla words: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা». An example table chosen with the owner. Same contract tests as English.
 
 ### T6.2 Bangla voice adapter
-- **Status:** todo
+- **Status:** done (17 Dec; review 1 said CHANGES NEEDED, all findings fixed, checked by the manager with `make check` and a collection run showing only 2 one-word tests spend credits, and only with `--real --paid`; README 107. Not yet heard for real: run `uv run pytest --real --paid -m paid --no-cov` once when the owner says, about 2 words of credits)
 - **Needs:** T6.1
 - **Do:** a new Bangla voice behind the speech synthesizer port: ElevenLabs through its API (decided 17 Dec, README 104). Not the old local Bangla voice. The key comes from the project's `.env` (`ELEVENLABS_API_KEY`); `reel doctor` names a missing key. Its `[mood]` tags (coffee's `engine.py`, `script.py`) and loudness: coffee found `[softly]` lines about 9 dB quieter (HANDOFF).
 - **Owner action before this task:** put `ELEVENLABS_API_KEY=...` in `.env` (the free plan's API is enough to build; a paid plan before posting).
@@ -715,11 +715,13 @@ The owner runs a descriptions-only brief and watches the video.
 - **Credits (owner, 17 Dec):** never spend ElevenLabs or OpenAI credits without asking. Tests use the fake; the real contract test speaks the shortest possible line, is marked `real`, and runs only when the owner asks.
 
 - **Carried from T2.3:** B34's "a laugh or gasp takes time but shows no words" needs a way to write such a tag in the brief and a voice that performs it; decide both here, then teach the aligner.
+- **Built (17 Dec, decision 107):** `adapters/elevenlabs/`, the key read from `.env` by `wiring/secrets.py`, coffee-bd switched to it, no real call made. **B34's laugh and gasp are not part of T6.2** (manager's ruling): the brief has no way to write a sound inside a line, and adding one changes the brief contract, an owner decision. **Still open**, for T6.3 or a later step. Loudness of `[softly]` lines (about 9 dB quieter in coffee) is also not fixed; a note sits in the profile.
 
 ### T6.3 Bangla fonts and word timing
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T6.2
 - **Do:** fonts in the coffee theme; word timing with `।` as sentence punctuation; the font warning works on real coffee text.
+- **Still open (from T6.2):** B34's laugh or gasp (needs a brief way to write it, an owner decision) and the quieter `[softly]` lines (about 9 dB).
 
 ### Owner gate 6
 
@@ -729,7 +731,7 @@ The owner runs a descriptions-only brief and watches the video.
 
 - **Note for later (T3.3b review):** changing only the checker (its prompt, questions or vision options) repaints every generated picture, because one made-from decides; re-checking the kept option files instead would save Draw Things time. New logic, so a later task if the owner wants it.
 
-- **Note for later (T6.1 review):** the English and Bangla text normalizers share about 120 lines of line-reading code (tokens, lone symbols, pronounce, pieces); the adapter-independence contract forbids sharing them. Decide whether a shared helper (for example in the domain) is worth it; the leading `-`/`.` drift was one bug from the copy.
+- **Note for later (T6.1 review):** the English and Bangla text normalizers share about 120 lines of line-reading code (tokens, lone symbols, pronounce, pieces); the adapter-independence contract forbids sharing them. Decide whether a shared helper (for example in the domain) is worth it; the leading `-`/`.` drift was one bug from the copy. The same goes for `_read_pairs` (parsing `"mood = value"` lists), copied in the phonon and ElevenLabs voice adapters.
 
 ### T7.1 Second profile, another image provider
 - **Status:** todo

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
+from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
@@ -52,6 +53,9 @@ class AdapterRecipe[Adapter]:
 
     build: Callable[..., Adapter]
     option_names: tuple[str, ...] = ()
+    # The secret (an API key) the adapter needs, by its name in `.env`. It is handed to the
+    # adapter's `api_key` and is never an option of the profile.
+    secret_name: str | None = None
 
 
 # `not_ready = "fix hint"` makes a fake say it is not ready, to show `reel doctor` a stopped tool.
@@ -121,6 +125,26 @@ SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
             "ready_timeout_seconds",
         ),
     ),
+    "elevenlabs": AdapterRecipe(
+        ElevenLabsSpeechSynthesizer,
+        (
+            "voice",
+            "url",
+            "mood_voices",
+            "mood_tags",
+            "nearest_moods",
+            "model",
+            "language",
+            "stability",
+            "similarity_boost",
+            "style",
+            "speed",
+            "output_format",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
+        secret_name="ELEVENLABS_API_KEY",
+    ),
 }
 ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {
     "fake": AdapterRecipe(FakeAligner, NOT_READY),
@@ -180,6 +204,28 @@ NOTIFIERS: dict[str, AdapterRecipe[Notifier]] = {
 }
 
 
+# Every secret some adapter needs, so the wiring reads exactly those from `.env`.
+SECRET_NAMES = tuple(
+    {
+        recipe.secret_name
+        for table in (
+            IMAGE_GENERATORS,
+            VISION_MODELS,
+            ART_REVIEWERS,
+            TEXT_NORMALIZERS,
+            SPEECH_SYNTHESIZERS,
+            ALIGNERS,
+            MOTION_GENERATORS,
+            RENDERERS,
+            VIDEO_FINISHERS,
+            NOTIFIERS,
+        )
+        for recipe in table.values()
+        if recipe.secret_name is not None
+    }
+)
+
+
 # The inspector is not a profile port; `reel doctor` names it by this.
 VIDEO_INSPECTOR_NAME = "video_inspector"
 
@@ -221,22 +267,27 @@ class Tools:
         }
 
 
-def build_tools(profile: Profile) -> Tools:
+def build_tools(profile: Profile, secrets: Mapping[str, str] | None = None) -> Tools:
     """Build the adapter the profile names for every tool port.
+
+    `secrets` are the API keys read from the project's `.env` (see `read_secrets`); an adapter
+    whose key is missing is still built and says so when asked if it is ready.
 
     Raises ProfileWrongError for an unknown adapter name or option.
     """
     return Tools(
-        image_generator=_build(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS),
-        vision_model=_build(profile, ToolPort.VISION_MODEL, VISION_MODELS),
-        art_reviewer=_build(profile, ToolPort.ART_REVIEWER, ART_REVIEWERS),
-        text_normalizer=_build(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS),
-        speech_synthesizer=_build(profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS),
-        aligner=_build(profile, ToolPort.ALIGNER, ALIGNERS),
-        motion_generator=_build(profile, ToolPort.MOTION_GENERATOR, MOTION_GENERATORS),
-        renderer=_build(profile, ToolPort.RENDERER, RENDERERS),
-        video_finisher=_build(profile, ToolPort.VIDEO_FINISHER, VIDEO_FINISHERS),
-        notifier=_build(profile, ToolPort.NOTIFIER, NOTIFIERS),
+        image_generator=_build(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS, secrets),
+        vision_model=_build(profile, ToolPort.VISION_MODEL, VISION_MODELS, secrets),
+        art_reviewer=_build(profile, ToolPort.ART_REVIEWER, ART_REVIEWERS, secrets),
+        text_normalizer=_build(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS, secrets),
+        speech_synthesizer=_build(
+            profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS, secrets
+        ),
+        aligner=_build(profile, ToolPort.ALIGNER, ALIGNERS, secrets),
+        motion_generator=_build(profile, ToolPort.MOTION_GENERATOR, MOTION_GENERATORS, secrets),
+        renderer=_build(profile, ToolPort.RENDERER, RENDERERS, secrets),
+        video_finisher=_build(profile, ToolPort.VIDEO_FINISHER, VIDEO_FINISHERS, secrets),
+        notifier=_build(profile, ToolPort.NOTIFIER, NOTIFIERS, secrets),
         video_inspector=_build_video_inspector(profile),
     )
 
@@ -301,12 +352,18 @@ def _find_recipe[Adapter](
 
 
 def _build[Adapter](
-    profile: Profile, port: ToolPort, table: Mapping[str, AdapterRecipe[Adapter]]
+    profile: Profile,
+    port: ToolPort,
+    table: Mapping[str, AdapterRecipe[Adapter]],
+    secrets: Mapping[str, str] | None = None,
 ) -> Adapter:
     recipe = _find_recipe(profile, port, table)
     chosen = profile.settings.adapters[port]
+    options: dict[str, object] = dict(chosen.options)
+    if recipe.secret_name is not None:
+        options["api_key"] = (secrets or {}).get(recipe.secret_name)
     try:
-        return recipe.build(**chosen.options)
+        return recipe.build(**options)
     except ValueError as error:
         raise ProfileWrongError(
             [f"{_where(profile, port)}: adapter '{chosen.use}': {error}"]

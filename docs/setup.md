@@ -202,6 +202,35 @@ Open Draw Things and Strata before `make`. Expect 15 minutes, and 31 minutes wit
 every picture that only nearly passed, with the question it missed, and every flag from the video check and the
 review.
 
+## 4b. The coffee-bd page: the Bangla voice (ElevenLabs)
+
+The `coffee-bd` page speaks Bangla through ElevenLabs' web API (decisions 104, 107). The voice runs on
+ElevenLabs' servers, so there is nothing to install, only a key.
+
+1. Make a free ElevenLabs account and create an API key (the free plan's API works for building).
+2. Put the key in the project's `.env` file, one line, with no quotes needed:
+
+   ```
+   ELEVENLABS_API_KEY=your-key-here
+   ```
+
+   `.env` is ignored by git and never printed or logged. Type the key yourself; an agent never writes it. An
+   environment variable of the same name wins over the file.
+3. Run `uv run reel doctor videos/<id>/brief.md`. It looks up the profile's voices, which costs no credits. It
+   names a missing key, a key that is not accepted, and a voice that does not exist.
+
+What to know:
+
+- Only the model `eleven_v3` speaks Bangla (`eleven_multilingual_v2` refuses it). It is the profile's default.
+- The free plan's sound is non-commercial: a paid plan is needed before a reel is posted.
+- The free plan's API refuses library voices, such as Rahat (`2jEx4hVYePE2ZcBrZfqj`). On a free plan `reel doctor`
+  may say "ElevenLabs has no voice" for such a voice, or it may pass doctor and then `reel make` stops at the first
+  line with "this voice needs a paid ElevenLabs plan". Both mean the same. The profile starts with
+  George (`JBFqnCBsd6RMkjVDRZzb`), a built-in voice. After an upgrade, change `voice` in
+  `profiles/coffee-bd/settings.toml` (every voice option is there, none is in code).
+- Every spoken line costs credits. `reel make` respeaks only the lines whose text or voice options changed.
+- The tests never call ElevenLabs. The real tests that spend credits need `--real --paid` (section 5).
+
 ## 5. Running the real tests
 
 `make check` skips every test that calls a real tool. Run them on purpose:
@@ -210,8 +239,12 @@ review.
 uv run pytest --real -m real --no-cov
 ```
 
+This (and `make test-real`) spends nothing: the tests that spend ElevenLabs credits are marked `paid` and are
+skipped unless you also pass `--paid`. Run `uv run pytest --real --paid -k elevenlabs --no-cov` only when you
+decide to; it speaks 2 one-word lines.
+
 Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things and Strata for the painted ones,
-and `claude` for the review (that test uses your usage). A test of a tool that is down fails.
+and `claude` for the review (that test uses your usage). The paid ElevenLabs tests need the key in `.env`. A test of a tool that is down fails.
 
 To run the tests of some tools only, pick them by name (this also takes their contract tests in `tests/contracts/`):
 
@@ -263,6 +296,10 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `Ollama is not running` | The service is stopped | `brew services start ollama` |
 | The model `phonon` is not installed | The voice was never pulled | `ollama pull phonon` |
 | A voice name is not found | The profile names a voice phonon lacks | Pick one from `ollama show phonon` |
+| `ELEVENLABS_API_KEY is not set` | The key is not in `.env` | Step 4b: put `ELEVENLABS_API_KEY=...` in the project's `.env` |
+| `ElevenLabs does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
+| `this voice needs a paid ElevenLabs plan` | The free plan's API refuses library voices | Use a built-in voice such as George (`JBFqnCBsd6RMkjVDRZzb`) or upgrade |
+| `ElevenLabs has no voice '...'` | The profile names a voice id the account cannot find | Fix `voice` or `mood_voices` in the profile's `settings.toml` |
 | `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
 | The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |
 | The first clip fails, pictures were fine | The Wan model is missing | In Draw Things, download `wan_v2.2_5b_ti2v_q8p.ckpt` |

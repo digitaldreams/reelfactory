@@ -1,9 +1,12 @@
 """Contract tests for the tool port: what every tool fake (and later every real tool) promises."""
 
 import pytest
+from elevenlabs_real import real_elevenlabs_voice
+from elevenlabs_server import PlayedElevenLabs
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator
+from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
     FakeAligner,
@@ -45,6 +48,7 @@ from reelfactory.ports.tool import Tool
         PauseAligner,
         PillowRenderer,
         pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
+        pytest.param(real_elevenlabs_voice, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
         pytest.param(ClaudeArtReviewer, marks=pytest.mark.real),
@@ -64,3 +68,12 @@ def test_a_new_tool_is_ready(tool: Tool) -> None:
 def test_release_is_safe_to_call_twice(tool: Tool) -> None:
     tool.release()
     tool.release()
+
+
+def test_a_played_elevenlabs_is_ready_and_releases_safely(elevenlabs: PlayedElevenLabs) -> None:
+    """The ElevenLabs voice against a played server: the same promises, no credits spent."""
+    voice: Tool = ElevenLabsSpeechSynthesizer(voice="a-voice", api_key="a-key", url=elevenlabs.url)
+
+    voice.check_ready()
+    voice.release()
+    voice.release()

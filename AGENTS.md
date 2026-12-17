@@ -19,6 +19,8 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel status`. Never drive
   Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
+- A page whose voice is a paid API (coffee-bd, ElevenLabs) spends credits on `reel make`: ask the owner before running it.
+- API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
   `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`.
 - Writing a new reel: follow `.claude/skills/reelfactory-write-brief/SKILL.md` and the page's `guide.md`, and stop at a passing `reel check`.

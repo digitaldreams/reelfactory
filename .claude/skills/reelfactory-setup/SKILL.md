@@ -111,6 +111,12 @@ Tell the human, in these words, for each tool that is not ready:
 
 Draw Things and Strata cannot be installed or have their models downloaded by you.
 
+For the `coffee-bd` page the voice is ElevenLabs (docs/setup.md 4b). `reel doctor` names a missing key as
+`ELEVENLABS_API_KEY is not set`. Tell the human: "Please put `ELEVENLABS_API_KEY=your-key` on its own line in the
+`.env` file in the project folder, then tell me." Never write the key yourself, never print it, and never ask the
+human to paste it into the chat. Doctor only looks up the voices (no credits). Do not run `reel make` or the
+`--paid` ElevenLabs tests unless the human asks: every spoken line spends credits.
+
 Check: `reel doctor videos/painted/brief.md` exits 0. Doctor cannot see the Draw Things models, the Claude login,
 or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2 has the idle unload and
 `release_wait_seconds` settings. Do not change `profiles/painted/settings.toml` unless the human agrees.
@@ -125,7 +131,8 @@ uv run pytest --real -m real --no-cov
 ```
 
 They call real tools, and the Claude and painted ones take a long time or use Claude usage. To limit them, pick by
-name, for example `-k "ffmpeg or phonon"`.
+name, for example `-k "ffmpeg or phonon"`. `--real` alone spends nothing: the ElevenLabs tests are
+marked `paid` and need `--real --paid` (2 one-word lines). Add `--paid` only when the human asks.
 
 ## How to prove success
 
