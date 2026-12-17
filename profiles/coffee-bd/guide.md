@@ -1,0 +1,1 @@
+This is the coffee-bd page's studio guide. It holds no rules yet: the studio guide (how to write a brief for this page: spoken Bangla, one hero per video, English picture descriptions, lived-in Bangladeshi rooms) is written in task T5.2. The pictures are described in the brief, painted by Draw Things and checked by Strata, in the picture-book style of `prompts/picture-style.md`.

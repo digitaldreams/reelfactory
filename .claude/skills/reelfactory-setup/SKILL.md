@@ -106,7 +106,8 @@ Tell the human, in these words, for each tool that is not ready:
 - Reference video: "Please copy your approved reference video to
   `profiles/painted/theme/reference/painted-reference.mp4`. The coffee project has it at
   `~/Sites/coffee/assets/reference/painted-reference.mp4`." You may run that `cp` yourself when the human says
-  yes. Check with `ls -l profiles/painted/theme/reference/`.
+  yes. The `coffee-bd` page needs the same file at `profiles/coffee-bd/theme/reference/coffee-reference.mp4`
+  (docs/setup.md 4.4). Check with `ls -l profiles/painted/theme/reference/ profiles/coffee-bd/theme/reference/`.
 
 Draw Things and Strata cannot be installed or have their models downloaded by you.
 

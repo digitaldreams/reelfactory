@@ -22,5 +22,9 @@ videos/*/report.md
 videos/*/preview.png
 videos/*/error.log
 
-# Reference videos are large: each person copies the approved one in (README 100)
-profiles/painted/theme/reference/*.mp4
+# Reference videos are large: each person copies the approved one in (README 100). The small demo and sample
+# reference fixtures are tracked on purpose; only the large painted and coffee-bd ones are copied in by hand.
+profiles/*/theme/reference/*.mp4
+
+# Secrets (API keys) stay on this Mac
+.env

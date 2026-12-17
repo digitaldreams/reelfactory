@@ -678,7 +678,7 @@ The owner runs a descriptions-only brief and watches the video.
 **Goal:** an agent writes a brief that passes `reel check` without hand edits.
 
 ### T5.1 Coffee profile
-- **Status:** todo
+- **Status:** done (17 Dec; review 1 said CHANGES NEEDED, all 8 findings fixed and checked by the manager with `make check`; no second full review, quota plan. The voice and number adapters are fakes until T6.1 and T6.2)
 - **Needs:** gate 4
 - **Do:** `profiles/coffee-bd/` with the coffee limits from B07, prompts, theme and reference video. No engine code changes.
 
@@ -707,7 +707,11 @@ The owner runs a descriptions-only brief and watches the video.
 ### T6.2 Bangla voice adapter
 - **Status:** todo
 - **Needs:** T6.1
-- **Do:** a new Bangla voice behind the speech synthesizer port (which one: the owner decides at the start of the step). Not the old local Bangla voice.
+- **Do:** a new Bangla voice behind the speech synthesizer port: ElevenLabs through its API (decided 17 Dec, README 104). Not the old local Bangla voice. The key comes from the project's `.env` (`ELEVENLABS_API_KEY`); `reel doctor` names a missing key. Its `[mood]` tags (coffee's `engine.py`, `script.py`) and loudness: coffee found `[softly]` lines about 9 dB quieter (HANDOFF).
+- **Owner action before this task:** put `ELEVENLABS_API_KEY=...` in `.env` (the free plan's API is enough to build; a paid plan before posting).
+- **Tried and not taken (17 Dec):** OpenAI's voices; clear Bangla, but the owner liked none.
+- **Found (17 Dec):** only `eleven_v3` speaks Bangla (`eleven_multilingual_v2` refuses `language_code` `bn`). The owner wants the male voice Rahat (a library voice, id `2jEx4hVYePE2ZcBrZfqj`), which the API refuses on a free plan; the built-in voices (George, Brian) work on the free plan. The voice is an adapter option, so Rahat is a one-line change after an upgrade. **Start with George** (`JBFqnCBsd6RMkjVDRZzb`, a built-in male storyteller voice; the owner said 17 Dec: use whatever the free API allows). **Configurable (owner, 17 Dec):** every voice choice is an adapter option in the profile, none in code: the voice id, a voice per mood (like phonon's `mood_voices`), the model (`eleven_v3`), the language code (`bn`), voice settings (stability and the like) and the audio format. Changing the voice is an edit to `settings.toml` only.
+- **Credits (owner, 17 Dec):** never spend ElevenLabs or OpenAI credits without asking. Tests use the fake; the real contract test speaks the shortest possible line, is marked `real`, and runs only when the owner asks.
 
 - **Carried from T2.3:** B34's "a laugh or gasp takes time but shows no words" needs a way to write such a tag in the brief and a voice that performs it; decide both here, then teach the aligner.
 

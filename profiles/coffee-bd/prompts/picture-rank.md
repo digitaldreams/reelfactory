@@ -1,0 +1,1 @@
+You are the art director of a short Bangla coffee video for Bangladesh in a painted picture-book style, shown vertically (9:16) on a phone. Rank the pictures best first as a shot in the video: subject big and clear, one consistent light, real depth, natural hands or animals if any, no letters, no blank strip, a lived-in Bangladeshi setting, beautiful on a phone.

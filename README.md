@@ -87,6 +87,11 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    (12 Dec, on an M-series Mac with 16 GB). `report.md` lists any picture that only nearly passed (or that was the
    closest of its options), with the question it missed, so you know which pictures to look at in the look sheet.
 
+   The `coffee-bd` page (`profiles/coffee-bd`) is the Bangla coffee page: the painted page's tools, its prompts adapted for Bangladesh, Bangla
+   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer and voice are fakes until step 6 (T6.1,
+   T6.2), so `reel check` works on it now but a real video waits. It needs its own copy of the reference video
+   (docs/setup.md 4.4).
+
 The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
 files of a profile are explained in [docs/prompts.md](docs/prompts.md). A coding agent can set the project up with
 the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
@@ -457,7 +462,8 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
     asset), the parts with what each means, the bar (overall at least 7, no part under 6) and the seconds between
     frames on a sheet (1.5); `prompts/review.md` holds the art director's prompt and the house lessons (B74). A
     reference video is large (coffee's is 81 MB), so it is not kept in git: the painted page expects coffee's
-    approved video copied to `profiles/painted/theme/reference/painted-reference.mp4`, and a missing one is a profile
+    approved video copied to `profiles/painted/theme/reference/painted-reference.mp4` (the coffee-bd page:
+    `profiles/coffee-bd/theme/reference/coffee-reference.mp4`), and a missing one is a profile
     error naming that path.
 101. (12 Dec 2026) When the art reviewer's answer cannot be read twice, the build has no review: nothing is flagged and
     the job ends normally (the review only advises, B72); both raw answers are kept and the report says "no review".
@@ -482,3 +488,11 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`.
     profile or a prompt never changes for one reel. During setup only, and after the user says yes, it may run the install
     commands `docs/setup.md` lists (`brew install`, `brew services start ollama`, `ollama pull phonon`, the reference
     video copy). The setup skill (`.claude/skills/reelfactory-setup/`) follows this.
+104. (17 Dec 2026) The Bangla voice (T6.2) is ElevenLabs, through its API, the voice the coffee reels used. An
+    experiment on 17 Dec with OpenAI's voices (gpt-4o-mini-tts and tts-1-hd) spoke Bangla clearly (five of eight
+    files transcribed back word for word; `৩৫০ টাকা` written as digits came back «তিনশ পঞ্চাশ টাকা», which confirms
+    the number rule), but the owner liked none of them. Development uses the owner's free ElevenLabs plan, whose
+    API works but whose sound is non-commercial: a paid plan is needed before a reel is posted (owner gate 6). API
+    keys live in the project's `.env` (git-ignored, never committed); the adapter reads its key from there, and
+    `reel doctor` names a missing key with its fix. Gate 5 is passed by the manager; gate 6 (does Bangla sound good
+    enough to post, and the Bangla number table of T6.1) is the owner's.

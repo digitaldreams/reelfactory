@@ -181,7 +181,15 @@ mkdir -p profiles/painted/theme/reference
 cp ~/Sites/coffee/assets/reference/painted-reference.mp4 profiles/painted/theme/reference/painted-reference.mp4
 ```
 
-The first line is safe to repeat. If the file is missing, the review stops and the message names this path.
+The `coffee-bd` page (the Bangla coffee page) has its own copy of the same file. Its tools are the painted page's, so
+steps 4.1 to 4.3 cover it too:
+
+```sh
+mkdir -p profiles/coffee-bd/theme/reference
+cp ~/Sites/coffee/assets/reference/painted-reference.mp4 profiles/coffee-bd/theme/reference/coffee-reference.mp4
+```
+
+The `mkdir` lines are safe to repeat. If a file is missing, the review stops and the message names this path.
 
 ### 4.5 Check and build
 
