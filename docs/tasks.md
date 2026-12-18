@@ -5,44 +5,46 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Where the last session stopped (18 Dec 2026): gate 6 is open, T6.5
+## Where the last session stopped (18 Dec 2026, evening): finish the project overnight
 
-- **18 Dec:** gate 6 part 1 done: the owner took the manager's advice on the number table (README 109); T6.4 fixed it (done), on branch `step-6-gate` (made from `step-5-studio`). Next: gate 6 parts 2 and 3 (they spend ElevenLabs credits: ask the owner first). Both fact links in `videos/gate5-fresh-beans/brief.md` were checked by the manager on 18 Dec and hold.
+**The owner is asleep and wants to find it completed.** He said "complete the project" and "Go ahead" on 18 Dec. Work through the
+list without asking. Decide small and medium points yourself and record them.
 
-- **18 Dec, a gate 6 part 3 run was cut off by a Mac crash:** `reel make` of `gate5-fresh-beans` started at 10:16, painted one
-  picture for each of the 11 scenes (the last at 10:30), then the Mac crashed and restarted at 10:33 (kernel panic, "watchdog timeout").
-  The crash report shows about 15 of 16 GB locked in memory, with Strata's model loaded and Draw Things open. Likely cause: out of
-  memory when the picture check began; not proven. No voice file was made, and the job has no records, so the next run paints again.
-  At 15:15 a second Strata (`strata launch`, port 8080, started by hand in a terminal) was running, the trap in `docs/setup.md` 4.2.
-  Before the next run: one Strata only, Chrome and VS Code closed, Draw Things' API server on, `reel doctor` passing.
+- **Branch:** `step-6-gate` (nothing merged or pushed). T6.1 to T6.5 are done. `make check`: 1936 passed, 74 skipped.
+- **A video is being made right now.** `reel make videos/gate5-fresh-beans/brief.md` started at 19:46 in the previous session's window,
+  which must stay open. It should take about 80 minutes and make `videos/gate5-fresh-beans/output/gate5-fresh-beans-2.mp4`
+  (Liam, `eleven_v4`, moods, repainted pictures). Number 1 is George's: keep it.
 
-- **18 Dec, gate 6 part 3 made:** the second Strata was stopped, and `reel make` finished in 82 min 51 s:
-  `videos/gate5-fresh-beans/output/gate5-fresh-beans-1.mp4`. Part 2 (the two-word voice test) is skipped: the owner agreed, the video
-  has the same voice. **The owner's verdict (18 Dec):** "Bangla voice is perfect for BBC podcast or some kind of story telling not marketing." So the Bangla
-  is clear, but gate 6 is **not passed**: T6.5 works on the delivery. The art review said
-  "not ready" (overall 6, life 4; it only advises); the report also flags a click at 32.5 s and no steam in scenes 3 and 11.
+**Do, in this order:**
 
-- **Built:** steps 1 to 6. T5.1 to T6.3 are committed on branch `step-5-studio` (made from
-  `step-4-motion-check-review`; nothing merged or pushed). `make check` passes (1926 passed, 74 skipped).
-- **Next:** owner gate 6 (below, under Step 6). It is the owner's gate (README 104). Do it with the owner, in this order:
-  1. The owner reads the Bangla number table `tests/adapters/bangla/examples.toml` (about 170 rows) and names any
-     wrong spoken form. Least sure: the উন/ঊন spellings (উনত্রিশ), the count-suffix list, `২০২৮-এ` said
-     «দুই হাজার আটাশ-এ», money 1100 to 1999 said «এক হাজার দুশো টাকা». Fix the rows and the adapter as a small task.
-  2. **Spends ElevenLabs credits; ask first:** `uv run pytest --real --paid -m paid --no-cov` speaks two one-word
-     lines with George, so the owner hears the voice.
-  3. **Spends credits (about 700 characters) and runs Draw Things, Strata and Claude; ask first:** check the facts of
-     `videos/gate5-fresh-beans/brief.md` (the Consumer Reports and NCA fridge links came from search snippets), then
-     `uv run reel make videos/gate5-fresh-beans/brief.md`; the owner watches the video and says whether Bangla is good
-     enough to post.
-- **Then:** step 7 (T7.1), after re-reading its open notes at the top of Step 7 (B34 laugh/gasp, `[softly]`
-  loudness, the copied line-reading code).
-- **Owner's standing rules from this session:**
-  - Never spend ElevenLabs or OpenAI credits without asking, and say what it costs.
-  - The key lives in `.env` (git-ignored); never print it.
-  - The voice is Liam with mood tags (README 112), with the model `eleven_v4` (README 111), because the owner is on the free
-    plan. Liam expires on 31 Dec 2026. The owner wants Rahat, which needs a paid plan; posting needs one anyway.
-  - Every voice choice is a profile option.
-- **Tried and not taken:** OpenAI's voices (clear Bangla, but the owner liked none; README 104).
+1. **Wait for the video.** See if it runs with `pgrep -fl "reel make"`; do not start a second one and build nothing until it ends (16 GB Mac;
+   it crashed this morning when memory ran out). Then read `report.md`, look at the look sheet and the check sheet (no children? steam?), and
+   write the result under "Owner gate 6". The previous session may report it too; only the new session changes files.
+   - If it failed: the owner agreed to about 700 ElevenLabs credits for one video. If no line was spoken yet (no new files in `voice/`), fix the
+     cause and run it once more. If lines were spoken, a rerun is fine only if it does not speak them again; otherwise leave it to him.
+   - Before any run: only one Strata (nothing on port 8080), `reel doctor` passes, about 15 GB of disk free. `videos/<id>/work/` holds
+     7.5 GB after a build. The owner allowed deleting it once, before this run; that is used up.
+2. **T7.1a, then T7.1b** (Step 7, README 113), on a new branch `step-7-proof` made from `step-6-gate`: builder, own check, one review round, commit
+   each (the owner said yes to commits on 18 Dec, for that session; he asked for the work to go on). Never push or merge.
+3. **Finish the papers:** status lines in `README.md` and `AGENTS.md`, this section, and a short list for the owner of what waits for him.
+
+**Not allowed without the owner, so it waits for the morning:**
+
+- Any OpenAI call that costs money: the real picture test and the real `videos/openai-demo` video (gate 7). `OPENAI_API_KEY` must be in `.env`;
+  never print it. Put the expected price in the question.
+- More ElevenLabs credits than the one video above.
+- Gate 6: he watches number 2 and says if Liam sounds like marketing. His verdict on number 1 (George): "perfect for BBC podcast or
+  some kind of story telling not marketing". Gate 7 is his too.
+
+**Good to know:**
+
+- The owner is on ElevenLabs' free plan. Its sound may not be posted, and its API refuses library voices such as Rahat, the voice he wants. All
+  built-in voices, Liam too, expire on 31 Dec 2026. Upgrading and switching to Rahat (one line, respeaks every line) solves all three.
+- The crash of 18 Dec, 10:33: kernel panic with about 15 of 16 GB locked in memory, Strata's model loaded, Draw Things open; likely out of memory, not
+  proven. The run at 15:22 went well with one Strata (82 min 51 s).
+- The first video's report also named a click at 32.5 s, no steam in scenes 3 and 11, and an art review of 6 overall, 4 for life.
+- Open ideas for later, all optional: the notes at the top of Step 7, and a `reel check` warning for a mood the page has no tag for (T6.5 review).
+- Every voice choice is a profile option. Tried and not taken: OpenAI's voices (README 104).
 
 ## How this file is used
 
@@ -796,10 +798,19 @@ The owner runs a descriptions-only brief and watches the video.
 
 - **Note for later (T6.1 review):** the English and Bangla text normalizers share about 120 lines of line-reading code (tokens, lone symbols, pronounce, pieces); the adapter-independence contract forbids sharing them. Decide whether a shared helper (for example in the domain) is worth it; the leading `-`/`.` drift was one bug from the copy. The same goes for `_read_pairs` (parsing `"mood = value"` lists), copied in the phonon and ElevenLabs voice adapters.
 
-### T7.1 Second profile, another image provider
+### T7.1a Image generator: OpenAI
 - **Status:** todo
-- **Needs:** gate 6
-- **Do:** a second profile with a new image generator adapter (for example OpenAI images).
-- **Done when:** it works with no engine change outside the new adapter and one registration in the wiring.
+- **Needs:** T3.1, T6.2 (README 113; the owner said "complete the project" on 18 Dec while gate 6 waits for his verdict)
+- **Do:** a new adapter `src/reelfactory/adapters/openai/` behind the image generator port, and its one registration in the wiring (with the secret `OPENAI_API_KEY`).
+  - `POST {url}/v1/images/generations` with `model`, `prompt` (style prompt, then description), `size` ("1088x1920"), `quality`, `output_format` "png", `n` 1. The picture is base64 in `data[0].b64_json`; write its bytes only when they are a PNG.
+  - Options: `model` (default `gpt-image-2.6-flare`), `quality` (`low`, `medium`, `high`, `xhigh`, `max`; default `medium`), `width`, `height`, `url`, `tries`, `wait_seconds`, `timeout_seconds`, `ready_timeout_seconds`. Sizes are checked when built: multiples of 16, ratio at most 3:1, no side over 3840, 655,360 to 8,294,400 pixels.
+  - Errors as in README 113. The key is never printed, not in an error either. Readiness asks `GET {url}/v1/models/{model}`.
+- **Done when:** the port's contract test runs on the fake and on the adapter against a played local server; each error path has a test; a real contract test exists, marked `real` and `paid`, and is skipped by default; the picture's size in the request is the profile's (B10).
+
+### T7.1b Second profile with OpenAI pictures
+- **Status:** todo
+- **Needs:** T7.1a
+- **Do:** a profile `profiles/openai-demo/` (English, phonon voice, the demo page's tools except the pictures) and a small brief `videos/openai-demo/brief.md`: 3 scenes, no Motion, every scene with a Backup. `options = 1`, so a build asks for 3 pictures, 6 at most. `docs/setup.md`, `docs/architecture.md` and `README.md` say how to use it and what it costs.
+- **Done when:** `reel check` passes on the brief; `reel make` runs the whole line in a test with OpenAI played by a local server; `git diff` shows no change in `src/` outside the new adapter and its registration.
 
 ### Owner gate 7

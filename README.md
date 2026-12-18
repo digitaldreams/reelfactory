@@ -582,3 +582,12 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     voice ElevenLabs describes as energetic and suitable for reels, with the mood tags of 110 (the owner's choice: "Use
     liam with mood"). It is a trial voice: the free plan's sound may not be posted, and Liam expires on 31 Dec 2026. Rahat
     stays the voice the owner wants; after the upgrade it is a one-line change in the profile that respeaks every line.
+113. (18 Dec 2026, the manager, on the owner's "complete the project") Step 7's other image provider is OpenAI's Image API: a
+    new adapter `adapters/openai/`, chosen with `use = "openai"`, plain urllib (47), the key `OPENAI_API_KEY` from `.env`
+    handed in by the wiring (104). Model, size and quality are profile options; the size is 1088 x 1920 (sides must be
+    multiples of 16), and it asks for PNG, so it writes the bytes as they come and needs no Pillow. It does not trim blank edges
+    (71): that cured Draw Things' paper borders; the picture check still asks about blank strips. A prompt OpenAI's safety check
+    blocks is a weak result (that option is skipped and flagged); a missing or refused key, used-up credit or a refused request
+    is a stop with its fix; rate limits and server errors are tried again a few times inside the adapter, then are a
+    temporary error. Readiness looks up the model, which costs nothing. The proof is a second page with its own small brief.
+    Real calls cost money: tests marked `real` and `paid` only, and only when the owner says yes.
