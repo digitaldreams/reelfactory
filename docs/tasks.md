@@ -9,6 +9,19 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 - **18 Dec:** gate 6 part 1 done: the owner took the manager's advice on the number table (README 109); T6.4 fixed it (done), on branch `step-6-gate` (made from `step-5-studio`). Next: gate 6 parts 2 and 3 (they spend ElevenLabs credits: ask the owner first). Both fact links in `videos/gate5-fresh-beans/brief.md` were checked by the manager on 18 Dec and hold.
 
+- **18 Dec, a gate 6 part 3 run was cut off by a Mac crash:** `reel make` of `gate5-fresh-beans` started at 10:16, painted one
+  picture for each of the 11 scenes (the last at 10:30), then the Mac crashed and restarted at 10:33 (kernel panic, "watchdog timeout").
+  The crash report shows about 15 of 16 GB locked in memory, with Strata's model loaded and Draw Things open. Likely cause: out of
+  memory when the picture check began; not proven. No voice file was made, and the job has no records, so the next run paints again.
+  At 15:15 a second Strata (`strata launch`, port 8080, started by hand in a terminal) was running, the trap in `docs/setup.md` 4.2.
+  Before the next run: one Strata only, Chrome and VS Code closed, Draw Things' API server on, `reel doctor` passing.
+
+- **18 Dec, gate 6 part 3 made:** the second Strata was stopped, and `reel make` finished in 82 min 51 s:
+  `videos/gate5-fresh-beans/output/gate5-fresh-beans-1.mp4`. Part 2 (the two-word voice test) is skipped: the owner agreed, the video
+  has the same voice. **The owner's verdict (18 Dec):** "Bangla voice is perfect for BBC podcast or some kind of story telling not marketing." So the Bangla
+  is clear, but gate 6 is **not passed**: T6.5 is proposed for the delivery. The art review said
+  "not ready" (overall 6, life 4; it only advises); the report also flags a click at 32.5 s and no steam in scenes 3 and 11.
+
 - **Built:** steps 1 to 6. T5.1 to T6.3 are committed on branch `step-5-studio` (made from
   `step-4-motion-check-review`; nothing merged or pushed). `make check` passes (1926 passed, 74 skipped).
 - **Next:** owner gate 6 (below, under Step 6). It is the owner's gate (README 104). Do it with the owner, in this order:
@@ -754,8 +767,15 @@ The owner runs a descriptions-only brief and watches the video.
 - **Needs:** T6.3, the owner's table check (18 Dec: the owner took the manager's advice on all five points; README 109)
 - **Do:** in the Bangla text normalizer, a hyphen suffix `-এ`, `-এর`, `-তে` after a number is joined onto the last spoken word the way it is said (README 109): after a consonant sound «-ে» / «-ের», after a vowel «-তে» / «-র». Covers years, plain numbers and percent. Update the rows in `tests/adapters/bangla/examples.toml` (`২০২৮-এ`, `১৯৭১-এর যুদ্ধ`, `১৯৮০-এর দশকে`, `১৯৭১-তে`, `৫০%-এ`) and add rows for a vowel ending and a plain number. A cue on the written word still finds its spoken words (test). Nothing else in the table changes.
 
+### T6.5 A marketing voice for the coffee page
+- **Status:** blocked (the owner picks the voice and says yes to the plan)
+- **Needs:** T6.4, the owner's voice choice
+- **Found (18 Dec, manager):** coffee-bd sets no `mood_tags`, so every `Mood` in a brief is ignored and all lines are sent without direction. The voice, George, is a storyteller voice. The old coffee reels put tags such as `[excited]`, `[warmly]` and `[curious]` in their voice lines.
+- **Do (proposed):** in `profiles/coffee-bd/settings.toml` only: the chosen voice, a tag for each mood the page uses, and livelier voice settings. Any change respeaks every line (about 700 credits for a video), so make all voice changes before one new run.
+- **Also proposed, not yet answered:** stop unasked children in pictures: the style prompt begins "Children's picture book illustration", and the picture check has no question about people. This repaints every picture.
+
 ### Owner gate 6
-- **Status:** waiting for the owner (README 104: gate 6 is the owner's). To do: (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
+- **Status:** not passed (18 Dec): (1) done, (2) skipped, (3) made and watched; the voice sounds like a podcast, not marketing (T6.5). The original list (README 104: gate 6 is the owner's): (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
 
 ---
 
