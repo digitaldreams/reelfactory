@@ -6,12 +6,15 @@ of the profile, none is in this file (README 107).
 The profile's options:
 - `voice` (required): the voice id used when a mood has no voice of its own.
 - `mood_voices`: `["excited = <voice id>"]`, which voice speaks a mood.
-- `mood_tags`: `["excited = [excited]"]`, a v3 audio tag put before the text sent to ElevenLabs.
+- `mood_tags`: `["excited = [excited]"]`, an audio tag put before the text sent to ElevenLabs.
   The tag is never part of the line's spoken text, so the aligner and the job do not see it.
 - `nearest_moods`: `["softly = warmly"]`, a mood the profile lacks borrows another mood's
   voice and tag (B33).
-- `model`, `language`: the ElevenLabs model and the language code. Only `eleven_v3` speaks Bangla.
+- `model`, `language`: the ElevenLabs model and the language code. `eleven_v3` and
+  `eleven_v4` speak Bangla; `eleven_multilingual_v2` refuses it. The default is `eleven_v3`.
 - `stability`, `similarity_boost`, `style`, `speed`: voice settings; only those set are sent.
+  `eleven_v4` takes only `stability` and `similarity_boost`;
+  `style` and `speed` are for `eleven_v3`.
 - `output_format`: `pcm_<rate>`, raw 16 bit mono sound, which is written as a WAV file.
 - `url`, `timeout_seconds`, `ready_timeout_seconds`: where to call and how long to wait.
 

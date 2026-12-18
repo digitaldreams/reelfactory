@@ -207,7 +207,9 @@ review.
 The `coffee-bd` page speaks Bangla through ElevenLabs' web API (decisions 104, 107). The voice runs on
 ElevenLabs' servers, so there is nothing to install, only a key.
 
-1. Make a free ElevenLabs account and create an API key (the free plan's API works for building).
+1. Make an ElevenLabs account and create an API key. `coffee-bd` speaks with Liam for now, a built-in voice that the
+   free plan's API accepts. Rahat, the owner's choice, needs a paid plan: then change `voice` in
+   `profiles/coffee-bd/settings.toml` to `2jEx4hVYePE2ZcBrZfqj` (one line).
 2. Put the key in the project's `.env` file, one line, with no quotes needed:
 
    ```
@@ -221,13 +223,16 @@ ElevenLabs' servers, so there is nothing to install, only a key.
 
 What to know:
 
-- Only the model `eleven_v3` speaks Bangla (`eleven_multilingual_v2` refuses it). It is the profile's default.
+- The models `eleven_v4` and `eleven_v3` speak Bangla; `eleven_multilingual_v2` refuses it. The coffee-bd profile uses
+  `eleven_v4`. Whether the free plan's API allows v4 is not checked yet.
 - The free plan's sound is non-commercial: a paid plan is needed before a reel is posted.
-- The free plan's API refuses library voices, such as Rahat (`2jEx4hVYePE2ZcBrZfqj`). On a free plan `reel doctor`
-  may say "ElevenLabs has no voice" for such a voice, or it may pass doctor and then `reel make` stops at the first
-  line with "this voice needs a paid ElevenLabs plan". Both mean the same. The profile starts with
-  George (`JBFqnCBsd6RMkjVDRZzb`), a built-in voice. After an upgrade, change `voice` in
-  `profiles/coffee-bd/settings.toml` (every voice option is there, none is in code).
+- The free plan's API refuses library voices, such as Rahat. `reel doctor` may say "ElevenLabs has no voice" for one
+  (the voice id may be wrong, or, not verified, the voice may not be in the account's voices), or it may pass doctor
+  and then `reel make` stops with "this voice needs a paid ElevenLabs plan", only after all the pictures are painted
+  and checked, because the voice station runs after them. Liam (`TX3LPaxmHKxFdv7VOQHJ`) is built in, so he avoids this.
+- ElevenLabs says all built-in voices, Liam and George among them, expire on 31 December 2026 and are replaced by
+  "Infinity" voices in the Voice Library, which the free plan's API does not give. After that date the free plan may
+  have no ready-made voice for this build.
 - Every spoken line costs credits. `reel make` respeaks only the lines whose text or voice options changed.
 - The tests never call ElevenLabs. The real tests that spend credits need `--real --paid` (section 5).
 
@@ -298,7 +303,7 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | A voice name is not found | The profile names a voice phonon lacks | Pick one from `ollama show phonon` |
 | `ELEVENLABS_API_KEY is not set` | The key is not in `.env` | Step 4b: put `ELEVENLABS_API_KEY=...` in the project's `.env` |
 | `ElevenLabs does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
-| `this voice needs a paid ElevenLabs plan` | The free plan's API refuses library voices | Use a built-in voice such as George (`JBFqnCBsd6RMkjVDRZzb`) or upgrade |
+| `this voice needs a paid ElevenLabs plan` | The free plan's API refuses library voices | On a free plan use a built-in voice (coffee-bd uses Liam); Rahat needs a paid plan, then set `voice` to `2jEx4hVYePE2ZcBrZfqj` in `settings.toml` |
 | `ElevenLabs has no voice '...'` | The profile names a voice id the account cannot find | Fix `voice` or `mood_voices` in the profile's `settings.toml` |
 | `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
 | The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |

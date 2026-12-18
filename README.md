@@ -5,7 +5,8 @@ The same engine serves any business or story page: coffee, products or tales, in
 
 **Status:** building. Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) done on
 11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) done on 11 Dec
-(gate 3 passed the same way); step 4 (motion, check, review) done on 12 Dec (gate 4 passed by the owner). Next: step 5 (studio).
+(gate 3 passed the same way); step 4 (motion, check, review) done on 12 Dec (gate 4 passed by the owner); step 5 (studio) done on
+17 Dec (gate 5 passed by the manager); step 6 (Bangla) is built, gate 6 is open: the voice must suit marketing (110, 111).
 
 | Document | What it answers |
 |---|---|
@@ -88,8 +89,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    closest of its options), with the question it missed, so you know which pictures to look at in the look sheet.
 
    The `coffee-bd` page (`profiles/coffee-bd`) is the Bangla coffee page: the painted page's tools, its prompts adapted for Bangladesh, Bangla
-   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer is Bangla (106); its voice is a fake until step 6 (T6.2),
-   so `reel check` works on it now but a real video waits. It needs its own copy of the reference video
+   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer is Bangla (106); its voice is ElevenLabs with
+   Liam for now (112), which needs a key in `.env`; every new line costs credits, and posting needs a paid plan. It needs its own copy of the reference video
    (docs/setup.md 4.4).
 
 The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
@@ -522,10 +523,10 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     word still finds it. Ordinals `১ম` to `১০ম` are words («প্রথম» ... «দশম»); a percent is said before a suffix (`৫০%-এ` «পঞ্চাশ শতাংশে»); the day suffixes belong to days only: `১লা` «পয়লা», `২রা`, `৩রা`, `৪ঠা`, `৫ই` to `১৮ই`, `১৯শে` to `৩১শে` («একুশে»), and on any other number raise the named error. A leading minus or dot, a leading zero (a phone number) and a comma that is not a grouping are refused too, never read wrongly. A number it
     cannot say (over 10^14, an ordinal past ten, a broken shape) raises the named error (42).
 107. (17 Dec 2026) The ElevenLabs voice (T6.2): a new adapter `adapters/elevenlabs/`, chosen with `use = "elevenlabs"`,
-    plain urllib (47). It speaks `POST /v1/text-to-speech/{voice}` with the model `eleven_v3` (the only one that speaks
-    Bangla) and asks for raw `pcm_24000`, which it writes as a WAV with Python's `wave` module, so the aligner and the
+    plain urllib (47). It speaks `POST /v1/text-to-speech/{voice}` with the model `eleven_v3` (since 111 coffee-bd
+    uses `eleven_v4`) and asks for raw `pcm_24000`, which it writes as a WAV with Python's `wave` module, so the aligner and the
     mix get the same file as from phonon. Every voice choice is a profile option, none is in code: `voice` (coffee-bd
-    starts with George, a built-in voice the free plan allows; Rahat is a library voice that needs a paid plan, a
+    started with George, a built-in voice the free plan allows; now Liam, 112; Rahat is a library voice that needs a paid plan, a
     one-line change), `mood_voices`, `mood_tags` (a v3 audio tag put before the text sent to ElevenLabs only, never into
     the spoken text), `nearest_moods` (B33), `model`, `language`, `stability`, `similarity_boost`, `style`, `speed` (only
     those set are sent), `output_format`, `url` and the two timeouts. The API key is not an option: it is read from the
@@ -564,3 +565,20 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     still a year. A cue on the written word still finds its spoken words. Kept as built: money from 1100 to 1999 said
     in thousands (`৳১২০০` «এক হাজার দুশো টাকা», clear in a price); a count suffix makes an amount (`১৯৭১টা`); the
     «উন» spellings (উনত্রিশ ...), which only the voice receives and which sound the same as «ঊন».
+110. (18 Dec 2026) Gate 6, the voice and the look of coffee-bd. The owner heard the first Bangla video with George: "perfect
+    for BBC podcast or some kind of story telling not marketing". So the page's voice is Rahat (the owner's choice; it
+    needs a paid ElevenLabs plan, and so does posting), every mood the page uses has an ElevenLabs tag (until now the page
+    set none, so every `Mood` was ignored), and the voice is set to its most expressive (`stability = 0.0`; if it
+    misreads words, go back to 0.5). The guide asks for a lively voice that speaks to the buyer, no longer a calm one.
+    The same video showed two children nobody asked for: the style prompt no longer says "Children's", and a new check
+    question refuses faces (L17). The second part and the mood tags are the manager's recommendation, taken when the
+    owner answered "Rahat". All of it is in the profile, none in the engine.
+111. (18 Dec 2026) coffee-bd speaks with ElevenLabs' newer model, `eleven_v4` (the owner's choice; corrects 107, which called
+    v3 the only model for Bangla). ElevenLabs' docs list Bengali for it and promise better emotion and audio tags. It takes
+    the settings `stability` and `similarity_boost` only, not `style` or `speed`. Not yet heard, and the docs read do not
+    say whether the free plan's API allows it. Also found there: every built-in voice (George, Liam ...) expires on 31 Dec
+    2026, and their replacements are library voices, which the free plan's API refuses.
+112. (18 Dec 2026) Until the owner has a paid ElevenLabs plan, coffee-bd speaks with Liam (`TX3LPaxmHKxFdv7VOQHJ`), a built-in
+    voice ElevenLabs describes as energetic and suitable for reels, with the mood tags of 110 (the owner's choice: "Use
+    liam with mood"). It is a trial voice: the free plan's sound may not be posted, and Liam expires on 31 Dec 2026. Rahat
+    stays the voice the owner wants; after the upgrade it is a one-line change in the profile that respeaks every line.

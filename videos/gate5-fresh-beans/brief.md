@@ -7,7 +7,7 @@ title = "তাজা বিনের ঘ্রাণ"
 
 ## Scene 1
 - Line: প্যাকেট খুলতেই ঘর ভরে গেল ঘ্রাণে, অথচ পুরোনো বিনে এই গন্ধ নেই।
-- Mood: curious
+- Mood: excited
 - Picture: A brown kraft-paper coffee bag with a small round valve stands open on a wooden kitchen table, big in the lower two-thirds of the frame, glossy dark-brown roasted coffee beans heaped at its open mouth; behind it a cosy Bangladeshi home kitchen with a green-painted window, a clay pot, spice jars and a potted plant; warm morning light from the window, one light, soft real shadows; the wall and ceiling continue to the very top and the picture fills the frame to every edge
 - Backup: A brown paper coffee bag open on a wooden table, dark roasted beans at its mouth, a warm kitchen window behind
 - Must show: Is there an open paper coffee bag full of dark roasted beans in front, not a cup?
@@ -15,7 +15,7 @@ title = "তাজা বিনের ঘ্রাণ"
 
 ## Scene 2
 - Line: রোস্টের পর বিনের ভেতরে গ্যাস আটকে থাকে, কয়েক সপ্তাহ ধরে বেরোয়।
-- Mood: thoughtful
+- Mood: curious
 - Picture: Close top view of glossy dark-brown roasted coffee beans heaped in a shallow terracotta bowl on a wooden kitchen table, an oily sheen on the beans, a folded cotton cloth and a spice jar at the edge, warm window light from the left with soft real shadows, the bowl fills most of the frame and the picture runs to every edge
 - Backup: Dark roasted coffee beans in a clay bowl, seen from above, warm light
 - Must show: Are the beans dark brown and roasted, not pale green raw beans?
@@ -24,7 +24,7 @@ title = "তাজা বিনের ঘ্রাণ"
 
 ## Scene 3
 - Line: সেই গ্যাসের সাথে সুগন্ধও উড়ে যায়, দিনে দিনে স্বাদ ফিকে হয়।
-- Mood: calm
+- Mood: thoughtful
 - Picture: Medium view of a white ceramic cup of black coffee on a wooden kitchen table, big in the frame, a shallow terracotta bowl of glossy dark-brown roasted coffee beans beside it, a green-painted window and a potted plant behind, warm morning light, one light with soft real shadows, the wall and ceiling continue to the very top and the picture fills the frame to every edge
 - Backup: A cup of black coffee with steam on a wooden table, a bowl of beans beside it
 - Must show: Is there a cup of coffee with rising steam?
@@ -33,7 +33,7 @@ title = "তাজা বিনের ঘ্রাণ"
 
 ## Scene 4
 - Line: তাই প্যাকেটে রোস্টের তারিখ দেখে কিনুন, প্রায় ২ সপ্তাহে শেষ করুন।
-- Mood: warm
+- Mood: excited
 - Picture: Wide view of a small cosy coffee shop counter in Dhaka, a row of brown kraft-paper coffee bags with a small round valve standing on the wooden counter, plain bags with no markings, big in the front of the frame, wooden shelves with glass jars of beans behind, warm lamp light, soft real shadows, the wall and ceiling continue to the very top and the picture fills the frame to every edge
 - Backup: A row of plain brown paper coffee bags on a wooden shop counter, warm lamp light
 - Must show: Are there paper coffee bags standing on a shop counter, not jars?
@@ -88,7 +88,7 @@ title = "তাজা বিনের ঘ্রাণ"
 
 ## Scene 10
 - Line: বিন গুঁড়া করুন বানানোর ঠিক আগে, গুঁড়ার গ্যাস মিনিটেই প্রায় অর্ধেক বেরিয়ে যায়।
-- Mood: thoughtful
+- Mood: excited
 - Picture: A small wooden burr coffee grinder with a metal crank on a wooden kitchen table, big in the frame, glossy dark-brown roasted coffee beans in its open top, a dark brown ceramic jar with a tight wooden lid beside it, a green-painted window and spice jars behind, warm morning light, one light with soft real shadows, the wall and ceiling continue to the very top and the picture fills the frame to every edge
 - Backup: A wooden coffee grinder with a crank on a table, a dark jar beside it
 - Must show: Is there a coffee grinder with a crank on the table?

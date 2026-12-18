@@ -421,22 +421,37 @@ use = "bangla"
 
 # The Bangla voice: ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
 # The API key is not an option: put ELEVENLABS_API_KEY=... in the project's .env (git-ignored). `reel doctor` names it if it is missing.
-# Only the model `eleven_v3` speaks Bangla. The free plan's API works for building but its sound is non-commercial:
+# The models `eleven_v4` (used here) and `eleven_v3` (the older choice) both speak Bangla; `eleven_multilingual_v2` refuses it.
+# The free plan's API works for building but its sound is non-commercial:
 # a paid plan is needed before a reel is posted, and a library voice such as Rahat needs one even to build.
 # Every option written here (not commented) counts in "made from" (B31): changing one respeaks every line and
 # spends credits. Leave the commented ones alone unless you mean it; the defaults are what they show.
 [adapters.speech_synthesizer]
 use = "elevenlabs"
 [adapters.speech_synthesizer.options]
-voice = "JBFqnCBsd6RMkjVDRZzb"             # George, a built-in male storyteller voice (free plan). Speaks any mood without a voice of its own.
-# Rahat, the voice the owner wants, is a library voice that needs a paid plan: voice = "2jEx4hVYePE2ZcBrZfqj"
+# Liam, a built-in voice, works on the free plan; it expires on 31 December 2026. The owner's choice once there is a paid plan: Rahat, "2jEx4hVYePE2ZcBrZfqj".
+voice = "TX3LPaxmHKxFdv7VOQHJ"             # Liam. Speaks any mood without a voice of its own.
 # mood_voices = ["excited = <voice id>"]   # which voice speaks a mood
-# mood_tags = ["excited = [excited]", "softly = [softly]"]  # a v3 audio tag put before the text sent to ElevenLabs only.
-#                                          # Coffee found `[softly]` lines about 9 dB quieter; this page does not fix that yet.
-# nearest_moods = ["warmly = softly"]      # a mood without a voice or tag borrows this mood's (it must be listed above)
-model = "eleven_v3"                        # the only model that speaks Bangla
+# The moods the guide offers (section 4). An audio tag is put before the text sent to ElevenLabs only.
+# `[softly]` is not offered: coffee found those lines about 9 dB quieter.
+mood_tags = [
+    "excited = [excited]",
+    "curious = [curious]",
+    "warm = [warmly]",
+    "thoughtful = [thoughtful]",
+]
+# A mood without a tag borrows the tag of the mood it points to (it must be listed above).
+nearest_moods = [
+    "calm = warm",
+    "serious = thoughtful",
+    "worried = thoughtful",
+    "playful = excited",
+]
+stability = 0.0                            # lower is more expressive (ElevenLabs' docs for v4); raise it if it misreads words
+model = "eleven_v4"                        # speaks Bangla; v4 takes only stability and similarity_boost
 language = "bn"                            # the language code sent with every line
-# stability = 0.5                          # voice settings: only those you set are sent (v3 takes 0.0, 0.5 or 1.0 for stability)
+# Voice settings: only those you set are sent. `stability` is set above. v4 takes only `stability` and
+# `similarity_boost`: `style` and `speed` are for eleven_v3 only, so leave them off here.
 # similarity_boost = 0.75
 # style = 0
 # speed = 1.0

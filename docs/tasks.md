@@ -5,7 +5,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Where the last session stopped (17 Dec 2026): start at owner gate 6
+## Where the last session stopped (18 Dec 2026): gate 6 is open, T6.5
 
 - **18 Dec:** gate 6 part 1 done: the owner took the manager's advice on the number table (README 109); T6.4 fixed it (done), on branch `step-6-gate` (made from `step-5-studio`). Next: gate 6 parts 2 and 3 (they spend ElevenLabs credits: ask the owner first). Both fact links in `videos/gate5-fresh-beans/brief.md` were checked by the manager on 18 Dec and hold.
 
@@ -19,7 +19,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 - **18 Dec, gate 6 part 3 made:** the second Strata was stopped, and `reel make` finished in 82 min 51 s:
   `videos/gate5-fresh-beans/output/gate5-fresh-beans-1.mp4`. Part 2 (the two-word voice test) is skipped: the owner agreed, the video
   has the same voice. **The owner's verdict (18 Dec):** "Bangla voice is perfect for BBC podcast or some kind of story telling not marketing." So the Bangla
-  is clear, but gate 6 is **not passed**: T6.5 is proposed for the delivery. The art review said
+  is clear, but gate 6 is **not passed**: T6.5 works on the delivery. The art review said
   "not ready" (overall 6, life 4; it only advises); the report also flags a click at 32.5 s and no steam in scenes 3 and 11.
 
 - **Built:** steps 1 to 6. T5.1 to T6.3 are committed on branch `step-5-studio` (made from
@@ -39,8 +39,8 @@ The work list for building reelfactory, one task at a time. It follows the steps
 - **Owner's standing rules from this session:**
   - Never spend ElevenLabs or OpenAI credits without asking, and say what it costs.
   - The key lives in `.env` (git-ignored); never print it.
-  - The voice is George (a built-in voice; the free plan's API refuses library voices). The owner wants Rahat, which
-    needs a paid plan; a paid plan is needed anyway before posting.
+  - The voice is Liam with mood tags (README 112), with the model `eleven_v4` (README 111), because the owner is on the free
+    plan. Liam expires on 31 Dec 2026. The owner wants Rahat, which needs a paid plan; posting needs one anyway.
   - Every voice choice is a profile option.
 - **Tried and not taken:** OpenAI's voices (clear Bangla, but the owner liked none; README 104).
 
@@ -767,15 +767,24 @@ The owner runs a descriptions-only brief and watches the video.
 - **Needs:** T6.3, the owner's table check (18 Dec: the owner took the manager's advice on all five points; README 109)
 - **Do:** in the Bangla text normalizer, a hyphen suffix `-এ`, `-এর`, `-তে` after a number is joined onto the last spoken word the way it is said (README 109): after a consonant sound «-ে» / «-ের», after a vowel «-তে» / «-র». Covers years, plain numbers and percent. Update the rows in `tests/adapters/bangla/examples.toml` (`২০২৮-এ`, `১৯৭১-এর যুদ্ধ`, `১৯৮০-এর দশকে`, `১৯৭১-তে`, `৫০%-এ`) and add rows for a vowel ending and a plain number. A cue on the written word still finds its spoken words (test). Nothing else in the table changes.
 
-### T6.5 A marketing voice for the coffee page
-- **Status:** blocked (the owner picks the voice and says yes to the plan)
-- **Needs:** T6.4, the owner's voice choice
-- **Found (18 Dec, manager):** coffee-bd sets no `mood_tags`, so every `Mood` in a brief is ignored and all lines are sent without direction. The voice, George, is a storyteller voice. The old coffee reels put tags such as `[excited]`, `[warmly]` and `[curious]` in their voice lines.
-- **Do (proposed):** in `profiles/coffee-bd/settings.toml` only: the chosen voice, a tag for each mood the page uses, and livelier voice settings. Any change respeaks every line (about 700 credits for a video), so make all voice changes before one new run.
-- **Also proposed, not yet answered:** stop unasked children in pictures: the style prompt begins "Children's picture book illustration", and the picture check has no question about people. This repaints every picture.
+### T6.5 A marketing voice for the coffee page, and no unasked faces
+- **Status:** done (18 Dec; review 1 said CHANGES NEEDED, nothing blocking; its findings were fixed, and points 7 and 8 (v4, Liam) came after the review: both checked by the manager with `make check`, no second full review, quota plan. Not yet heard: nothing has been spoken with Liam or v4)
+- **Needs:** T6.4, the owner's voice choice (18 Dec: Rahat, README 110; then Liam while on the free plan, README 112)
+- **Found (18 Dec, manager):** coffee-bd sets no `mood_tags`, so every `Mood` in a brief is ignored. George is a storyteller voice. The style prompt begins "Children's picture book illustration", and no picture question asks about faces, so two children were painted unasked.
+- **Do (profile and brief files only, no engine code; points 1 and 6 are changed by 7 and 8):**
+  1. `profiles/coffee-bd/settings.toml`: the voice is Rahat (`2jEx4hVYePE2ZcBrZfqj`); George stays in a comment as the free plan's choice. `mood_tags` for each mood the page offers, `nearest_moods` for close ones, `stability = 0.0`. Comments stay true.
+  2. `profiles/coffee-bd/prompts/picture-style.md`: no word that asks for children; the painted look stays; say that no people or faces are shown unless the description names them.
+  3. `profiles/coffee-bd/prompts/picture-check.md`: one check question that refuses a visible human face. Hands, a back view or a far-away person still pass (L17).
+  4. `profiles/coffee-bd/guide.md` (not its verdict table): a lively voice that speaks to the buyer; the moods the page offers, listed; an energetic first line; the template's moods follow it.
+  5. `videos/gate5-fresh-beans/brief.md`: only the `Mood` lines, livelier, following the guide.
+  6. `docs/setup.md`: the ElevenLabs part tells the truth about coffee-bd's voice and the paid plan.
+  7. The model is `eleven_v4` (README 111, added 18 Dec): the profile, and every place that says only v3 speaks Bangla.
+  8. The voice in the profile is Liam (`TX3LPaxmHKxFdv7VOQHJ`) for now; Rahat stays in a comment for the paid plan (README 112). Tests and `docs/setup.md` follow.
+- **Done when:** a test proves that every mood the guide offers, and every mood in the guide's template, reaches the coffee page's voice with a tag (B33); `reel check` passes on the brief; no paid call was made.
+- **Then (the manager, with the owner's yes):** one new `reel make` of `gate5-fresh-beans`, about 700 credits, after the one-word paid test has shown that the free plan allows v4.
 
 ### Owner gate 6
-- **Status:** not passed (18 Dec): (1) done, (2) skipped, (3) made and watched; the voice sounds like a podcast, not marketing (T6.5). The original list (README 104: gate 6 is the owner's): (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
+- **Status:** not passed (18 Dec): (1) done, (2) skipped, (3) made and watched; the voice sounds like a podcast, not marketing. T6.5 changed it to Liam on v4 with moods. **Next:** with the owner's yes, the two-word paid test (a few credits; does the free plan allow v4?), then one new `reel make` (about 700 credits, about 80 minutes). The original list (README 104: gate 6 is the owner's): (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
 
 ---
 

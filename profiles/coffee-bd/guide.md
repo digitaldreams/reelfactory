@@ -7,7 +7,7 @@ Read all of this before you write. It is the only thing you need.
 Coffee Beans Bangladesh: short vertical videos (1080 x 1920) about coffee for people in Bangladesh. The viewer
 watches on a phone, in Bangla, for about a minute. The look is a hand-painted picture book: gouache, warm
 colours, cosy Bangladeshi places (a home kitchen, a tea stall, a hillside farm, a courtyard). There is no music,
-no captions, and no host on screen. A calm voice tells one small story, and short labels help it.
+no captions, and no host on screen. A lively voice speaks to the buyer and still tells one small story, and short labels help it.
 
 You write the whole script. The engine makes no creative choices: what you write is what the viewer gets.
 
@@ -131,7 +131,10 @@ Each rule has its lesson number (the table of where each came from is in `lesson
   emphasis is good.
 - No bookish words (সংগ্রহ করা হয় → খুঁজে তোলা হয়). No word repeated within about 10 seconds. No chain of
   তারপর / এরপর. No line that says one idea twice.
-- Vary the Mood. Never the same mood four times in a row.
+- Moods this page offers: excited, curious, warm, thoughtful, calm, serious, worried, playful.
+  Eight words make only four deliveries (playful sounds like excited, calm like warm, serious and worried like thoughtful), so vary the delivery, not just the word.
+- The first line is energetic (excited or curious). Few lines are calm or thoughtful: the voice sells, it does
+  not narrate. Vary the Mood. Never the same mood four times in a row.
 - Pace: about 100 to 110 voice words make 55 to 60 seconds (L34), so about 1.8 words a second with the
   pauses. That is the old coffee voice; the new voice is measured only at `reel make`. So 7 seconds is about
   12 words and 4.5 seconds is about 8. Aim at 8 to 12 words a line. The engine allows up to 22, but a longer
@@ -201,7 +204,7 @@ misspelled field is an error), and fill in the values. Every scene needs a Line,
 | Field | Write |
 |---|---|
 | `Line` | what the voice says, in spoken Bangla, 8 to 22 words |
-| `Mood` | one word for how it is said (curious, warm, playful). Optional |
+| `Mood` | one word from the list in section 4, for how it is said (excited, curious, warm). Optional |
 | `Picture` | an English description for the painter. Subject big, setting named, light named. Do not repeat the style: the page adds it. Optional if `Image` |
 | `Image` | a file in `videos/<id>/`, instead of Picture. Optional |
 | `Backup` | a simpler English description. Needed for every Picture |
@@ -226,7 +229,7 @@ title = "আমাদের পাহাড়ের কফি"
 
 ## Scene 1
 - Line: পাহাড়ের কোলে এখন কফি পাকার সময়, আর সকালের কুয়াশা এখনো নামেনি।
-- Mood: curious
+- Mood: excited
 - Picture: A coffee branch heavy with ripe red cherries, big in front, misty green hills behind, soft morning light
 - Backup: Red coffee cherries on one green branch, soft green background
 - Must show: Is there a coffee branch with red cherries in front?
@@ -235,7 +238,7 @@ title = "আমাদের পাহাড়ের কফি"
 
 ## Scene 2
 - Line: আমরা যে কফি খাই, তার প্রায় সবটাই আসে বিদেশ থেকে।
-- Mood: thoughtful
+- Mood: curious
 - Picture: A cosy Bangladeshi tea stall counter, a steaming cup of coffee in the foreground, a window behind
 - Backup: One steaming cup of coffee on a wooden table, a warm window behind
 - Must show: Is there a steaming cup of coffee in front?
