@@ -575,8 +575,8 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     owner answered "Rahat". All of it is in the profile, none in the engine.
 111. (18 Dec 2026) coffee-bd speaks with ElevenLabs' newer model, `eleven_v4` (the owner's choice; corrects 107, which called
     v3 the only model for Bangla). ElevenLabs' docs list Bengali for it and promise better emotion and audio tags. It takes
-    the settings `stability` and `similarity_boost` only, not `style` or `speed`. Not yet heard, and the docs read do not
-    say whether the free plan's API allows it. Also found there: every built-in voice (George, Liam ...) expires on 31 Dec
+    the settings `stability` and `similarity_boost` only, not `style` or `speed`. The free plan's API allows
+    it with a built-in voice (the two-word paid test passed with Liam on 18 Dec). Also found there: every built-in voice (George, Liam ...) expires on 31 Dec
     2026, and their replacements are library voices, which the free plan's API refuses.
 112. (18 Dec 2026) Until the owner has a paid ElevenLabs plan, coffee-bd speaks with Liam (`TX3LPaxmHKxFdv7VOQHJ`), a built-in
     voice ElevenLabs describes as energetic and suitable for reels, with the mood tags of 110 (the owner's choice: "Use

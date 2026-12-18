@@ -224,7 +224,7 @@ ElevenLabs' servers, so there is nothing to install, only a key.
 What to know:
 
 - The models `eleven_v4` and `eleven_v3` speak Bangla; `eleven_multilingual_v2` refuses it. The coffee-bd profile uses
-  `eleven_v4`. Whether the free plan's API allows v4 is not checked yet.
+  `eleven_v4`. The free plan's API allows v4 with a built-in voice (checked 18 Dec 2026).
 - The free plan's sound is non-commercial: a paid plan is needed before a reel is posted.
 - The free plan's API refuses library voices, such as Rahat. `reel doctor` may say "ElevenLabs has no voice" for one
   (the voice id may be wrong, or, not verified, the voice may not be in the account's voices), or it may pass doctor
