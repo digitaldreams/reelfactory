@@ -589,5 +589,6 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     (71): that cured Draw Things' paper borders; the picture check still asks about blank strips. A prompt OpenAI's safety check
     blocks is a weak result (that option is skipped and flagged); a missing or refused key, used-up credit or a refused request
     is a stop with its fix; rate limits and server errors are tried again a few times inside the adapter, then are a
-    temporary error. Readiness looks up the model, which costs nothing. The proof is a second page with its own small brief.
+    temporary error; a timeout or a dropped connection is a temporary error at once, because the picture may already be billed.
+    Readiness looks up the model, which costs nothing. The proof is a second page with its own small brief.
     Real calls cost money: tests marked `real` and `paid` only, and only when the owner says yes.

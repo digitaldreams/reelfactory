@@ -8,6 +8,7 @@ from threading import Thread
 
 import pytest
 from elevenlabs_server import PlayedElevenLabs
+from openai_server import PlayedOpenAi
 from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
@@ -18,6 +19,7 @@ from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
 from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
 from reelfactory.adapters.local_disk import LocalDiskJobStore
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
+from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.strata import StrataVisionModel
@@ -28,7 +30,13 @@ from reelfactory.domain.errors import ProfileWrongError, ToolNotReadyError
 from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile, ToolPort
 from reelfactory.wiring import prepare_run
-from reelfactory.wiring.adapters import ALIGNERS, SPEECH_SYNTHESIZERS, build_tools, check_choices
+from reelfactory.wiring.adapters import (
+    ALIGNERS,
+    IMAGE_GENERATORS,
+    SPEECH_SYNTHESIZERS,
+    build_tools,
+    check_choices,
+)
 
 MAKES_NOTHING = "\n[adapters.image_generator.options]\nmake_nothing = true\n"
 
@@ -489,3 +497,65 @@ def test_a_wrong_art_reviewer_option_is_a_profile_error() -> None:
         build_tools(profile_with(claude_reviewer_settings('\noptions.timeout_seconds = "slow"')))
     with pytest.raises(ProfileWrongError, match=r"adapters\.art_reviewer.*no option 'effort'"):
         build_tools(profile_with(claude_reviewer_settings('\noptions.effort = "high"')))
+
+
+def openai_settings(options: str = "") -> str:
+    return all_fake_settings().replace(
+        '[adapters.image_generator]\nuse = "fake"',
+        '[adapters.image_generator]\nuse = "openai"' + options,
+    )
+
+
+def test_use_openai_builds_the_openai_painter_with_the_profiles_options() -> None:
+    settings = openai_settings(
+        '\n[adapters.image_generator.options]\nquality = "low"\nwidth = 640\nheight = 1024'
+    )
+
+    tools = build_tools(profile_with(settings), {"OPENAI_API_KEY": "the-key"})
+
+    assert isinstance(tools.image_generator, OpenAiImageGenerator)
+
+
+def test_b95_the_openai_painter_without_a_key_is_built_and_says_it_is_not_ready() -> None:
+    tools = build_tools(profile_with(openai_settings()))
+
+    with pytest.raises(ToolNotReadyError, match="OPENAI_API_KEY") as raised:
+        tools.image_generator.check_ready()
+    assert ".env" in raised.value.fix_hint
+
+
+def test_a_wrong_openai_size_is_a_profile_error_naming_the_option() -> None:
+    settings = openai_settings("\n[adapters.image_generator.options]\nwidth = 1000")
+
+    with pytest.raises(ProfileWrongError, match=r"adapter 'openai'.*'width' must be a multiple"):
+        build_tools(profile_with(settings))
+
+
+def test_the_openai_key_is_not_an_option_of_the_profile() -> None:
+    settings = openai_settings('\n[adapters.image_generator.options]\napi_key = "pasted"')
+
+    with pytest.raises(ProfileWrongError, match="no option 'api_key'"):
+        build_tools(profile_with(settings))
+
+
+def test_the_key_in_the_projects_env_file_reaches_the_openai_painter(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch, openai: PlayedOpenAi
+) -> None:
+    monkeypatch.delenv("OPENAI_API_KEY", raising=False)
+    settings = openai_settings(f'\n[adapters.image_generator.options]\nurl = "{openai.url}"')
+    brief = build_project(tmp_path, settings=settings)
+    (tmp_path / ".env").write_text("OPENAI_API_KEY=key-from-the-env-file\n", encoding="utf-8")
+
+    prepare_run(brief).tools["image_generator"].check_ready()
+
+    assert openai.requests[0].headers["authorization"] == "Bearer key-from-the-env-file"
+
+
+def test_the_openai_recipe_offers_every_option_except_the_key_and_the_test_hook() -> None:
+    """Guards against a new constructor option the profile cannot set."""
+    constructor_options = set(inspect.signature(OpenAiImageGenerator).parameters)
+
+    assert set(IMAGE_GENERATORS["openai"].option_names) == constructor_options - {
+        "api_key",
+        "sleep",
+    }

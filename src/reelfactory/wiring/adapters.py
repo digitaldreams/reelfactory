@@ -27,6 +27,7 @@ from reelfactory.adapters.fakes import (
 )
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
+from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.strata import StrataVisionModel
@@ -81,6 +82,21 @@ IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
             "timeout_seconds",
             "ready_timeout_seconds",
         ),
+    ),
+    "openai": AdapterRecipe(
+        OpenAiImageGenerator,
+        (
+            "model",
+            "quality",
+            "width",
+            "height",
+            "url",
+            "tries",
+            "wait_seconds",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
+        secret_name="OPENAI_API_KEY",
     ),
 }
 VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {

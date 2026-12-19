@@ -4,6 +4,7 @@ from collections.abc import Iterator
 
 import pytest
 from elevenlabs_server import PlayedElevenLabs
+from openai_server import PlayedOpenAi
 
 
 def pytest_addoption(parser: pytest.Parser) -> None:
@@ -30,5 +31,13 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
 def elevenlabs() -> Iterator[PlayedElevenLabs]:
     """A played ElevenLabs on this machine, so no test spends credits."""
     server = PlayedElevenLabs()
+    yield server
+    server.stop()
+
+
+@pytest.fixture
+def openai() -> Iterator[PlayedOpenAi]:
+    """A played OpenAI on this machine, so no test spends credits."""
+    server = PlayedOpenAi()
     yield server
     server.stop()
