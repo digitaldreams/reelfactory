@@ -56,7 +56,7 @@ The last column names the home. A row may have several, separated by `;` (so a r
 | L64 | The picture shows exactly what the line names | guide: A picture for each shot |
 | L65 | Moving scenes use steam, pouring, mist, water, leaves or smoke | guide: Every shot has life |
 | L66 | Keep a video to 10 to 12 shots | check: shots_per_video |
-| L67 | Local picture checks run on Strata, gemma is the fallback | not taken: one adapter per port, no fallback (Strata is the vision model) |
+| L67 | Local picture checks run on Strata, gemma is the fallback | not taken: one adapter per port, no fallback (Molmo is the vision model, README 117) |
 | L68 | Check questions say exactly what is meant | guide: Picture questions (Must show); prompt: picture-check.md |
 | L69 | Fact questions name the wrong look and never rely on counts | check: question_words; guide: Picture questions (Must show); engine: B17 |
 | L70 | No ambient pollen or dust on paintings | not taken: the engine has no ambient effect |
