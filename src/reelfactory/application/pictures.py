@@ -416,8 +416,17 @@ def _chosen_option(work: _SceneWork) -> PictureOption:
         return first_pass
     if work.near_pass is not None:
         return work.near_pass
-    # min keeps the first of equals, so a tie goes to the earlier option, main before backup.
-    return min(_painted_options(work), key=_not_yes_count)
+    # The fewest misses win. On a tie the fewest broken page rules win (README 118): a face on a
+    # page without faces is worse than a missing detail. min keeps the first of equals, so after
+    # that the earlier option wins, main before backup.
+    must_show_count = len(work.scene.must_show)
+    return min(
+        _painted_options(work),
+        key=lambda option: (
+            _not_yes_count(option.answers),
+            _not_yes_count(option.answers[must_show_count:]),
+        ),
+    )
 
 
 def _painted_options(work: _SceneWork) -> list[PictureOption]:
@@ -476,6 +485,6 @@ def _problems_of(work: _SceneWork) -> tuple[str, ...]:
     return tuple(problems)
 
 
-def _not_yes_count(option: PictureOption) -> int:
+def _not_yes_count(answers: tuple[PictureAnswer, ...]) -> int:
     """Answers that were not a yes: an unanswered question counts as missed here (README 81)."""
-    return sum(1 for answer in option.answers if answer.answer is not True)
+    return sum(1 for answer in answers if answer.answer is not True)

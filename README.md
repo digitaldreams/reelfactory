@@ -632,3 +632,6 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     4 of 47 bad ones passed and 3 of 38 good ones were refused, hands not counted; it finds about half of badly painted hands, which the
     owner accepts. Its page says some of its training data is for non-commercial use only; the owner accepts that for the coffee page. Strata stays as
     an adapter (`use = "strata"`), not as a fallback. Fine-tuning is not needed now.
+118. (19 Dec 2026) Changes the tie in 81: when no option passed, the fewest misses still win, but on a tie the option that breaks the fewest
+    page rules (the profile's checks, the edges and the facts) wins over one that misses a `Must show`; only then the earlier one. Found in the first
+    Molmo reel: six paintings of one scene each missed one thing, and the engine took one with a child's face over a good one without pouring water.

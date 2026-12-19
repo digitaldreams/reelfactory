@@ -1098,3 +1098,18 @@ def test_a_profile_that_names_no_paper_does_not_look_at_the_edges(setup: Setup) 
 
     assert record.result == "pictures/scene-2-1.png"
     assert "pictures.paper_colour" not in record.made_from
+
+
+def test_on_a_tie_the_closest_is_the_one_that_breaks_no_page_rule(setup: Setup) -> None:
+    """README 118: a missing detail of the brief is better than, say, a face on a faceless page."""
+    page_rule = setup.profile.check_questions[0].text
+    for option in range(1, 5):
+        setup.checker.say_no_to(picture(setup, 2, option), page_rule)
+        backup = setup.video_folder / "pictures" / f"scene-2-backup-{option}.png"
+        setup.checker.say_no_to(backup, "Is it pouring?")
+    brief = after_the_hook("- Picture: A ship\n- Backup: A boat\n- Must show: Is it pouring?")
+
+    record = pictures_record(setup.station().run(run_intake(brief)))
+
+    assert record.result == "pictures/scene-2-backup-1.png"
+    assert record.flags[0].what == "no option passed; the closest one was used"
