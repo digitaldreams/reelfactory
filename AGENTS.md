@@ -2,7 +2,7 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: building. The owner said start on 8 Dec 2026; steps 1 to 5 are done (gate 5 passed on 17 Dec); step 6 (Bangla) is built and waits for owner gate 6; step 7 (proof) may be built meanwhile (the owner, 18 Dec: "complete the project").**
+**Status: building. The owner said start on 8 Dec 2026; steps 1 to 5 are done (gate 5 passed on 17 Dec); step 6 (Bangla) is built and waits for owner gate 6; step 7 (proof) is built (19 Dec) and waits for owner gate 7.**
 Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
@@ -19,7 +19,8 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel status`. Never drive
   Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
-- A page whose voice is a paid API (coffee-bd, ElevenLabs) spends credits on `reel make`: ask the owner before running it.
+- A page that uses any paid API, for its voice (coffee-bd, ElevenLabs) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
+  ask the owner before running it.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
   `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`.
