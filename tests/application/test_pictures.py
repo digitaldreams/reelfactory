@@ -1,11 +1,12 @@
 """Tests for the Pictures station: B11-B14, B17, B19, B22, B23, B24, B90, B94 (station side)."""
 
+from collections.abc import Callable
 from datetime import timedelta
 from pathlib import Path
 
 import pytest
 
-from reelfactory.adapters.fakes import FakeImageGenerator, FakeProjectFiles, FakeVisionModel
+from reelfactory.adapters.fakes import FakeImageGenerator, FakeVisionModel
 from reelfactory.adapters.fakes.fake_tool import Call
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
@@ -14,10 +15,10 @@ from reelfactory.application.pictures import PicturesStation
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.report import report_text
 from reelfactory.application.station import StationRunner
-from reelfactory.domain.errors import BriefWrongError, NothingUsableError
+from reelfactory.domain.errors import BriefWrongError, NothingUsableError, TemporaryError
 from reelfactory.domain.job import Job, PictureDescription, Station, StationRecord
 from reelfactory.domain.picture_questions import QuestionKind
-from reelfactory.domain.profile import PROFILE_FILES, Profile
+from reelfactory.domain.profile import PROFILE_FILES, Profile, ToolPort
 
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
 FRONT = '+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n+++\n\n'
@@ -39,12 +40,14 @@ class Setup:
     """A project in a temporary folder, a profile and the fake painter the station uses."""
 
     def __init__(self, root: Path) -> None:
-        project = {
-            root / "profiles" / "sample" / path: (SAMPLE / path).read_bytes()
-            for path in PROFILE_FILES
-        }
-        project[root / "videos" / "demo" / "ship.jpg"] = b"ship"
-        self.files = FakeProjectFiles(root, project)
+        # The fake painter writes real files, so the files port is the disk one (README 114).
+        for path in PROFILE_FILES:
+            target = root / "profiles" / "sample" / path
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes((SAMPLE / path).read_bytes())
+        (root / "videos" / "demo").mkdir(parents=True)
+        (root / "videos" / "demo" / "ship.jpg").write_bytes(b"ship")
+        self.files = LocalDiskProjectFiles(root)
         self.video_folder = root / "videos" / "demo"
         self.profile = load_profile("sample", self.files.read_profile("sample"))
         # The ranking tests name options by place (one of four passing ones); they assume this.
@@ -137,7 +140,7 @@ def test_b90_station_side_a_changed_style_prompt_makes_the_picture_again(setup: 
 
 def test_b90_station_side_a_changed_supplied_file_is_seen(setup: Setup) -> None:
     first = setup.station().run(run_intake(scenes("- Image: ship.jpg")))
-    setup.files.files[setup.video_folder / "ship.jpg"] = b"a new ship"
+    (setup.video_folder / "ship.jpg").write_bytes(b"a new ship")
 
     second = setup.station().run(first)
 
@@ -384,7 +387,10 @@ def test_a_flag_also_lists_an_option_that_could_not_be_painted(setup: Setup) -> 
     assert "option 1 could not be painted" in flag.reasons
 
 
-def test_a_changed_question_or_option_count_makes_the_picture_again(setup: Setup) -> None:
+def test_a_changed_question_or_option_count_checks_again_without_painting(
+    setup: Setup,
+) -> None:
+    """README 114 changes this: the kept painting is reused, only the check is asked again."""
     first = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
     changed = setup.profile.model_copy(
         update={"check_questions": (*setup.profile.check_questions, "Is it new?")}
@@ -399,10 +405,13 @@ def test_a_changed_question_or_option_count_makes_the_picture_again(setup: Setup
         }
     )
 
+    asked_before = len(setup.checker.calls)
+
     setup.station(changed).run(first)
-    assert len(setup.painter.calls) == 2
     setup.station(more_options).run(first)
-    assert len(setup.painter.calls) == 3
+
+    assert len(setup.painter.calls) == 1
+    assert len(setup.checker.calls) > asked_before
 
 
 def test_a_profile_without_fact_questions_asks_no_fact_call(setup: Setup) -> None:
@@ -684,13 +693,22 @@ def test_b13_the_backup_rounds_stop_at_the_first_pass_and_no_scene_waits_for_a_h
 
 
 def test_b13_the_backup_text_is_part_of_what_a_picture_is_made_from(setup: Setup) -> None:
+    check = setup.profile.check_questions[0]
+    for number in all_options(setup):
+        setup.checker.say_no_to(picture(setup, 2, number), FLAG)
+        setup.checker.say_no_to(picture(setup, 2, number), check)
     first = setup.station().run(run_intake(after_the_hook(WITH_FLAG_AND_BACKUP)))
     changed = Job(brief=read_brief(scenes("- Image: ship.jpg", f"{WITH_FLAG}\n- Backup: A cat")))
     changed = changed.model_copy(update={"records": first.records})
+    paints_before = len(setup.painter.calls)
 
     setup.station().run(changed)
 
-    assert painted_files(setup).count(picture(setup, 2, 1)) == 2
+    # README 114: the main pictures are kept; only the backup, whose text changed, is painted again.
+    painted_again = setup.painter.calls[paints_before:]
+    assert painted_again
+    assert {call.arguments[0] for call in painted_again} == {"A cat"}
+    assert all("backup" in Path(str(call.arguments[2])).name for call in painted_again)
 
 
 def test_b13_backup_options_are_named_in_the_reasons(setup: Setup) -> None:
@@ -724,3 +742,307 @@ def test_b14_the_report_lists_the_questions_a_near_pass_missed(setup: Setup) -> 
     text = report_text(job.model_copy(update={"started_at": None}), timedelta(minutes=1))
     assert "near pass: the closest option missed one must-show question" in text
     assert f"missed: {FLAG}" in text
+
+
+# --- A painted picture is kept as soon as it is painted (T6.6, README 114) ---
+
+
+def note_of(setup: Setup, scene: int, option: int) -> Path:
+    return picture(setup, scene, option).with_name(f"scene-{scene}-{option}.png.json")
+
+
+class StoppingPainter(FakeImageGenerator):
+    """A painter that paints some pictures and then stops, as a crash in the middle would."""
+
+    def __init__(self, paints_before_the_stop: int) -> None:
+        super().__init__()
+        self._paints_left = paints_before_the_stop
+
+    def generate(self, description: str, style_prompt: str, output_path: Path) -> bool:
+        if self._paints_left == 0:
+            raise TemporaryError("the painter stopped")
+        self._paints_left -= 1
+        return super().generate(description, style_prompt, output_path)
+
+
+THREE_SCENES = after_the_hook("- Picture: A ship", "- Picture: A boat", "- Picture: A sea")
+
+
+def painted_descriptions(painter: FakeImageGenerator) -> list[object]:
+    return [call.arguments[0] for call in painter.calls]
+
+
+def start_a_new_painter(setup: Setup) -> None:
+    """The next run has a painter that remembers nothing, as after a restart."""
+    setup.painter = FakeImageGenerator()
+
+
+def test_114_a_note_is_written_beside_each_painted_option(setup: Setup) -> None:
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert "A ship" in note_of(setup, 2, 1).read_text(encoding="utf-8")
+
+
+def test_114_a_run_stopped_in_the_middle_of_painting_keeps_every_painted_picture(
+    setup: Setup,
+) -> None:
+    setup.painter = StoppingPainter(paints_before_the_stop=2)
+    with pytest.raises(TemporaryError):
+        setup.station().run(run_intake(THREE_SCENES))
+    start_a_new_painter(setup)
+
+    result = setup.station().run(run_intake(THREE_SCENES))
+
+    assert painted_descriptions(setup.painter) == ["A sea"]
+    assert pictures_record(result, 4).result == "pictures/scene-4-1.png"
+    assert pictures_record(result, 2).result == "pictures/scene-2-1.png"
+
+
+def test_114_a_run_stopped_while_checking_keeps_every_painted_picture(setup: Setup) -> None:
+    setup.checker.fail_next(TemporaryError("the vision model stopped"))
+    with pytest.raises(TemporaryError):
+        setup.station().run(run_intake(THREE_SCENES))
+    start_a_new_painter(setup)
+
+    result = setup.station().run(run_intake(THREE_SCENES))
+
+    assert setup.painter.calls == []
+    assert pictures_record(result, 3).result == "pictures/scene-3-1.png"
+
+
+def test_114_a_changed_description_paints_that_option_again(setup: Setup) -> None:
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship", "- Picture: A boat")))
+    start_a_new_painter(setup)
+
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship", "- Picture: A big boat")))
+
+    assert painted_descriptions(setup.painter) == ["A big boat"]
+
+
+def test_114_a_changed_style_paints_again(setup: Setup) -> None:
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    start_a_new_painter(setup)
+    new_style = setup.profile.model_copy(update={"picture_style": "Oil paint, dark."})
+
+    setup.station(new_style).run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert painted_descriptions(setup.painter) == ["A ship"]
+
+
+def test_114_a_changed_image_generator_option_paints_again(setup: Setup) -> None:
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    start_a_new_painter(setup)
+    adapters = dict(setup.profile.settings.adapters)
+    chosen = adapters[ToolPort.IMAGE_GENERATOR]
+    adapters[ToolPort.IMAGE_GENERATOR] = chosen.model_copy(
+        update={"options": {**chosen.options, "size": "bigger"}}
+    )
+    settings = setup.profile.settings.model_copy(update={"adapters": adapters})
+    other = setup.profile.model_copy(update={"settings": settings})
+
+    setup.station(other).run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert painted_descriptions(setup.painter) == ["A ship"]
+
+
+def test_114_a_changed_checker_checks_again_without_painting(setup: Setup) -> None:
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    start_a_new_painter(setup)
+    checks_before = len(setup.checker.calls)
+    changed = setup.profile.model_copy(update={"picture_check": "Be stricter."})
+
+    setup.station(changed).run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert setup.painter.calls == []
+    assert len(setup.checker.calls) > checks_before
+
+
+def damage_the_picture(setup: Setup) -> None:
+    picture(setup, 2, 1).write_bytes(b"someone repainted it")
+
+
+def cut_the_picture_short(setup: Setup) -> None:
+    picture(setup, 2, 1).write_bytes(picture(setup, 2, 1).read_bytes()[:3])
+
+
+def delete_the_picture(setup: Setup) -> None:
+    picture(setup, 2, 1).unlink()
+
+
+def delete_the_note(setup: Setup) -> None:
+    note_of(setup, 2, 1).unlink()
+
+
+def break_the_note(setup: Setup) -> None:
+    note_of(setup, 2, 1).write_text("{not json", encoding="utf-8")
+
+
+def reshape_the_note(setup: Setup) -> None:
+    note_of(setup, 2, 1).write_text('{"fingerprint": 7}', encoding="utf-8")
+
+
+def spoil_the_note_bytes(setup: Setup) -> None:
+    note_of(setup, 2, 1).write_bytes(b"\xff\xfe\x00")
+
+
+@pytest.mark.parametrize(
+    "spoil",
+    [
+        damage_the_picture,
+        cut_the_picture_short,
+        delete_the_picture,
+        delete_the_note,
+        break_the_note,
+        reshape_the_note,
+        spoil_the_note_bytes,
+    ],
+)
+def test_114_a_changed_or_missing_file_or_a_bad_note_paints_again(
+    setup: Setup, spoil: Callable[[Setup], None]
+) -> None:
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    spoil(setup)
+    start_a_new_painter(setup)
+
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert painted_descriptions(setup.painter) == ["A ship"]
+
+
+def test_114_an_old_note_never_matches_a_new_file_written_after_it(setup: Setup) -> None:
+    """A repaint that is cut off leaves the old note beside a different file: it must not match."""
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    picture(setup, 2, 1).write_bytes(b"half of a new painting")
+    start_a_new_painter(setup)
+
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert painted_descriptions(setup.painter) == ["A ship"]
+    assert picture(setup, 2, 1).read_bytes() == b"A ship"
+
+
+def test_114_main_and_backup_options_are_never_mixed_up(setup: Setup) -> None:
+    check = setup.profile.check_questions[0]
+    for number in all_options(setup):
+        setup.checker.say_no_to(picture(setup, 2, number), FLAG)
+        setup.checker.say_no_to(picture(setup, 2, number), check)
+    setup.station().run(run_intake(after_the_hook(WITH_FLAG_AND_BACKUP)))
+    start_a_new_painter(setup)
+
+    setup.station().run(run_intake(after_the_hook(WITH_FLAG_AND_BACKUP)))
+
+    assert setup.painter.calls == []
+    backup_note = picture(setup, 2, 1).with_name("scene-2-backup-1.png.json")
+    assert "A boat" in backup_note.read_text(encoding="utf-8")
+    assert "A ship" in note_of(setup, 2, 1).read_text(encoding="utf-8")
+    # a main note carried over to the backup's place is not accepted for the backup
+    backup_note.write_text(note_of(setup, 2, 1).read_text(encoding="utf-8"), encoding="utf-8")
+    start_a_new_painter(setup)
+
+    setup.station().run(run_intake(after_the_hook(WITH_FLAG_AND_BACKUP)))
+
+    assert painted_descriptions(setup.painter) == ["A boat"]
+
+
+def test_114_an_option_that_could_not_be_painted_is_asked_again(setup: Setup) -> None:
+    setup.painter.make_nothing_for(picture(setup, 2, 1))
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    assert not note_of(setup, 2, 1).exists()
+    start_a_new_painter(setup)
+
+    result = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert painted_descriptions(setup.painter) == ["A ship"]
+    assert pictures_record(result).result == "pictures/scene-2-1.png"
+
+
+def test_114_b23_supplied_images_get_no_note_and_are_left_alone(setup: Setup) -> None:
+    setup.station().run(run_intake(scenes("- Image: ship.jpg", "- Image: ship.jpg")))
+
+    assert setup.painter.calls == []
+    assert list(setup.video_folder.rglob("*.json")) == []
+    assert (setup.video_folder / "ship.jpg").read_bytes() == b"ship"
+
+
+# --- A finished scene follows its picture file (README 114: delete the file to paint again) ---
+
+
+def checked_files(setup: Setup, calls_before: int) -> set[object]:
+    return {call.arguments[0] for call in setup.checker.calls[calls_before:]}
+
+
+def test_114_a_deleted_chosen_picture_paints_that_scene_alone(setup: Setup) -> None:
+    first = setup.station().run(run_intake(THREE_SCENES))
+    picture(setup, 3, 1).unlink()
+    start_a_new_painter(setup)
+    checks_before = len(setup.checker.calls)
+
+    second = setup.station().run(first)
+
+    assert painted_descriptions(setup.painter) == ["A boat"]
+    assert checked_files(setup, checks_before) == {picture(setup, 3, 1)}
+    assert picture(setup, 3, 1).exists()
+    assert pictures_record(second, 2) == pictures_record(first, 2)
+
+
+def test_114_a_replaced_chosen_picture_is_painted_again(setup: Setup) -> None:
+    first = setup.station().run(run_intake(THREE_SCENES))
+    picture(setup, 3, 1).write_bytes(b"another file")
+    start_a_new_painter(setup)
+
+    second = setup.station().run(first)
+
+    assert painted_descriptions(setup.painter) == ["A boat"]
+    assert picture(setup, 3, 1).read_bytes() == b"A boat"
+    assert pictures_record(second, 2) == pictures_record(first, 2)
+
+
+def test_114_b90_an_unchanged_finished_run_paints_and_checks_nothing(setup: Setup) -> None:
+    first = setup.station().run(run_intake(THREE_SCENES))
+    start_a_new_painter(setup)
+    checks_before = len(setup.checker.calls)
+
+    second = setup.station().run(first)
+
+    assert setup.painter.calls == []
+    assert len(setup.checker.calls) == checks_before
+    assert second == first
+
+
+def test_114_the_record_holds_the_fingerprint_of_the_chosen_picture(setup: Setup) -> None:
+    result = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    record = pictures_record(result)
+    assert f"file.{record.result}" in record.made_from
+
+
+def test_114_an_unchosen_option_deleted_later_changes_nothing(setup: Setup) -> None:
+    setup.checker.say_no_to(picture(setup, 2, 1), setup.profile.check_questions[0])
+    first = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    assert pictures_record(first).result == "pictures/scene-2-2.png"
+    picture(setup, 2, 1).unlink()
+    start_a_new_painter(setup)
+    checks_before = len(setup.checker.calls)
+
+    second = setup.station().run(first)
+
+    assert setup.painter.calls == []
+    assert len(setup.checker.calls) == checks_before
+    assert second == first
+
+
+def test_114_a_record_without_a_picture_fingerprint_is_worked_on_once_more(setup: Setup) -> None:
+    first = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    record = pictures_record(first)
+    old_made_from = {
+        key: value for key, value in record.made_from.items() if not key.startswith("file.")
+    }
+    old = first.with_record(record.model_copy(update={"made_from": old_made_from}))
+    start_a_new_painter(setup)
+    checks_before = len(setup.checker.calls)
+
+    again = setup.station().run(old)
+
+    assert setup.painter.calls == []  # the kept paintings still match their notes
+    assert len(setup.checker.calls) > checks_before
+    assert f"file.{pictures_record(again).result}" in pictures_record(again).made_from

@@ -9,6 +9,7 @@ from reelfactory.domain.profile import PROFILE_FILES
 from reelfactory.domain.project_layout import (
     VIDEOS_FOLDER,
     asset_places,
+    check_readable_in_video,
     check_writable,
     profile_folder,
 )
@@ -61,3 +62,12 @@ class FakeProjectFiles:
     def write_text(self, video_folder: Path, path: Path, text: str) -> None:
         check_writable(self._root, video_folder, path)
         self.files[path] = text.encode("utf-8")
+
+    def read_text(self, video_folder: Path, path: Path) -> str | None:
+        check_readable_in_video(self._root, video_folder, path)
+        if path not in self.files:
+            return None
+        try:
+            return self.files[path].decode("utf-8")
+        except UnicodeDecodeError:
+            return None

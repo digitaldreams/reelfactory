@@ -162,6 +162,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     (B07: flagged, question and printed words, 83), a list of `words`. The words are language content, so they live in the profile.
 35. (8 Dec 2026) The job is saved after each station finishes. When a station stops with an error, what it made
     inside that run is not recorded and is made again on the next run. Simplest; revisit if it costs too much.
+    (Changed by 114 for pictures only: a painted picture is kept as soon as it is painted.)
 36. (8 Dec 2026) The manager's waiting numbers live in the profile, in a `[waiting]` table: how many times a
     temporary error is retried (3), the minutes added to the time a usage limit names (2), the minutes to wait
     when it names none (30), and the hours after which waiting gives up (6).
@@ -597,6 +598,17 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     Readiness looks up the model, which costs nothing. The proof is a second page with its own small brief.
     Real calls cost money: tests marked `real` and `paid` only, and only when the owner says yes.
     The proof page is `profiles/openai-demo` with `videos/openai-demo/brief.md` (T7.1b): 3 scenes, no motion, `options = 1`, so a
-    build asks for 3 pictures (6 at most), and `retries = 0`, because the Pictures station records its pictures only when all are
-    done (35) and a retry would pay for all of them again. Its vision model is a fake, so nobody checks the pictures. The engine
+    build asks for 3 pictures (6 at most), and `retries = 0`, because a picture that timed out may already be billed, so asking
+    again is the owner's choice (changed by 114: first written because the station recorded pictures only when all were done, 35). Its vision model is a fake, so nobody checks the pictures. The engine
     did not change: only the adapter and its registration. Cost and use: docs/setup.md 4c.
+114. (19 Dec 2026, the owner: "complete the project" after the proposal) A painted picture is kept as soon as it is painted; this
+    changes 35 for pictures only. Right after each option is painted, the Pictures station writes a small text note beside it
+    (`pictures/scene-1-1.png.json`) saying what it was painted from (the description, the picture style, the image generator and
+    its options) and the picture file's fingerprint. Before painting an option, the station reads its note: when everything matches and
+    the file is unchanged, it keeps the picture and goes on to the check; else it paints. So a crash or a stop no longer loses the
+    paintings (18 Dec: 11 pictures, twice), a paid picture is not paid for twice, and a change of the checker alone checks the kept
+    pictures again without repainting. An option that could not be painted gets no note and is asked again. To get a new painting of the
+    same description, delete its picture file: the scene's record holds the chosen picture's fingerprint, so a deleted or replaced file
+    paints that scene again, and its motion clip and the video are made again too (an unchosen option's file does not count). A build made before
+    19 Dec 2026 has no notes, so its next `reel make` paints, and for OpenAI pays, again. The job's records are still saved only when the whole station is done. The project
+    files port gets one more question: the text of a file in the video's folder, or nothing when it does not exist.

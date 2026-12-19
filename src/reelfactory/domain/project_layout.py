@@ -208,8 +208,17 @@ def check_writable(root: Path, video_folder: Path, path: Path) -> None:
     This keeps `shared/` and the profiles read-only. A refused write is a programming mistake,
     not a problem of the run, so it raises a plain ValueError.
     """
+    _check_inside_video_folder(root, video_folder, path, "write")
+
+
+def check_readable_in_video(root: Path, video_folder: Path, path: Path) -> None:
+    """Refuse a read of a video's own file that points outside that video's folder (README 114)."""
+    _check_inside_video_folder(root, video_folder, path, "read")
+
+
+def _check_inside_video_folder(root: Path, video_folder: Path, path: Path, verb: str) -> None:
     is_a_video_folder = video_folder.parent == root / VIDEOS_FOLDER
     is_below_video_folder = path.is_relative_to(video_folder) and path != video_folder
     has_no_parent_steps = ".." not in path.parts
     if not (is_a_video_folder and is_below_video_folder and has_no_parent_steps):
-        raise ValueError(f"refusing to write outside the video's folder {video_folder}: {path}")
+        raise ValueError(f"refusing to {verb} outside the video's folder {video_folder}: {path}")

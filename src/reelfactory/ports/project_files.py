@@ -68,3 +68,13 @@ class ProjectFiles(Protocol):
         the profiles stay read-only.
         """
         ...
+
+    def read_text(self, video_folder: Path, path: Path) -> str | None:
+        """Return the UTF-8 text of a file inside a video's folder, or None when there is none.
+
+        None also means a folder at `path` or bytes that are not UTF-8: the caller cannot use
+        such a file as text, and treats it as missing (README 114, a picture's note).
+        Raises ValueError naming the path when `video_folder` is not a video's folder under
+        `videos/` or `path` is not inside it, the same as `write_text`.
+        """
+        ...

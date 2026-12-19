@@ -9,6 +9,7 @@ from reelfactory.domain.profile import PROFILE_FILES
 from reelfactory.domain.project_layout import (
     VIDEOS_FOLDER,
     asset_places,
+    check_readable_in_video,
     check_writable,
     profile_folder,
 )
@@ -53,6 +54,15 @@ class LocalDiskProjectFiles:
         check_writable(self._root, video_folder, path)
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_bytes(text.encode("utf-8"))
+
+    def read_text(self, video_folder: Path, path: Path) -> str | None:
+        check_readable_in_video(self._root, video_folder, path)
+        if not path.is_file():
+            return None
+        try:
+            return _read_text(path)
+        except UnicodeDecodeError:
+            return None
 
 
 def _read_text(path: Path) -> str:

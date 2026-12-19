@@ -64,7 +64,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | B18 | A thin blank strip at an edge (up to 8% of a side) is cut off and the frame refilled before checking | L62 | image generator adapter, its last step (decision 71) | a picture with a blank top strip passes after trimming |
 | B19 | When the image tool returns nothing, it is asked 3 times, 30 s apart; then that one option is skipped and the run goes on | L71 | image adapter + Pictures station | a fake that fails 3 times skips one option; the job continues |
 | B21 | The checker's thinking level is fixed in settings, so an app setting cannot silently change the checker (checks low, facts medium) | assets.py | profile → vision adapter options | the request carries the profile's level |
-| B22 | Every option and every answer is kept; the chosen picture is marked | assets-status.json | Pictures station + job store | all options are in `pictures/`, answers in the job |
+| B22 | Every option and every answer is kept; the chosen picture is marked | assets-status.json | Pictures station + job store | all options are in `pictures/`, answers in the job; a note beside each painted picture keeps it for the next run (decision 114) |
 | B23 | A supplied image is used as it is: no generation, no checks | brief-format | Pictures station | a brief with only images makes no image-generator call |
 | B24 | Pictures are generated in rounds across all scenes, so the image model and the checker are not loaded together | L71, 16 GB | Pictures station | with fakes, the call order is all paints, then all checks |
 
@@ -134,7 +134,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B90 | A rerun resumes: finished work is skipped, changed work is redone | produce.py | pipeline + job store | change one scene's description: only that picture, and what depends on it, is redone |
+| B90 | A rerun resumes: finished work is skipped, changed work is redone | produce.py | pipeline + job store | change one scene's description: only that picture, and what depends on it, is redone; a painted picture is also kept after a stop, and a changed checker alone checks again without painting (decision 114) |
 | B91 | Only what the current brief lists can fail or block a build; leftovers of an older brief are ignored | L60 | job store | remove a scene: its old picture state blocks nothing |
 | B92 | Editing the brief during a run cannot break the run | L55 | Intake keeps a copy | edit the brief mid-run with fakes: the run uses the copy |
 | B93 | A usage limit is waited out: until the reset time the reply names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours (numbers in the profile, decision 36) | L56 | adapter reports a temporary error; manager waits | a fake limit reply makes the manager wait the right time |

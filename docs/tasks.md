@@ -27,7 +27,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 
 **Next:**
 
-1. T6.6, the memory fix: the owner and the manager settle the design first (19 Dec: yes to fixing it before the next video).
+1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. Then the Liam video of `gate5-fresh-beans`: the owner said yes on 19 Dec to one run, about 80 minutes and 700 ElevenLabs credits. Before it: only one
    Strata (nothing on port 8080), Draw Things' API server on, `reel doctor` passes, about 15 GB of disk free.
 
@@ -786,6 +786,16 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** a test proves that every mood the guide offers, and every mood in the guide's template, reaches the coffee page's voice with a tag (B33); `reel check` passes on the brief; no paid call was made.
 - **Then (the manager, with the owner's yes):** one new `reel make` of `gate5-fresh-beans`, about 700 credits, after the one-word paid test has shown that the free plan allows v4.
 
+### T6.6 A painted picture is kept as soon as it is painted
+- **Status:** done (19 Dec; round 2 fixed the manager's finding that a finished job did not notice a deleted picture; review 1 found nothing wrong in the code, and its one docs finding was fixed by the manager. Open idea: options that do not change the picture, such as timeouts, could be left out of the note)
+- **Needs:** T3.3b, T7.1a (README 114; the owner said to go on, 19 Dec)
+- **Do:** README 114: in the Pictures station, a note beside each painted option, and the reuse of a picture whose note and file still match. One new method on
+  the project files port (read a text file of a video's folder, or nothing), with its fake, its local disk adapter and its contract test.
+- **Done when:** tests prove: a run stopped in the middle of painting, and one stopped while checking, keep every painted picture on the next run and ask the painter
+  only for the missing ones; a changed description, style, or image generator option repaints; a changed checker checks again without painting; a picture file that was
+  changed, cut short or deleted is painted again, and so is one whose note is missing or unreadable; main and backup options are never mixed up; an option that could not be painted is asked
+  again; supplied images are untouched (B23). The docs that say a rerun pays for or paints every picture again are corrected.
+
 ### Owner gate 6
 - **Status:** not passed (18 Dec): (1) done, (2) skipped, (3) made and watched; the voice sounds like a podcast, not marketing. T6.5 changed it to Liam on v4 with moods. The two-word paid test passed on 18 Dec: the free plan allows v4 with Liam. **Next:** with the owner's yes, one new `reel make` (about 700 credits, about 80 minutes). The original list (README 104: gate 6 is the owner's): (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
 
@@ -794,8 +804,6 @@ The owner runs a descriptions-only brief and watches the video.
 ## Step 7: Proof
 
 - **Still open (from T6.2, moved by T6.3):** B34's laugh or gasp (needs a brief way to write it, an owner decision about the brief) and the quieter `[softly]` lines (about 9 dB in coffee).
-
-- **Note for later (T3.3b review):** changing only the checker (its prompt, questions or vision options) repaints every generated picture, because one made-from decides; re-checking the kept option files instead would save Draw Things time. New logic, so a later task if the owner wants it.
 
 - **Note for later (T6.1 review):** the English and Bangla text normalizers share about 120 lines of line-reading code (tokens, lone symbols, pronounce, pieces); the adapter-independence contract forbids sharing them. Decide whether a shared helper (for example in the domain) is worth it; the leading `-`/`.` drift was one bug from the copy. The same goes for `_read_pairs` (parsing `"mood = value"` lists), copied in the phonon and ElevenLabs voice adapters.
 

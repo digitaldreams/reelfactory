@@ -105,8 +105,9 @@ required = true
 
 [waiting]
 # How many temporary errors (busy server, usage limit) the manager waits out before it stops.
-# 0 here, on purpose: the Pictures station records its pictures only when all are done (README 35), so a
-# retry by the manager would pay for every picture again. A rerun by hand after a stop pays again too.
+# 0 here, on purpose: a picture that timed out may already be billed, so asking again is the owner's choice.
+# Saved pictures are kept (README 114): a rerun pays only for a picture that timed out or came unusable, and for
+# those not yet painted. But changing any image generator option below, even a timeout, paints and pays for all again.
 retries = 0
 # Minutes added to the time a usage limit names, to be safe.
 extra_minutes = 2

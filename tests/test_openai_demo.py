@@ -13,7 +13,7 @@ from pathlib import Path
 from shutil import copy2, copytree
 
 import pytest
-from openai_server import KEY, PlayedOpenAi, Reply
+from openai_server import KEY, PlayedOpenAi, Reply, picture_reply
 from sample_project import SHARED_FONTS
 from typer.testing import CliRunner
 
@@ -151,3 +151,24 @@ def test_a_busy_openai_is_not_asked_again_by_the_manager_because_retries_is_0(
     assert "Gave up after 0 retries" in result.output
     pictures = [r for r in openai.requests if r.method == "POST"]
     assert len(pictures) == 1  # asked once, never again
+
+
+def test_114_after_a_stop_halfway_the_next_run_asks_only_for_the_missing_pictures(
+    openai: PlayedOpenAi, tmp_path: Path
+) -> None:
+    busy = Reply(503, b'{"error": {"message": "busy", "type": "server_error", "code": null}}')
+    model_found = Reply(200, b'{"id": "gpt-image-2.6-flare"}')
+    openai.reply(model_found, picture_reply(), busy)  # picture 1 is made, picture 2 is busy
+    brief = copy_openai_demo(tmp_path, openai.url, "tries = 1\n")
+
+    stopped = runner.invoke(app, ["make", str(brief)])
+
+    assert stopped.exit_code == ExitCode.STOPPED_BY_ERROR, stopped.output
+    assert len([r for r in openai.requests if r.method == "POST"]) == 2
+    openai.requests.clear()
+    openai.reply()  # OpenAI is well again
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN, result.output
+    assert len([r for r in openai.requests if r.method == "POST"]) == 2  # 3 scenes, 1 kept

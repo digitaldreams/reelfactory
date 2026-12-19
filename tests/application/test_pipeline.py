@@ -2,11 +2,14 @@
 
 from collections.abc import Callable
 from datetime import timedelta
+from pathlib import Path
 
 import pytest
 from factory_line import HOOK_PAINTS, RUN_START, FactoryLine
 
+from reelfactory.adapters.fakes import FakeImageGenerator
 from reelfactory.adapters.fakes.fake_tool import FakeTool
+from reelfactory.application.pictures import PicturesStation
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station
@@ -194,3 +197,35 @@ def test_the_job_is_saved_after_each_station(factory: FactoryLine) -> None:
     assert saved.record_for(1, Station.PICTURES) is not None
     assert saved.record_for(1, Station.VOICE) is not None
     assert saved.record_for(None, Station.RENDER) is None
+
+
+class NewPaintingEveryTime(FakeImageGenerator):
+    """A painter whose every painting differs, as a real one's would."""
+
+    def generate(self, description: str, style_prompt: str, output_path: Path) -> bool:
+        made = super().generate(description, style_prompt, output_path)
+        output_path.write_bytes(f"{description} #{len(self.calls)}".encode())
+        return made
+
+
+def test_114_a_deleted_picture_is_painted_again_and_its_clip_and_the_video_follow(
+    factory: FactoryLine,
+) -> None:
+    factory.painter = NewPaintingEveryTime()
+    factory.pictures = PicturesStation(
+        factory.painter, factory.vision, factory.profile, factory.video_folder, factory.files
+    )
+    factory.write_brief("One two three.|A ship", "Four five.|A sea|Slow zoom")
+    factory.run()
+    paints, clips, renders = (
+        len(factory.painter.calls),
+        len(factory.animator.calls),
+        len(factory.renders),
+    )
+    (factory.video_folder / "pictures" / "scene-2-1.png").unlink()
+
+    factory.run()
+
+    assert [call.arguments[0] for call in factory.painter.calls[paints:]] == ["A sea"]
+    assert len(factory.animator.calls) == clips + 1
+    assert len(factory.renders) == renders + 1

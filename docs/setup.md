@@ -264,13 +264,18 @@ and [image guide](https://developers.openai.com/api/docs/guides/image-generation
   size or quality (looked again on 19 Dec 2026): the image guide has only an interactive calculator. Your usage page in the OpenAI account shows what a picture cost. Every 10,000 tokens cost $0.30.
 - A build asks for 3 pictures (`options = 1`, one for each scene). A scene's backup is asked only when OpenAI gives no
   picture for the first: the prompt is blocked, or the answer has no usable PNG. A check never asks for it, as the fake
-  vision model passes every picture. So the price is 3 times, at most 6 times, the price of one picture, per run (a rerun
-  after a stop starts again from zero).
+  vision model passes every picture. So the price is 3 times, at most 6 times, the price of one picture, per run. A
+  painted picture is kept at once with a small note beside it (README 114), so a rerun after a stop asks only for the
+  missing pictures. What is paid again: a picture that timed out or came
+  unusable. A saved picture is kept only while its description, the picture style and every option under
+  `[adapters.image_generator]` stay the same: changing any option, even `timeout_seconds`, paints and pays for all of them again. To get a
+  new painting of the same description, delete its picture file.
 
 What to know:
 
-- The profile has `retries = 0`: the Pictures station records its pictures only when all are done, so a retry would
-  pay for every picture again. A rerun by hand after a stop in that station pays for all the pictures again too. A
+- The profile has `retries = 0`: a picture that timed out may already be billed, so asking again is your choice, not
+  the manager's. Saved pictures are not asked again while nothing they were made from changed (README 114), so a rerun by hand pays only for the
+  picture that timed out or came unusable and for those not yet painted. A
   rate limit or server error is still tried again inside the adapter (`tries`), and a try that works is billed once.
 - The vision model, motion generator and art reviewer are fakes here. The fake vision model passes every picture, so
   nobody checks them: look at every picture in `videos/openai-demo/pictures/` and the look sheet yourself.
@@ -355,10 +360,10 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `OpenAI refused access (status 403)` | The key's project or organisation, or the region, is not allowed | Check them in the OpenAI settings |
 | `OpenAI has no model '...'` | The account cannot use the model in `model` | Pick an image model your account can use and put it in `settings.toml` |
 | `OpenAI cannot be reached at ...` | No internet, or the `url` option is wrong | Check the internet connection and the `url` |
-| `OpenAI is busy (status ...)` | A rate limit or server error that lasted through every try | The run stops (retries is 0 on openai-demo: a retry would pay for all pictures again). Wait, then run again; it pays again |
-| `OpenAI did not answer in ... seconds` or `dropped the connection` | A slow answer. The picture may already be billed | The run stops. Check your usage in OpenAI before you run again; a rerun pays again |
+| `OpenAI is busy (status ...)` | A rate limit or server error that lasted through every try | The run stops (retries is 0 on openai-demo: that picture may be billed). Wait, then run again; the saved pictures are kept and only the missing ones are paid |
+| `OpenAI did not answer in ... seconds` or `dropped the connection` | A slow answer. The picture may already be billed | The run stops. Check your usage in OpenAI before you run again; a rerun pays again for that one picture, not for the saved ones |
 | The report says `option 1 could not be painted` (the run still ends, exit 1) | OpenAI blocked that description, or sent no usable PNG; the backup was used | Change that scene's `Picture` to something OpenAI accepts, then run again |
-| `the image generator made nothing in any of the 2 options tried` (the run stops, exit 3, no report) | OpenAI blocked or gave nothing for the main description and the backup | Change that scene's `Picture` and `Backup`. Nothing is recorded, so a rerun pays for all the pictures again |
+| `the image generator made nothing in any of the 2 options tried` (the run stops, exit 3, no report) | OpenAI blocked or gave nothing for the main description and the backup | Change that scene's `Picture` and `Backup`. The other scenes' pictures are kept, so a rerun pays only for the pictures not yet saved |
 | `option 'width' ...` or `option 'quality' ...` | The size or quality is not one OpenAI takes | Fix the image generator options: sides multiples of 16, at most 3840, ratio at most 3:1, 655,360 to 8,294,400 pixels |
 | `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
 | The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |

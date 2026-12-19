@@ -23,6 +23,7 @@ class Project:
     files: ProjectFiles
     write: Callable[[str, str], None]
     read: Callable[[str], str]
+    write_bytes: Callable[[str, bytes], None]
 
 
 def make_fake() -> Project:
@@ -35,7 +36,10 @@ def make_fake() -> Project:
     def read(path: str) -> str:
         return fake.files[root / path].decode("utf-8")
 
-    return Project(root, fake, write, read)
+    def write_bytes(path: str, content: bytes) -> None:
+        fake.files[root / path] = content
+
+    return Project(root, fake, write, read, write_bytes)
 
 
 def make_disk(root: Path) -> Project:
@@ -46,7 +50,11 @@ def make_disk(root: Path) -> Project:
     def read(path: str) -> str:
         return (root / path).read_bytes().decode("utf-8")
 
-    return Project(root, LocalDiskProjectFiles(root), write, read)
+    def write_bytes(path: str, content: bytes) -> None:
+        (root / path).parent.mkdir(parents=True, exist_ok=True)
+        (root / path).write_bytes(content)
+
+    return Project(root, LocalDiskProjectFiles(root), write, read, write_bytes)
 
 
 @pytest.fixture(params=["fake", "disk"])
@@ -195,3 +203,49 @@ def test_list_video_folders_is_empty_without_a_videos_folder(project: Project) -
     project.write("profiles/sample/settings.toml", "x")
 
     assert project.files.list_video_folders() == []
+
+
+def test_read_text_gives_the_text_of_a_file_in_the_video_folder(project: Project) -> None:
+    project.write("videos/demo/pictures/a.png.json", "Zażółć ✓\nline two")
+    video = project.root / "videos/demo"
+
+    assert project.files.read_text(video, video / "pictures/a.png.json") == "Zażółć ✓\nline two"
+
+
+def test_read_text_of_a_missing_file_or_a_folder_is_none(project: Project) -> None:
+    project.write("videos/demo/pictures/a.png", "x")
+    video = project.root / "videos/demo"
+
+    assert project.files.read_text(video, video / "pictures/none.json") is None
+    assert project.files.read_text(video, video / "pictures") is None
+
+
+def test_read_text_of_a_file_that_is_not_utf8_is_none(project: Project) -> None:
+    project.write_bytes("videos/demo/pictures/a.png.json", b"\xff\xfe\x00broken")
+    video = project.root / "videos/demo"
+
+    assert project.files.read_text(video, video / "pictures/a.png.json") is None
+
+
+@pytest.mark.parametrize(
+    ("outside", "named"),
+    [
+        ("shared/logo.txt", r"logo\.txt"),
+        ("profiles/page/settings.toml", r"settings\.toml"),
+        ("videos/other/report.md", r"other/report\.md"),
+        ("videos/demo/../other/report.md", r"\.\./other/report\.md"),
+        ("videos/demo", r"videos/demo$"),
+    ],
+)
+def test_read_text_refuses_a_path_outside_the_video_folder(
+    project: Project, outside: str, named: str
+) -> None:
+    project.write(outside, "secret")
+    video = project.root / "videos/demo"
+    with pytest.raises(ValueError, match=named):
+        project.files.read_text(video, project.root / outside)
+
+
+def test_read_text_refuses_a_folder_that_is_not_a_video_folder(project: Project) -> None:
+    with pytest.raises(ValueError, match="shared"):
+        project.files.read_text(project.root / "shared", project.root / "shared/x.txt")

@@ -97,7 +97,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Video inspector | finished video → its length, small grey frames, the sound as samples, a frame at a moment saved as a picture (decision 91) | ffmpeg, fixed in the wiring (the fake beside the fake finisher) | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
-| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65) | the local disk | |
+| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65), read the text of a file in the video's folder or nothing (decision 114) | the local disk | |
 | Clock | tell the time, wait until a time | the system clock | |
 
 There is no text model port: the studio does all the writing.
@@ -128,7 +128,7 @@ Rules:
 - The job records, per scene and per station, what each result was made from: the scene's fields, the
   profile settings and prompts used, the adapter and its options, and the files read. A rerun redoes only
   the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
-- The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35).
+- The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35). The one exception is a painted picture: the Pictures station keeps each one at once, with a small note beside it, and a rerun paints only the missing ones (decision 114).
 - One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
 - Pictures are made in rounds over all scenes: paint one option for every scene still without a pass,
   then check them all; repeat up to the profile's option count, then the same with the backup description
