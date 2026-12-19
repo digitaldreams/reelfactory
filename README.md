@@ -6,7 +6,8 @@ The same engine serves any business or story page: coffee, products or tales, in
 **Status:** building. Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) done on
 11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) done on 11 Dec
 (gate 3 passed the same way); step 4 (motion, check, review) done on 12 Dec (gate 4 passed by the owner); step 5 (studio) done on
-17 Dec (gate 5 passed by the manager); step 6 (Bangla) is built, gate 6 is open: the voice must suit marketing (110, 111).
+17 Dec (gate 5 passed by the manager); step 6 (Bangla) is built, gate 6 is open: the voice must suit marketing (110, 111);
+step 7 (proof) is built on 19 Dec, gate 7 is open: no real OpenAI picture has been made yet (113).
 
 | Document | What it answers |
 |---|---|
@@ -87,6 +88,9 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    A first build takes about 15 minutes, and 31 minutes with a moving scene, the checks and Claude's review
    (12 Dec, on an M-series Mac with 16 GB). `report.md` lists any picture that only nearly passed (or that was the
    closest of its options), with the question it missed, so you know which pictures to look at in the look sheet.
+
+   The `openai-demo` page (`profiles/openai-demo`) draws its 3 pictures with OpenAI's Image API instead (decision 113). It
+   needs a key in `.env` and every new picture costs money (docs/setup.md 4c); its vision model is a fake, so look at the pictures yourself.
 
    The `coffee-bd` page (`profiles/coffee-bd`) is the Bangla coffee page: the painted page's tools, its prompts adapted for Bangladesh, Bangla
    text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer is Bangla (106); its voice is ElevenLabs with
@@ -592,3 +596,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     temporary error; a timeout or a dropped connection is a temporary error at once, because the picture may already be billed.
     Readiness looks up the model, which costs nothing. The proof is a second page with its own small brief.
     Real calls cost money: tests marked `real` and `paid` only, and only when the owner says yes.
+    The proof page is `profiles/openai-demo` with `videos/openai-demo/brief.md` (T7.1b): 3 scenes, no motion, `options = 1`, so a
+    build asks for 3 pictures (6 at most), and `retries = 0`, because the Pictures station records its pictures only when all are
+    done (35) and a retry would pay for all of them again. Its vision model is a fake, so nobody checks the pictures. The engine
+    did not change: only the adapter and its registration. Cost and use: docs/setup.md 4c.

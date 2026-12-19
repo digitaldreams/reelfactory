@@ -1,0 +1,358 @@
+# The openai-demo profile: the demo's page, but its pictures are described in the brief and drawn by OpenAI's
+# Image API (README 113). It exists to prove that a new picture provider needs no change in the engine.
+# The voice (phonon), aligner, renderer and finisher are the real ones, as in the demo.
+#
+# Honest warning: the vision model, motion generator and art reviewer are fakes here, to keep Strata and
+# Wan out of memory and out of this proof. The fake vision model passes every picture and ranks them
+# in order, so NOBODY CHECKS THE PICTURES. Look at them yourself before you trust them.
+#
+# Every picture costs money (docs/setup.md 4c). The brief asks for 3 pictures; at most 6 if a backup is used.
+
+# The language of the voice and the on-screen text. The engine never assumes one.
+language = "en"
+
+[video]
+# Size of the finished video in pixels.
+width = 1080
+height = 1920
+# Frames per second.
+fps = 30
+
+[camera]
+# The move a scene gets when its brief names none. A brief's "Camera: slow push in" names one below.
+default = "slow push in"
+
+# Each move is a slow zoom from one size to another; after `seconds` the picture holds still.
+[camera.moves."slow push in"]
+zoom_from = 1.1
+zoom_to = 1.2
+seconds = 3
+
+[camera.moves.still]
+zoom_from = 1.0
+zoom_to = 1.0
+seconds = 1
+
+[timing]
+# Seconds a dissolve into a scene lasts ("Transition: dissolve"); every other scene comes in with a cut.
+dissolve_seconds = 0.5
+# A label fades out over the last seconds of its scene.
+text_fade_out_seconds = 0.28
+# How long the title shows at the start of the video.
+title_seconds = 2.5
+# A short breath of silence after a scene's last word, before the next scene.
+scene_tail_seconds = 0.3
+
+[text]
+# The title and the labels. Sizes, heights, widths and gaps are in pixels of the finished frame.
+# One font file for both: an asset name, looked up like any asset (the video, the page theme, shared/).
+# A Bangla page names a font that draws Bangla, for example "fonts/HindSiliguri-Bold.ttf".
+font = "fonts/InterDisplay-Bold.ttf"
+# The widest a line of text may be before it wraps.
+# Plus twice label_padding, or twice title_outline_width, it must still fit the video width (README 98).
+widest_line = 960
+
+# The title: size, colour, and where its centre sits (pixels from the top of the frame).
+title_size = 120
+title_colour = "#FFFFFF"
+title_height = 520
+# A dark outline keeps the title readable on a light picture.
+title_outline_colour = "#1A1A1A"
+title_outline_width = 12
+
+# Labels sit on a background pill. Several labels in one scene stack downward from `label_height`.
+label_size = 62
+label_colour = "#FFFFFF"
+label_height = 300
+label_background_colour = "#2B2B2B"
+# Space around a label's text inside its pill, and the space between two labels.
+label_padding = 28
+label_gap = 20
+
+[sound]
+# How loud the sound effects are, 0 to 1. There is no music.
+effects_level = 0.3
+
+[sheets]
+# The preview (before the render) shows a still at these moments of every scene: 0 is the start of
+# the scene, 1 its end. One row for each scene.
+preview_moments = [0.3, 0.85]
+# The look sheet (after the render) is a grid of frames spread evenly over the whole video.
+look_columns = 4
+look_rows = 3
+# Pixels across one small picture in both sheets. The height follows the video's shape.
+picture_width = 270
+
+[finish]
+# What the platform asks of the finished video; the finisher raises an error when the video misses one.
+# Integrated loudness, in LUFS.
+loudness_lufs = -14
+# The peak the finisher aims for, in dBTP.
+true_peak_dbtp = -1.5
+# The most the platform accepts, in dBTP. Above it the run stops.
+true_peak_limit_dbtp = -1.0
+# The largest file, in millions of bytes.
+max_megabytes = 80
+
+# An end card is optional: remove this table for a video without one.
+# [end_card]
+# file = "end-card.png"       # looked up like any asset: the video, the page theme, then shared/
+# seconds = 2
+
+[facts]
+# true: every fact in the brief needs a source link. A fiction profile sets false.
+required = true
+
+[waiting]
+# How many temporary errors (busy server, usage limit) the manager waits out before it stops.
+# 0 here, on purpose: the Pictures station records its pictures only when all are done (README 35), so a
+# retry by the manager would pay for every picture again. A rerun by hand after a stop pays again too.
+retries = 0
+# Minutes added to the time a usage limit names, to be safe.
+extra_minutes = 2
+# Minutes to wait when the error names no time.
+default_minutes = 30
+# The run stops instead of waiting past this many hours after it started.
+give_up_after_hours = 6
+
+# How many options a picture description gets before the closest one is taken. 1 keeps the cost
+# low: each scene asks for one picture. Its backup is asked only when OpenAI gives no picture for the
+# first (a blocked prompt, or an answer with no usable PNG), never because a check failed: the fake
+# vision model passes every picture. So a build asks for 3 pictures, and at most 6 per run.
+[pictures]
+options = 1
+
+# A scene with a Motion line may not have these words in its picture description: a motion tool
+# draws people badly. A word matches at the start of a word ("hand" catches "hands", not "chandelier"), so a short
+# word also catches longer words that start with it. Words are in the page's language.
+[motion]
+people_words = ["person", "people", "man", "woman", "hand", "face", "child"]
+
+# The art review (after the check) scores the video's look against a video the owner approved, and only
+# advises: a "not ready" verdict goes in the report and never starts a rebuild.
+[review]
+# The approved video, an asset name looked up like any asset. It is small and tracked in git, like the demo's (README 100).
+reference = "reference/openai-demo-reference.mp4"
+# Seconds between two frames on a frame sheet.
+sheet_seconds = 1.5
+# Ready means the overall score is at least `ready_overall` and no part is under `ready_min_part`. 7 is "as good as the reference".
+ready_overall = 7
+ready_min_part = 6
+# The parts scored from 1 to 10, each with what it means. The prompt (prompts/review.md) lists them.
+[review.parts]
+variety = "a different picture or framing for each shot; angles vary (wide, medium, close, top); no shared table"
+subject = "the main subject is big and clear in every shot, not small in the lower half with empty space above"
+craft = "one consistent look and light; nothing looks pasted on like a sticker; no flat thing on a painted scene"
+life = "every shot has movement (a moving painting, a slow push, a real action); no dead stretches of 5 s or more"
+flow = "clean scene changes: no double images, blank frames, or stray bars; short shots readable"
+set = "settings feel real and lived-in, with a few small decorative things that never compete with the subject"
+text = "titles and labels readable, short, not covering the subject; the first frame stops the scroll"
+
+# Taste checks. They are named in the engine; the profile turns them on and sets the limits.
+[checks.words_per_voice_line]
+on = true
+min = 8
+max = 22
+
+[checks.words_in_title]
+on = true
+max = 5
+
+[checks.must_show_per_picture]
+on = true
+max = 3
+
+# A must-show question with one of these words is hard for a picture checker: a count, a camera
+# effect, a fine shape, empty space.
+[checks.question_words]
+on = true
+words = ["how many", "blur", "oval", "empty"]
+
+# A picture description with one of these words asks the painter for text or printed things.
+[checks.printed_words]
+on = true
+words = ["text", "logo", "letters", "newspaper", "book", "sign"]
+
+# At most this many scenes may use a library picture (an Image from the page theme or shared/).
+# Scene 1, the hook, may never use one.
+[checks.library_pictures]
+on = true
+max = 3
+
+# A painted picture may fail its check; its backup description is the second try.
+[checks.picture_without_backup]
+on = true
+
+# A label's text colour against its pill colour (the WCAG contrast ratio, 1 to 21). 4.5 is the usual
+# least for readable text. Both colours are in [text], so `reel check` shows it before the build.
+[checks.label_contrast]
+on = true
+min = 4.5
+
+# Timing checks need the timeline, so they run when the video is put together, on every run.
+# They only warn; `reel check` does not show them.
+# A label shows at least this many seconds, from its start to the end of its scene.
+[checks.label_seconds]
+on = true
+min = 2
+
+# A label starts at least this many seconds before its line's last word ends.
+[checks.label_before_line_end]
+on = true
+min = 0.5
+
+# One picture, held over scenes one after another, shows at most this many seconds.
+[checks.picture_seconds]
+on = true
+max = 7
+
+# A scene shorter than this many seconds comes in with a cut, not a dissolve.
+[checks.short_scene_dissolve]
+on = true
+min = 3
+
+# More timing checks, each switched on like the ones above with `on = true` and a limit:
+#   still_seconds            max: seconds a scene may last with a still camera and no motion
+#   same_picture_per_video   max: times one picture file is used in the video
+#   same_picture_in_a_row    max: scenes in a row that use the same picture file
+#   camera_moves_per_video   max: scenes whose camera zooms
+#   sound_effects_per_scene  max: sound effects in one scene
+#   loudest_sound_effect     max: the highest sound effect level (0 to 1)
+# The coffee page uses: 4.5, 3, 2, 8, 3 and 0.6.
+# One more check reads only the brief, so `reel check` shows it too:
+#   moving_scenes_per_video  max: scenes with motion in the brief (the coffee page uses 6)
+
+# Video checks read the finished video, so the Check station runs them. They only flag; nothing stops.
+# The video plays at most this many seconds.
+[checks.video_seconds]
+on = true
+max = 80
+
+# Black frames last at most this many seconds (0: any black frame is flagged).
+[checks.black_seconds]
+on = true
+max = 0
+
+# Where the timeline says the picture moves (a camera move, a playing clip), it may stop changing
+# for at most this many seconds. A long hold is planned, so it is never frozen.
+[checks.frozen_seconds]
+on = true
+max = 1
+
+# A change of one frame that is far bigger than the frames around it, and that the timeline did
+# not plan (a cut, the end card, a label popping in), is a jump. A dropped or repeated frame, or a
+# bad join, does this. The numbers that tell a jump from noise are in the engine; the profile
+# only turns it on.
+[checks.jump]
+on = true
+
+# One frame that differs from the frame before and after, which match each other: a flicker.
+[checks.odd_frame]
+on = true
+
+# The middle of each scene may have at most this share (0 to 1) of its frame, top to bottom,
+# plain background. The end card is not a scene.
+[checks.empty_frame]
+on = true
+max = 0.65
+
+# The viewer sees one view (no big change in the picture) for at most this many seconds. Scenes
+# that show the same picture are one view. `picture_seconds` is different: it counts the scenes
+# that use one picture file, from the timeline, however the picture moves.
+[checks.held_view]
+on = true
+max = 9
+
+# The hook: what the viewer sees and hears in the first moments. Coffee's numbers.
+# The first frame may have at most this share (0 to 1) of its height plain background.
+[checks.hook_full_frame]
+on = true
+max = 0.5
+
+# The picture may change by at most this much more (average shade per pixel) over the first half
+# second than over the next half second: it is complete on frame 0, not still filling in. A
+# camera push changes both halves alike, so it is not flagged.
+[checks.hook_pop_in]
+on = true
+max = 4.0
+
+# Over the first second the picture must change by at least this (average shade per pixel, from
+# one frame to the next): something moves. A still first scene fails by design.
+[checks.hook_motion]
+on = true
+min = 0.08
+
+# The voice (as loud as the engine counts a voice) must start within this many seconds.
+[checks.hook_voice]
+on = true
+max = 0.5
+
+# The sound at full scale (a peak cut flat). Our finisher aims at `true_peak_dbtp` (in [finish]), so a clean video never does.
+[checks.audio_clipping]
+on = true
+
+# A sudden jump in the sound, far bigger than the jumps around it: a click or a pop.
+[checks.audio_click]
+on = true
+
+# One adapter for each tool port.
+# Draws the pictures with OpenAI's Image API. Put OPENAI_API_KEY=... in the project's .env (docs/setup.md 4c).
+# Every option is optional; the live ones are written out so the page names its model, size and price class. Each picture costs money, and the
+# quality and the size change the price.
+[adapters.image_generator]
+use = "openai"
+[adapters.image_generator.options]
+model = "gpt-image-2.6-flare"
+quality = "medium"                       # low, medium, high, xhigh or max: the higher, the more it costs
+width = 1088                             # picture size in pixels (B10): each side a multiple of 16, at most 3840,
+height = 1920                            # ratio at most 3:1, 655,360 to 8,294,400 pixels in all
+url = "https://api.openai.com"
+# tries = 3                                # when OpenAI is busy, ask this many times in all (the first try that works is billed, and ends the loop)
+# wait_seconds = 20                        # and wait this long between tries
+# timeout_seconds = 300                    # one picture
+# ready_timeout_seconds = 15               # each answer in `reel doctor` (free: it only looks up the model)
+
+# The vision model, motion generator and art reviewer are fakes in this proof: the fake vision model
+# passes every picture, so nobody checks them. A person must look at the pictures.
+[adapters.vision_model]
+use = "fake"
+
+[adapters.motion_generator]
+use = "fake"
+
+[adapters.art_reviewer]
+use = "fake"
+
+# The English normalizer says numbers as words. To fix a word the voice gets wrong, add
+# pronounce = ["Chittagong = Chit-ta-gong"]: the voice says the right side, the screen keeps the left.
+[adapters.text_normalizer]
+use = "english"
+
+# Ollama's phonon model. Every option is optional; these are the defaults, written out as an example:
+[adapters.speech_synthesizer]
+use = "phonon"
+[adapters.speech_synthesizer.options]
+url = "http://127.0.0.1:11434"
+model = "phonon"
+voice = "Hugh"                           # speaks any mood without a voice of its own
+# mood_voices = ["curious = Bryony"]     # which voice speaks a mood
+# nearest_moods = ["softly = curious"]   # a mood without a voice borrows this mood's voice
+timeout_seconds = 180                    # one spoken line
+ready_timeout_seconds = 10               # each answer in `reel doctor`
+
+# Finds the end of each phrase from the pauses in the audio. Pure code; its options are optional:
+# sentence_punctuation, loudness_level, shortest_pause_seconds, snap_within_seconds.
+[adapters.aligner]
+use = "pauses"
+
+# Draws the frames with Pillow. It needs fribidi (see the README) and has no options.
+[adapters.renderer]
+use = "pillow"
+
+# Encodes the video with ffmpeg and ffprobe. Options are optional:
+# crf (H.264 quality, lower is sharper), audio_bitrate (default "256k"), timeout_seconds.
+[adapters.video_finisher]
+use = "ffmpeg"
+
+[adapters.notifier]
+use = "terminal"

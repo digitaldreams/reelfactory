@@ -236,6 +236,49 @@ What to know:
 - Every spoken line costs credits. `reel make` respeaks only the lines whose text or voice options changed.
 - The tests never call ElevenLabs. The real tests that spend credits need `--real --paid` (section 5).
 
+## 4c. The openai-demo page: pictures from OpenAI
+
+The `openai-demo` page (`profiles/openai-demo`, brief `videos/openai-demo/brief.md`) is the proof that a new picture
+provider needs no change in the engine (decision 113). It is a small cold brew coffee video of 3 scenes. Its pictures are
+drawn by OpenAI's Image API (`gpt-image-2.6-flare`, 1088 x 1920, medium quality). Its voice is phonon, so set that up
+first (step 3). It needs no Draw Things, Strata, Wan or Claude Code.
+
+1. Make an OpenAI API account, add credit, and create an API key.
+2. Put the key in the project's `.env` file, one line:
+
+   ```
+   OPENAI_API_KEY=your-key-here
+   ```
+
+   `.env` is ignored by git and never printed or logged. Type the key yourself; an agent never writes it. An
+   environment variable of the same name wins over the file.
+3. Run `uv run reel doctor videos/openai-demo/brief.md`. It looks up the model, which costs nothing. It names a missing
+   key, a key that is not accepted, and a model your account cannot use.
+4. Run `uv run reel check videos/openai-demo/brief.md` (free, nothing is called), then `uv run reel make videos/openai-demo/brief.md`.
+
+What it costs (read on 19 Dec 2026 from OpenAI's [pricing page](https://developers.openai.com/api/docs/pricing.md#image-generation)
+and [image guide](https://developers.openai.com/api/docs/guides/image-generation.md#calculating-costs)):
+
+- `gpt-image-2.6-flare` costs $30 for 1 million image output tokens, and $5 for 1 million text input tokens.
+- The price of one 1088 x 1920 picture at medium quality is **not confirmed**: OpenAI prints no token count for Flare at any
+  size or quality (looked again on 19 Dec 2026): the image guide has only an interactive calculator. Your usage page in the OpenAI account shows what a picture cost. Every 10,000 tokens cost $0.30.
+- A build asks for 3 pictures (`options = 1`, one for each scene). A scene's backup is asked only when OpenAI gives no
+  picture for the first: the prompt is blocked, or the answer has no usable PNG. A check never asks for it, as the fake
+  vision model passes every picture. So the price is 3 times, at most 6 times, the price of one picture, per run (a rerun
+  after a stop starts again from zero).
+
+What to know:
+
+- The profile has `retries = 0`: the Pictures station records its pictures only when all are done, so a retry would
+  pay for every picture again. A rerun by hand after a stop in that station pays for all the pictures again too. A
+  rate limit or server error is still tried again inside the adapter (`tries`), and a try that works is billed once.
+- The vision model, motion generator and art reviewer are fakes here. The fake vision model passes every picture, so
+  nobody checks them: look at every picture in `videos/openai-demo/pictures/` and the look sheet yourself.
+- The page has its own small reference video (7 KB), tracked in git like the demo's.
+- The tests never call OpenAI: they use a played server on this machine. The real tests that spend money are marked
+  `real` and `paid`: `uv run pytest --real --paid -k openai --no-cov` makes two small pictures (the smallest size, low
+  quality, one for each paid OpenAI test). Run it only when you decide to.
+
 ## 5. Running the real tests
 
 `make check` skips every test that calls a real tool. Run them on purpose:
@@ -244,12 +287,12 @@ What to know:
 uv run pytest --real -m real --no-cov
 ```
 
-This (and `make test-real`) spends nothing: the tests that spend ElevenLabs credits are marked `paid` and are
+This (and `make test-real`) spends nothing: the tests that spend ElevenLabs credits or OpenAI money are marked `paid` and are
 skipped unless you also pass `--paid`. Run `uv run pytest --real --paid -k elevenlabs --no-cov` only when you
 decide to; it speaks 2 one-word lines.
 
 Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things and Strata for the painted ones,
-and `claude` for the review (that test uses your usage). The paid ElevenLabs tests need the key in `.env`. A test of a tool that is down fails.
+and `claude` for the review (that test uses your usage). The paid tests need their key in `.env` (`ELEVENLABS_API_KEY` or `OPENAI_API_KEY`). A test of a tool that is down fails.
 
 To run the tests of some tools only, pick them by name (this also takes their contract tests in `tests/contracts/`):
 
@@ -305,6 +348,18 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `ElevenLabs does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
 | `this voice needs a paid ElevenLabs plan` | The free plan's API refuses library voices | On a free plan use a built-in voice (coffee-bd uses Liam); Rahat needs a paid plan, then set `voice` to `2jEx4hVYePE2ZcBrZfqj` in `settings.toml` |
 | `ElevenLabs has no voice '...'` | The profile names a voice id the account cannot find | Fix `voice` or `mood_voices` in the profile's `settings.toml` |
+| `OPENAI_API_KEY is not set` | The key is not in `.env` | Step 4c: put `OPENAI_API_KEY=...` in the project's `.env` |
+| `OpenAI does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
+| `OPENAI_API_KEY has a character a key never has` | A space, a line break or a curly quote was pasted with the key | Type the key again in `.env` |
+| `OpenAI refused the request: ...` and `the OpenAI credit or spend limit is used up` | The account has no credit left, or a spend limit is reached | Add credit or raise the limit in the OpenAI billing settings |
+| `OpenAI refused access (status 403)` | The key's project or organisation, or the region, is not allowed | Check them in the OpenAI settings |
+| `OpenAI has no model '...'` | The account cannot use the model in `model` | Pick an image model your account can use and put it in `settings.toml` |
+| `OpenAI cannot be reached at ...` | No internet, or the `url` option is wrong | Check the internet connection and the `url` |
+| `OpenAI is busy (status ...)` | A rate limit or server error that lasted through every try | The run stops (retries is 0 on openai-demo: a retry would pay for all pictures again). Wait, then run again; it pays again |
+| `OpenAI did not answer in ... seconds` or `dropped the connection` | A slow answer. The picture may already be billed | The run stops. Check your usage in OpenAI before you run again; a rerun pays again |
+| The report says `option 1 could not be painted` (the run still ends, exit 1) | OpenAI blocked that description, or sent no usable PNG; the backup was used | Change that scene's `Picture` to something OpenAI accepts, then run again |
+| `the image generator made nothing in any of the 2 options tried` (the run stops, exit 3, no report) | OpenAI blocked or gave nothing for the main description and the backup | Change that scene's `Picture` and `Backup`. Nothing is recorded, so a rerun pays for all the pictures again |
+| `option 'width' ...` or `option 'quality' ...` | The size or quality is not one OpenAI takes | Fix the image generator options: sides multiples of 16, at most 3840, ratio at most 3:1, 655,360 to 8,294,400 pixels |
 | `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
 | The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |
 | The first clip fails, pictures were fine | The Wan model is missing | In Draw Things, download `wan_v2.2_5b_ti2v_q8p.ckpt` |

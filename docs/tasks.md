@@ -5,7 +5,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Where the last session stopped (19 Dec 2026, morning): step 7 is being built
+## Where the last session stopped (19 Dec 2026): step 7 is built, gates 6 and 7 are open
 
 - **Branch:** `step-7-proof`, made from `step-6-gate` (nothing merged or pushed). Commits after each finished task: the owner said yes on 19 Dec.
 - **The overnight video was not made.** `reel make` of `gate5-fresh-beans` started at 19:46 on 18 Dec, painted one picture for each of the 11
@@ -14,13 +14,19 @@ The work list for building reelfactory, one task at a time. It follows the steps
 - **Second crash at the same point** (the first: 18 Dec, 10:33): right after the last picture, when the picture check should begin. Likely Draw
   Things and Strata together fill the 16 GB; not proven, and the 15:22 run got past this point.
 
-**Do, in this order (the owner said "go ahead" on 19 Dec):**
+**Done on 19 Dec:** T7.1a and T7.1b, committed on `step-7-proof`. Every build task is done; gates 6 and 7 are open.
 
-1. **T7.1a, then T7.1b** (Step 7, README 113): builder, own check, one review round, commit each. Never push or merge.
-2. **Look into the crash:** can Draw Things free its memory before Strata starts? Propose a fix to the owner.
-3. **Ask the owner before any rerun of the video** (about 80 minutes, about 700 ElevenLabs credits). Before it: only one Strata (nothing on port
+**The crash, what is known:** both crash reports show 14.95 of 16 GB wired (locked), with Strata's engine and Draw Things running. Draw Things' adapter
+releases nothing (no unload call is known). Strata's docs (docs/DETAILS.md, "Sharing the GPU with other programs") describe an option, `before_load`: a command run
+before its model loads again, meant for freeing another program's model. Whether the desktop app honours it, and whether Draw Things can be closed and
+reopened with its API server on, is not tested.
+
+**Next:**
+
+1. The owner chooses how to fix the crash; make it a task (T6.6) and build it.
+2. **Ask the owner before any rerun of the video** (about 80 minutes, about 700 ElevenLabs credits). Before it: only one Strata (nothing on port
    8080), `reel doctor` passes, about 15 GB of disk free.
-4. **Finish the papers:** status lines in `README.md` and `AGENTS.md`, and this section.
+3. The status line and the paid-API rule in `AGENTS.md`, when the owner says yes.
 
 **Waits for the owner:**
 
@@ -803,10 +809,14 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** the port's contract test runs on the fake and on the adapter against a played local server; each error path has a test; a real contract test exists, marked `real` and `paid`, and is skipped by default; the picture's size in the request is the profile's (B10).
 
 ### T7.1b Second profile with OpenAI pictures
-- **Status:** doing
+- **Status:** done (19 Dec; review 1 said CHANGES NEEDED, nothing blocking: docs, profile and one test fixed in round 2, checked by the manager with `make check` and `reel check`; no second full review, quota plan. No change in `src/`. One finding waits for the owner: widen the "ask before spending" rule in `AGENTS.md` to pages with paid pictures)
 - **Needs:** T7.1a
 - **Do:** a profile `profiles/openai-demo/` (English, phonon voice, the demo page's tools except the pictures) and a small brief `videos/openai-demo/brief.md`: 3 scenes, no Motion, every scene with a Backup. `options = 1`, so a build asks for 3 pictures, 6 at most. `docs/setup.md`, `docs/architecture.md` and `README.md` say how to use it and what it costs.
   - `[waiting] retries = 0` in this profile: the Pictures station records its pictures only when all are done (README 35), so a retry by the manager would pay for every picture again. The docs say that a rerun by hand after a stop in that station pays again too.
 - **Done when:** `reel check` passes on the brief; `reel make` runs the whole line in a test with OpenAI played by a local server; `git diff` shows no change in `src/` outside the new adapter and its registration.
 
 ### Owner gate 7
+- **Status:** open (19 Dec). Built and tested against a played OpenAI only; no real picture has been asked for. With the owner's yes (it costs money):
+  `uv run reel doctor videos/openai-demo/brief.md` (free), then `uv run reel make videos/openai-demo/brief.md`: 3 pictures, at most 6 per run. The price of
+  one picture is not confirmed ($30 for 1 million picture tokens; OpenAI prints no count for this size). The owner looks at the pictures himself: this
+  page's picture checker is a fake. A rerun after a stop in the Pictures station pays for every picture again.
