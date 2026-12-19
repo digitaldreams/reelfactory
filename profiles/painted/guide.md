@@ -1,1 +1,1 @@
-This is the painted profile's studio guide. It holds no rules yet. Its pictures are described in the brief, painted by Draw Things and checked by Molmo, in the picture-book style of `prompts/picture-style.md`.
+This is the painted profile's studio guide. It holds no rules yet. Its pictures are described in the brief, painted by Draw Things and checked by Molmo, in the picture style the brief names (`styles/`), or gouache when it names none.

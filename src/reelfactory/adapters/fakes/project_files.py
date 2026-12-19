@@ -7,6 +7,7 @@ from pathlib import Path
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
 from reelfactory.domain.project_layout import (
+    STYLES_FOLDER,
     VIDEOS_FOLDER,
     asset_places,
     check_readable_in_video,
@@ -33,6 +34,14 @@ class FakeProjectFiles:
             file: self.files[folder / file].decode("utf-8")
             for file in PROFILE_FILES
             if folder / file in self.files
+        }
+
+    def read_styles(self) -> Mapping[str, str]:
+        folder = self._root / STYLES_FOLDER
+        return {
+            path.stem: self.files[path].decode("utf-8")
+            for path in sorted(self.files)
+            if path.parent == folder and path.suffix == ".md"
         }
 
     def find_asset(self, name: str, video_folder: Path, profile_name: str) -> Path | None:

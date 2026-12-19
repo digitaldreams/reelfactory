@@ -5,11 +5,21 @@ Read all of this before you write. It is the only thing you need.
 ## 1. The page
 
 Coffee Beans Bangladesh: short vertical videos (1080 x 1920) about coffee for people in Bangladesh. The viewer
-watches on a phone, in Bangla, for about a minute. The look is a hand-painted picture book: gouache, warm
-colours, cosy Bangladeshi places (a home kitchen, a tea stall, a hillside farm, a courtyard). There is no music,
+watches on a phone, in Bangla, for about a minute. The look is one picture style per
+video (below), in warm, cosy Bangladeshi places (a home kitchen, a tea stall, a hillside farm, a courtyard). There is no music,
 no captions, and no host on screen. A lively voice speaks to the buyer and still tells one small story, and short labels help it.
 
 You write the whole script. The engine makes no creative choices: what you write is what the viewer gets.
+
+**Picture style.** Each style is a file in `styles/`; `ls styles` shows them all. Name one in the front matter,
+`style = "clay-miniature"`. Left out, the video is `gouache`, the hand-painted picture book. Use another style only
+when the user asks for it or agrees to it. Never describe the look in a Picture line: the style adds it.
+
+| Style | Look | Take care |
+|---|---|---|
+| `gouache` | hand-painted picture book | the default |
+| `clay-miniature` | a handmade miniature, almost like a photo | name real materials (glass cup, metal kettle) and everything that must be seen, also the coffee in the dripper. Hands may need several tries; a Backup without hands must not show a kettle pouring by itself |
+| `realistic-photo` | a real, everyday photo | best for facts, brewing and farm stories. Say the colour of every liquid: "clear, colourless water" from the kettle, "dark brown coffee" in the cup, or the water may look like coffee. It can pass for real footage, so remind the user to turn on the platform's AI label when posting |
 
 ## 2. How to work
 

@@ -3,6 +3,7 @@
 import pytest
 from factory_line import FactoryLine, job_of
 
+from reelfactory.application.motion import MotionStation
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Station
@@ -127,3 +128,19 @@ def test_removing_the_motion_line_of_a_flagged_scene_clears_its_flag(
     second = factory.motion.run(without_motion)
 
     assert second.flags == ()
+
+
+def test_119_the_picture_styles_motion_words_follow_the_scenes_own(factory: FactoryLine) -> None:
+    plain = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
+    in_clay = factory.profile.model_copy(update={"motion_look": "clay miniature"})
+    station = MotionStation(factory.animator, in_clay, factory.video_folder, factory.files)
+
+    result = station.run(plain)
+
+    assert [call.arguments[1] for call in factory.animator.calls] == [
+        "mist drifts",
+        "mist drifts clay miniature",
+    ]
+    record = result.record_for(1, Station.MOTION)
+    assert record is not None
+    assert record.made_from["style.motion"] == "clay miniature"

@@ -59,6 +59,9 @@ class MotionStation:
             "adapter.motion_generator": adapter_text(self._profile, ToolPort.MOTION_GENERATOR),
             "depends.pictures": digest_of_made_from(picture_record.made_from),
         }
+        look = self._profile.motion_look
+        if look:
+            made_from["style.motion"] = look
         if is_up_to_date(job, scene.number, Station.MOTION, made_from) and not _made_no_clip(
             job, scene
         ):
@@ -71,7 +74,10 @@ class MotionStation:
                 f"scene {scene.number}: the picture '{picture_record.result}' is gone"
             )
         folder = clip_folder_name(scene.number)
-        made = self._motion_generator.animate(picture_path, motion, self._video_folder / folder)
+        description = f"{motion} {look}".strip()
+        made = self._motion_generator.animate(
+            picture_path, description, self._video_folder / folder
+        )
         if made:
             return job.with_record(self._record(scene, folder, made_from))
         flag = WeakResultFlag(

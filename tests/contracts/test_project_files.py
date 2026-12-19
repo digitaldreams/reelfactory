@@ -88,6 +88,14 @@ def test_a_missing_profile_is_an_empty_mapping(project: Project) -> None:
     assert project.files.read_profile("nobody") == {}
 
 
+def test_119_styles_are_read_by_name_and_other_files_are_not(project: Project) -> None:
+    assert project.files.read_styles() == {}
+    project.write("styles/paper-cut.md", "paper")
+    project.write("styles/clay.md", "clay")
+    project.write("styles/notes.txt", "not a style")
+    assert project.files.read_styles() == {"clay": "clay", "paper-cut": "paper"}
+
+
 def test_b03_a_file_only_in_shared_is_found(project: Project) -> None:
     project.write("shared/music/calm.mp3", "shared")
     found = project.files.find_asset("music/calm.mp3", project.root / "videos/demo", "page")

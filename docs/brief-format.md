@@ -16,6 +16,7 @@ Text values are in quotes. Everything below it is Markdown, read by a small stri
 | `id` | yes | the name of the video's folder |
 | `profile` | yes | which page this is for |
 | `title` | yes | shown as the opening headline |
+| `style` | no | the picture style: the name of a file in `styles/`, for example `clay-miniature`. Left out, the page's own (decision 119) |
 
 ### Each scene
 

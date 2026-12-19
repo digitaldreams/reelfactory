@@ -27,6 +27,10 @@ A profile holds:
 | Theme | fonts, colours, logo, end card, sound effects, the picture library, the art review's reference video (`theme/reference/`, decision 100) |
 | Videos | one folder per video (see section 3) |
 
+A picture style is not part of a page: it is one file, `styles/<name>.md`, that any page can use (decision 119). The
+brief names it, or the page's `[pictures] style` does. The profile loader puts it into the profile, so the stations
+never know where the look came from. How to write one: [prompts.md](prompts.md).
+
 Every prompt is a Markdown file, so each person can change the taste. The engine adds the required
 answer format to the picture check, picture ranking and video check prompts itself, so editing them cannot break the pipeline. The
 review prompt (`prompts/review.md`) holds its own answer shape; a broken answer is asked once more (decisions 100, 101).
@@ -39,6 +43,7 @@ How to write each prompt: [prompts.md](prompts.md).
 | Place | Holds |
 |---|---|
 | `shared/` | global assets any page can use: fonts, sound effects, transitions, reusable pictures and clips |
+| `styles/` | one `.md` file per picture style, for every page (decision 119) |
 | `profiles/<page>/theme/` | assets of one page only: logo, end card, colours |
 | `profiles/<page>/theme/pictures/` | the page's picture library, with a list of descriptions the studio reads to reuse pictures; any `Image` found outside the video's folder counts as reused (decision 83) |
 | `videos/<id>/` | everything made or supplied for one video |

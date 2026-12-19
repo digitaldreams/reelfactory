@@ -30,6 +30,13 @@ class ProjectFiles(Protocol):
         """
         ...
 
+    def read_styles(self) -> Mapping[str, str]:
+        """Return the text of every picture style, `styles/<name>.md`, keyed by its name.
+
+        Empty when there is no `styles/` folder.
+        """
+        ...
+
     def find_asset(self, name: str, video_folder: Path, profile_name: str) -> Path | None:
         """Find an asset by the name written in the brief, or return None when it is nowhere.
 

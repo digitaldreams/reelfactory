@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from reelfactory.application.checks import check_settings_problems
 from reelfactory.application.picture_check_file import PictureCheckFile, read_picture_check_file
+from reelfactory.application.style_file import read_style, with_style
 from reelfactory.application.validation_messages import plain_problems
 from reelfactory.application.video_check_file import read_video_check_file
 from reelfactory.domain.brief import Brief
@@ -29,7 +30,7 @@ from reelfactory.domain.profile import (
     ProfileSettings,
     ToolPort,
 )
-from reelfactory.domain.project_layout import profile_folder
+from reelfactory.domain.project_layout import STYLES_FOLDER, profile_folder
 from reelfactory.ports.project_files import ProjectFiles
 
 # Our own wording for the Pydantic error types a settings file can cause.
@@ -111,7 +112,9 @@ def _missing_file_problems(name: str, files: Mapping[str, str]) -> list[str]:
 
 
 def load_profile_named_by_brief(brief: Brief, files: ProjectFiles) -> Profile:
-    """Read the profile the brief names; a profile that does not exist is a brief error.
+    """Read the profile the brief names, with its picture style put on.
+
+    A profile that does not exist is a brief error.
 
     The port returns nothing for a missing profile folder, which is told apart here from a
     broken profile (that one raises ProfileWrongError from `load_profile`).
@@ -126,4 +129,27 @@ def load_profile_named_by_brief(brief: Brief, files: ProjectFiles) -> Profile:
                 "or has none of its files"
             ]
         )
-    return load_profile(brief.profile, texts)
+    return _in_its_style(load_profile(brief.profile, texts), brief, files)
+
+
+def _in_its_style(profile: Profile, brief: Brief, files: ProjectFiles) -> Profile:
+    """Put on the style the brief names, else the page's own; a page without one stays as it is."""
+    page_style = profile.settings.pictures.style
+    if page_style is None:
+        if brief.style is not None:
+            raise BriefWrongError(
+                [
+                    f"the brief names style '{brief.style}', but the page '{profile.name}' takes "
+                    "no styles: its settings have no [pictures] style"
+                ]
+            )
+        return profile
+    name = brief.style or page_style
+    styles = files.read_styles()
+    if name not in styles:
+        known = ", ".join(styles) or "none"
+        problem = f"there is no style '{name}' in {STYLES_FOLDER}/, the known ones are: {known}"
+        if brief.style is not None:
+            raise BriefWrongError([problem])
+        raise ProfileWrongError([f"profile '{profile.name}': {problem}"])
+    return with_style(profile, read_style(name, styles[name]))

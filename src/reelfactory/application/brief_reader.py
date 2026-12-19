@@ -19,6 +19,7 @@ from reelfactory.domain.spoken import written_words
 FRONT_MATTER_FENCE = "+++"
 SUPPORTED_SCHEMA = 1
 FRONT_MATTER_KEYS = ("schema", "id", "profile", "title")
+OPTIONAL_FRONT_MATTER_KEYS = ("style",)
 
 # Field name as written in the brief -> field of the domain Scene.
 SCENE_FIELDS = {
@@ -105,10 +106,13 @@ class _BriefReader:
             self._problems.append(f"front matter is not valid TOML: {error}")
             return {}
         for key in values:
-            if key not in FRONT_MATTER_KEYS:
+            if key not in FRONT_MATTER_KEYS + OPTIONAL_FRONT_MATTER_KEYS:
                 self._problems.append(f"front matter: unknown key '{key}'")
         for key in FRONT_MATTER_KEYS:
             self._check_front_matter_key(key, values)
+        for key in OPTIONAL_FRONT_MATTER_KEYS:
+            if key in values:
+                self._check_front_matter_key(key, values)
         return values
 
     def _check_front_matter_key(self, key: str, values: dict[str, object]) -> None:

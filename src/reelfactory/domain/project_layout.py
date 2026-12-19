@@ -11,6 +11,7 @@ from typing import Literal
 from reelfactory.domain.errors import BriefWrongError
 
 PROFILES_FOLDER = "profiles"
+STYLES_FOLDER = "styles"  # one file per picture style, for every page (README 119)
 THEME_FOLDER = "theme"
 SHARED_FOLDER = "shared"
 VIDEOS_FOLDER = "videos"
@@ -85,6 +86,11 @@ def locate_brief(brief_path: Path) -> BriefPlace:
 def profile_folder(profile_name: str) -> Path:
     """The profile's folder, relative to the project's root."""
     return Path(PROFILES_FOLDER) / profile_name
+
+
+def style_file(style_name: str) -> Path:
+    """The file of a picture style, relative to the project's root."""
+    return Path(STYLES_FOLDER) / f"{style_name}.md"
 
 
 def asset_places(root: Path, video_folder: Path, profile_name: str) -> tuple[Path, ...]:

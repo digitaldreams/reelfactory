@@ -6,10 +6,20 @@ import pytest
 from sample_profile_files import SAMPLE_FOLDER, sample_files
 
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
+from reelfactory.adapters.local_disk import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile, load_profile_named_by_brief
+from reelfactory.application.style_file import read_style
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
-from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, ToolPort, WaitingSettings
+from reelfactory.domain.profile import (
+    PICTURE_STYLE_FILE,
+    PROFILE_FILES,
+    REVIEW_FILE,
+    SETTINGS_FILE,
+    Profile,
+    ToolPort,
+    WaitingSettings,
+)
 
 
 def sample_settings() -> str:
@@ -372,3 +382,82 @@ def test_98_when_both_are_too_wide_one_message_names_the_pill_and_the_outline() 
     both = [problem for problem in problems if "label_padding 61" in problem]
     assert len(both) == 1
     assert "title_outline_width 61" in both[0]
+
+
+STYLE = (
+    '+++\nmotion = "oil paint"\nreview = "rich oil"\npaper_colour = "#FFFFFF"\n+++\nThick oil.\n'
+)
+PAGE_WITH_A_STYLE = ("[pictures]\n", '[pictures]\nstyle = "oil"\n')
+
+
+def load_in_style(
+    brief_style: str | None, styles: dict[str, str], page_has_style: bool = True
+) -> Profile:
+    root = Path("/project")
+    settings = sample_settings()
+    if page_has_style:
+        assert PAGE_WITH_A_STYLE[0] in settings
+        settings = settings.replace(*PAGE_WITH_A_STYLE)
+    prompts = {REVIEW_FILE: "A {style} look.", PICTURE_STYLE_FILE: "Rules."}
+    texts = {**with_settings(settings), **prompts}
+    files = {root / "profiles/sample" / path: text.encode() for path, text in texts.items()}
+    files |= {root / "styles" / f"{name}.md": text.encode() for name, text in styles.items()}
+    style_line = f'style = "{brief_style}"\n' if brief_style else ""
+    brief = read_brief(
+        f'+++\nschema = 1\nid = "demo"\nprofile = "sample"\ntitle = "T"\n{style_line}+++\n\n'
+        "## Scene 1\n- Line: Hello.\n- Picture: A ship\n"
+    )
+    return load_profile_named_by_brief(brief, FakeProjectFiles(root, files))
+
+
+def test_119_the_pages_style_comes_before_the_pages_own_rules() -> None:
+    profile = load_in_style(None, {"oil": STYLE})
+    assert profile.picture_style == "Thick oil. Rules."
+    assert profile.motion_look == "oil paint"
+    assert profile.review == "A rich oil look."
+    assert profile.settings.pictures.paper_colour == "#FFFFFF"
+
+
+def test_119_the_briefs_style_wins_and_brings_its_own_paper_colour() -> None:
+    clay = '+++\nmotion = "clay"\nreview = "clay"\n+++\nClay.'
+    profile = load_in_style("clay", {"oil": STYLE, "clay": clay})
+    assert profile.picture_style == "Clay. Rules."
+    assert profile.settings.pictures.paper_colour is None
+
+
+def test_119_an_unknown_style_lists_the_known_ones() -> None:
+    with pytest.raises(BriefWrongError, match=r"no style 'cley' .*known ones are: oil"):
+        load_in_style("cley", {"oil": STYLE})
+    with pytest.raises(ProfileWrongError, match="no style 'oil'"):
+        load_in_style(None, {})
+
+
+def test_119_a_page_that_keeps_its_own_look_takes_no_style() -> None:
+    with pytest.raises(BriefWrongError, match="takes no styles"):
+        load_in_style("oil", {"oil": STYLE}, page_has_style=False)
+    assert load_in_style(None, {}, page_has_style=False).picture_style == "Rules."
+
+
+@pytest.mark.parametrize(
+    ("text", "expected"),
+    [
+        ("Thick oil.", "between two"),
+        ("", "between two"),
+        ("+++\nmotion = \n+++\nOil.", "not valid TOML"),
+        ('+++\nmotion = "m"\n+++\nOil.', "review: missing setting"),
+        ('+++\nmotion = "m"\nreview = "r"\nmoton = "x"\n+++\nOil.', "moton: unknown setting"),
+        ('+++\nmotion = "m"\nreview = "r"\n+++\n\n', "look"),
+        ('+++\nmotion = "m"\nreview = "r"\nlook = "x"\n+++\nOil.', "under the second"),
+    ],
+)
+def test_119_a_badly_written_style_file_is_named(text: str, expected: str) -> None:
+    with pytest.raises(ProfileWrongError, match=expected) as caught:
+        load_in_style(None, {"oil": text})
+    assert "styles/oil.md" in caught.value.problems[0]
+
+
+def test_119_every_style_of_the_project_can_be_read() -> None:
+    styles = LocalDiskProjectFiles(SAMPLE_FOLDER.parent.parent).read_styles()
+    assert {"gouache", "clay-miniature", "realistic-photo"} <= set(styles)
+    for name, text in styles.items():
+        read_style(name, text)

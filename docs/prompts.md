@@ -18,12 +18,15 @@ A change to a prompt makes the work made from it out of date. The next `reel mak
 | `picture-check.md` | Pictures station, sent to the vision model | `## Check questions`, `## Fact questions` | none |
 | `picture-rank.md` | Pictures station, sent to the vision model | none | none |
 | `video-check.md` | Check station, sent to the vision model | `## Scene questions`, `## Hook questions`, `## Whole video questions` | none |
-| `review.md` | Review station, sent to the art reviewer | none | `{parts}`, `{scenes}`, `{sheet_seconds}` |
+| `review.md` | Review station, sent to the art reviewer | none | `{parts}`, `{scenes}`, `{sheet_seconds}`, and `{style}` if wanted |
 
 `guide.md`, next to `prompts/`, is not a prompt. The engine never sends it anywhere. It is for the studio: the
 coding agent that writes briefs reads it.
 
 ## picture-style.md
+
+On a page with a `[pictures] style` setting, this file holds only the page's own rules (framing, places, no people, no
+text), and the look comes from `styles/` (next section). Other pages keep the whole look here.
 
 The look of every painted picture, as one block of text. The painter receives this text, then a space, then the
 scene's picture description. It is the same for every scene, so the pictures belong together.
@@ -34,6 +37,27 @@ scene's picture description. It is the same for every scene, so the pictures bel
 - Used only for scenes with a `Picture` line. A scene with an `Image` line never uses it.
 
 The engine adds nothing.
+
+## A picture style: styles/<name>.md
+
+One small file is one look, and every page with a `[pictures] style` setting can use it (decision 119):
+
+```markdown
++++
+motion = "realistic handmade clay miniature scene, soft studio light"
+review = "realistic handmade clay miniature"
++++
+Handmade clay miniature scene, stop-motion film set, sculpted clay objects with faint fingerprints...
+```
+
+- The text under the front matter is the look: technique, palette, light. It goes to the painter before the
+  page's `picture-style.md`. Say nothing about places, people or framing: those are the page's.
+- `motion`: the look in a few words, added to each Motion line.
+- `review`: the look in a few words, put where the page's `review.md` says `{style}`.
+- `paper_colour` (optional): the colour of bare paper, when the style can leave paper showing at an edge.
+
+To add a style: write the file, copy `videos/style-clay/` to a new folder, change its `id` and `style`, and run
+`uv run reel make` on it. It is local and free. A wrong name is refused by `reel check`, which lists the styles.
 
 ## picture-check.md
 
@@ -149,7 +173,7 @@ keeps its lessons as a numbered list in this file.
    reference video where `reference` points (for the painted page that is
    `profiles/painted/theme/reference/painted-reference.mp4`), or the review stops and names the path. Set the
    `use` lines of the tools (see `profiles/painted/settings.toml`; the `demo` and `sample` pages use fakes).
-3. Write `picture-style.md` first. Make a one-scene brief on the new page, run `uv run reel make` on it and look in
+3. Choose a `[pictures] style`, or remove that setting and write the whole look in `picture-style.md`. Do this first. Make a one-scene brief on the new page, run `uv run reel make` on it and look in
    `videos/<id>/pictures/`. Change the words until the look is right.
 4. Write the questions in `picture-check.md` from the mistakes you see. Add a question only for a mistake that
    happened. Keep it short: each question adds time to every picture.

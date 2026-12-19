@@ -107,6 +107,7 @@ def test_b05_a_bangla_brief_on_the_coffee_profile_passes_check_with_no_font_warn
 ) -> None:
     copytree(COFFEE, tmp_path / "profiles" / "coffee-bd", ignore=lambda *_: ["reference"])
     copytree(SHARED_FONTS, tmp_path / "shared" / "fonts")
+    copytree(COFFEE.parent.parent / "styles", tmp_path / "styles")
     video = tmp_path / "videos" / "bangla-test"
     video.mkdir(parents=True)
     brief = video / "brief.md"

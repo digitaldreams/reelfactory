@@ -92,6 +92,7 @@ class Brief(BaseModel):
     id: str = Field(min_length=1)
     profile: str = Field(min_length=1)
     title: str = Field(min_length=1)
+    style: str | None = Field(default=None, min_length=1)  # left out: the page's own style
     scenes: tuple[Scene, ...] = Field(min_length=1)
     facts: tuple[Fact, ...] = ()
 

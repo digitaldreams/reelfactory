@@ -114,8 +114,9 @@ options = 3
 # a checker that can say which of two good paintings is nicer (Strata can, Molmo cannot): then the hook
 # gets every option and the best one is used.
 rank_hook = false
-# The colour of bare paper in this page's paintings. A painting with paper showing at an edge is painted again.
-paper_colour = "#F5EAD6"
+# The look of the pictures when a brief names none: a file in styles/ (README 119). A brief picks another with
+# `style = "clay-miniature"` in its front matter.
+style = "gouache"
 
 # A scene with a Motion line may not have these words in its picture description: a motion tool
 # draws people badly. A word matches at the start of a word ("hand" catches "hands", not "chandelier"), so a short
@@ -337,9 +338,9 @@ use = "molmo"
 [adapters.motion_generator]
 use = "drawthings"
 [adapters.motion_generator.options]
-# Words added to every motion description, and words Wan must avoid (in the page's language).
-style = "hand-painted gouache storybook illustration, soft paper texture, gentle subtle animation, static camera"
-avoid = "text, letters, watermark, camera movement, zoom, morphing, warping, flicker, people, face, hands, new objects, photo, 3d render"
+# Words added to every motion description after the picture style's own, and words Wan must avoid (in the page's language).
+style = "gentle subtle animation, static camera"
+avoid = "text, letters, watermark, camera movement, zoom, morphing, warping, flicker, people, face, hands, new objects"
 # url = "http://127.0.0.1:7860"
 # width = 1080                             # the size of the clip frames: the video's size
 # height = 1920

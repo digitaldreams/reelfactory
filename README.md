@@ -635,3 +635,13 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
 118. (19 Dec 2026) Changes the tie in 81: when no option passed, the fewest misses still win, but on a tie the option that breaks the fewest
     page rules (the profile's checks, the edges and the facts) wins over one that misses a `Must show`; only then the earlier one. Found in the first
     Molmo reel: six paintings of one scene each missed one thing, and the engine took one with a child's face over a good one without pouring water.
+119. (19 Dec 2026, the owner: "we need a way to add styles without doing a major work") A picture style is one file, `styles/<name>.md`: the
+    look, its words for a moving scene and for the art review, and the colour of its bare paper. A brief names one (`style = "clay-miniature"`),
+    else the page's `[pictures] style` is used; one style per video. A page's `picture-style.md` then holds only the page's own rules, and
+    the look comes before them. The profile loader joins the two. A page without `[pictures] style` (openai-demo, demo, sample) keeps its whole look
+    in `picture-style.md` and refuses a brief that names a style, so two looks never mix. Moved for coffee-bd and painted: their old videos paint
+    again on the next `reel make`. The hand question stays as it was. "Are the hands or arms twisted,
+    doubled or melted?" was tried for paper and clay and refused all 6 hand paintings, good ones too; the old one refused 12 of 12 in paper and chunky clay
+    but passed a hand in `clay-miniature`. Paper-cut was tried and dropped: the
+    owner does not consider it viable for video. The styles are `gouache`, `clay-miniature` and `realistic-photo`.
+    The review's reference video stays the page's, and the prompt says to compare quality, not style.

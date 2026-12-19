@@ -158,12 +158,16 @@ class PicturesSettings(_Setting):
     - `rank_hook`: the hook (scene 1) gets every option and the vision model ranks the passing
       ones (B12). When false, the hook stops at its first pass like any other scene (README 115)
     - `paper_colour`: the colour of bare paper in this page's paintings; a painting with paper
-      showing at an edge does not pass (README 116). Left out: the edges are not looked at
+      showing at an edge does not pass (README 116). Left out: the edges are not looked at.
+      On a page with a `style`, the style's own paper colour is used instead
+    - `style`: the picture style a brief gets when it names none (README 119). Left out: the
+      page keeps its whole look in `prompts/picture-style.md`, and its briefs may not name one
     """
 
     options: int = Field(ge=1, strict=True)
     rank_hook: bool = Field(default=True, strict=True)
     paper_colour: Colour | None = None
+    style: str | None = Field(default=None, min_length=1, strict=True)
 
 
 class MotionSettings(_Setting):
@@ -297,6 +301,7 @@ class Profile(BaseModel):
     name: str = Field(min_length=1)
     settings: ProfileSettings
     picture_style: str
+    motion_look: str = ""  # the picture style's words for a moving scene
     picture_check: str  # the judging prompt: the file without its two question lists
     check_questions: tuple[PictureQuestion, ...]
     fact_questions: tuple[PictureQuestion, ...]

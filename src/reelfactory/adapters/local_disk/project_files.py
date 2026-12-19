@@ -7,6 +7,7 @@ from pathlib import Path
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
 from reelfactory.domain.project_layout import (
+    STYLES_FOLDER,
     VIDEOS_FOLDER,
     asset_places,
     check_readable_in_video,
@@ -31,6 +32,10 @@ class LocalDiskProjectFiles:
         return {
             file: _read_text(folder / file) for file in PROFILE_FILES if (folder / file).is_file()
         }
+
+    def read_styles(self) -> Mapping[str, str]:
+        paths = sorted((self._root / STYLES_FOLDER).glob("*.md"))
+        return {path.stem: _read_text(path) for path in paths if path.is_file()}
 
     def find_asset(self, name: str, video_folder: Path, profile_name: str) -> Path | None:
         for place in asset_places(self._root, video_folder, profile_name):
