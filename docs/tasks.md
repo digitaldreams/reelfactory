@@ -5,16 +5,16 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Where the last session stopped (19 Dec 2026): step 7 is done (gate 7 passed), gate 6 is open
+## Where the last session stopped (19 Dec 2026): every task is done, every gate is passed
 
-- **Branch:** `step-7-proof`, made from `step-6-gate` (nothing merged or pushed). Commits after each finished task: the owner said yes on 19 Dec.
+- **Branch:** all step branches up to `step-7-proof` were merged into `main` on 19 Dec at the owner's word; the gate 6 pass is recorded on `gate-6-passed`. Nothing is pushed (no remote exists). Commits after each finished task: the owner said yes on 19 Dec.
 - **The overnight video was not made.** `reel make` of `gate5-fresh-beans` started at 19:46 on 18 Dec, painted one picture for each of the 11
   scenes (the last at 20:01:33), then the Mac froze and restarted at 20:04 (kernel panic, "watchdog timeout"). No voice file was written, so it
   should have used no ElevenLabs credits. Number 1 (George's) is safe.
 - **Second crash at the same point** (the first: 18 Dec, 10:33): right after the last picture, when the picture check should begin. Likely Draw
   Things and Strata together fill the 16 GB; not proven, and the 15:22 run got past this point.
 
-**Done on 19 Dec:** T7.1a and T7.1b, committed on `step-7-proof`. Every build task is done; gate 7 is passed, gate 6 is open.
+**Done on 19 Dec:** T7.1a and T7.1b, committed on `step-7-proof`. Every build task is done; gates 6 and 7 are passed.
 
 **The crash, what is known:** both crash reports show 14.95 of 16 GB wired (locked), with Strata's engine and Draw Things running. Draw Things' adapter
 releases nothing (no unload call is known). Strata's docs (docs/DETAILS.md, "Sharing the GPU with other programs") describe an option, `before_load`: a command run
@@ -28,13 +28,12 @@ The test did not measure how much memory closing frees, because Draw Things held
 **Next:**
 
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
-2. The Liam video is made (below, gate 6): the owner watches it and decides.
+2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
 **Waits for the owner:**
 
 - Any further OpenAI call that costs money (the one gate 7 video is made). Never print `OPENAI_API_KEY`.
-- Gate 6: he watches number 2 and says if Liam sounds like marketing. His verdict on number 1 (George): "perfect for BBC podcast or
-  some kind of story telling not marketing".
+- Before any Bangla reel is posted: a paid ElevenLabs plan, and a voice that outlives 31 Dec 2026 (see "Good to know").
 
 **Good to know:**
 
@@ -796,8 +795,8 @@ The owner runs a descriptions-only brief and watches the video.
   again; supplied images are untouched (B23). The docs that say a rerun pays for or paints every picture again are corrected.
 
 ### Owner gate 6
-- **Status:** waits for the owner's verdict on `videos/gate5-fresh-beans/output/gate5-fresh-beans-2.mp4` (19 Dec, Liam, `eleven_v4`, moods): does it sound like
-  marketing? Made in one run of 104 min 49 s after T6.6, no crash. The report flags: no steam in scenes 3 and 11, the label of scene 4 shown 1.8 s
+- **Status:** passed 19 Dec by the owner, asked if Liam sounds like marketing, good enough for his page, in
+  `videos/gate5-fresh-beans/output/gate5-fresh-beans-2.mp4` (`eleven_v4`, moods): "Yes it looks great". Made in one run of 104 min 49 s after T6.6, no crash. The report flags: no steam in scenes 3 and 11, the label of scene 4 shown 1.8 s
   (least 2.0), and an art review of "not ready" (overall 6, life 5; it only advises). The earlier click at 32.5 s is not flagged any more. A new `reel make` that respeaks costs
   credits: ask first.
 - **Before that (18 Dec), not passed:** (1) done, (2) skipped, (3) made and watched; the voice sounds like a podcast, not marketing. T6.5 changed it to Liam on v4 with moods. The two-word paid test passed on 18 Dec: the free plan allows v4 with Liam. The original list (README 104: gate 6 is the owner's): (1) read the number table `tests/adapters/bangla/examples.toml` and mark any spoken form that is wrong; (2) with your OK (it spends about 2 words of ElevenLabs credits), run `uv run pytest --real --paid -m paid --no-cov` and listen; (3) with your OK (a full reel, roughly 700 characters of credits), `reel make videos/gate5-fresh-beans/brief.md` and watch it; check its facts first (two links were taken from search snippets). Before posting: a paid ElevenLabs plan (the free plan's sound is non-commercial).
