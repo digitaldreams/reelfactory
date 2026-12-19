@@ -1,5 +1,5 @@
 # The painted profile: the demo's page, but its pictures are described in the brief and painted by
-# Draw Things, then checked and ranked by Strata. The voice, aligner, renderer and finisher are the real ones.
+# Draw Things, then checked by Molmo. The voice, aligner, renderer and finisher are the real ones.
 
 # The language of the voice and the on-screen text. The engine never assumes one.
 language = "en"
