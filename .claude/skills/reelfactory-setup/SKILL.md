@@ -21,7 +21,7 @@ the first failure: read the message (the tools name their own fix) and fix that,
   `uv run reel make` on it. Never change engine code, a profile or a prompt for one reel (the one exception is the verdict table in a page's `guide.md`, README decision 105).
 - Besides those commands you may only look: `uname -m`, `which`, `ls`, `brew list`.
 - During setup only, after the human says yes, you may run the install commands `docs/setup.md` lists
-  (`brew install`, `brew services start ollama`, `ollama pull phonon`, the reference video `cp`).
+  (`brew install`, `brew services start ollama`, `ollama pull phonon`, `ollama pull molmo3`, the reference video `cp`).
 - You may not run `sudo`, `brew install`, or app installs without the human saying so. Never write into `shared/`.
 
 ## Step 1: find out what is already there
@@ -99,8 +99,10 @@ Tell the human, in these words, for each tool that is not ready:
 - Draw Things: "Please install Draw Things from the Mac App Store. Open it, turn on its API server (protocol HTTP,
   port 7860), then download the models `flux_3_klein_i4x.ckpt` (select it) and `wan_v2.2_5b_ti2v_q8p.ckpt` inside
   the app. I cannot check the models from here."
-- Strata: "Please install the Strata app from github.com/Niko1221/Strata, open it and load the model
-  `inkling-2-mini-sq-10`. Run only this one Strata, no second server from the terminal."
+- Molmo, the picture checker: ask "May I run `ollama pull molmo3`? It downloads 4.5 GB." and run it after a yes.
+- Strata, only when the page's `settings.toml` says `use = "strata"`: "Please install the Strata app from
+  github.com/Niko1221/Strata, open it and load the model `inkling-2-mini-sq-10`. Run only this one Strata, no
+  second server from the terminal."
 - Claude Code: "Please run `claude` once in your terminal and sign in. The art review sends two frame sheets to Claude
   and uses your Claude usage."
 - Reference video: "Please copy your approved reference video to
@@ -118,11 +120,11 @@ human to paste it into the chat. Doctor only looks up the voices (no credits). D
 `--paid` ElevenLabs tests unless the human asks: every spoken line spends credits.
 
 Check: `reel doctor videos/painted/brief.md` exits 0. Doctor cannot see the Draw Things models, the Claude login,
-or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2 has the idle unload and
+or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2b has Strata's idle unload and
 `release_wait_seconds` settings. Do not change `profiles/painted/settings.toml` unless the human agrees.
 
 Do not run `reel make videos/painted/brief.md` unless the human asks. It takes 15 to 31 minutes, uses Draw Things,
-Strata and the human's Claude usage.
+Molmo and the human's Claude usage.
 
 ## Step 6: the real tests (only when asked)
 

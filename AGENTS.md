@@ -41,6 +41,12 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Pictures are generated or supplied as files. No illustrations drawn in code.
 - Keep it simple: no queue, event bus or dependency injection container.
 
+## Checking pictures
+
+- Molmo (through Ollama) checks the painted pages' pictures; Strata is the other adapter (README 117).
+- Nobody checks pictures by hand: never add a step that waits for a person to look. A fault no viewer notices in 5 seconds is acceptable (README 115).
+- A check question is short and about one thing. Use `(good answer: no)` and `If yes to "...": ` (docs/prompts.md), never "answer yes when none is shown".
+
 ## Voice
 
 - A voice never receives digits. Every number is turned into words, the way people say it, before speech.
@@ -63,7 +69,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Readable first: simple, plain code a Python learner can follow, never at the cost of the layers and ports.
 - Python 3.14 with uv, as an installable package with one `reel` command.
-- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters (README 39, 51, 72, 77). OpenCV and NumPy are imported only by the motion adapter (README 88).
+- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters (README 39, 51, 72, 77). Pillow also reads pictures for the picture inspector (README 116). OpenCV and NumPy are imported only by the motion adapter (README 88).
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
   The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.

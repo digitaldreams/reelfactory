@@ -85,8 +85,8 @@ Each rule has its lesson number (the table of where each came from is in `lesson
   Transition) between the two halves of a split line, and between two views of the same thing (L05).
 
 ### Picture questions (Must show)
-- A question says exactly what it means (L68), and names the wrong look to rule out: "Is it a shrub with
-  several slender stems, not a tree with one thick trunk?" (L69).
+- A question is short, about one thing, and says exactly what it means (L68): "Is it a shrub with several slender
+  stems?" (L69). The checker reads a long question badly: two things need two questions.
 - Never ask for a count (L69), a camera effect such as blur (L61), a fine shape such as oval (L73), or empty
   space (L83). The checker is a small model that judges like a viewer for five seconds.
 - Ask only about what must be there. Two questions are usually enough.
@@ -251,8 +251,8 @@ title = "আমাদের পাহাড়ের কফি"
 - Mood: warm
 - Picture: Close view of a coffee shrub branch with clusters of red cherries along it, green leaves, morning light
 - Backup: One coffee branch with a few red cherries, plain green background
-- Must show: Is it a branch with red cherries, not a tree with one thick trunk?
-- Must show: Are the cherries red, not green?
+- Must show: Is there a coffee branch with cherries along it?
+- Must show: Are the cherries red?
 - Text: ডালে ২০০টা ফল
 
 ## Facts and sources

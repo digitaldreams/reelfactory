@@ -831,3 +831,14 @@ The owner runs a descriptions-only brief and watches the video.
 - **Status:** passed 19 Dec by the owner, after he was asked to watch `videos/openai-demo/output/openai-demo-1.mp4` ("Yes it pass"). Made on 19 Dec with the owner's yes, in one run: 3 real OpenAI pictures
   at 1088 x 1920 medium, 1 min 24 s, exit 0, nothing flagged. The manager looked at the look sheet: all three pictures show what the brief asks, one
   look, no people. The real price is on the usage page of the owner's OpenAI account. Any further run that paints costs money: ask first.
+
+## Step 8: Molmo checks the pictures (README 115 to 117)
+
+The owner approved the plan on 19 Dec 2026 ("Go ahead for all"). Built on the branch `molmo-checker`, inline, without the three agents.
+
+- **T8.1 Questions and the hook setting:** done. `(good answer: no)`, `If yes to "..."`, `rank_hook`, shorter questions on `painted` and `coffee-bd`.
+- **T8.2 Bare edges by code:** done. Cut-off labels needed no new check: the layout already wraps and warns (96, 98).
+- **T8.3 Molmo adapter:** done. It passes the vision model contract test on the real model.
+- **T8.4 One painted reel with Strata closed:** running. Watch the memory and look at the pictures.
+- **T8.5 coffee-bd uses Molmo:** waits for T8.4. A build costs ElevenLabs credits: ask the owner first.
+- **Not done:** the new questions have not been tried with Strata.

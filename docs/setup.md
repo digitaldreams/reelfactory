@@ -16,8 +16,8 @@ Prompts are explained in [prompts.md](prompts.md). The brief is explained in [br
 
 - An Apple silicon Mac. The painted page has been run on an M-series Mac with 16 GB of memory.
 - [Homebrew](https://brew.sh).
-- Free disk space for the models. Known sizes: Ollama's `phonon` voice is 112 MB; Strata's model
-  `inkling-2-mini-sq-10` is about 10.5 GB on disk and about 11 GB of memory while loaded. The sizes of the two
+- Free disk space for the models. Known sizes: Ollama's `phonon` voice is 112 MB; `molmo3`, the picture
+  checker, is 4.5 GB on disk and 5 to 7 GB of memory while it checks. The sizes of the two
   Draw Things models were not measured.
 - Time. `make check` takes about 20 seconds. The demo video takes about half a minute. A painted video takes about
   15 minutes, and 31 minutes with a moving scene, the checks and Claude's review (measured on 12 Dec 2026).
@@ -108,7 +108,7 @@ uv run reel status
 
 ## 4. The painted page
 
-The `painted` page makes pictures from descriptions. It needs three more apps and one large file. Do each step,
+The `painted` page makes pictures from descriptions. It needs two more apps, one more Ollama model and one large file. Do each step,
 then run `reel doctor` (step 4.5).
 
 ### 4.1 Draw Things (the painter and the motion)
@@ -125,7 +125,20 @@ shows when the first picture is painted. A missing Wan model shows only when the
 
 Draw Things must stay open for the whole build.
 
-### 4.2 Strata (the picture checker)
+### 4.2 Molmo (the picture checker)
+
+Molmo runs in Ollama, which step 2 installed:
+
+```sh
+ollama pull molmo3
+```
+
+It loads for the checks and unloads itself, so there is nothing to open or close (decision 117).
+
+### 4.2b Strata, only if you want it instead of Molmo
+
+Set `use = "strata"` for the vision model in the page's `settings.toml` (the lines are there as a comment). Its model is about 10.5 GB on
+disk and holds about 11 GB of memory, which is tight on a 16 GB Mac.
 
 Strata is an open source model server that runs on the Mac (github.com/Niko1221/Strata).
 
@@ -149,7 +162,7 @@ If Strata or Draw Things fails while a scene is moving, make Strata let go on it
 
 1. In the Strata app, open Models, then Expert mode, then Expert settings. Set "Unload after idle seconds" to
    `120`. It is off by default.
-2. In `profiles/painted/settings.toml`, change `release_wait_seconds = 0` to `release_wait_seconds = 180`.
+2. In the page's `settings.toml`, set `release_wait_seconds = 180` in the Strata options.
 
 The build then waits up to 3 minutes after the pictures are checked for Strata to unload. Strata loads the model
 again on its next question, a few seconds slower. Do not look for this setting under "Settings", "Serving". It is
@@ -198,7 +211,7 @@ uv run reel doctor videos/painted/brief.md
 uv run reel make videos/painted/brief.md
 ```
 
-Open Draw Things and Strata before `make`. Expect 15 minutes, and 31 minutes with a moving scene. The report lists
+Open Draw Things before `make`. Expect 15 minutes, and 31 minutes with a moving scene. The report lists
 every picture that only nearly passed, with the question it missed, and every flag from the video check and the
 review.
 
@@ -296,7 +309,7 @@ This (and `make test-real`) spends nothing: the tests that spend ElevenLabs cred
 skipped unless you also pass `--paid`. Run `uv run pytest --real --paid -k elevenlabs --no-cov` only when you
 decide to; it speaks 2 one-word lines.
 
-Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things and Strata for the painted ones,
+Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things and the checker (Molmo in Ollama) for the painted ones,
 and `claude` for the review (that test uses your usage). The paid tests need their key in `.env` (`ELEVENLABS_API_KEY` or `OPENAI_API_KEY`). A test of a tool that is down fails.
 
 To run the tests of some tools only, pick them by name (this also takes their contract tests in `tests/contracts/`):
@@ -370,11 +383,12 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | The first clip fails, pictures were fine | The Wan model is missing | In Draw Things, download `wan_v2.2_5b_ti2v_q8p.ckpt` |
 | The picture size is refused | Draw Things needs sides in multiples of 64, from 128 to 8192 | Set `width` and `height` of the image generator in the profile to such a size (default 896 by 1600) |
 | A clip times out | The Mac is busy or swapping | The manager treats it as a temporary error and waits and tries again. Close big apps |
+| `the model 'molmo3' is not installed in Ollama` | The checker was not downloaded | `ollama pull molmo3` |
 | `Strata does not answer` | The app is closed | Open Strata and load `inkling-2-mini-sq-10` |
 | `Strata does not list the model` | The model is not in the app | In Strata, get `inkling-2-mini-sq-10` and load it |
-| Strata or Draw Things crashes while a scene moves | Memory: Strata keeps 11 GB beside Wan | Close other big apps. Check that only one Strata runs (step 4.2). Then set the idle unload and `release_wait_seconds` as in step 4.2 |
+| Strata or Draw Things crashes while a scene moves | Memory: Strata keeps 11 GB beside Wan | Close other big apps. Check that only one Strata runs (step 4.2b). Then set the idle unload and `release_wait_seconds` as in step 4.2b, or use Molmo |
 | Many good pictures fail one question | The question is vague or asks for what a painting cannot show | Rewrite it in `prompts/picture-check.md` or the brief's `Must show` ([prompts.md](prompts.md)) |
-| The report says "no answer" from the checker | Strata gave no readable reply twice | Look at Strata. The pictures are kept and flagged, not failed |
+| The report says "no answer" from the checker | The checker gave no readable reply | Look at Ollama (or Strata). The pictures are kept and flagged, not failed |
 | `claude is not installed` | Claude Code is missing | Install it, run `claude` once and sign in |
 | The build waits for a long time at the review | Your Claude usage limit is reached | Wait. The manager waits until the reset time the message names |
 | The review stops and names `profiles/painted/theme/reference/painted-reference.mp4` | The reference video is not copied in | Step 4.4 |

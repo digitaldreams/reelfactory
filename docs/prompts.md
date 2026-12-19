@@ -41,31 +41,39 @@ Questions that every painted picture is asked, and the prompt that tells the vis
 
 - **Everything outside the two lists** is the judging prompt. It is sent with every question. Say how strict to
   be and what matters to a viewer. The painted page says: judge as a viewer sees it on a phone, small slips are fine.
-- **`## Check questions`**: one question per line, each line starting with `- `. Write them so that "yes"
-  means good. The brief's own `Must show` questions come first, then these.
+- **`## Check questions`**: one question per line, each line starting with `- `. "Yes" is the good
+  answer unless the line says otherwise (below). The brief's own `Must show` questions come first, then these.
 - **`## Fact questions`**: the same, for facts that must be true to life. They are asked in a second call, and
   that call also gets the picture's description.
-- A picture passes only when every answer is yes.
+- A picture passes only when every answer is the good one.
+- **`(good answer: no)`** at the end of a line turns it round:
+  `- Can you read any words in the picture? (good answer: no)`. A small model answers that far better than
+  "Is the picture free of words?".
+- **`If yes to "...": `** at the start asks one question before another:
+  `- If yes to "Is a hand visible?": Does the hand look natural?`. When the first answer is no, the second is not
+  asked and counts as good. Use it instead of "answer yes when none is shown", which a small model gets wrong.
 - A page may leave out a heading. It then asks no questions of that kind.
 
 Rules the engine checks when it loads the file: each heading at most once, and every line under a heading starts
 with `- ` and says something. Any other `## ` heading belongs to the judging prompt.
 
-What the engine adds to each call:
+What the engine adds depends on the checker. Molmo is asked one question at a time: the judging prompt, for a fact
+question the description, the question, and `Answer with one word: yes or no.` Strata gets one call with:
 
 1. the judging prompt;
 2. for the fact call only: `The picture was made from this description: ` and the description;
 3. the questions, numbered from 1;
 4. the format line: `Reply with ONLY one JSON object: {"answers": [true, ...]}`.
 
-Write questions the model can see at a glance. Ask for what a painting can show, not for counts, camera effects
+Keep each question short, about one thing. Write questions the model can see at a glance. Ask for what a painting can show, not for counts, camera effects
 or fine shapes (the `question_words` check warns about these in a brief's `Must show` lines; nothing checks the questions in this file, so keep them plain yourself).
 
 ## picture-rank.md
 
 The art director's brief for choosing among the options of the hook, the first scene. The hook paints every option
 and the vision model ranks those that passed their checks. Other scenes take the first option that passes, so
-they are never ranked.
+they are never ranked. With `rank_hook = false` in `[pictures]` the hook does the same and this file is not used; Molmo
+needs that, because it cannot rank.
 
 - Write what makes a good first shot for this page, in a sentence or two.
 - No headings, no placeholders.

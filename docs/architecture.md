@@ -86,7 +86,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Port | One job | First adapter | Possible later |
 |---|---|---|---|
 | Image generator | description → picture at the profile's size, blank edges trimmed (decisions 71, 72, 73) | Draw Things; OpenAI images over its web API (decision 113; its key comes from `.env`, handed in by the wiring) | |
-| Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when Strata lists the model (decisions 75, 76, 77, 85) | Strata | Ollama, Claude |
+| Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when the tool lists the model (decisions 75, 76, 77, 85) | Molmo through Ollama, which cannot rank (decision 117); Strata | Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English, Bangla (decision 106) | |
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English); ElevenLabs over its web API (Bangla, decisions 104, 107; its key comes from `.env`, handed in by the wiring) | OpenAI TTS (planned), Piper |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
@@ -94,6 +94,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview, look and contact sheets (decisions 50, 51, 93); which characters a font cannot draw (decision 54); which words are wider than a line (decision 96) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64, 68, 69) | ffmpeg | |
 | Art reviewer | the video's sheet + the reference sheet + the review prompt → the raw answer text, or nothing (decision 99) | Claude headless (`claude -p`) | Strata |
+| Picture inspector | painted picture → its colours as a small grid, so plain code finds bare paper at the edges (decision 116) | Pillow, fixed in the wiring (the fake beside the fake image generator); not a tool | |
 | Video inspector | finished video → its length, small grey frames, the sound as samples, a frame at a moment saved as a picture (decision 91) | ffmpeg, fixed in the wiring (the fake beside the fake finisher) | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |

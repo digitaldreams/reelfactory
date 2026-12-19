@@ -76,8 +76,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
 
    See [docs/brief-format.md](docs/brief-format.md) for what a brief holds.
 
-8. To make a video from descriptions, with no pictures supplied, use the `painted` page. It needs three more apps
-   (Draw Things, Strata and Claude Code) and a reference video that is not in git. Set them up as
+8. To make a video from descriptions, with no pictures supplied, use the `painted` page. It needs two more apps
+   (Draw Things and Claude Code), the Molmo model in Ollama and a reference video that is not in git. Set them up as
    [docs/setup.md](docs/setup.md) says (section 4), then:
 
    ```sh
@@ -612,3 +612,23 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     paints that scene again, and its motion clip and the video are made again too (an unchosen option's file does not count). A build made before
     19 Dec 2026 has no notes, so its next `reel make` paints, and for OpenAI pays, again. The job's records are still saved only when the whole station is done. The project
     files port gets one more question: the text of a file in the video's folder, or nothing when it does not exist.
+115. (19 Dec 2026, the owner: Strata is too big for the 16 GB Mac, and nobody checks pictures by hand) A question in `picture-check.md` or
+    `video-check.md` may end with `(good answer: no)`, and may wait for another: `If yes to "Is a hand visible?": Does it look natural?`. A
+    small model answers "Can you read any words?" well and "Is the picture free of words?" badly, and a question that says "answer yes when
+    none is shown" it answers no. The adapters only say yes or no; the application works out which is good (`application/asking.py`), and the job
+    and the report keep True for the good answer. `[pictures] rank_hook` (true when left out) turns the hook's ranking (B12) off: it then stops
+    at its first pass like any scene. The painted pages set it to false. They ask the video check about the main subject only: cut-off
+    labels are impossible or warned by the layout (96, 98), and the title and the one look are scored by the art review (99). The owner's bar: a
+    fault no viewer notices in 5 seconds is acceptable.
+116. (19 Dec 2026) Bare paper at a painting's edges is found by plain code (`application/bare_edges.py`), not by a model: both models
+    tried were poor at it or slow, and paper has one colour. The page names it, `[pictures] paper_colour`; left out, nothing is checked. On 135
+    coffee paintings it found 6 of the 8 that Strata called bare and refused one that Strata passed, which does show paper. A bare edge is one more bad
+    answer, so the next option is painted. The colours come through a new port, the picture inspector: Pillow, fixed in the wiring
+    (the fake beside the fake painter). It is not a tool: nothing to load, nothing to be ready.
+117. (19 Dec 2026) Molmo 3 (4B) through Ollama is the painted pages' vision model, `use = "molmo"`, in `adapters/ollama/`. One question per request,
+    a 768-px JPEG (so this adapter may import Pillow too), temperature 0. Its memory grows with every picture, so it is unloaded after 8 pictures,
+    by Ollama itself after 15 idle seconds (so it is gone while the next round is painted) and when its station is done. It cannot rank, so `rank` keeps
+    the given order. Tried on 85 judged pictures outside reelfactory (`~/Sites/picture-checker`; the answers were proposed by the agent, not confirmed by the owner):
+    4 of 47 bad ones passed and 3 of 38 good ones were refused, hands not counted; it finds about half of badly painted hands, which the
+    owner accepts. Its page says some of its training data is for non-commercial use only; the owner accepts that for the coffee page. Strata stays as
+    an adapter (`use = "strata"`), not as a fallback. Fine-tuning is not needed now.
