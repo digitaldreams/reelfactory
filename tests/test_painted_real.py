@@ -1,8 +1,7 @@
 """Step 3 "done when": `reel make` turns a descriptions-only brief into a watchable video (T3.5).
 
 Marked `real`: it needs Draw Things (HTTP API server, `flux_3_klein_i4x.ckpt` and the Wan
-model `wan_v2.2_5b_ti2v_q8p.ckpt`), Strata
-(`inkling-2-mini-sq-10` listed, loaded or not), Ollama with phonon, ffmpeg and fribidi, and
+model `wan_v2.2_5b_ti2v_q8p.ckpt`), Ollama with phonon and molmo3, ffmpeg and fribidi, and
 runs only with `--real`. It works on a copy under `tmp_path`, so the pictures are painted
 again, never taken from a finished build.
 """
@@ -28,7 +27,6 @@ runner = CliRunner()
 PAINTED_SETTINGS = tomllib.loads((REPO / "profiles" / "painted" / "settings.toml").read_text())
 LOUDNESS_LUFS = PAINTED_SETTINGS["finish"]["loudness_lufs"]
 PEAK_LIMIT_DBTP = PAINTED_SETTINGS["finish"]["true_peak_limit_dbtp"]
-OPTIONS = PAINTED_SETTINGS["pictures"]["options"]
 
 
 def copy_painted_project(root: Path) -> Path:
@@ -77,9 +75,8 @@ def test_make_paints_the_descriptions_and_builds_a_1080x1920_video(tmp_path: Pat
         assert record.result.startswith("pictures/")
         assert (video / record.result).is_file()
     assert_the_hook_moves(video)
-    assert_the_hook_painted_every_main_option(job)
     assert_the_checker_judged_every_chosen_picture(job)
-    assert_other_scenes_stopped_at_the_first_pass(job)
+    assert_every_scene_stopped_at_its_first_pass(job)
     assert_the_report_and_exit_code_match_the_job(job, report_text, result.exit_code)
 
 
@@ -89,18 +86,6 @@ def assert_the_hook_moves(video: Path) -> None:
     assert len(frames) > 1, "scene 1 has no clip frames"
 
 
-def assert_the_hook_painted_every_main_option(job: Job) -> None:
-    """The hook paints every main option, whatever passes, so the vision model can rank them."""
-    hook = job.record_for(1, Station.PICTURES)
-    assert hook is not None
-    painted_main = [
-        option
-        for option in hook.picture_options
-        if option.painted and option.from_description == PictureDescription.MAIN
-    ]
-    assert len(painted_main) == OPTIONS
-
-
 def chosen_option(job: Job, scene_number: int) -> PictureOption:
     record = job.record_for(scene_number, Station.PICTURES)
     assert record is not None
@@ -108,7 +93,7 @@ def chosen_option(job: Job, scene_number: int) -> PictureOption:
 
 
 def assert_the_checker_judged_every_chosen_picture(job: Job) -> None:
-    """Strata really answered: a chosen picture has answers and none is "no readable answer"."""
+    """Molmo really answered: a chosen picture has answers and none is "no readable answer"."""
     for scene in job.brief.scenes:
         chosen = chosen_option(job, scene.number)
         assert chosen.answers, f"scene {scene.number}: the checker gave no answers"
@@ -117,11 +102,9 @@ def assert_the_checker_judged_every_chosen_picture(job: Job) -> None:
         )
 
 
-def assert_other_scenes_stopped_at_the_first_pass(job: Job) -> None:
-    """B11: after a main option passes, a scene other than the hook paints no more main options."""
+def assert_every_scene_stopped_at_its_first_pass(job: Job) -> None:
+    """B11: after a main option passes, a scene paints no more (an unranked hook too)."""
     for scene in job.brief.scenes:
-        if scene.number == 1:
-            continue
         record = job.record_for(scene.number, Station.PICTURES)
         assert record is not None
         painted_main = [

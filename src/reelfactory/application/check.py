@@ -17,6 +17,7 @@ check settings and the video-check prompt, so changing either checks again (READ
 
 from pathlib import Path
 
+from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.check_moments import moments_of, scene_question_seconds
 from reelfactory.application.checks import VIDEO_CHECK_NAMES, run_video_checks, sound_is_checked
 from reelfactory.application.contact_sheet import make_contact_sheet
@@ -37,7 +38,7 @@ from reelfactory.application.video_checks import (
 from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
-from reelfactory.domain.picture_questions import QuestionKind
+from reelfactory.domain.picture_questions import PictureQuestion, QuestionKind
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import build_number_of, check_frame_file, check_sheet_file
 from reelfactory.domain.timeline import Timeline, TimelineEntry
@@ -182,20 +183,25 @@ class CheckStation:
         return tuple(flags)
 
     def _ask(
-        self, picture: Path, questions: tuple[str, ...], scene_number: int | None, where: str
+        self,
+        picture: Path,
+        questions: tuple[PictureQuestion, ...],
+        scene_number: int | None,
+        where: str,
     ) -> list[WeakResultFlag]:
-        """One call for one picture; a "no" or no answer is a flag for each question (README 94)."""
-        if not questions:
-            return []
-        answers = self._vision_model.answer_yes_no(
-            picture, questions, self._profile.video_check.judging_prompt, "", QuestionKind.CHECK
+        """A bad answer, or no answer, is a flag for each question (README 94)."""
+        results = ask_about_picture(
+            self._vision_model,
+            picture,
+            questions,
+            self._profile.video_check.judging_prompt,
+            "",
+            QuestionKind.CHECK,
         )
-        if answers is None:
-            answers = (None,) * len(questions)
         return [
-            _vision_flag(scene_number, where, question, answer)
-            for question, answer in zip(questions, answers, strict=True)
-            if answer is not True
+            _vision_flag(scene_number, where, question.shown, result)
+            for question, result in zip(questions, results, strict=True)
+            if result is not True
         ]
 
     def _check_settings_made_from(self) -> dict[str, str]:

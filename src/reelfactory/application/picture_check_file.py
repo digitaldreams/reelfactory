@@ -7,6 +7,7 @@ The file holds the judging prompt, plus two optional lists under the fixed headi
 from dataclasses import dataclass
 
 from reelfactory.application.question_file import read_question_file
+from reelfactory.domain.picture_questions import PictureQuestion
 from reelfactory.domain.profile import PICTURE_CHECK_FILE
 
 CHECK_HEADING = "## Check questions"
@@ -18,8 +19,8 @@ class PictureCheckFile:
     """What the file says: the judging prompt and the two question lists."""
 
     judging_prompt: str
-    check_questions: tuple[str, ...]
-    fact_questions: tuple[str, ...]
+    check_questions: tuple[PictureQuestion, ...]
+    fact_questions: tuple[PictureQuestion, ...]
 
 
 def read_picture_check_file(text: str) -> tuple[PictureCheckFile, list[str]]:

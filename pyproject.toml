@@ -151,6 +151,7 @@ ignore_imports = [
   "reelfactory.adapters.drawthings.image_generator -> PIL",
   "reelfactory.adapters.drawthings.trim -> PIL",
   "reelfactory.adapters.strata.** -> PIL",
+  "reelfactory.adapters.ollama.vision_model -> PIL",
 ]
 
 # README decision 88: OpenCV and NumPy are imported only by the motion adapter.

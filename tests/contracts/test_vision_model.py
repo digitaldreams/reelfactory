@@ -1,22 +1,27 @@
-"""Contract tests for the vision model port: the fake and, with --real, Strata."""
+"""Contract tests for the vision model port: the fake and, with --real, Strata and Molmo."""
 
 from pathlib import Path
 
 import pytest
 
 from reelfactory.adapters.fakes import FakeVisionModel
+from reelfactory.adapters.ollama import MolmoVisionModel
 from reelfactory.adapters.strata import StrataVisionModel
 from reelfactory.domain.picture_questions import QuestionKind
 from reelfactory.ports.vision_model import VisionModel
 
-# Real pictures: the fake ignores their content, Strata looks at them.
+# Real pictures: the fake ignores their content, the real ones look at them.
 DEMO_PICTURE = Path(__file__).parents[2] / "videos" / "demo" / "input" / "cherries.png"
 SOME_PICTURES = ["cherries.png", "green-and-roasted.png"]
 
 
 @pytest.fixture(
-    params=[FakeVisionModel, pytest.param(StrataVisionModel, marks=pytest.mark.real)],
-    ids=["fake", "strata"],
+    params=[
+        FakeVisionModel,
+        pytest.param(StrataVisionModel, marks=pytest.mark.real),
+        pytest.param(MolmoVisionModel, marks=pytest.mark.real),
+    ],
+    ids=["fake", "strata", "molmo"],
 )
 def vision(request: pytest.FixtureRequest) -> VisionModel:
     return request.param()

@@ -107,9 +107,15 @@ default_minutes = 30
 give_up_after_hours = 6
 
 # How many options a picture description gets before the closest one is taken.
-# The hook (scene 1) paints all of them and the vision model ranks those that pass.
+# A scene stops at its first passing option.
 [pictures]
 options = 3
+# The hook (scene 1) stops at its first passing picture, like every other scene. Set this to true only with
+# a checker that can say which of two good paintings is nicer (Strata can, Molmo cannot): then the hook
+# gets every option and the best one is used.
+rank_hook = false
+# The colour of bare paper in this page's paintings. A painting with paper showing at an edge is painted again.
+paper_colour = "#F5EAD6"
 
 # A scene with a Motion line may not have these words in its picture description: a motion tool
 # draws people badly. A word matches at the start of a word ("hand" catches "hands", not "chandelier"), so a short
@@ -303,25 +309,25 @@ use = "drawthings"
 # timeout_seconds = 1200                   # one picture
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
 
-# Checks and ranks the pictures with the Strata app: open it and have the model listed (it may be unloaded).
-# Every option below is optional; the values shown are the defaults:
+# Checks the pictures with Molmo, through Ollama (`ollama pull molmo3`, 4.5 GB). It uses about 5 to 7 GB while
+# it checks, and unloads itself. Every option below is optional; the values shown are the defaults:
 [adapters.vision_model]
-use = "strata"
-[adapters.vision_model.options]
-# Strata keeps its model loaded until the app closes, unless the app's "Unload after idle seconds" is set
-# (Models, Expert mode, Expert settings). Like coffee, this page does not wait for it: Wan runs beside Strata
-# and macOS swaps (decision 102). If Strata or Draw Things fails while Wan runs, set that to 120 in the app
-# and change the wait below to 180.
-release_wait_seconds = 0                   # wait at most this long for Strata to unload (0 = do not wait)
-# url = "http://127.0.0.1:47831/v1"
-# model = "inkling-2-mini-sq-10"
-# check_effort = "low"                     # how hard it thinks about checks: none, minimal, low, medium, high
-# fact_effort = "medium"                   # the same for fact questions, and for ranking
-# check_max_tokens = 800                   # the longest reply to a check
-# fact_max_tokens = 2000                   # the longest reply to a fact question or a ranking
+use = "molmo"
+# [adapters.vision_model.options]
+# url = "http://127.0.0.1:11434"
+# model = "molmo3"
 # picture_size = 768                       # the longer side, in pixels, of each picture it is shown
-# timeout_seconds = 300                    # one question
+# context_tokens = 4096                    # what the model holds at once; more takes more memory
+# pictures_per_load = 8                    # unload after this many pictures, because its memory grows
+# idle_seconds = 15                        # Ollama unloads it after this long without a question
+# timeout_seconds = 180                    # one question, loading included
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
+#
+# To go back to Strata (about 11 GB): open the Strata app and replace `use = "molmo"` by these lines.
+# Set `rank_hook = true` in [pictures] if it should also pick the best hook picture.
+# use = "strata"
+# [adapters.vision_model.options]
+# release_wait_seconds = 0                 # do not wait for Strata to unload (decision 102)
 # release_check_seconds = 5                # look this often
 
 # Makes a scene move with Wan 2.2 in the Draw Things app (the same app as the painter): download the

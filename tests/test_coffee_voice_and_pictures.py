@@ -79,7 +79,7 @@ def test_b33_the_softly_tag_is_not_offered_because_it_came_out_quieter() -> None
 def test_the_picture_check_refuses_a_visible_face_and_the_style_does_not_ask_for_children() -> None:
     profile = coffee_profile()
 
-    assert any("human face" in question for question in profile.check_questions)
+    assert any("human face" in question.text for question in profile.check_questions)
     assert "child" not in profile.picture_style.lower()
     assert "no faces" in profile.picture_style.lower()
 

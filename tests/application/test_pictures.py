@@ -6,18 +6,18 @@ from pathlib import Path
 
 import pytest
 
-from reelfactory.adapters.fakes import FakeImageGenerator, FakeVisionModel
+from reelfactory.adapters.fakes import FakeImageGenerator, FakePictureInspector, FakeVisionModel
 from reelfactory.adapters.fakes.fake_tool import Call
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.intake import run_intake
-from reelfactory.application.pictures import PicturesStation
+from reelfactory.application.pictures import EDGE_QUESTION, PicturesStation
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.report import report_text
 from reelfactory.application.station import StationRunner
 from reelfactory.domain.errors import BriefWrongError, NothingUsableError, TemporaryError
 from reelfactory.domain.job import Job, PictureDescription, Station, StationRecord
-from reelfactory.domain.picture_questions import QuestionKind
+from reelfactory.domain.picture_questions import PictureQuestion, QuestionKind
 from reelfactory.domain.profile import PROFILE_FILES, Profile, ToolPort
 
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
@@ -55,10 +55,16 @@ class Setup:
         self.shared_calls: list[Call] = []
         self.painter = FakeImageGenerator(shared_calls=self.shared_calls)
         self.checker = FakeVisionModel(shared_calls=self.shared_calls)
+        self.inspector = FakePictureInspector()
 
     def station(self, profile: Profile | None = None) -> PicturesStation:
         return PicturesStation(
-            self.painter, self.checker, profile or self.profile, self.video_folder, self.files
+            self.painter,
+            self.checker,
+            self.inspector,
+            profile or self.profile,
+            self.video_folder,
+            self.files,
         )
 
 
@@ -184,7 +190,7 @@ def test_b11_a_pass_on_option_1_paints_one_picture(setup: Setup) -> None:
 
 
 def test_b11_a_failed_option_is_followed_by_the_next_until_one_passes(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     setup.checker.say_no_to(picture(setup, 2, 1), check)
 
     result = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
@@ -204,7 +210,7 @@ def test_b24_all_paints_come_before_all_checks_in_a_round(setup: Setup) -> None:
 
 
 def test_b24_only_the_scenes_without_a_pass_are_painted_in_the_next_round(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     setup.checker.say_no_to(picture(setup, 3, 1), check)
 
     setup.station().run(run_intake(after_the_hook("- Picture: A ship", "- Picture: A boat")))
@@ -229,8 +235,8 @@ def test_b17_station_side_checks_and_facts_are_asked_in_separate_calls_with_the_
 
     asked = setup.checker.calls
     assert [call.arguments[4] for call in asked] == [QuestionKind.CHECK, QuestionKind.FACT]
-    assert asked[0].arguments[1] == ("A flag", *setup.profile.check_questions)
-    assert asked[1].arguments[1] == setup.profile.fact_questions
+    assert asked[0].arguments[1] == ("A flag", *(q.text for q in setup.profile.check_questions))
+    assert asked[1].arguments[1] == tuple(q.text for q in setup.profile.fact_questions)
     assert all(call.arguments[3] == "A ship" for call in asked)
 
 
@@ -274,7 +280,7 @@ def test_b22_every_option_and_every_answer_is_in_the_job_with_the_chosen_one_mar
     setup: Setup,
 ) -> None:
     options = setup.profile.settings.pictures.options
-    miss = setup.profile.check_questions[0]
+    miss = setup.profile.check_questions[0].text
     for number in range(1, options):
         setup.checker.say_no_to(picture(setup, 2, number), miss)
 
@@ -294,7 +300,7 @@ def test_b22_every_option_and_every_answer_is_in_the_job_with_the_chosen_one_mar
 
 
 def test_a_scene_with_no_passing_option_takes_the_closest_and_is_flagged(setup: Setup) -> None:
-    first, second = setup.profile.check_questions[:2]
+    first, second = (q.text for q in setup.profile.check_questions[:2])
     options = setup.profile.settings.pictures.options
     for number in range(1, options + 1):
         setup.checker.say_no_to(picture(setup, 2, number), first)
@@ -348,7 +354,7 @@ def test_an_option_the_checker_could_not_answer_is_flagged_even_when_the_next_pa
 def test_an_unanswered_option_and_a_miss_in_the_chosen_one_are_both_in_the_flag(
     setup: Setup,
 ) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     setup.checker.no_answer_for(picture(setup, 2, 1))
     for number in range(2, setup.profile.settings.pictures.options + 1):
         setup.checker.say_no_to(picture(setup, 2, number), check)
@@ -376,7 +382,7 @@ def test_unanswered_with_only_fact_questions_names_only_the_fact_questions(
 
 
 def test_a_flag_also_lists_an_option_that_could_not_be_painted(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     setup.painter.make_nothing_for(picture(setup, 2, 1))
     for number in range(2, setup.profile.settings.pictures.options + 1):
         setup.checker.say_no_to(picture(setup, 2, number), check)
@@ -393,7 +399,9 @@ def test_a_changed_question_or_option_count_checks_again_without_painting(
     """README 114 changes this: the kept painting is reused, only the check is asked again."""
     first = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
     changed = setup.profile.model_copy(
-        update={"check_questions": (*setup.profile.check_questions, "Is it new?")}
+        update={
+            "check_questions": (*setup.profile.check_questions, PictureQuestion(text="Is it new?"))
+        }
     )
     more_options = setup.profile.model_copy(
         update={
@@ -454,7 +462,7 @@ def test_b12_the_hook_paints_every_option_even_after_a_pass(setup: Setup) -> Non
 def test_b12_the_vision_model_ranks_the_passing_hook_options_and_the_first_is_taken(
     setup: Setup,
 ) -> None:
-    setup.checker.say_no_to(picture(setup, 1, 2), setup.profile.check_questions[0])
+    setup.checker.say_no_to(picture(setup, 1, 2), setup.profile.check_questions[0].text)
     setup.checker.rank_as((2, 0, 1))  # of the passing options 1, 3, 4 the third is best
 
     result = setup.station().run(run_intake(scenes("- Picture: A ship")))
@@ -469,7 +477,7 @@ def test_b12_the_vision_model_ranks_the_passing_hook_options_and_the_first_is_ta
 
 
 def test_b12_one_passing_hook_option_is_taken_without_a_ranking(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup)[:-1]:
         setup.checker.say_no_to(picture(setup, 1, number), check)
 
@@ -526,7 +534,7 @@ def test_b13_path_1_one_missed_must_show_is_a_near_pass_and_no_backup_is_painted
 def test_b13_path_2_a_scene_that_misses_more_goes_to_its_backup_and_a_pass_there_is_taken(
     setup: Setup,
 ) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), FLAG)
         setup.checker.say_no_to(picture(setup, 2, number), check)  # every main option misses two
@@ -557,7 +565,7 @@ def test_b13_path_2_a_scene_that_misses_more_goes_to_its_backup_and_a_pass_there
 def test_b13_path_3_after_the_backup_the_closest_of_all_is_taken_and_flagged(
     setup: Setup,
 ) -> None:
-    check, other = setup.profile.check_questions[:2]
+    check, other = (q.text for q in setup.profile.check_questions[:2])
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), check)
         setup.checker.say_no_to(backup_picture(setup, 2, number), check)
@@ -575,7 +583,7 @@ def test_b13_path_3_after_the_backup_the_closest_of_all_is_taken_and_flagged(
 
 
 def test_b13_path_3_the_closest_can_come_from_the_backup(setup: Setup) -> None:
-    check, other = setup.profile.check_questions[:2]
+    check, other = (q.text for q in setup.profile.check_questions[:2])
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), check)
         setup.checker.say_no_to(picture(setup, 2, number), other)
@@ -590,7 +598,7 @@ def test_b13_path_3_the_closest_can_come_from_the_backup(setup: Setup) -> None:
 def test_b13_a_scene_with_no_backup_and_two_misses_takes_the_closest_without_more_paints(
     setup: Setup,
 ) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), FLAG)
         setup.checker.say_no_to(picture(setup, 2, number), check)
@@ -605,7 +613,7 @@ def test_b13_a_scene_with_no_backup_and_two_misses_takes_the_closest_without_mor
 
 
 def test_b13_one_missed_profile_check_is_not_a_near_pass(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), check)
 
@@ -616,7 +624,7 @@ def test_b13_one_missed_profile_check_is_not_a_near_pass(setup: Setup) -> None:
 
 
 def test_b13_one_missed_fact_is_not_a_near_pass(setup: Setup) -> None:
-    fact = setup.profile.fact_questions[0]
+    fact = setup.profile.fact_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), fact)
 
@@ -640,7 +648,7 @@ def test_b13_an_unanswered_must_show_is_not_a_near_pass(setup: Setup) -> None:
 def test_b13_the_first_near_pass_is_taken_even_when_an_earlier_option_is_as_close(
     setup: Setup,
 ) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     setup.checker.say_no_to(picture(setup, 2, 1), check)  # one miss, but a profile check
     for number in range(2, last_option(setup) + 1):
         setup.checker.say_no_to(picture(setup, 2, number), FLAG)  # one miss, the must-show
@@ -658,7 +666,7 @@ def test_b13_the_first_near_pass_is_taken_even_when_an_earlier_option_is_as_clos
 def test_b12_the_hook_in_the_backup_gets_every_option_and_only_those_are_ranked(
     setup: Setup,
 ) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 1, number), FLAG)
         setup.checker.say_no_to(picture(setup, 1, number), check)  # every main option misses two
@@ -682,7 +690,7 @@ def test_b12_the_hook_in_the_backup_gets_every_option_and_only_those_are_ranked(
 def test_b13_the_backup_rounds_stop_at_the_first_pass_and_no_scene_waits_for_a_human(
     setup: Setup,
 ) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), check)
 
@@ -693,7 +701,7 @@ def test_b13_the_backup_rounds_stop_at_the_first_pass_and_no_scene_waits_for_a_h
 
 
 def test_b13_the_backup_text_is_part_of_what_a_picture_is_made_from(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), FLAG)
         setup.checker.say_no_to(picture(setup, 2, number), check)
@@ -712,7 +720,7 @@ def test_b13_the_backup_text_is_part_of_what_a_picture_is_made_from(setup: Setup
 
 
 def test_b13_backup_options_are_named_in_the_reasons(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), check)
     setup.painter.make_nothing_for(backup_picture(setup, 2, 1))
@@ -922,7 +930,7 @@ def test_114_an_old_note_never_matches_a_new_file_written_after_it(setup: Setup)
 
 
 def test_114_main_and_backup_options_are_never_mixed_up(setup: Setup) -> None:
-    check = setup.profile.check_questions[0]
+    check = setup.profile.check_questions[0].text
     for number in all_options(setup):
         setup.checker.say_no_to(picture(setup, 2, number), FLAG)
         setup.checker.say_no_to(picture(setup, 2, number), check)
@@ -1017,7 +1025,7 @@ def test_114_the_record_holds_the_fingerprint_of_the_chosen_picture(setup: Setup
 
 
 def test_114_an_unchosen_option_deleted_later_changes_nothing(setup: Setup) -> None:
-    setup.checker.say_no_to(picture(setup, 2, 1), setup.profile.check_questions[0])
+    setup.checker.say_no_to(picture(setup, 2, 1), setup.profile.check_questions[0].text)
     first = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
     assert pictures_record(first).result == "pictures/scene-2-2.png"
     picture(setup, 2, 1).unlink()
@@ -1046,3 +1054,47 @@ def test_114_a_record_without_a_picture_fingerprint_is_worked_on_once_more(setup
     assert setup.painter.calls == []  # the kept paintings still match their notes
     assert len(setup.checker.calls) > checks_before
     assert f"file.{pictures_record(again).result}" in pictures_record(again).made_from
+
+
+def test_a_hook_that_is_not_ranked_stops_at_its_first_pass(setup: Setup) -> None:
+    """README 115: `rank_hook = false` makes the hook an ordinary scene."""
+    pictures = setup.profile.settings.pictures.model_copy(update={"rank_hook": False})
+    settings = setup.profile.settings.model_copy(update={"pictures": pictures})
+    profile = setup.profile.model_copy(update={"settings": settings})
+    setup.checker.say_no_to(picture(setup, 1, 1), setup.profile.check_questions[0].text)
+
+    result = setup.station(profile).run(run_intake(scenes("- Picture: A ship")))
+
+    assert pictures_record(result, 1).result == "pictures/scene-1-2.png"
+    assert len(setup.painter.calls) == 2
+    assert all(call.method != "rank" for call in setup.checker.calls)
+
+
+def with_paper(setup: Setup) -> Profile:
+    pictures = setup.profile.settings.pictures.model_copy(update={"paper_colour": "#F5EAD6"})
+    settings = setup.profile.settings.model_copy(update={"pictures": pictures})
+    return setup.profile.model_copy(update={"settings": settings})
+
+
+def test_a_painting_with_bare_paper_at_its_edges_does_not_pass(setup: Setup) -> None:
+    """README 116: the next option is painted, as after any other bad answer."""
+    setup.inspector.paint_flat(picture(setup, 2, 1), (245, 234, 214))
+
+    result = setup.station(with_paper(setup)).run(run_intake(after_the_hook("- Picture: A ship")))
+
+    record = pictures_record(result)
+    assert record.result == "pictures/scene-2-2.png"
+    assert [option.passed for option in record.picture_options] == [False, True]
+    assert (EDGE_QUESTION, False) in [
+        (answer.question, answer.answer) for answer in record.picture_options[0].answers
+    ]
+    assert record.made_from["pictures.paper_colour"] == "#F5EAD6"
+
+
+def test_a_profile_that_names_no_paper_does_not_look_at_the_edges(setup: Setup) -> None:
+    setup.inspector.paint_flat(picture(setup, 2, 1), (245, 234, 214))
+
+    record = pictures_record(setup.station().run(run_intake(after_the_hook("- Picture: A ship"))))
+
+    assert record.result == "pictures/scene-2-1.png"
+    assert "pictures.paper_colour" not in record.made_from

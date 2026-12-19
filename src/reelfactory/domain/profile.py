@@ -10,7 +10,8 @@ from typing import Self, cast
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from reelfactory.domain.media import FinishTargets
-from reelfactory.domain.timeline import CameraMove, SheetLook, TextLook
+from reelfactory.domain.picture_questions import PictureQuestion
+from reelfactory.domain.timeline import CameraMove, Colour, SheetLook, TextLook
 
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
 SETTINGS_FILE = "settings.toml"
@@ -151,9 +152,18 @@ class WaitingSettings(_Setting):
 
 
 class PicturesSettings(_Setting):
-    """How many options a picture description gets before the station settles (README 80)."""
+    """How the pictures are painted and chosen.
+
+    - `options`: how many options a description gets before the station settles (README 80)
+    - `rank_hook`: the hook (scene 1) gets every option and the vision model ranks the passing
+      ones (B12). When false, the hook stops at its first pass like any other scene (README 115)
+    - `paper_colour`: the colour of bare paper in this page's paintings; a painting with paper
+      showing at an edge does not pass (README 116). Left out: the edges are not looked at
+    """
 
     options: int = Field(ge=1, strict=True)
+    rank_hook: bool = Field(default=True, strict=True)
+    paper_colour: Colour | None = None
 
 
 class MotionSettings(_Setting):
@@ -274,9 +284,9 @@ class VideoCheckPrompt(BaseModel):
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     judging_prompt: str
-    scene_questions: tuple[str, ...]
-    hook_questions: tuple[str, ...]
-    whole_video_questions: tuple[str, ...]
+    scene_questions: tuple[PictureQuestion, ...]
+    hook_questions: tuple[PictureQuestion, ...]
+    whole_video_questions: tuple[PictureQuestion, ...]
 
 
 class Profile(BaseModel):
@@ -288,8 +298,8 @@ class Profile(BaseModel):
     settings: ProfileSettings
     picture_style: str
     picture_check: str  # the judging prompt: the file without its two question lists
-    check_questions: tuple[str, ...]
-    fact_questions: tuple[str, ...]
+    check_questions: tuple[PictureQuestion, ...]
+    fact_questions: tuple[PictureQuestion, ...]
     picture_rank: str
     video_check: VideoCheckPrompt
     review: str

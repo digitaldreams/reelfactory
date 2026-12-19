@@ -12,17 +12,12 @@ The profile's options (all optional):
 - `ready_timeout_seconds`: how long the readiness check waits for each answer.
 """
 
-import http.client
-import json
 import struct
-import urllib.error
-import urllib.request
-from collections.abc import Mapping
 from pathlib import Path
 
+from reelfactory.adapters.ollama.server import OllamaServer, full_name, listed, server_message
 from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
 
-START_OLLAMA = "start Ollama: `ollama serve`"
 RIFF_HEADER_SIZE = 8  # "RIFF" and its size field
 CHUNK_HEADER_SIZE = 8  # a chunk's name and its size field
 
@@ -94,7 +89,7 @@ class PhononSpeechSynthesizer:
         ):
             if not isinstance(seconds, int | float) or seconds <= 0:
                 raise ValueError(f"option '{option}' must be a number above zero")
-        self._url = url.rstrip("/")
+        self._ollama = OllamaServer(url.rstrip("/"), ready_timeout_seconds)
         self._model = model
         self._default_voice = voice
         self._mood_voices = _read_pairs("mood_voices", [] if mood_voices is None else mood_voices)
@@ -127,15 +122,15 @@ class PhononSpeechSynthesizer:
     def speak(self, spoken_text: str, mood: str | None, output_path: Path) -> bool:
         voice = self.voice_for_mood(mood)
         payload = {"model": self._model, "input": spoken_text, "voice": voice}
-        status, body = self._send("/v1/audio/speech", payload, self._timeout_seconds)
+        status, body = self._ollama.send("/v1/audio/speech", payload, self._timeout_seconds)
         if status >= 500:
             # Ollama is busy or hit a snag: the manager waits and tries again.
-            raise TemporaryError(f"Ollama failed with status {status}: {_server_message(body)}")
+            raise TemporaryError(f"Ollama failed with status {status}: {server_message(body)}")
         if status >= 400:
             # The request itself was refused, for example a voice the model does not have.
             raise ToolNotReadyError(
                 f"Ollama refused the request (voice '{voice}', status {status}): "
-                f"{_server_message(body)}",
+                f"{server_message(body)}",
                 f"pick a voice from `ollama show {self._model}` and check the model is "
                 f"installed: `ollama pull {self._model}`",
             )
@@ -152,14 +147,14 @@ class PhononSpeechSynthesizer:
 
         Nothing here loads the model (decision 48): `/api/tags` and `/api/show` only read lists.
         """
-        tags = self._ask_for_readiness("/api/tags", None)
-        if self._model_name() not in _listed(tags, "models", "name"):
+        tags = self._ollama.ask_for_readiness("/api/tags", None)
+        if full_name(self._model) not in listed(tags, "models", "name"):
             raise ToolNotReadyError(
                 f"the model '{self._model}' is not installed in Ollama",
                 f"install it: `ollama pull {self._model}`",
             )
-        details = self._ask_for_readiness("/api/show", {"model": self._model})
-        has_voices = _listed(details, "voices")
+        details = self._ollama.ask_for_readiness("/api/show", {"model": self._model})
+        has_voices = listed(details, "voices")
         lacking = [voice for voice in self._voices_used() if voice not in has_voices]
         if lacking:
             raise ToolNotReadyError(
@@ -175,81 +170,10 @@ class PhononSpeechSynthesizer:
         """
         payload = {"model": self._model, "keep_alive": 0}
         try:
-            self._send("/api/generate", payload, self._ready_timeout_seconds)
+            self._ollama.send("/api/generate", payload, self._ready_timeout_seconds)
         except ToolNotReadyError, TemporaryError:
             return
-
-    def _model_name(self) -> str:
-        """Ollama lists `phonon` as `phonon:latest`."""
-        return self._model if ":" in self._model else f"{self._model}:latest"
 
     def _voices_used(self) -> list[str]:
         """The default voice and every mood voice, each once."""
         return list(dict.fromkeys([self._default_voice, *self._mood_voices.values()]))
-
-    def _ask_for_readiness(self, path: str, payload: Mapping[str, object] | None) -> bytes:
-        """Send a readiness question; any trouble is "not ready", never another error kind."""
-        try:
-            status, body = self._send(path, payload, self._ready_timeout_seconds)
-        except TemporaryError as error:
-            raise ToolNotReadyError(str(error), START_OLLAMA) from error
-        if status != 200:
-            raise ToolNotReadyError(
-                f"Ollama answered {path} with status {status}",
-                f"check that {self._url} is Ollama: `ollama serve`",
-            )
-        return body
-
-    def _send(
-        self, path: str, payload: Mapping[str, object] | None, timeout_seconds: float
-    ) -> tuple[int, bytes]:
-        """Send one request and give back the status and body, whatever the status is.
-
-        A GET when there is no payload, else a POST of the payload as JSON.
-        Raises ToolNotReadyError when Ollama cannot be reached, TemporaryError on a timeout
-        or a connection that drops.
-        """
-        data = None if payload is None else json.dumps(payload).encode("utf-8")
-        request = urllib.request.Request(
-            self._url + path, data=data, headers={"Content-Type": "application/json"}
-        )
-        try:
-            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
-                return response.status, response.read()
-        except urllib.error.HTTPError as error:
-            # An answer with an error status is still an answer: the caller decides on it.
-            return error.code, error.read()
-        except TimeoutError as error:
-            raise _too_slow(timeout_seconds) from error
-        except (ConnectionError, http.client.IncompleteRead) as error:
-            raise TemporaryError("Ollama dropped the connection while answering") from error
-        except urllib.error.URLError as error:
-            if isinstance(error.reason, TimeoutError):
-                raise _too_slow(timeout_seconds) from error
-            raise ToolNotReadyError(
-                f"Ollama is not running at {self._url}", START_OLLAMA
-            ) from error
-
-
-def _server_message(body: bytes) -> str:
-    """The error text Ollama sent, or the start of the body when it is not Ollama's usual JSON."""
-    try:
-        message = json.loads(body)["error"]["message"]
-    except json.JSONDecodeError, KeyError, TypeError:
-        return body[:200].decode("utf-8", errors="replace")
-    return str(message)
-
-
-def _too_slow(timeout_seconds: float) -> TemporaryError:
-    return TemporaryError(f"Ollama did not answer in {timeout_seconds} seconds")
-
-
-def _listed(body: bytes, key: str, field: str | None = None) -> set[str]:
-    """The names under `key` in an Ollama answer; each item's `field` when the items are objects."""
-    try:
-        items = json.loads(body)[key]
-        return {item if field is None else item[field] for item in items}
-    except (json.JSONDecodeError, KeyError, TypeError) as error:
-        raise ToolNotReadyError(
-            "Ollama gave an answer this engine cannot read", START_OLLAMA
-        ) from error

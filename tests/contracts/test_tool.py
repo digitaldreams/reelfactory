@@ -22,7 +22,7 @@ from reelfactory.adapters.fakes import (
     FakeVisionModel,
 )
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
-from reelfactory.adapters.ollama import PhononSpeechSynthesizer
+from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.strata import StrataVisionModel
@@ -51,6 +51,7 @@ from reelfactory.ports.tool import Tool
         pytest.param(real_elevenlabs_voice, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
+        pytest.param(MolmoVisionModel, marks=pytest.mark.real),
         pytest.param(ClaudeArtReviewer, marks=pytest.mark.real),
         pytest.param(FfmpegVideoFinisher, marks=pytest.mark.real),
         pytest.param(FfmpegVideoInspector, marks=pytest.mark.real),

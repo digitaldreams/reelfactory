@@ -14,6 +14,7 @@ from reelfactory.adapters.fakes import (
     FakeImageGenerator,
     FakeJobStore,
     FakeMotionGenerator,
+    FakePictureInspector,
     FakeRenderer,
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
@@ -113,7 +114,9 @@ class FactoryLine:
             self.finisher,
             self.inspector,
         )
-        self.pictures = PicturesStation(self.painter, self.vision, profile, folder, files)
+        self.pictures = PicturesStation(
+            self.painter, self.vision, FakePictureInspector(), profile, folder, files
+        )
         self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
         self.motion = MotionStation(self.animator, profile, folder, files)
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)

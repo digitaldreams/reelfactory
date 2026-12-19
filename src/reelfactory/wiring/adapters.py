@@ -18,6 +18,7 @@ from reelfactory.adapters.fakes import (
     FakeImageGenerator,
     FakeMotionGenerator,
     FakeNotifier,
+    FakePictureInspector,
     FakeRenderer,
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
@@ -26,10 +27,10 @@ from reelfactory.adapters.fakes import (
     FakeVisionModel,
 )
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
-from reelfactory.adapters.ollama import PhononSpeechSynthesizer
+from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
-from reelfactory.adapters.pillow import PillowRenderer
+from reelfactory.adapters.pillow import PillowPictureInspector, PillowRenderer
 from reelfactory.adapters.strata import StrataVisionModel
 from reelfactory.adapters.terminal import TerminalNotifier
 from reelfactory.domain.errors import ProfileWrongError
@@ -39,6 +40,7 @@ from reelfactory.ports.art_reviewer import ArtReviewer
 from reelfactory.ports.image_generator import ImageGenerator
 from reelfactory.ports.motion_generator import MotionGenerator
 from reelfactory.ports.notifier import Notifier
+from reelfactory.ports.picture_inspector import PictureInspector
 from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
 from reelfactory.ports.text_normalizer import TextNormalizer
@@ -101,6 +103,19 @@ IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
 }
 VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
     "fake": AdapterRecipe(FakeVisionModel, NOT_READY),
+    "molmo": AdapterRecipe(
+        MolmoVisionModel,
+        (
+            "url",
+            "model",
+            "picture_size",
+            "context_tokens",
+            "pictures_per_load",
+            "idle_seconds",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
+    ),
     "strata": AdapterRecipe(
         StrataVisionModel,
         (
@@ -313,6 +328,13 @@ def _build_video_inspector(profile: Profile) -> VideoInspector:
     if profile.settings.adapters[ToolPort.VIDEO_FINISHER].use == "fake":
         return FakeVideoInspector()
     return FfmpegVideoInspector()
+
+
+def build_picture_inspector(profile: Profile) -> PictureInspector:
+    """Pillow, unless the painter is the fake: it writes a placeholder, not a picture."""
+    if profile.settings.adapters[ToolPort.IMAGE_GENERATOR].use == "fake":
+        return FakePictureInspector()
+    return PillowPictureInspector()
 
 
 def build_renderer(profile: Profile) -> Renderer:

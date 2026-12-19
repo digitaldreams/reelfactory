@@ -38,6 +38,7 @@ from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.wiring.adapters import (
     SECRET_NAMES,
+    build_picture_inspector,
     build_renderer,
     build_tools,
     check_choices,
@@ -164,7 +165,14 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     folder = project.place.video_folder
     stations: list[StationRunner] = [
         ValidateStation(profile, folder, files, tools.renderer),
-        PicturesStation(tools.image_generator, tools.vision_model, profile, folder, files),
+        PicturesStation(
+            tools.image_generator,
+            tools.vision_model,
+            build_picture_inspector(profile),
+            profile,
+            folder,
+            files,
+        ),
         VoiceStation(
             tools.text_normalizer, tools.speech_synthesizer, tools.aligner, profile, folder
         ),

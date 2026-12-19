@@ -64,3 +64,25 @@ class ContactTile:
 
     picture_path: Path
     caption: str
+
+
+type Dot = tuple[int, int, int]
+
+
+@dataclass(frozen=True)
+class ColourPicture:
+    """One small picture in colour: its rows from the top, each a row of red, green, blue dots.
+
+    It is small on purpose: the edge check looks for bare paper, not for detail (README 116).
+    """
+
+    rows: tuple[tuple[Dot, ...], ...]
+
+    def __post_init__(self) -> None:
+        if not self.rows or not self.rows[0] or len({len(row) for row in self.rows}) != 1:
+            raise ValueError("a colour picture needs rows of dots, all of one length")
+
+    @classmethod
+    def flat(cls, dot: Dot, width: int, height: int) -> ColourPicture:
+        """A picture of one colour, for a fake inspector and for tests."""
+        return cls(((dot,) * width,) * height)

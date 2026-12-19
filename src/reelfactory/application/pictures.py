@@ -4,7 +4,8 @@ A supplied image is used as it is: no generation and no check (B23). A descripti
 in rounds across all scenes (README 80, B24): round k paints option k for every scene that has
 no passing option yet, then checks all of them, so the image model and the vision model are
 never loaded together. The first option that passes is taken and no more are painted (B11),
-except the hook (scene 1), which gets every option and has its passing options ranked (B12).
+except the hook (scene 1), which gets every option and has its passing options ranked (B12),
+unless the profile turns that off with `rank_hook` (README 115).
 A scene with no pass takes a near pass if it missed exactly one must-show question (B13); else
 its backup description gets the same rounds; after that it takes the closest option of all.
 A near pass is flagged with what it missed (B14). A paint that makes nothing skips that one
@@ -25,6 +26,8 @@ from pathlib import Path
 
 from pydantic import BaseModel, ConfigDict, ValidationError
 
+from reelfactory.application.asking import ask_about_picture
+from reelfactory.application.bare_edges import HEIGHT, WIDTH, has_bare_edge
 from reelfactory.application.made_from import adapter_text, is_up_to_date, short_digest
 from reelfactory.application.scene_questions import PictureQuestions, questions_for_scene
 from reelfactory.domain.brief import Scene
@@ -38,15 +41,17 @@ from reelfactory.domain.job import (
     StationRecord,
     WeakResultFlag,
 )
-from reelfactory.domain.picture_questions import QuestionKind
+from reelfactory.domain.picture_questions import PictureQuestion, QuestionKind
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import PICTURES_FOLDER, asset_not_found_message
 from reelfactory.ports.image_generator import ImageGenerator
+from reelfactory.ports.picture_inspector import PictureInspector
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.ports.vision_model import VisionModel
 
 HOOK_SCENE = 1  # the first scene gets every option and a ranking (B12)
+EDGE_QUESTION = "Is the painting free of bare paper at its edges?"  # answered by code (README 116)
 NOTE_ENDING = ".json"  # `scene-1-1.png` is noted in `scene-1-1.png.json`
 
 
@@ -77,6 +82,7 @@ class _SceneWork:
     description: str
     questions: PictureQuestions
     made_from: dict[str, str]
+    is_ranked: bool  # the hook, when the profile ranks it (B12, README 115)
     options: list[PictureOption] = field(default_factory=list)
     near_pass: PictureOption | None = None
     ranked_first: PictureOption | None = None
@@ -86,13 +92,9 @@ class _SceneWork:
         return any(option.passed for option in self.options)
 
     @property
-    def is_hook(self) -> bool:
-        return self.scene.number == HOOK_SCENE
-
-    @property
     def wants_another_option(self) -> bool:
-        """The hook gets every option; any other scene stops at its first pass (B11, B12)."""
-        return self.is_hook or not self.has_pass
+        """A ranked hook gets every option; any other scene stops at its first pass (B11, B12)."""
+        return self.is_ranked or not self.has_pass
 
     def description_for(self, which: PictureDescription) -> str:
         if which is PictureDescription.BACKUP:
@@ -108,12 +110,14 @@ class PicturesStation:
         self,
         image_generator: ImageGenerator,
         vision_model: VisionModel,
+        picture_inspector: PictureInspector,
         profile: Profile,
         video_folder: Path,
         files: ProjectFiles,
     ) -> None:
         self._image_generator = image_generator
         self._vision_model = vision_model
+        self._picture_inspector = picture_inspector
         self._profile = profile
         self._video_folder = video_folder
         self._files = files
@@ -203,16 +207,24 @@ class PicturesStation:
             "scene.picture": description,
             "prompt.picture-style": short_digest(self._profile.picture_style),
             "prompt.picture-check": short_digest(self._profile.picture_check),
-            "questions.checks": short_digest("\n".join(questions.checks)),
-            "questions.facts": short_digest("\n".join(questions.facts)),
+            "questions.checks": short_digest(
+                "\n".join(question.line for question in questions.checks)
+            ),
+            "questions.facts": short_digest(
+                "\n".join(question.line for question in questions.facts)
+            ),
             "adapter.image_generator": adapter_text(self._profile, ToolPort.IMAGE_GENERATOR),
             "adapter.vision_model": adapter_text(self._profile, ToolPort.VISION_MODEL),
             "pictures.options": str(self._profile.settings.pictures.options),
             "scene.backup": scene.backup or "",
         }
-        if scene.number == HOOK_SCENE:
+        paper_colour = self._profile.settings.pictures.paper_colour
+        if paper_colour is not None:
+            made_from["pictures.paper_colour"] = paper_colour
+        is_ranked = scene.number == HOOK_SCENE and self._profile.settings.pictures.rank_hook
+        if is_ranked:
             made_from["prompt.picture-rank"] = short_digest(self._profile.picture_rank)
-        return _SceneWork(scene, description, questions, made_from)
+        return _SceneWork(scene, description, questions, made_from, is_ranked)
 
     def _paint_and_check_in_rounds(
         self, all_work: list[_SceneWork], which: PictureDescription
@@ -234,7 +246,7 @@ class PicturesStation:
     def _rank_the_hook(self, all_work: list[_SceneWork]) -> None:
         """B12: after all checking, the hook's passing options are ranked and the best is kept."""
         for work in all_work:
-            if work.is_hook:
+            if work.is_ranked:
                 work.ranked_first = self._best_of_the_hook_passes(work)
 
     def _best_of_the_hook_passes(self, work: _SceneWork) -> PictureOption | None:
@@ -295,10 +307,11 @@ class PicturesStation:
     def _check(
         self, work: _SceneWork, option: PictureOption, which: PictureDescription
     ) -> PictureOption:
-        """Ask the checks, then the facts, in two calls; it passes when every answer is yes."""
+        """Ask the checks, then the facts, apart; it passes when every answer is the good one."""
         description = work.description_for(which)
         answers = (
             *self._ask(option, work.questions.checks, description, QuestionKind.CHECK),
+            *self._check_edges(option),
             *self._ask(option, work.questions.facts, description, QuestionKind.FACT),
         )
         passed = all(answer.answer is True for answer in answers)
@@ -307,27 +320,37 @@ class PicturesStation:
     def _ask(
         self,
         option: PictureOption,
-        questions: tuple[str, ...],
+        questions: tuple[PictureQuestion, ...],
         description: str,
         kind: QuestionKind,
     ) -> tuple[PictureAnswer, ...]:
-        """One call; no call when there are no questions. No reply is recorded as None (78)."""
-        if not questions:
-            return ()
-        replies = self._vision_model.answer_yes_no(
+        """An answer of True is a good one; no reply is recorded as None (78)."""
+        results = ask_about_picture(
+            self._vision_model,
             self._video_folder / option.file,
             questions,
             self._profile.picture_check,
             description,
             kind,
         )
-        if replies is None:
-            return tuple(
-                PictureAnswer(question=question, kind=kind, answer=None) for question in questions
-            )
         return tuple(
-            PictureAnswer(question=question, kind=kind, answer=reply)
-            for question, reply in zip(questions, replies, strict=True)
+            PictureAnswer(question=question.shown, kind=kind, answer=result)
+            for question, result in zip(questions, results, strict=True)
+        )
+
+    def _check_edges(self, option: PictureOption) -> tuple[PictureAnswer, ...]:
+        """README 116: plain code looks for bare paper; nothing when the page names no paper."""
+        paper_colour = self._profile.settings.pictures.paper_colour
+        if paper_colour is None:
+            return ()
+        picture = self._picture_inspector.small_colours(
+            self._video_folder / option.file, WIDTH, HEIGHT
+        )
+        painted_to_the_edge = not has_bare_edge(picture, paper_colour)
+        return (
+            PictureAnswer(
+                question=EDGE_QUESTION, kind=QuestionKind.CHECK, answer=painted_to_the_edge
+            ),
         )
 
     def _picture_record(self, work: _SceneWork) -> StationRecord:

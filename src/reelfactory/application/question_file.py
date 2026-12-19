@@ -4,12 +4,23 @@ A prompt file such as `prompts/picture-check.md` holds a judging prompt, plus li
 under fixed `## ` headings, one question per `- ` line (README decisions 79, 94). The headings are
 format words, like `## Scene N` in a brief; the questions themselves are in whatever language the
 profile uses. Each file says which headings it knows; this one reader serves them all.
+
+A question line may say two more things (README 115), in these fixed words:
+- `- Can you read any words? (good answer: no)`: "no" is the good answer.
+- `- If yes to "Is a hand visible?": Does the hand look natural?`: the question in quotes is asked
+  first, and the second one only when the first answer is yes.
 """
 
+import re
 from collections.abc import Mapping
 from dataclasses import dataclass
 
+from reelfactory.domain.picture_questions import PictureQuestion
+
 SECTION_START = "## "
+GOOD_ANSWER_NO = "(good answer: no)"
+CONDITION_START = "If yes to"
+CONDITION = re.compile(r'If yes to "([^"]+)":\s*(.+)')
 
 
 @dataclass(frozen=True)
@@ -17,7 +28,7 @@ class QuestionFile:
     """What a file says: the judging prompt, and the questions under each known heading."""
 
     judging_prompt: str
-    questions: Mapping[str, tuple[str, ...]]
+    questions: Mapping[str, tuple[PictureQuestion, ...]]
 
 
 def read_question_file(
@@ -29,7 +40,7 @@ def read_question_file(
     line outside a known heading, belongs to the judging prompt.
     """
     judging_lines: list[str] = []
-    questions: dict[str, list[str]] = {heading: [] for heading in headings}
+    questions: dict[str, list[PictureQuestion]] = {heading: [] for heading in headings}
     problems: list[str] = []
     seen: set[str] = set()
     section: str | None = None
@@ -49,11 +60,11 @@ def read_question_file(
         elif not stripped:
             continue
         elif stripped == "-" or stripped.startswith("- "):
-            question = stripped.removeprefix("-").strip()
-            if question:
+            question = _read_question(stripped.removeprefix("-").strip())
+            if isinstance(question, PictureQuestion):
                 questions[section].append(question)
             else:
-                problems.append(f"{file_name}, under '{section}': empty question '-'")
+                problems.append(f"{file_name}, under '{section}': {question}")
         else:
             problems.append(
                 f"{file_name}, under '{section}': "
@@ -65,3 +76,17 @@ def read_question_file(
         questions={heading: tuple(found) for heading, found in questions.items()},
     )
     return parsed, problems
+
+
+def _read_question(line: str) -> PictureQuestion | str:
+    """The question a line asks, or, as plain text, what is wrong with the line."""
+    good_answer = not line.endswith(GOOD_ANSWER_NO)
+    text = line.removesuffix(GOOD_ANSWER_NO).strip()
+    if not text:
+        return "empty question '-'"
+    if not text.startswith(CONDITION_START):
+        return PictureQuestion(text=text, good_answer=good_answer)
+    found = CONDITION.fullmatch(text)
+    if found is None:
+        return f"write it as: - If yes to \"first question?\": second question?, found '{line}'"
+    return PictureQuestion(text=found[2], good_answer=good_answer, only_if=found[1])

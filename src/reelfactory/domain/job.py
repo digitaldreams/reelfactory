@@ -43,8 +43,9 @@ class WeakResultFlag(BaseModel):
 
 
 class PictureAnswer(BaseModel):
-    """One yes/no question asked about a picture, and the answer.
+    """One yes/no question asked about a picture, and whether the answer was the good one.
 
+    `answer` is True for the good answer, also when the good answer is "no" (README 115).
     `answer` is None when the checker gave no answer (README 78): that is not a "no".
     """
 

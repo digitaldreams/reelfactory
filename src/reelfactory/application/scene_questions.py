@@ -7,6 +7,7 @@ Facts are the profile's fact questions. A station asks them in two separate call
 from dataclasses import dataclass
 
 from reelfactory.domain.brief import Scene
+from reelfactory.domain.picture_questions import PictureQuestion
 from reelfactory.domain.profile import Profile
 
 
@@ -14,13 +15,14 @@ from reelfactory.domain.profile import Profile
 class PictureQuestions:
     """The check questions and the fact questions for one picture."""
 
-    checks: tuple[str, ...]
-    facts: tuple[str, ...]
+    checks: tuple[PictureQuestion, ...]
+    facts: tuple[PictureQuestion, ...]
 
 
 def questions_for_scene(scene: Scene, profile: Profile) -> PictureQuestions:
     """The questions for one scene's picture; each list may be empty."""
+    must_show = (PictureQuestion(text=question) for question in scene.must_show)
     return PictureQuestions(
-        checks=(*scene.must_show, *profile.check_questions),
+        checks=(*must_show, *profile.check_questions),
         facts=profile.fact_questions,
     )

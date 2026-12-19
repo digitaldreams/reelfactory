@@ -32,6 +32,7 @@ from reelfactory.domain.brief import Transition
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.inspection import ContactTile, GreyFrame, SoundSamples, VideoFacts
 from reelfactory.domain.job import Job, Station, StationRecord, WeakResultFlag
+from reelfactory.domain.picture_questions import PictureQuestion
 from reelfactory.domain.profile import (
     AdapterSettings,
     CheckSettings,
@@ -851,11 +852,15 @@ def station_asking(factory: FactoryLine, prompt: VideoCheckPrompt) -> CheckStati
     )
 
 
+def as_questions(texts: tuple[str, ...]) -> tuple[PictureQuestion, ...]:
+    return tuple(PictureQuestion(text=text) for text in texts)
+
+
 ALL_QUESTIONS = VideoCheckPrompt(
     judging_prompt="Judge it.",
-    scene_questions=SCENE_QUESTIONS,
-    hook_questions=HOOK_QUESTIONS,
-    whole_video_questions=WHOLE_QUESTIONS,
+    scene_questions=as_questions(SCENE_QUESTIONS),
+    hook_questions=as_questions(HOOK_QUESTIONS),
+    whole_video_questions=as_questions(WHOLE_QUESTIONS),
 )
 
 
@@ -1067,7 +1072,9 @@ def test_95_a_changed_video_check_prompt_checks_again(factory: FactoryLine, rend
     station_asking(factory, ALL_QUESTIONS).run(checked)
     assert len(questions_asked(factory)) == asked_before  # nothing changed: nothing asked
 
-    changed = ALL_QUESTIONS.model_copy(update={"scene_questions": ("Another question?",)})
+    changed = ALL_QUESTIONS.model_copy(
+        update={"scene_questions": as_questions(("Another question?",))}
+    )
     station_asking(factory, changed).run(checked)
     assert len(questions_asked(factory)) > asked_before
 
@@ -1193,7 +1200,7 @@ def test_95_a_changed_vision_model_adapter_checks_again(
 
 
 def test_b62_a_no_in_a_full_run_reaches_the_report(factory: FactoryLine) -> None:
-    question = sample_profile().video_check.hook_questions[0]
+    question = sample_profile().video_check.hook_questions[0].text
     factory.vision.say_no_to(frame_file(factory, 0.0), question)
     factory.write_brief(*SCENES)
 

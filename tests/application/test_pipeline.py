@@ -7,7 +7,7 @@ from pathlib import Path
 import pytest
 from factory_line import HOOK_PAINTS, RUN_START, FactoryLine
 
-from reelfactory.adapters.fakes import FakeImageGenerator
+from reelfactory.adapters.fakes import FakeImageGenerator, FakePictureInspector
 from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.application.pictures import PicturesStation
 from reelfactory.application.station import StationRunner
@@ -213,7 +213,12 @@ def test_114_a_deleted_picture_is_painted_again_and_its_clip_and_the_video_follo
 ) -> None:
     factory.painter = NewPaintingEveryTime()
     factory.pictures = PicturesStation(
-        factory.painter, factory.vision, factory.profile, factory.video_folder, factory.files
+        factory.painter,
+        factory.vision,
+        FakePictureInspector(),
+        factory.profile,
+        factory.video_folder,
+        factory.files,
     )
     factory.write_brief("One two three.|A ship", "Four five.|A sea|Slow zoom")
     factory.run()
