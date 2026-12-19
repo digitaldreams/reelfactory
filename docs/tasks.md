@@ -21,17 +21,19 @@ releases nothing (no unload call is known). Strata's docs (docs/DETAILS.md, "Sha
 before its model loads again, meant for freeing another program's model. Whether the desktop app honours it, and whether Draw Things can be closed and
 reopened with its API server on, is not tested.
 
+**Tested on 19 Dec (the owner said yes):** Draw Things closes in about 2 s when asked, but after reopening its API server did NOT come back, in the background (60 s) or in front (25 s): it has to be switched on by hand in the app.
+The test did not measure how much memory closing frees, because Draw Things held no model then. At the 20:04 crash one Strata engine was running
+(and one at 10:33), so a second Strata is not needed for the crash; at 07:56 on 19 Dec one was started again from a terminal (`strata launch`, port 8080, 10.9 GB).
+
 **Next:**
 
-1. The owner chooses how to fix the crash; make it a task (T6.6) and build it.
-2. **Ask the owner before any rerun of the video** (about 80 minutes, about 700 ElevenLabs credits). Before it: only one Strata (nothing on port
-   8080), `reel doctor` passes, about 15 GB of disk free.
-3. The status line and the paid-API rule in `AGENTS.md`, when the owner says yes.
+1. T6.6, the memory fix: the owner and the manager settle the design first (19 Dec: yes to fixing it before the next video).
+2. Then the Liam video of `gate5-fresh-beans`: the owner said yes on 19 Dec to one run, about 80 minutes and 700 ElevenLabs credits. Before it: only one
+   Strata (nothing on port 8080), Draw Things' API server on, `reel doctor` passes, about 15 GB of disk free.
 
 **Waits for the owner:**
 
-- Any OpenAI call that costs money: the real picture test and the real `videos/openai-demo` video (gate 7). Never print `OPENAI_API_KEY`. Put the
-  expected price in the question.
+- Any further OpenAI call that costs money (the one gate 7 video is made). Never print `OPENAI_API_KEY`.
 - Gate 6: he watches number 2 and says if Liam sounds like marketing. His verdict on number 1 (George): "perfect for BBC podcast or
   some kind of story telling not marketing". Gate 7 is his too.
 
@@ -816,7 +818,6 @@ The owner runs a descriptions-only brief and watches the video.
 - **Done when:** `reel check` passes on the brief; `reel make` runs the whole line in a test with OpenAI played by a local server; `git diff` shows no change in `src/` outside the new adapter and its registration.
 
 ### Owner gate 7
-- **Status:** open (19 Dec). Built and tested against a played OpenAI only; no real picture has been asked for. With the owner's yes (it costs money):
-  `uv run reel doctor videos/openai-demo/brief.md` (free), then `uv run reel make videos/openai-demo/brief.md`: 3 pictures, at most 6 per run. The price of
-  one picture is not confirmed ($30 for 1 million picture tokens; OpenAI prints no count for this size). The owner looks at the pictures himself: this
-  page's picture checker is a fake. A rerun after a stop in the Pictures station pays for every picture again.
+- **Status:** waits for the owner to watch `videos/openai-demo/output/openai-demo-1.mp4`. Made on 19 Dec with the owner's yes, in one run: 3 real OpenAI pictures
+  at 1088 x 1920 medium, 1 min 24 s, exit 0, nothing flagged. The manager looked at the look sheet: all three pictures show what the brief asks, one
+  look, no people. The real price is on the usage page of the owner's OpenAI account. Any further run that paints costs money: ask first.
