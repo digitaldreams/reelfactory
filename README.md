@@ -7,7 +7,7 @@ The same engine serves any business or story page: coffee, products or tales, in
 11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) done on 11 Dec
 (gate 3 passed the same way); step 4 (motion, check, review) done on 12 Dec (gate 4 passed by the owner); step 5 (studio) done on
 17 Dec (gate 5 passed by the manager); step 6 (Bangla) is built, gate 6 is open: the voice must suit marketing (110, 111);
-step 7 (proof) is built on 19 Dec, gate 7 is open: no real OpenAI picture has been made yet (113).
+step 7 (proof) is done on 19 Dec (gate 7 passed by the owner: a real video with OpenAI pictures, 113).
 
 | Document | What it answers |
 |---|---|
