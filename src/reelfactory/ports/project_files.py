@@ -4,7 +4,8 @@ A path given to the port or returned by it is a full path under the project's ro
 (no `..`), so the rest of the engine can open it directly. Both adapters are built with the
 root. `fingerprint` expects a file that exists, for example one `find_asset` returned.
 The port reads everything, and writes one kind of file only: a text file in a video's own
-folder (README 33). The engine never writes into `shared/` or a profile.
+folder (README 33). The engine never writes into `shared/` or a profile. The only thing it
+deletes is a video's `work/` folder (README 121).
 """
 
 from collections.abc import Mapping
@@ -64,6 +65,21 @@ class ProjectFiles(Protocol):
         """Return the full path of every folder under `videos/`, sorted by name.
 
         Empty when there is no `videos/` folder. Used by `reel status` to find the videos.
+        """
+        ...
+
+    def work_folder_size(self, video_folder: Path) -> int:
+        """Return the bytes of all files in the video's `work/` folder; 0 when there is none.
+
+        Raises ValueError when `video_folder` is not a video's folder under `videos/`.
+        """
+        ...
+
+    def delete_work_folder(self, video_folder: Path) -> None:
+        """Delete the video's `work/` folder and all in it; do nothing when there is none.
+
+        It takes no path to delete, so nothing else can be deleted by mistake (README 121).
+        Raises ValueError when `video_folder` is not a video's folder under `videos/`.
         """
         ...
 

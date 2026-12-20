@@ -13,6 +13,7 @@ from reelfactory.domain.project_layout import (
     check_readable_in_video,
     check_writable,
     profile_folder,
+    work_folder_of,
 )
 
 
@@ -67,6 +68,17 @@ class FakeProjectFiles:
             if path.is_relative_to(videos) and len(path.relative_to(videos).parts) >= 2
         }
         return sorted(folders)
+
+    def work_folder_size(self, video_folder: Path) -> int:
+        work_folder = work_folder_of(self._root, video_folder)
+        return sum(
+            len(content) for path, content in self.files.items() if path.is_relative_to(work_folder)
+        )
+
+    def delete_work_folder(self, video_folder: Path) -> None:
+        work_folder = work_folder_of(self._root, video_folder)
+        for path in [path for path in self.files if path.is_relative_to(work_folder)]:
+            del self.files[path]
 
     def write_text(self, video_folder: Path, path: Path, text: str) -> None:
         check_writable(self._root, video_folder, path)

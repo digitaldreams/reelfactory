@@ -1,6 +1,8 @@
 """The `reel` command through Typer: B83 (each ending its own exit code) and B06 (fast check)."""
 
+import json
 import time
+from datetime import UTC, datetime, timedelta
 from importlib.metadata import version
 from pathlib import Path
 
@@ -337,3 +339,31 @@ def test_status_of_an_empty_project_says_so(tmp_path: Path) -> None:
 
     assert result.exit_code == ExitCode.BUILT_CLEAN
     assert "No videos found" in result.output
+
+
+def test_121_clean_shows_first_deletes_on_request_and_the_next_make_redoes_nothing(
+    tmp_path: Path,
+) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE])
+    runner.invoke(app, ["make", str(brief)])
+    video = tmp_path / "videos" / "demo"
+    assert "its last run was today" in runner.invoke(app, ["clean", str(tmp_path)]).output
+    job = json.loads((video / "job.json").read_text(encoding="utf-8"))
+    job["started_at"] = (datetime.now(UTC) - timedelta(days=2)).isoformat()
+    (video / "job.json").write_text(json.dumps(job), encoding="utf-8")
+
+    shown = runner.invoke(app, ["clean", str(tmp_path)])
+    assert shown.exit_code == 0
+    assert "Nothing was deleted" in shown.output
+    assert (video / "work").is_dir()
+
+    cleaned = runner.invoke(app, ["clean", str(tmp_path), "--delete"])
+    assert cleaned.exit_code == 0
+    assert "demo:" in cleaned.output
+    assert "Freed" in cleaned.output
+    assert not (video / "work").exists()
+
+    again = runner.invoke(app, ["make", str(brief)])
+    assert again.exit_code == ExitCode.BUILT_CLEAN
+    assert [path.name for path in (video / "output").glob("*.mp4")] == ["demo-1.mp4"]
+    assert not (video / "work").exists()  # nothing was drawn or checked again

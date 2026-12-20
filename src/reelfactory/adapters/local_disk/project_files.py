@@ -1,6 +1,10 @@
-"""Project files on the local disk. It writes only text files inside a video's folder."""
+"""Project files on the local disk.
+
+It writes only text files inside a video's folder, and deletes only a video's `work/` folder.
+"""
 
 import hashlib
+import shutil
 from collections.abc import Mapping
 from pathlib import Path
 
@@ -13,6 +17,7 @@ from reelfactory.domain.project_layout import (
     check_readable_in_video,
     check_writable,
     profile_folder,
+    work_folder_of,
 )
 
 
@@ -54,6 +59,15 @@ class LocalDiskProjectFiles:
         if not videos.is_dir():
             return []
         return sorted(path for path in videos.iterdir() if path.is_dir())
+
+    def work_folder_size(self, video_folder: Path) -> int:
+        work_folder = work_folder_of(self._root, video_folder)
+        return sum(path.lstat().st_size for path in work_folder.rglob("*") if path.is_file())
+
+    def delete_work_folder(self, video_folder: Path) -> None:
+        work_folder = work_folder_of(self._root, video_folder)
+        if work_folder.exists():
+            shutil.rmtree(work_folder)  # refuses a link, so it never deletes outside the project
 
     def write_text(self, video_folder: Path, path: Path, text: str) -> None:
         check_writable(self._root, video_folder, path)

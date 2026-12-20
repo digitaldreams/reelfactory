@@ -648,3 +648,9 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
 120. (20 Dec 2026, the owner: "videos folder will be completely ignored") Git ignores all of `videos/`: a reel, its brief too, stays on
     the Mac that made it. Only the files of `demo`, `sample`, `painted` and `openai-demo` that were already tracked stay, because
     the tests and the setup guide use them.
+121. (20 Dec 2026, the owner: "a logic so deleting is easier and safer") `reel clean` frees disk space: 96% of `videos/` was the
+    temporary frames in `work/`, which no later run reads. It shows what can go; only `--delete` deletes. A video is cleaned only when its
+    job has the render and the report, the recorded mp4 exists, and its last run was before today (the Mac's own day, not UTC) and at
+    least 12 hours ago, because a rebuild over midnight still holds the old report. Any doubt keeps the folder and says why. The project files port
+    gets two methods, the size of `work/` and deleting it; neither takes a path, so nothing else can be deleted. Finished
+    videos, pictures, voice and clips are never touched. Moving whole old videos to Google Drive is an idea for later, not decided.

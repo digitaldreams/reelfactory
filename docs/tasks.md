@@ -842,3 +842,9 @@ The owner approved the plan on 19 Dec 2026 ("Go ahead for all"). Built on the br
 - **T8.4 One painted reel with Strata closed:** done (19 Dec, `painted-3` to `painted-5`). The first took 10 min (31 with Strata on 12 Dec); Molmo at 4.5 to 5.3 GB, swap at most 3.6 GB, no crash. Found and fixed: the painted page did not ask about faces, and a tie took the face (README 118). The dripper in `painted-5` floats above its cup: no question asks about that.
 - **T8.5 coffee-bd uses Molmo:** switched; `reel doctor` and `reel check` pass. No coffee reel has been built with it. A build costs ElevenLabs credits: ask the owner first.
 - **Not done:** the new questions have not been tried with Strata.
+
+## Step 9: Disk space (README 121)
+
+Built inline on the owner's request of 20 Dec 2026, without the three agents.
+
+- **T9.1 `reel clean`:** done (20 Dec). Shows, and with `--delete` deletes, the `work/` folders of finished videos whose last run was before today.

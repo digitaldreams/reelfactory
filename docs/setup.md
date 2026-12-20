@@ -333,9 +333,19 @@ Everything made for a video goes in its own folder, `videos/<id>/`. The engine r
 | `report.md` | what was done and what to look at | Yes |
 | `preview.png` | a sheet of stills before the render | Yes |
 | `pictures/`, `voice/`, `clips/` | every painted option, the voice, the motion frames | Yes, but they cost minutes to make again |
-| `work/` | temporary frames and mixes | Yes |
+| `work/` | temporary frames and mixes, up to 8 GB for one reel | Yes, with `reel clean` (below) |
 | `job.json` | what each result was made from, so a rerun redoes only what changed | Yes, but then the next run cannot tell what is up to date |
 | `error.log` | the trace of an unexpected error | Yes |
+
+To free the space of finished videos:
+
+```sh
+uv run reel clean            # only shows what can go, and why the rest is kept
+uv run reel clean --delete   # deletes the work/ folders it showed
+```
+
+It touches only `work/`, and only when `job.json` says the video is finished, its mp4 is there, and its last run was
+before today and at least 12 hours ago.
 
 To start a video over, delete everything except `brief.md` and `input/`.
 

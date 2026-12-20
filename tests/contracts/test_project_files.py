@@ -257,3 +257,53 @@ def test_read_text_refuses_a_path_outside_the_video_folder(
 def test_read_text_refuses_a_folder_that_is_not_a_video_folder(project: Project) -> None:
     with pytest.raises(ValueError, match="shared"):
         project.files.read_text(project.root / "shared", project.root / "shared/x.txt")
+
+
+def test_121_the_work_folder_size_counts_every_file_below_it(project: Project) -> None:
+    video = project.root / "videos/demo"
+    assert project.files.work_folder_size(video) == 0
+    project.write("videos/demo/work/audio.wav", "12345")
+    project.write("videos/demo/work/frames/frame-000001.png", "123")
+    project.write("videos/demo/pictures/scene-1-1.png", "not counted")
+
+    assert project.files.work_folder_size(video) == 8
+
+
+def test_121_only_the_work_folder_of_that_video_is_deleted(project: Project) -> None:
+    project.write("videos/demo/brief.md", "brief")
+    project.write("videos/demo/output/demo-1.mp4", "video")
+    project.write("videos/demo/work/frames/frame-000001.png", "frame")
+    project.write("videos/other/work/audio.wav", "sound")
+    demo = project.root / "videos/demo"
+
+    project.files.delete_work_folder(demo)
+    project.files.delete_work_folder(demo)  # nothing left: does nothing
+
+    assert project.files.work_folder_size(demo) == 0
+    assert project.read("videos/demo/brief.md") == "brief"
+    assert project.read("videos/demo/output/demo-1.mp4") == "video"
+    assert project.read("videos/other/work/audio.wav") == "sound"
+
+
+@pytest.mark.parametrize("folder", ["shared", "videos", "videos/demo/input", "videos/../videos/x"])
+def test_121_a_folder_that_is_not_a_video_is_never_cleaned(project: Project, folder: str) -> None:
+    project.write(f"{folder}/work/keep.txt", "keep")
+
+    with pytest.raises(ValueError, match="refusing to delete"):
+        project.files.delete_work_folder(project.root / folder)
+    with pytest.raises(ValueError, match="refusing to delete"):
+        project.files.work_folder_size(project.root / folder)
+
+
+def test_121_a_work_folder_that_is_a_link_is_not_followed(tmp_path: Path) -> None:
+    elsewhere = tmp_path / "elsewhere"
+    elsewhere.mkdir()
+    (elsewhere / "keep.txt").write_text("keep", encoding="utf-8")
+    video = tmp_path / "videos" / "demo"
+    video.mkdir(parents=True)
+    (video / "work").symlink_to(elsewhere)
+
+    with pytest.raises(OSError, match="videos/demo/work"):
+        LocalDiskProjectFiles(tmp_path).delete_work_folder(video)
+
+    assert (elsewhere / "keep.txt").is_file()

@@ -208,6 +208,16 @@ def asset_not_found_message(
     return f"scene {scene_number}: {kind} '{name}' was not found in any of: {places}"
 
 
+def work_folder_of(root: Path, video_folder: Path) -> Path:
+    """The one folder the engine may delete, `videos/<id>/work` (README 121).
+
+    Refuses a folder that is not a video's own, the same way as `check_writable`.
+    """
+    work_folder = video_folder / WORK_FOLDER
+    _check_inside_video_folder(root, video_folder, work_folder, "delete")
+    return work_folder
+
+
 def check_writable(root: Path, video_folder: Path, path: Path) -> None:
     """Refuse any write that is not inside one video's own folder (README 33).
 

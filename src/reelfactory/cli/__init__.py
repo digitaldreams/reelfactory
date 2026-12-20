@@ -7,11 +7,12 @@ from typing import Annotated
 import typer
 
 from reelfactory.application.outcome import RunOutcome
-from reelfactory.wiring import check_brief, check_tools, make_video, show_status
+from reelfactory.wiring import check_brief, check_tools, clean_up, make_video, show_status
 
 app = typer.Typer(help="reelfactory: brief.md in, video and report out.", no_args_is_help=True)
 
 BriefArgument = Annotated[Path, typer.Argument(help="The brief: <project>/videos/<id>/brief.md")]
+ProjectArgument = Annotated[Path, typer.Argument(help="The project folder (default: this one)")]
 
 
 def _print_version_and_exit(requested: bool) -> None:
@@ -59,10 +60,17 @@ def doctor(brief: BriefArgument) -> None:
 
 
 @app.command()
-def status(
-    project: Annotated[
-        Path, typer.Argument(help="The project folder (default: this one)")
-    ] = Path(),
-) -> None:
+def status(project: ProjectArgument = Path()) -> None:
     """Show where each video's job is and what was flagged."""
     _print_and_exit(show_status(project))
+
+
+@app.command()
+def clean(
+    project: ProjectArgument = Path(),
+    delete: Annotated[
+        bool, typer.Option("--delete", help="Really delete. Without it, only show what would go.")
+    ] = False,
+) -> None:
+    """Free the temporary frames (work/) of finished videos whose last run was before today."""
+    _print_and_exit(clean_up(project, delete))

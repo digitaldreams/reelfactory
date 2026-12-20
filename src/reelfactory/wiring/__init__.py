@@ -1,7 +1,7 @@
 """The wiring: the only code that creates concrete adapters and joins the parts into a run.
 
-It gives the CLI plain functions (`make_video`, `check_brief`, `check_tools`, `show_status`).
-Each returns the outcome to print and the exit code, and prints nothing itself. What an
+It gives the CLI plain functions (`make_video`, `check_brief`, `check_tools`, `show_status`,
+`clean_up`). Each returns the outcome to print and the exit code, and prints nothing itself. What an
 error means is the manager's decision: the wiring only hands it the setup and the pipeline to run.
 """
 
@@ -12,6 +12,7 @@ from reelfactory.adapters.local_disk import LocalDiskJobStore, LocalDiskProjectF
 from reelfactory.adapters.system import SystemClock
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.check import CheckStation
+from reelfactory.application.clean import clean_videos
 from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
 from reelfactory.application.motion import MotionStation
 from reelfactory.application.outcome import RunOutcome
@@ -116,6 +117,21 @@ def show_status(project_folder: Path) -> RunOutcome:
     text = run_setup(
         lambda: describe_videos(
             LocalDiskProjectFiles(project_folder.resolve()), LocalDiskJobStore()
+        )
+    )
+    if isinstance(text, RunOutcome):
+        return text
+    return RunOutcome(ExitCode.BUILT_CLEAN, text)
+
+
+def clean_up(project_folder: Path, delete: bool) -> RunOutcome:
+    """`reel clean`: free the work folders of finished videos, or only say what could be freed."""
+    text = run_setup(
+        lambda: clean_videos(
+            LocalDiskProjectFiles(project_folder.resolve()),
+            LocalDiskJobStore(),
+            SystemClock().now().astimezone(),  # this Mac's time zone: "today" is the human's day
+            delete,
         )
     )
     if isinstance(text, RunOutcome):
