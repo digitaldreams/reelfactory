@@ -294,3 +294,4 @@ engine never reads it.
 | 2026-12-06 | 11-hill-coffee (v2, kept as the approved reference) | "I want to keep it. It does not need to be pixel perfect. We can not afford that in such as small machine." | good enough is good enough: do not chase tiny flaws a viewer would not see |
 | 2026-12-18 | gate5-fresh-beans (build 1) | "Bangla voice is perfect for BBC podcast or some kind of story telling not marketing." | open with energy and speak to the buyer; use livelier moods (excited, curious, playful), few calm or thoughtful lines |
 | 2026-12-19 | gate5-fresh-beans (build 2, Liam) | "Yes it looks great" | keep: an excited opening and a mix of moods, one painted style, no people |
+| 2026-12-20 | 01-bitter-coffee (build 1, `realistic-photo`) | "It works" | keep: real materials named, "clear, colourless water", one hand at most. Use a hard cut when a label must not show over the picture before it; an empty jug until the coffee is brewed |

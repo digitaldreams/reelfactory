@@ -645,3 +645,6 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     but passed a hand in `clay-miniature`. Paper-cut was tried and dropped: the
     owner does not consider it viable for video. The styles are `gouache`, `clay-miniature` and `realistic-photo`.
     The review's reference video stays the page's, and the prompt says to compare quality, not style.
+120. (20 Dec 2026, the owner: "videos folder will be completely ignored") Git ignores all of `videos/`: a reel, its brief too, stays on
+    the Mac that made it. Only the files of `demo`, `sample`, `painted` and `openai-demo` that were already tracked stay, because
+    the tests and the setup guide use them.

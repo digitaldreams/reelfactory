@@ -11,16 +11,9 @@ __pycache__/
 htmlcov/
 dist/
 
-# Engine output: temporary frames and mixes, safe to delete
-videos/*/work/
-videos/*/pictures/
-videos/*/voice/
-videos/*/clips/
-videos/*/output/
-videos/*/job.json
-videos/*/report.md
-videos/*/preview.png
-videos/*/error.log
+# Videos stay on each Mac (README 120). The demo, sample, painted and openai-demo briefs were added before
+# this rule, and the tests and the setup guide need them, so git still tracks those four.
+videos/
 
 # Reference videos are large: each person copies the approved one in (README 100). The small demo, openai-demo and sample
 # reference fixtures are tracked on purpose; only the large painted and coffee-bd ones are copied in by hand.

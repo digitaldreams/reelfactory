@@ -56,8 +56,8 @@ Handmade clay miniature scene, stop-motion film set, sculpted clay objects with 
 - `review`: the look in a few words, put where the page's `review.md` says `{style}`.
 - `paper_colour` (optional): the colour of bare paper, when the style can leave paper showing at an edge.
 
-To add a style: write the file, copy `videos/style-clay/` to a new folder, change its `id` and `style`, and run
-`uv run reel make` on it. It is local and free. A wrong name is refused by `reel check`, which lists the styles.
+To add a style: write the file, copy `videos/painted/brief.md` to a new folder in `videos/`, change its `id`, set `profile`
+to `style-lab`, add a `style` line, and run `uv run reel make` on it. It is local and free. A wrong name is refused by `reel check`, which lists the styles.
 
 ## picture-check.md
 

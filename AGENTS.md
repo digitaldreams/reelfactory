@@ -59,7 +59,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Global assets: `shared/`, kept once and never copied into videos. The engine only reads it.
 - Assets of one page: `profiles/<page>/theme/`.
-- Everything made or supplied for one video: `videos/<id>/`.
+- Everything made or supplied for one video: `videos/<id>/`. Git ignores `videos/` (README 120): never commit a reel or its brief.
 - Picture styles: `styles/<name>.md`, one file per look, for every page. The brief's `style` names one, else the page's `[pictures] style` (README 119). A new look is a new style file, never a new profile.
 - Lookup order by name: video, page theme, `shared/`.
 - Fonts are assets (`shared/fonts/`); the profile's `[text]` table names the font, sizes, colours and where text sits (README 52, 53, 56).
