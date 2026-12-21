@@ -1,8 +1,9 @@
 """The wiring: the only code that creates concrete adapters and joins the parts into a run.
 
 It gives the CLI plain functions (`make_video`, `check_brief`, `check_tools`, `show_status`,
-`clean_up`). Each returns the outcome to print and the exit code, and prints nothing itself. What an
-error means is the manager's decision: the wiring only hands it the setup and the pipeline to run.
+`clean_up`, `show_script`). Each returns the outcome to print and the exit code, and prints nothing
+itself. What an error means is the manager's decision: the wiring only hands it the setup and the
+pipeline to run.
 """
 
 from dataclasses import dataclass
@@ -26,6 +27,7 @@ from reelfactory.application.station import StationRunner
 from reelfactory.application.status import describe_videos
 from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
 from reelfactory.application.voice import VoiceStation
+from reelfactory.application.voice_script import write_voice_script
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
@@ -41,6 +43,7 @@ from reelfactory.wiring.adapters import (
     SECRET_NAMES,
     build_picture_inspector,
     build_renderer,
+    build_script_tools,
     build_tools,
     check_choices,
 )
@@ -151,6 +154,21 @@ def check_brief(brief_path: Path) -> RunOutcome:
     if isinstance(warnings, RunOutcome):
         return warnings
     return check_outcome(warnings)
+
+
+def show_script(brief_path: Path) -> RunOutcome:
+    """`reel script`: the reel's whole spoken text, to paste into a voice website (README 122)."""
+    text = run_setup(lambda: _script_of(brief_path))
+    if isinstance(text, RunOutcome):
+        return text
+    return RunOutcome(ExitCode.BUILT_CLEAN, text)
+
+
+def _script_of(brief_path: Path) -> str:
+    project = _open_project(brief_path)
+    text_normalizer, speech_synthesizer = build_script_tools(project.profile)
+    line_break = project.profile.settings.voice_script.line_break
+    return write_voice_script(project.brief, text_normalizer, speech_synthesizer, line_break)
 
 
 def _open_project(brief_path: Path) -> OpenProject:

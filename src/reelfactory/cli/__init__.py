@@ -7,7 +7,15 @@ from typing import Annotated
 import typer
 
 from reelfactory.application.outcome import RunOutcome
-from reelfactory.wiring import check_brief, check_tools, clean_up, make_video, show_status
+from reelfactory.domain.exit_codes import ExitCode
+from reelfactory.wiring import (
+    check_brief,
+    check_tools,
+    clean_up,
+    make_video,
+    show_script,
+    show_status,
+)
 
 app = typer.Typer(help="reelfactory: brief.md in, video and report out.", no_args_is_help=True)
 
@@ -51,6 +59,17 @@ def check(brief: BriefArgument) -> None:
 def make(brief: BriefArgument) -> None:
     """Build the video of the brief and write its report."""
     _print_and_exit(make_video(brief))
+
+
+@app.command()
+def script(brief: BriefArgument) -> None:
+    """Print the reel's whole spoken text, to paste into a voice website. Nothing is spoken."""
+    outcome = show_script(brief)
+    if outcome.exit_code is not ExitCode.BUILT_CLEAN:
+        # Not on the normal output: `reel script ... | pbcopy` must never copy an error.
+        typer.echo(outcome.message, err=True)
+        raise typer.Exit(outcome.exit_code)
+    _print_and_exit(outcome)
 
 
 @app.command()

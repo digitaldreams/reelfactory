@@ -346,6 +346,18 @@ def build_renderer(profile: Profile) -> Renderer:
     return _build(profile, ToolPort.RENDERER, RENDERERS)
 
 
+def build_script_tools(profile: Profile) -> tuple[TextNormalizer, SpeechSynthesizer]:
+    """Build only what `reel script` needs: the number words and the voice's way to write a mood.
+
+    The voice gets no API key, so it cannot speak and cannot spend credits.
+    Raises ProfileWrongError for an unknown adapter name or option.
+    """
+    return (
+        _build(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS),
+        _build(profile, ToolPort.SPEECH_SYNTHESIZER, SPEECH_SYNTHESIZERS),
+    )
+
+
 def check_choices(profile: Profile) -> None:
     """Check that every adapter name and option in the profile is one the engine knows.
 

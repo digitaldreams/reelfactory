@@ -654,3 +654,10 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     least 12 hours ago, because a rebuild over midnight still holds the old report. Any doubt keeps the folder and says why. The project files port
     gets two methods, the size of `work/` and deleting it; neither takes a path, so nothing else can be deleted. Finished
     videos, pictures, voice and clips are never touched. Moving whole old videos to Google Drive is an idea for later, not decided.
+122. (21 Dec 2026, the owner: copying, downloading and renaming every line from the ElevenLabs website is slow and boring) `reel script <brief>`
+    prints the reel's whole spoken text in one piece, to paste into a voice website once: every line in order, numbers as words, the mood's
+    tag in front. It speaks nothing and writes no file; an error goes to the error output, so `| pbcopy` never copies one. The voice
+    adapter says how it writes a line (`text_to_send`), and `reel make` sends the same text. The break between lines is the profile's
+    `[voice_script] line_break` (a blank line when left out), not a voice option: those count in "made from" (B31), so changing one would respeak every
+    line. Cutting the one download into lines is not built: it waits for a real take that shows clear pauses (tasks T10.2).
+    The free plan's sound stays non-commercial, from the website too.

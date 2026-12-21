@@ -27,6 +27,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 
 **Next:**
 
+0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1's command `reel script` is built; T10.2 waits for one real website take from the owner.
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -848,3 +849,49 @@ The owner approved the plan on 19 Dec 2026 ("Go ahead for all"). Built on the br
 Built inline on the owner's request of 20 Dec 2026, without the three agents.
 
 - **T9.1 `reel clean`:** done (20 Dec). Shows, and with `--delete` deletes, the `work/` folders of finished videos whose last run was before today.
+
+## Step 10: One voice take from the website, cut into lines
+
+**Goal:** a voice the free API refuses (Rahat) can be used without copying, downloading and renaming every line: paste one text on
+the ElevenLabs website, download one file, and `reel make` cuts it into the scenes' lines.
+
+The owner asked for this on 21 Dec 2026. Two limits, known before building:
+
+- **A free plan's sound may not be posted,** from the website either. This is for drafts, or for a website voice on a paid plan. With a paid plan, Rahat
+  also works through the API with a one-line change (README 110), and this step is not needed for him.
+- **How clearly the website pauses between lines is not measured.** T10.1 finds out on one real take before T10.2 is built.
+
+**Found (21 Dec):** swapping a file in `voice/` by hand is not noticed. The Voice station compares what a line was made from, not the sound file
+(`application/voice.py`), so the old word timings stay, labels can come at the wrong moment, and a finished video is not built again.
+
+### T10.1 The text to paste, and one real take
+- **Status:** done, the command (21 Dec, built inline on the branch `website-voice-take`, no separate review; README 122). The real take is not made yet: the owner action below
+- **Needs:** the owner's start (21 Dec)
+- **Do:** a command, `reel script <brief>`, that prints one text for the whole reel: each scene's line in brief order, numbers already
+  as words (the page's text normalizer), its mood's tag in front, and a clear break between lines. It calls no paid tool and writes nothing.
+  - The break is a profile setting, not code. Start with a blank line and `[long pause]`: ElevenLabs documents that tag for `eleven_v3`; whether v4, the page's model, obeys it is not known.
+- **Done when:** tests prove that the text has every line once and in order, no digits, the right tags, and that nothing is spoken or written.
+- **Owner action, after it is built:** paste the text of `01-bitter-coffee` on the website with Rahat, generate once, and keep the download. It uses website credits.
+- **Then the manager decides with the owner:** if the pauses between lines are clearly longer than those inside a line, T10.2 starts. If not, try another break once, else stop here.
+
+### T10.2 Cut the take into lines
+- **Status:** todo
+- **Needs:** T10.1 and its real take
+- **Do:** a new choice of voice in the profile that reads one supplied file, `videos/<id>/input/voice.mp3` (or `.wav`), instead of calling a voice tool.
+  1. Turn the file into the 16-bit mono WAV the aligner needs (ffmpeg).
+  2. Find the pauses and choose the cuts, one fewer than there are lines: long pauses, in order, that give every line a length that fits its text.
+  3. Write `voice/scene-N.wav` for each scene. Word timing and everything after it stay as they are.
+  4. No good set of cuts (a line missing, said twice, or two run together): stop before rendering, and say which lines do not fit and to make a new take. Never guess.
+  5. The take's fingerprint and the text of all lines count in "made from": a new take, or a changed line, is noticed. A changed line needs a new take, and the message says so.
+- **To settle before it starts (manager):** the speech synthesizer port speaks one line at a time, but cutting needs all lines at once. Proposal: the port gets
+  all lines in one call, and the other voices loop over them; the contract tests change with it. Adapters may not import each other, so the pause finding it shares
+  with the aligner needs one home that breaks no layer rule.
+- **Not part of it:** driving the website, a separate file for one bad line, or falling back to another voice.
+- **Done when:** tests on built sound files prove: the right number of lines at the right places; a long pause inside a line is not taken for a
+  cut; a missing line and two joined lines each stop with a clear message; a replaced take is cut again. The real take from T10.1 is cut
+  correctly, checked by the owner by listening once. No paid call is made.
+- **Docs with it:** a README decision, `docs/architecture.md`, `docs/setup.md`, `docs/behaviour.md` (the "Recording lines by hand" row leaves "Not taken"), and the commands list in `AGENTS.md`.
+
+### Owner gate 10
+- **Status:** todo
+- One reel made from a single website take: every line is whole, nothing is cut off, and the labels follow the voice.

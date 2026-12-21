@@ -219,6 +219,7 @@ so each language has its own normalizer, built on our own rules and a table of e
 |---|---|
 | `reel check <brief>` | validate only, in seconds; exits 0 ready, 1 ready with things to look at, 2 wrong |
 | `reel make <brief>` | ask every tool whether it is ready, then run the whole line for one brief; exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
+| `reel script <brief>` | print the reel's whole spoken text, to paste into a voice website; speaks nothing, writes nothing; exits 0, or 2 brief or profile wrong (decision 122) |
 | `reel status [project folder]` | where each video's job is (stations done) and what was flagged; the folder defaults to the current one; exits 0 |
 | `reel clean [project folder]` | show how much `work/` space finished videos whose last run was before today can free; with `--delete`, delete it; exits 0 (decision 121) |
 | `reel doctor <brief>` | are the tools the profile needs ready? exits 0 all ready, 2 brief or profile wrong, 3 a tool not ready |

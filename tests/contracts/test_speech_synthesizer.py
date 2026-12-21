@@ -61,3 +61,11 @@ def test_speak_writes_the_file_and_says_true(
     assert voice.speak(spoken_text, case[1], output) is True
     assert output.is_file()
     assert output.stat().st_size > 0
+
+
+def test_the_text_to_send_holds_the_whole_line_and_no_digit(
+    voice: SpeechSynthesizer, case: tuple[str, str | None], spoken_text: str
+) -> None:
+    text = voice.text_to_send(spoken_text, case[1])
+    assert text.endswith(spoken_text)
+    assert not any(character.isdigit() for character in text)

@@ -247,6 +247,9 @@ What to know:
   "Infinity" voices in the Voice Library, which the free plan's API does not give. After that date the free plan may
   have no ready-made voice for this build.
 - Every spoken line costs credits. `reel make` respeaks only the lines whose text or voice options changed.
+- `uv run reel script videos/<id>/brief.md | pbcopy` copies the reel's whole spoken text, to paste into the ElevenLabs website
+  in one go (decision 122). It costs nothing; generating on the website uses your credits there. `reel make` cannot use such
+  a download yet (tasks T10.2). Do not swap files in `voice/` by hand: `reel make` does not notice, and keeps the old word timings.
 - The tests never call ElevenLabs. The real tests that spend credits need `--real --paid` (section 5).
 
 ## 4c. The openai-demo page: pictures from OpenAI

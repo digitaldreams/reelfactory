@@ -119,9 +119,17 @@ class PhononSpeechSynthesizer:
             return self._mood_voices[nearest]
         return self._default_voice
 
+    def text_to_send(self, spoken_text: str, mood: str | None) -> str:
+        """The line as it is: phonon shows a mood by its voice, not by a tag in the text."""
+        return spoken_text
+
     def speak(self, spoken_text: str, mood: str | None, output_path: Path) -> bool:
         voice = self.voice_for_mood(mood)
-        payload = {"model": self._model, "input": spoken_text, "voice": voice}
+        payload = {
+            "model": self._model,
+            "input": self.text_to_send(spoken_text, mood),
+            "voice": voice,
+        }
         status, body = self._ollama.send("/v1/audio/speech", payload, self._timeout_seconds)
         if status >= 500:
             # Ollama is busy or hit a snag: the manager waits and tries again.

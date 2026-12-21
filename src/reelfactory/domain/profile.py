@@ -129,6 +129,16 @@ class SoundSettings(_Setting):
     effects_level: float = Field(ge=0, le=1, strict=True)
 
 
+class VoiceScriptSettings(_Setting):
+    """What `reel script` puts between two lines, so a voice website pauses there (README 122).
+
+    It is not an option of the voice adapter: those count in "made from", so changing one would
+    respeak every line.
+    """
+
+    line_break: str = Field(default="\n\n", min_length=1, strict=True)
+
+
 class EndCardSettings(_Setting):
     """The closing picture: an asset name, looked up like any asset, and how long it shows."""
 
@@ -238,6 +248,7 @@ class ProfileSettings(_Setting):
     timing: TimingSettings
     text: TextSettings
     sound: SoundSettings
+    voice_script: VoiceScriptSettings = Field(default_factory=VoiceScriptSettings)
     sheets: SheetLook
     finish: FinishTargets
     end_card: EndCardSettings | None = None  # left out: the video has no end card

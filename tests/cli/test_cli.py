@@ -367,3 +367,27 @@ def test_121_clean_shows_first_deletes_on_request_and_the_next_make_redoes_nothi
     assert again.exit_code == ExitCode.BUILT_CLEAN
     assert [path.name for path in (video / "output").glob("*.mp4")] == ["demo-1.mp4"]
     assert not (video / "work").exists()  # nothing was drawn or checked again
+
+
+def files_in(folder: Path) -> list[Path]:
+    return sorted(path for path in folder.rglob("*") if path.is_file())
+
+
+def test_script_prints_every_line_and_writes_nothing(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, SHORT_LINE])
+    before = files_in(tmp_path)
+
+    result = runner.invoke(app, ["script", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+    assert result.stdout == f"{GOOD_LINE}\n\n{SHORT_LINE}\n"
+    assert files_in(tmp_path) == before
+
+
+def test_script_keeps_an_error_off_the_normal_output(tmp_path: Path) -> None:
+    """`reel script ... | pbcopy` must never copy an error into the clipboard."""
+    result = runner.invoke(app, ["script", str(tmp_path / "videos" / "demo" / "brief.md")])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert result.stdout == ""
+    assert "brief not found" in result.stderr

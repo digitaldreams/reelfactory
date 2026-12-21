@@ -9,6 +9,14 @@ from reelfactory.ports.tool import Tool
 class SpeechSynthesizer(Tool, Protocol):
     """Makes the voice audio of a line. It only receives text without digits."""
 
+    def text_to_send(self, spoken_text: str, mood: str | None) -> str:
+        """Return the text this voice's tool gets for a line: `speak` sends exactly this.
+
+        A voice that marks a mood inside the text (a tag) adds it here; any other voice returns
+        `spoken_text` as it is. It only builds text: no tool is called and nothing is spoken.
+        """
+        ...
+
     def speak(self, spoken_text: str, mood: str | None, output_path: Path) -> bool:
         """Write the audio of `spoken_text` to `output_path`.
 

@@ -6,6 +6,9 @@ from reelfactory.adapters.fakes.fake_tool import FakeMaker
 
 
 class FakeSpeechSynthesizer(FakeMaker):
+    def text_to_send(self, spoken_text: str, mood: str | None) -> str:
+        return spoken_text
+
     def speak(self, spoken_text: str, mood: str | None, output_path: Path) -> bool:
         self._start_work("speak", spoken_text, mood, output_path)
         if any(character.isdigit() for character in spoken_text):

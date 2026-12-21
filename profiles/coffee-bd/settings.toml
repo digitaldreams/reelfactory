@@ -425,6 +425,12 @@ use = "bangla"
 # [adapters.text_normalizer.options]
 # pronounce = ["word = how to say it"]
 
+# What `reel script` puts between two lines, so a voice website pauses there (README 122). It is only for the text you
+# paste: `reel make` never reads it, so changing it respeaks nothing. ElevenLabs documents `[long pause]` for
+# eleven_v3; whether eleven_v4 obeys it is not known yet.
+[voice_script]
+line_break = "\n\n[long pause]\n\n"
+
 # The Bangla voice: ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
 # The API key is not an option: put ELEVENLABS_API_KEY=... in the project's .env (git-ignored). `reel doctor` names it if it is missing.
 # The models `eleven_v4` (used here) and `eleven_v3` (the older choice) both speak Bangla; `eleven_multilingual_v2` refuses it.

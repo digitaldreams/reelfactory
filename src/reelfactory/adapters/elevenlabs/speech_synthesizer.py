@@ -167,15 +167,19 @@ class ElevenLabsSpeechSynthesizer:
         """The audio tag for a mood, found the same way as its voice, or None when it has none."""
         return self._lookup(self._mood_tags, mood)
 
+    def text_to_send(self, spoken_text: str, mood: str | None) -> str:
+        """The line with its mood's audio tag in front, when the mood has one."""
+        tag = self.tag_for_mood(mood)
+        return spoken_text if tag is None else f"{tag} {spoken_text}"
+
     def speak(self, spoken_text: str, mood: str | None, output_path: Path) -> bool:
         # A backstop: the text normalizer already guarantees no digits. It protects credits, so a
         # bug upstream stops here instead of spending them on a line read wrongly.
         if any(character.isdigit() for character in spoken_text):
             raise ValueError(f"a voice never receives digits: {spoken_text!r}")
         voice = self.voice_for_mood(mood)
-        tag = self.tag_for_mood(mood)
         payload: dict[str, object] = {
-            "text": spoken_text if tag is None else f"{tag} {spoken_text}",
+            "text": self.text_to_send(spoken_text, mood),
             "model_id": self._model,
             "language_code": self._language,
         }

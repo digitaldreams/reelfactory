@@ -17,7 +17,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 ## Using the app (README 103)
 
-- Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel status`,
+- Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
   `reel clean` (shows only; ask the owner before `--delete`). Never drive
   Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
 - A page that uses any paid API, for its voice (coffee-bd, ElevenLabs) or its pictures (openai-demo, OpenAI), spends money on `reel make`:

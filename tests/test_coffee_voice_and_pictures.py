@@ -11,9 +11,11 @@ from elevenlabs_server import PlayedElevenLabs
 from sample_project import SHARED_FONTS
 
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
+from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile
+from reelfactory.application.voice_script import write_voice_script
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile
-from reelfactory.wiring.adapters import build_tools
+from reelfactory.wiring.adapters import build_script_tools, build_tools
 
 REPO = SHARED_FONTS.parents[1]
 COFFEE = REPO / "profiles" / "coffee-bd"
@@ -102,3 +104,23 @@ def test_the_coffee_voice_sends_v4_with_bangla_the_moods_tag_and_stability_only(
     assert request.body["language_code"] == "bn"
     assert request.body["text"] == "[excited] কফি"
     assert request.body["voice_settings"] == {"stability": 0.0}
+
+
+def test_the_coffee_script_has_bangla_number_words_tags_and_the_pages_break() -> None:
+    profile = coffee_profile()
+    text_normalizer, voice = build_script_tools(profile)
+    lines = [("১ মিনিট অপেক্ষা করুন।", "excited"), ("আজই বানিয়ে দেখুন!", "calm")]
+    front = '+++\nschema = 1\nid = "demo"\nprofile = "coffee-bd"\ntitle = "T"\n+++\n\n'
+    scenes = [
+        f"## Scene {number}\n- Line: {line}\n- Mood: {mood}\n- Picture: A cup\n\n"
+        for number, (line, mood) in enumerate(lines, start=1)
+    ]
+
+    script = write_voice_script(
+        read_brief(front + "".join(scenes)),
+        text_normalizer,
+        voice,
+        profile.settings.voice_script.line_break,
+    )
+
+    assert script == ("[excited] এক মিনিট অপেক্ষা করুন।\n\n[long pause]\n\n[warmly] আজই বানিয়ে দেখুন!")
