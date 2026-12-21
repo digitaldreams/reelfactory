@@ -27,7 +27,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 
 **Next:**
 
-0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1's command `reel script` is built; T10.2 waits for one real website take from the owner.
+0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -865,7 +865,7 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
 (`application/voice.py`), so the old word timings stay, labels can come at the wrong moment, and a finished video is not built again.
 
 ### T10.1 The text to paste, and one real take
-- **Status:** done, the command (21 Dec, built inline on the branch `website-voice-take`, no separate review; README 122). The real take is not made yet: the owner action below
+- **Status:** done, the command (21 Dec, built inline on the branch `website-voice-take`, no separate review; README 122). The owner made the real take the same day: 53.97 s, 11 lines, 0.85 to 1.52 s between lines, at most 0.46 s inside one
 - **Needs:** the owner's start (21 Dec)
 - **Do:** a command, `reel script <brief>`, that prints one text for the whole reel: each scene's line in brief order, numbers already
   as words (the page's text normalizer), its mood's tag in front, and a clear break between lines. It calls no paid tool and writes nothing.
@@ -875,7 +875,7 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
 - **Then the manager decides with the owner:** if the pauses between lines are clearly longer than those inside a line, T10.2 starts. If not, try another break once, else stop here.
 
 ### T10.2 Cut the take into lines
-- **Status:** todo
+- **Status:** done (21 Dec, built inline, no separate review; README 123). The real take is cut into 11 lines with nothing flagged; the owner has not listened to the pieces yet
 - **Needs:** T10.1 and its real take
 - **Do:** a new choice of voice in the profile that reads one supplied file, `videos/<id>/input/voice.mp3` (or `.wav`), instead of calling a voice tool.
   1. Turn the file into the 16-bit mono WAV the aligner needs (ffmpeg).
@@ -883,7 +883,7 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
   3. Write `voice/scene-N.wav` for each scene. Word timing and everything after it stay as they are.
   4. No good set of cuts (a line missing, said twice, or two run together): stop before rendering, and say which lines do not fit and to make a new take. Never guess.
   5. The take's fingerprint and the text of all lines count in "made from": a new take, or a changed line, is noticed. A changed line needs a new take, and the message says so.
-- **To settle before it starts (manager):** the speech synthesizer port speaks one line at a time, but cutting needs all lines at once. Proposal: the port gets
+- **Settled (21 Dec):** neither was needed. A separate station cuts the take, so the voice port did not change, and ffmpeg finds the pauses, so nothing is shared with the aligner. Only one file name, `input/voice.mp3`, is looked for. The question was: the speech synthesizer port speaks one line at a time, but cutting needs all lines at once. Proposal: the port gets
   all lines in one call, and the other voices loop over them; the contract tests change with it. Adapters may not import each other, so the pause finding it shares
   with the aligner needs one home that breaks no layer rule.
 - **Not part of it:** driving the website, a separate file for one bad line, or falling back to another voice.
@@ -893,5 +893,5 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
 - **Docs with it:** a README decision, `docs/architecture.md`, `docs/setup.md`, `docs/behaviour.md` (the "Recording lines by hand" row leaves "Not taken"), and the commands list in `AGENTS.md`.
 
 ### Owner gate 10
-- **Status:** todo
+- **Status:** todo; next: `reel make videos/01-bitter-coffee/brief.md`
 - One reel made from a single website take: every line is whole, nothing is cut off, and the labels follow the voice.

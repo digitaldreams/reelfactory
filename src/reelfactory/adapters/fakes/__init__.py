@@ -11,6 +11,7 @@ from reelfactory.adapters.fakes.picture_inspector import FakePictureInspector
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.adapters.fakes.renderer import FakeRenderer
 from reelfactory.adapters.fakes.speech_synthesizer import FakeSpeechSynthesizer
+from reelfactory.adapters.fakes.take_cutter import FakeTakeCutter
 from reelfactory.adapters.fakes.text_normalizer import FakeTextNormalizer
 from reelfactory.adapters.fakes.video_finisher import FakeVideoFinisher
 from reelfactory.adapters.fakes.video_inspector import FakeVideoInspector
@@ -28,6 +29,7 @@ __all__ = [
     "FakeProjectFiles",
     "FakeRenderer",
     "FakeSpeechSynthesizer",
+    "FakeTakeCutter",
     "FakeTextNormalizer",
     "FakeVideoFinisher",
     "FakeVideoInspector",

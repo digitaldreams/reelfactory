@@ -93,8 +93,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    needs a key in `.env` and every new picture costs money (docs/setup.md 4c); its vision model is a fake, so look at the pictures yourself.
 
    The `coffee-bd` page (`profiles/coffee-bd`) is the Bangla coffee page: the painted page's tools, its prompts adapted for Bangladesh, Bangla
-   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer is Bangla (106); its voice is ElevenLabs with
-   Liam for now (112), which needs a key in `.env`; every new line costs credits, and posting needs a paid plan. It needs its own copy of the reference video
+   text in Hind Siliguri, and coffee's taste limits (B07). Its text normalizer is Bangla (106); its voice is one file per
+   video, made on the ElevenLabs website from the text of `reel script` and cut into lines (122, 123); posting needs a paid plan. It needs its own copy of the reference video
    (docs/setup.md 4.4).
 
 The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
@@ -659,5 +659,15 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     tag in front. It speaks nothing and writes no file; an error goes to the error output, so `| pbcopy` never copies one. The voice
     adapter says how it writes a line (`text_to_send`), and `reel make` sends the same text. The break between lines is the profile's
     `[voice_script] line_break` (a blank line when left out), not a voice option: those count in "made from" (B31), so changing one would respeak every
-    line. Cutting the one download into lines is not built: it waits for a real take that shows clear pauses (tasks T10.2).
+    line. Cutting the one download into lines is 123.
     The free plan's sound stays non-commercial, from the website too.
+123. (21 Dec 2026, the owner: "sure", after the first real take) A page with a `[voice_take]` table gets its voice from one supplied sound file per video,
+    `videos/<id>/input/voice.mp3`, cut into lines; its voice adapter then only writes the text of `reel script` and is never asked to speak
+    or to be ready. The first take (Rahat, 11 lines) has 0.85 to 1.52 s between lines and at most 0.46 s inside one, so the breaks are clear.
+    ffmpeg finds the pauses and cuts, behind a small port, the take cutter; plain code (`application/take_cuts.py`) chooses where: every line must get a
+    stretch whose talking time is within `length_tolerance` of what its text suggests, and of all ways that fit, the longest pauses win. When none
+    fits, the run stops and names the lines; it never guesses. A long pause left inside a line is flagged for a listen. A missing take stops
+    `reel make` and `reel doctor` before anything is made; `reel check` does not ask for it, because the brief comes first. A new take is
+    cut again (its fingerprint counts); a line edited after the take was made stops the run, because the new words are not in it. A changed
+    `Mood` alone is not noticed. A short line said twice can slip through when it is small beside its neighbour: its pause is then flagged. A separate station does this
+    (`application/voice_take.py`), so the speaking one did not change. coffee-bd uses it; take the table out and ElevenLabs' API speaks again.

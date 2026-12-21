@@ -94,3 +94,14 @@ def _position_of_pieces(line: SpokenLine, first_piece: int, last_piece: int) -> 
     touched = line.pieces[first_piece : last_piece + 1]
     covered = sum(len(piece.spoken.split()) for piece in touched)
     return CuePosition(start=before, count=covered)
+
+
+def word_weight(word: str) -> int:
+    """A longer word takes longer to say. The 2 gives a short word its share of time.
+
+    Length counts the characters that are not combining marks. A vowel sign or a virama is said
+    together with its letter, so it adds no time: Bangla «সন্ন্যাসী» is 9 code points but 5 letters.
+    English has no marks, so its length is the plain number of characters.
+    """
+    letters = sum(1 for character in word if not unicodedata.category(character).startswith("M"))
+    return letters + 2

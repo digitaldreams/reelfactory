@@ -431,6 +431,17 @@ use = "bangla"
 [voice_script]
 line_break = "\n\n[long pause]\n\n"
 
+# This page's voice is one file per video, made on the ElevenLabs website with the text of `reel script` (README 123).
+# `reel make` cuts it into lines and never asks ElevenLabs to speak, so it spends no voice credits.
+# Leave this whole table out and the voice below speaks every line through the API instead.
+[voice_take]
+file = "input/voice.mp3"        # in the video's folder; any sound file ffmpeg reads
+quiet_level = 0.012             # sound below this (0 to 1) is quiet
+# Measured on the first take (Rahat, 21 Dec 2026): 0.85 to 1.52 s between lines, at most 0.46 s inside one.
+shortest_break_seconds = 0.6    # a pause at least this long may be the break between two lines
+length_tolerance = 0.3          # a line may be this share longer or shorter than its text suggests
+kept_quiet_seconds = 0.15       # quiet left before and after each line, so no soft sound is lost
+
 # The Bangla voice: ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
 # The API key is not an option: put ELEVENLABS_API_KEY=... in the project's .env (git-ignored). `reel doctor` names it if it is missing.
 # The models `eleven_v4` (used here) and `eleven_v3` (the older choice) both speak Bangla; `eleven_multilingual_v2` refuses it.

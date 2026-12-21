@@ -113,7 +113,8 @@ Tell the human, in these words, for each tool that is not ready:
 
 Draw Things and Strata cannot be installed or have their models downloaded by you.
 
-For the `coffee-bd` page the voice is ElevenLabs (docs/setup.md 4b). `reel doctor` names a missing key as
+For the `coffee-bd` page the voice is a file the human makes on the ElevenLabs website, so it needs no key (docs/setup.md 4b).
+Only when its `[voice_take]` table is taken out does the API speak; then `reel doctor` names a missing key as
 `ELEVENLABS_API_KEY is not set`. Tell the human: "Please put `ELEVENLABS_API_KEY=your-key` on its own line in the
 `.env` file in the project folder, then tell me." Never write the key yourself, never print it, and never ask the
 human to paste it into the chat. Doctor only looks up the voices (no credits). Do not run `reel make` or the

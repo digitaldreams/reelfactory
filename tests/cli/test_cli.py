@@ -391,3 +391,50 @@ def test_script_keeps_an_error_off_the_normal_output(tmp_path: Path) -> None:
     assert result.exit_code == ExitCode.BRIEF_WRONG
     assert result.stdout == ""
     assert "brief not found" in result.stderr
+
+
+# The voice fake says it is not ready: a page with a take must never need it.
+TAKE_SETTINGS = (
+    all_fake_settings()
+    + '\n[adapters.speech_synthesizer.options]\nnot_ready = "never asked"\n'
+    + '\n[voice_take]\nfile = "input/voice.mp3"\nquiet_level = 0.012\n'
+    + "shortest_break_seconds = 0.6\nlength_tolerance = 0.3\nkept_quiet_seconds = 0.1\n"
+)
+
+
+def test_make_cuts_the_voice_out_of_the_take_and_never_needs_the_voice_tool(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], TAKE_SETTINGS)
+    take = '{"total_seconds": 9, "pauses": [{"start": 4, "end": 5}]}'
+    (brief.parent / "input" / "voice.mp3").write_text(take, encoding="utf-8")
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN, result.output
+    assert (brief.parent / "voice" / "scene-2.wav").read_text() == "4.90 to 9.00"
+
+
+@pytest.mark.parametrize("command", ["make", "doctor"])
+def test_a_missing_take_stops_before_anything_is_made(tmp_path: Path, command: str) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], TAKE_SETTINGS)
+
+    result = runner.invoke(app, [command, str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert "voice_take: there is no voice take at" in result.output
+    assert not (brief.parent / "pictures").exists()
+
+
+def test_check_passes_without_a_take_because_the_brief_comes_first(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], TAKE_SETTINGS)
+
+    assert runner.invoke(app, ["check", str(brief)]).exit_code == ExitCode.BUILT_CLEAN
+
+
+def test_a_take_outside_the_videos_folder_is_a_wrong_profile(tmp_path: Path) -> None:
+    settings = TAKE_SETTINGS.replace("input/voice.mp3", "../voice.mp3")
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], settings)
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert "inside the video's folder" in result.output

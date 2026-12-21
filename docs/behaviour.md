@@ -173,7 +173,7 @@ These are writing and design rules a script cannot judge. They go into the coffe
 | The planner inside the engine, and fix rounds when a picture cannot pass (plan_reel.py) | the studio writes the full brief; a picture that cannot pass becomes a flagged near pass (B13) |
 | Code drawings, the flat look, the other looks, the 3D look | pictures are files (README decision 5). Mechanism topics that were flat (L11) use supplied images |
 | The local Bangla voice in `tts/` | poor sound; a new Bangla voice adapter comes before going live (build order step 6) |
-| Recording lines by hand with ElevenLabs (`--record`) | could come back later as supplied audio files |
+| Recording lines one by one with ElevenLabs (`--record`) | replaced by one take for the whole reel, cut into lines (README 123) |
 | Captions | house style has none; short labels instead |
 | `best/` and putting the best build back | only needed because of fix rounds, which are not taken; B98 covers a liked build |
 | The fallback checker (gemma when Strata is down) | one adapter per port; a tool that is down stops the run with a clear message (B95) |

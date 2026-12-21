@@ -20,7 +20,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
   `reel clean` (shows only; ask the owner before `--delete`). Never drive
   Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
-- A page that uses any paid API, for its voice (coffee-bd, ElevenLabs) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
+- A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
   ask the owner before running it.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
@@ -50,6 +50,8 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 ## Voice
 
+- coffee-bd's voice is a file the owner makes on the ElevenLabs website from the text of `reel script`, saved as `videos/<id>/input/voice.mp3`;
+  `reel make` cuts it into lines (README 122, 123). Edit the lines before the take: a line changed after it needs a new take.
 - A voice never receives digits. Every number is turned into words, the way people say it, before speech.
   English: `2028` → "twenty twenty-eight". Bangla: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা».
 - Text on screen (labels, years, titles) keeps digits.

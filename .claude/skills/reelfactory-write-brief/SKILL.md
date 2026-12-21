@@ -13,7 +13,8 @@ template and the verdict table. Do not rely on memory of another page.
 2. Write `videos/<id>/brief.md` from the template in the guide. Facts need real source links.
 3. Run `uv run reel check videos/<id>/brief.md`. Fix every error and every warning you sensibly can, and run it
    again until it passes. Tell the user about any warning you keep, and why.
-4. Stop and show the user the brief. Run `uv run reel make` only when the user asks for it.
+4. Stop and show the user the brief. When the page has a `[voice_take]` table (coffee-bd), tell them the next step is the
+   voice: `uv run reel script videos/<id>/brief.md | pbcopy`, one take on the website, saved as `videos/<id>/input/voice.mp3`. Run `uv run reel make` only when the user asks for it.
 
 Never change engine code, a profile or a prompt for one reel (README decision 103). Work through our commands
 only; call no tool by hand. The one profile file you may change is the verdict table at the end of the guide:

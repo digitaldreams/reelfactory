@@ -53,7 +53,7 @@ Inside `videos/<id>/`:
 | Part | Written by |
 |---|---|
 | `brief.md` | studio |
-| `input/`: images and clips you supply | you or the studio |
+| `input/`: images and clips you supply, and the voice take (decision 123) | you or the studio |
 | `pictures/`: every generated option, and the chosen ones | engine |
 | `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
 | `clips/`: motion clips, one folder of frames per scene (decision 87) | engine |
@@ -94,6 +94,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when the tool lists the model (decisions 75, 76, 77, 85) | Molmo through Ollama, which cannot rank (decision 117); Strata | Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English, Bangla (decision 106) | |
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English); ElevenLabs over its web API (Bangla, decisions 104, 107; its key comes from `.env`, handed in by the wiring) | OpenAI TTS (planned), Piper |
+| Take cutter | one supplied voice take → its length and pauses, and pieces cut out of it (decision 123) | ffmpeg, fixed in the wiring (the fake beside the fake finisher); used only on a page with `[voice_take]` | |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | still picture → clip (a folder of frames), or nothing made (decisions 86, 87) | Wan 2.2 in Draw Things; optical flow bends the still (decisions 88, 89) | none |
 | Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview, look and contact sheets (decisions 50, 51, 93); which characters a font cannot draw (decision 54); which words are wider than a line (decision 96) | new small renderer, drawing with Pillow (decision 39) | |
@@ -118,7 +119,7 @@ Adapters reach a local server with Python's built-in web client (decision 47). A
 | 1 | Intake | `brief.md` → brief object |
 | 2 | Validate | brief + profile → errors and warnings (the font and label width warnings ask the renderer, decisions 54, 96) |
 | 3 | Pictures | descriptions or files → checked pictures |
-| 4 | Voice | lines → audio and word timings |
+| 4 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decision 123) |
 | 5 | Motion | pictures → moving clips |
 | 6 | Render | all media → video; the timing checks run on its timeline (decision 55) |
 | 7 | Check | video → faults by time and scene, a contact sheet, vision answers; flags only, never stops the build (decisions 91 to 95) |

@@ -5,6 +5,7 @@ Settings are strict: an unknown or misspelled setting is an error, like an unkno
 """
 
 from enum import StrEnum
+from pathlib import PurePosixPath
 from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
@@ -139,6 +140,32 @@ class VoiceScriptSettings(_Setting):
     line_break: str = Field(default="\n\n", min_length=1, strict=True)
 
 
+class VoiceTakeSettings(_Setting):
+    """The page's voice is one supplied sound file, cut into lines (README 123).
+
+    - `file`: where the take is, from the video's folder
+    - `quiet_level`: sound below this (0 to 1, full scale) is quiet
+    - `shortest_break_seconds`: a quiet stretch at least this long may be the break between lines
+    - `length_tolerance`: how far a line's talking time may be from what its text suggests, as a
+      share: 0.3 is 30% shorter or longer
+    - `kept_quiet_seconds`: how much of the quiet stays before and after each line
+    """
+
+    file: str = Field(min_length=1, strict=True)
+    quiet_level: float = Field(gt=0, lt=1, strict=True)
+    shortest_break_seconds: float = Field(gt=0, strict=True)
+    length_tolerance: float = Field(gt=0, lt=1, strict=True)
+    kept_quiet_seconds: float = Field(ge=0, strict=True)
+
+    @field_validator("file")
+    @classmethod
+    def _stays_in_the_video_folder(cls, file: str) -> str:
+        path = PurePosixPath(file)
+        if path.is_absolute() or ".." in path.parts:
+            raise ValueError("the voice take must be inside the video's folder")
+        return file
+
+
 class EndCardSettings(_Setting):
     """The closing picture: an asset name, looked up like any asset, and how long it shows."""
 
@@ -249,6 +276,7 @@ class ProfileSettings(_Setting):
     text: TextSettings
     sound: SoundSettings
     voice_script: VoiceScriptSettings = Field(default_factory=VoiceScriptSettings)
+    voice_take: VoiceTakeSettings | None = None  # left out: the voice adapter speaks every line
     sheets: SheetLook
     finish: FinishTargets
     end_card: EndCardSettings | None = None  # left out: the video has no end card

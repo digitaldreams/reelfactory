@@ -73,3 +73,31 @@ class WordTiming(BaseModel):
         if self.end < self.start:
             raise ValueError("a word cannot end before it starts")
         return self
+
+
+class Pause(BaseModel):
+    """A quiet stretch in a voice take, in seconds from its start."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    start: float = Field(ge=0)
+    end: float
+
+    @model_validator(mode="after")
+    def _end_not_before_start(self) -> Self:
+        if self.end < self.start:
+            raise ValueError("a pause cannot end before it starts")
+        return self
+
+    @property
+    def seconds(self) -> float:
+        return self.end - self.start
+
+
+class TakeSound(BaseModel):
+    """What was heard in a voice take: how long it is, and its pauses in order (README 123)."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    total_seconds: float = Field(gt=0)
+    pauses: tuple[Pause, ...]

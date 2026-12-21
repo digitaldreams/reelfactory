@@ -28,10 +28,11 @@ from reelfactory.application.status import describe_videos
 from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
 from reelfactory.application.voice import VoiceStation
 from reelfactory.application.voice_script import write_voice_script
+from reelfactory.application.voice_take import VoiceTakeStation
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
-from reelfactory.domain.profile import Profile
+from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import BriefPlace, locate_brief
 from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.clock import Clock
@@ -41,13 +42,18 @@ from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.wiring.adapters import (
     SECRET_NAMES,
+    Tools,
     build_picture_inspector,
     build_renderer,
     build_script_tools,
+    build_take_cutter,
     build_tools,
     check_choices,
 )
 from reelfactory.wiring.secrets import read_secrets
+
+# The take cutter is not a profile port; `reel doctor` names it by this.
+VOICE_TAKE_NAME = "voice_take"
 
 
 @dataclass(frozen=True)
@@ -197,6 +203,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     tools = build_tools(profile, read_secrets(project.place.root, SECRET_NAMES))
     clock = SystemClock()
     folder = project.place.video_folder
+    voice_station, tools_by_port = _voice_of(profile, tools, folder, files)
     stations: list[StationRunner] = [
         ValidateStation(profile, folder, files, tools.renderer),
         PicturesStation(
@@ -207,9 +214,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
             folder,
             files,
         ),
-        VoiceStation(
-            tools.text_normalizer, tools.speech_synthesizer, tools.aligner, profile, folder
-        ),
+        voice_station,
         MotionStation(tools.motion_generator, profile, folder, files),
         RenderStation(tools.renderer, tools.video_finisher, profile, folder, files),
         CheckStation(
@@ -220,6 +225,30 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         ),
         ReportStation(folder, files, clock),
     ]
-    return PreparedRun(
-        project, LocalDiskJobStore(), clock, tools.notifier, stations, tools.by_port()
+    return PreparedRun(project, LocalDiskJobStore(), clock, tools.notifier, stations, tools_by_port)
+
+
+def _voice_of(
+    profile: Profile, tools: Tools, folder: Path, files: ProjectFiles
+) -> tuple[StationRunner, dict[str, Tool]]:
+    """The station that makes the voice, and every tool the run needs ready.
+
+    A page with a `[voice_take]` cuts its lines out of a supplied file (README 123). Its voice
+    adapter only writes the text of `reel script`, so it need not be ready and is never spoken to.
+    """
+    by_port = tools.by_port()
+    take = profile.settings.voice_take
+    if take is None:
+        station = VoiceStation(
+            tools.text_normalizer, tools.speech_synthesizer, tools.aligner, profile, folder
+        )
+        return station, by_port
+    cutter = build_take_cutter(profile, folder / take.file)
+    del by_port[ToolPort.SPEECH_SYNTHESIZER.value]
+    by_port[VOICE_TAKE_NAME] = cutter
+    return (
+        VoiceTakeStation(
+            tools.text_normalizer, cutter, tools.aligner, profile, take, folder, files
+        ),
+        by_port,
     )

@@ -6,6 +6,7 @@ adapter is one new line in its port's table.
 
 from collections.abc import Callable, Mapping
 from dataclasses import dataclass
+from pathlib import Path
 
 from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.claude import ClaudeArtReviewer
@@ -21,12 +22,13 @@ from reelfactory.adapters.fakes import (
     FakePictureInspector,
     FakeRenderer,
     FakeSpeechSynthesizer,
+    FakeTakeCutter,
     FakeTextNormalizer,
     FakeVideoFinisher,
     FakeVideoInspector,
     FakeVisionModel,
 )
-from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
+from reelfactory.adapters.ffmpeg import FfmpegTakeCutter, FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
@@ -43,6 +45,7 @@ from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.picture_inspector import PictureInspector
 from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
+from reelfactory.ports.take_cutter import TakeCutter
 from reelfactory.ports.text_normalizer import TextNormalizer
 from reelfactory.ports.tool import Tool
 from reelfactory.ports.video_finisher import VideoFinisher
@@ -328,6 +331,13 @@ def _build_video_inspector(profile: Profile) -> VideoInspector:
     if profile.settings.adapters[ToolPort.VIDEO_FINISHER].use == "fake":
         return FakeVideoInspector()
     return FfmpegVideoInspector()
+
+
+def build_take_cutter(profile: Profile, take: Path) -> TakeCutter:
+    """ffmpeg, unless the finisher is the fake: then no tool of the page reads real sound."""
+    if profile.settings.adapters[ToolPort.VIDEO_FINISHER].use == "fake":
+        return FakeTakeCutter(take)
+    return FfmpegTakeCutter(take)
 
 
 def build_picture_inspector(profile: Profile) -> PictureInspector:

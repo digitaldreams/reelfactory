@@ -220,6 +220,17 @@ review.
 The `coffee-bd` page speaks Bangla through ElevenLabs' web API (decisions 104, 107). The voice runs on
 ElevenLabs' servers, so there is nothing to install, only a key.
 
+**The page now uses one file per video** (decisions 122, 123), so `reel make` spends no ElevenLabs credits and needs no key:
+
+1. When the brief passes `reel check`, run `uv run reel script videos/<id>/brief.md | pbcopy`. It prints nothing: the text is on the clipboard.
+2. Paste it into the ElevenLabs website, pick the voice (Rahat) and Eleven v4, and generate once. This uses website credits.
+3. Listen to it, then save the download as `videos/<id>/input/voice.mp3` and run `reel make`.
+
+If the take does not fit the lines, the run stops and names them: make a new take. A line changed after the take needs a new one too.
+Do not swap files in `voice/` by hand: `reel make` does not notice. The free plan's sound may not be posted, from the website either.
+
+**To let the API speak instead,** take the `[voice_take]` table out of `profiles/coffee-bd/settings.toml`. The rest of this section is about that way:
+
 1. Make an ElevenLabs account and create an API key. `coffee-bd` speaks with Liam for now, a built-in voice that the
    free plan's API accepts. Rahat, the owner's choice, needs a paid plan: then change `voice` in
    `profiles/coffee-bd/settings.toml` to `2jEx4hVYePE2ZcBrZfqj` (one line).
@@ -247,9 +258,6 @@ What to know:
   "Infinity" voices in the Voice Library, which the free plan's API does not give. After that date the free plan may
   have no ready-made voice for this build.
 - Every spoken line costs credits. `reel make` respeaks only the lines whose text or voice options changed.
-- `uv run reel script videos/<id>/brief.md | pbcopy` copies the reel's whole spoken text, to paste into the ElevenLabs website
-  in one go (decision 122). It costs nothing; generating on the website uses your credits there. `reel make` cannot use such
-  a download yet (tasks T10.2). Do not swap files in `voice/` by hand: `reel make` does not notice, and keeps the old word timings.
 - The tests never call ElevenLabs. The real tests that spend credits need `--real --paid` (section 5).
 
 ## 4c. The openai-demo page: pictures from OpenAI
