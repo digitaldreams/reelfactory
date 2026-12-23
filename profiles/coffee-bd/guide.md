@@ -109,7 +109,7 @@ Each rule has its lesson number (the table of where each came from is in `lesson
 | `slow push in` | says "look closer", or holds a secret or a feeling | one bean, a worried face |
 | `pull back` | surprises by how big or how lonely something is | one cup, then the whole empty table |
 | `pan left`, `pan right` | tells of a journey, a row, or before and after | a ship crossing, a line of baskets |
-| `tilt up` | is about height, growth, pride or hope | from the roots to the top of the coffee tree |
+| `tilt up` | is about height, growth, pride or hope | from the roots to the top of the coffee shrub |
 | `tilt down` | is about falling or pouring, or finds the cause | from the steam down to the cup |
 | `crane` (rises while pulling back) | opens a place, or ends a story | the hill garden at dawn |
 | `still` | is short, or is the follow call | the lantern |

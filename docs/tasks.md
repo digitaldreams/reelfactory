@@ -1030,11 +1030,15 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** the documents, the settings and the lessons-map test say 11; `make check` passes.
 
 ### T13.6 Moves for the waiting briefs
-- **Status:** doing (T13.6a)
+- **Status:** doing (T13.6b)
 - **Needs:** T13.5
 - **Do:** give each waiting coffee-bd brief 3 or 4 special moves, by the guide's "Camera moves" section, scene by scene. Only `Camera` lines change, and
   `Picture` text where a slide needs something at both ends; spoken lines, moods, labels and titles stay, so voice takes stay good. `08-how-instant-is-made`
   is already painted and voiced: there only `Camera` lines change, and a slide only where its painted picture has something along the way.
   The briefs are not tracked by git (README 120), so a copy of each was kept before it was changed: `archive/briefs-before-camera-moves/` (ignored by git).
   - T13.6a: 08, 09, 12 to 21. T13.6b: 23 to 36. T13.6c: 37 to 50.
-- **Done when:** every changed brief passes `reel check` with no camera warning, and a `diff` shows only `Camera` and `Picture` lines changed.
+  - **T13.6a done (23 Dec):** 12 briefs, 3 or 4 special moves each. The review's fixes are in (its second look is folded into T13.6b's review).
+    Lessons for the next batches, the manager's calls from the owner's taste (not guide rules, the owner did not agree them as rules): no special move in
+    scenes 1 and 2 ("First two scene does not need the zoom at all"); at most two special moves back to back; no `Must show` subject in the top fifth,
+    where the label sits; a pan's row "big, about two thirds of the width, ending well inside both edges", never "only the middle".
+- **Done when:** every changed brief passes `reel check` with no camera warning, and a `diff` shows only `Camera`, `Picture` and `Backup` lines changed (a `Backup` changes with its `Picture`, so the simpler picture suits the move too).
