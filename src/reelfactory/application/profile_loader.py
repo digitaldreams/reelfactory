@@ -10,7 +10,7 @@ from collections.abc import Mapping
 
 from pydantic import ValidationError
 
-from reelfactory.application.checks import check_settings_problems
+from reelfactory.application.checks import camera_move_problems, check_settings_problems
 from reelfactory.application.picture_check_file import PictureCheckFile, read_picture_check_file
 from reelfactory.application.style_file import read_style, with_style
 from reelfactory.application.validation_messages import plain_problems
@@ -94,6 +94,7 @@ def _read_settings(files: Mapping[str, str]) -> tuple[ProfileSettings | None, li
     except ValidationError as error:
         return None, _plain_messages(error)
     check_problems = check_settings_problems(settings.checks)
+    check_problems += camera_move_problems(settings.checks, list(settings.camera.moves))
     return settings, [f"{SETTINGS_FILE}: {problem}" for problem in check_problems]
 
 

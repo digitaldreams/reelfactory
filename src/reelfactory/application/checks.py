@@ -27,7 +27,7 @@ import unicodedata
 from collections import Counter
 from collections.abc import Callable, Iterator
 from dataclasses import dataclass
-from itertools import groupby
+from itertools import groupby, pairwise
 
 from reelfactory.application.sound_checks import audio_click, audio_clipping, hook_voice
 from reelfactory.application.video_checks import (
@@ -74,6 +74,8 @@ class KnownCheck:
     takes_only_a_min: bool = False
     takes_only_a_max: bool = False
     takes_words: bool = False
+    words_are_moves: bool = False
+    words_are_move_pairs: bool = False
     needs_sound: bool = False
 
 
@@ -156,6 +158,62 @@ def moving_scenes_per_video(brief: Brief, settings: CheckSettings) -> list[Findi
     """A moving clip costs time and money, so the profile caps them (L15)."""
     count = sum(1 for scene in brief.scenes if scene.motion is not None)
     return _limit_finding(None, count, "moving scenes", settings)
+
+
+def _special_move_scenes(brief: Brief, move_names: list[str]) -> list[int]:
+    """The numbers of the scenes whose `Camera` names one of the moves."""
+    return [scene.number for scene in brief.scenes if scene.camera in move_names]
+
+
+def _scenes_of_a_move_finding(brief: Brief, unit: str, settings: CheckSettings) -> list[Finding]:
+    """A finding when too many scenes name one of the profile's moves; the scenes are listed."""
+    numbers = _special_move_scenes(brief, settings.words)
+    findings = _limit_finding(None, len(numbers), unit, settings)
+    if not findings:
+        return []
+    scene_number, message = findings[0]
+    scenes = ", ".join(str(number) for number in numbers)
+    return [(scene_number, f"{message} (scenes {scenes})")]
+
+
+def special_moves_per_video(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A calm reel has few special moves; the profile names which moves are special (L14)."""
+    return _scenes_of_a_move_finding(brief, "special camera moves", settings)
+
+
+def cranes_per_video(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """The crane is the grandest move, so the profile caps it apart from the others (L14)."""
+    return _scenes_of_a_move_finding(brief, "crane moves", settings)
+
+
+def _move_names(word: str) -> list[str]:
+    """The move names a pair word holds: "pan left, pan right" gives two."""
+    return [name.strip() for name in word.split(",")]
+
+
+def _opposite_pairs(settings: CheckSettings) -> list[tuple[str, str]]:
+    """Each word of the profile as the two move names it holds."""
+    pairs: list[tuple[str, str]] = []
+    for word in settings.words:
+        names = _move_names(word)
+        # A word that is not a pair is skipped here because the profile loader refuses it.
+        if len(names) == 2:
+            pairs.append((names[0], names[1]))
+    return pairs
+
+
+def opposite_moves_in_a_row(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """Two scenes one after another that undo each other's move make the picture sway (L14)."""
+    pairs = _opposite_pairs(settings)
+    findings: list[Finding] = []
+    for before, after in pairwise(brief.scenes):
+        if (before.camera, after.camera) in pairs or (after.camera, before.camera) in pairs:
+            message = (
+                f"'{before.camera}' in scene {before.number} is followed by "
+                f"'{after.camera}', its opposite"
+            )
+            findings.append((after.number, message))
+    return findings
 
 
 def _comparable(text: str) -> str:
@@ -423,7 +481,7 @@ def same_picture_in_a_row(
 def camera_moves_per_video(
     timeline: Timeline, brief: Brief, settings: CheckSettings
 ) -> list[Finding]:
-    """Too many zooms tire the eye (L14)."""
+    """Too many scenes whose camera moves, a zoom or a slide, tire the eye (L14)."""
     count = sum(1 for entry in timeline.entries if _scene_is_moving(entry))
     return _limit_finding(None, count, "camera moves", settings)
 
@@ -476,6 +534,23 @@ CHECKS: dict[str, KnownCheck] = {
     "labels_per_scene": KnownCheck(on_brief=labels_per_scene, takes_limits=True),
     "must_show_per_picture": KnownCheck(on_brief=must_show_per_picture, takes_limits=True),
     "moving_scenes_per_video": KnownCheck(on_brief=moving_scenes_per_video, takes_limits=True),
+    "special_moves_per_video": KnownCheck(
+        on_brief=special_moves_per_video,
+        takes_limits=True,
+        takes_only_a_max=True,
+        takes_words=True,
+        words_are_moves=True,
+    ),
+    "cranes_per_video": KnownCheck(
+        on_brief=cranes_per_video,
+        takes_limits=True,
+        takes_only_a_max=True,
+        takes_words=True,
+        words_are_moves=True,
+    ),
+    "opposite_moves_in_a_row": KnownCheck(
+        on_brief=opposite_moves_in_a_row, takes_words=True, words_are_move_pairs=True
+    ),
     "picture_without_backup": KnownCheck(on_brief=picture_without_backup),
     "flagged_words": KnownCheck(on_brief=flagged_words, takes_words=True),
     "question_words": KnownCheck(on_brief=question_words, takes_words=True),
@@ -542,6 +617,41 @@ def check_settings_problems(checks: dict[str, CheckSettings]) -> list[str]:
             continue
         problems += [f"{where}: {problem}" for problem in _problems_with_settings(known, settings)]
     return problems
+
+
+def camera_move_problems(checks: dict[str, CheckSettings], move_names: list[str]) -> list[str]:
+    """B07: a move named in a camera check must be one of the profile's moves.
+
+    A typo would otherwise switch the warning off without a word. `CHECKS` says which checks
+    hold move names.
+    """
+    problems: list[str] = []
+    for name, known in CHECKS.items():
+        settings = checks.get(name)
+        if settings is None:
+            continue
+        for word in settings.words:
+            for problem in _word_move_problems(known, word, move_names):
+                problems.append(f"checks.{name}: {problem}")
+    return problems
+
+
+def _word_move_problems(known: KnownCheck, word: str, move_names: list[str]) -> list[str]:
+    """What is wrong with one word of a camera check: its names must be moves of the profile."""
+    if known.words_are_move_pairs:
+        names = _move_names(word)
+        if len(names) != 2:
+            return [f"'{word}' must be two move names, such as 'pan left, pan right'"]
+    elif known.words_are_moves:
+        names = [word]
+    else:
+        return []
+    known_moves = ", ".join(move_names)
+    return [
+        f"'{name}' is not one of the camera moves: {known_moves}"
+        for name in names
+        if name not in move_names
+    ]
 
 
 def _problems_with_settings(known: KnownCheck, settings: CheckSettings) -> list[str]:

@@ -261,6 +261,52 @@ def test_b07_a_check_the_engine_cannot_run_is_a_profile_error(
     assert expected in problem
 
 
+@pytest.mark.parametrize(
+    ("checks_text", "expected"),
+    [
+        (
+            '[checks.special_moves_per_video]\nmax = 4\nwords = ["pan lefft"]\n',
+            "checks.special_moves_per_video: 'pan lefft' is not one of the camera moves: "
+            "slow push in, still",
+        ),
+        (
+            '[checks.cranes_per_video]\nmax = 1\nwords = ["crane"]\n',
+            "checks.cranes_per_video: 'crane' is not one of the camera moves",
+        ),
+        (
+            '[checks.special_moves_per_video]\nmax = 4\nwords = ["slow push in, still"]\n',
+            "checks.special_moves_per_video: 'slow push in, still' is not one of the camera moves",
+        ),
+        (
+            '[checks.opposite_moves_in_a_row]\nwords = ["still"]\n',
+            "checks.opposite_moves_in_a_row: 'still' must be two move names",
+        ),
+        (
+            '[checks.opposite_moves_in_a_row]\nwords = ["still, nowhere"]\n',
+            "checks.opposite_moves_in_a_row: 'nowhere' is not one of the camera moves",
+        ),
+        (
+            "[checks.special_moves_per_video]\nmax = 4\n",
+            "checks.special_moves_per_video: needs a list of words",
+        ),
+    ],
+)
+def test_b52_a_camera_check_may_only_name_moves_of_the_profile(
+    checks_text: str, expected: str
+) -> None:
+    (problem,) = problems_of(settings_with(checks_text))
+    assert expected in problem
+
+
+def test_b52_a_camera_check_with_known_moves_loads() -> None:
+    text = settings_with(
+        '[checks.opposite_moves_in_a_row]\nwords = ["slow push in, still"]\n'
+        '[checks.special_moves_per_video]\nmax = 4\nwords = ["slow push in"]\n'
+    )
+    profile = load_profile("sample", with_settings(text))
+    assert profile.settings.checks["opposite_moves_in_a_row"].words == ["slow push in, still"]
+
+
 def test_b07_a_check_that_is_off_needs_no_limit() -> None:
     profile = load_profile(
         "sample", with_settings(settings_with("[checks.words_in_title]\non = false\n"))

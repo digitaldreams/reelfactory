@@ -976,7 +976,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
   `make check` passes.
 
 ### T13.2 `reel check` keeps the moves few and calm
-- **Status:** doing
+- **Status:** done (23 Dec). Approved in the second review round. Checks `special_moves_per_video`, `cranes_per_video`, `opposite_moves_in_a_row`; their move names are refused at profile load when they are not moves of `[camera]`. All 50 coffee-bd briefs give the same `reel check` output as before.
 - **Needs:** T13.1
 - **Do:** warnings, not errors, each with its numbers and move names in the profile. They need only the brief, so they show in `reel check`, before the voice take.
   1. More than 4 special moves in a reel. Fewer than 3 is no warning: a reel may be calm.
@@ -988,7 +988,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
   existing coffee-bd briefs still pass `reel check` with no new warning. `make check` passes.
 
 ### T13.3 The rules for writers, and the documents
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T13.2
 - **Do:**
   1. `profiles/coffee-bd/guide.md`: the table above, the new names in the `Camera` row, the limits table, and these rules:

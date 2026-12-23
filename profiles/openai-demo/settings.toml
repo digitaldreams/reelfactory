@@ -216,7 +216,7 @@ min = 3
 #   still_seconds            max: seconds a scene may last with a still camera and no motion
 #   same_picture_per_video   max: times one picture file is used in the video
 #   same_picture_in_a_row    max: scenes in a row that use the same picture file
-#   camera_moves_per_video   max: scenes whose camera zooms
+#   camera_moves_per_video   max: scenes whose camera moves (zoom or slide)
 #   sound_effects_per_scene  max: sound effects in one scene
 #   loudest_sound_effect     max: the highest sound effect level (0 to 1)
 # The coffee page uses: 4.5, 3, 2, 8, 3 and 0.6.

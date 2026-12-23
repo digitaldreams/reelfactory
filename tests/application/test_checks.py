@@ -37,6 +37,16 @@ def warnings_of(brief: Brief, name: str, **settings: object) -> tuple[Validation
     return run_checks(brief, {name: CheckSettings.model_validate(settings)})
 
 
+def cameras_of(*moves: str | None) -> Brief:
+    """A brief with one scene for each move; None is a scene with no Camera line."""
+    lines = tuple("One." for _ in moves)
+    scenes = [
+        SCENE.format(n=n, line=line, extra=PICTURE + (f"- Camera: {move}\n" if move else ""))
+        for n, (line, move) in enumerate(zip(lines, moves, strict=True), start=1)
+    ]
+    return read_brief(FRONT.format(title="Coffee") + "\n" + "\n".join(scenes) + "\n" + FACT)
+
+
 # One brief for each check that makes it warn: "each check has a sample brief that triggers it".
 TRIGGERS = [
     ("words_per_voice_line", brief_of(lines=("a b c d e f",)), {"max": 5}, 1),
@@ -54,6 +64,19 @@ TRIGGERS = [
         brief_of(lines=("One.", "Two."), extra=PICTURE + "- Motion: mist\n"),
         {"max": 1},
         None,
+    ),
+    (
+        "special_moves_per_video",
+        cameras_of("pan left", "crane"),
+        {"max": 1, "words": ["pan left", "crane"]},
+        None,
+    ),
+    ("cranes_per_video", cameras_of("crane"), {"max": 0, "words": ["crane"]}, None),
+    (
+        "opposite_moves_in_a_row",
+        cameras_of("pan left", "pan right"),
+        {"words": ["pan left, pan right"]},
+        2,
     ),
     ("picture_without_backup", brief_of(extra="- Picture: A ship\n"), {}, 1),
     ("flagged_words", brief_of(extra="- Picture: A NEON sign\n"), {"words": ["neon"]}, 1),
@@ -230,6 +253,90 @@ def test_b07_library_pictures_change_with_the_profile_max_and_off_gives_nothing(
     assert len(library_warnings({2, 3}, max=1)) == 1
     assert library_warnings({2, 3}, max=2) == ()
     assert library_warnings({1, 2, 3, 4}, on=False, max=1) == ()
+
+
+SPECIAL = ["pan left", "pan right", "crane"]
+
+
+def test_b52_too_many_special_moves_warn_with_the_count_the_max_and_the_scenes() -> None:
+    brief = cameras_of("pan left", "crane", "slow push in", "pan right")
+    (warning,) = warnings_of(brief, "special_moves_per_video", max=2, words=SPECIAL)
+    assert warning.scene_number is None
+    assert warning.message == "3 special camera moves, the most is 2 (scenes 1, 2, 4)"
+
+
+def test_b52_a_calm_reel_gets_no_special_moves_warning() -> None:
+    brief = cameras_of("pan left", "slow push in", None, "crane")
+    assert warnings_of(brief, "special_moves_per_video", max=3, words=SPECIAL) == ()
+    no_moves = cameras_of(None, None)
+    assert warnings_of(no_moves, "special_moves_per_video", max=3, words=SPECIAL) == ()
+
+
+def test_b52_more_than_one_crane_warns() -> None:
+    brief = cameras_of("crane", "pan left", "crane")
+    (warning,) = warnings_of(brief, "cranes_per_video", max=1, words=["crane"])
+    assert warning.message == "2 crane moves, the most is 1 (scenes 1, 3)"
+
+
+def test_b52_one_crane_is_fine() -> None:
+    brief = cameras_of("crane", "pan left", "pan right")
+    assert warnings_of(brief, "cranes_per_video", max=1, words=["crane"]) == ()
+
+
+PAIRS = ["pan left, pan right", "tilt up, tilt down"]
+
+
+@pytest.mark.parametrize(
+    "moves",
+    [
+        ("pan left", "pan right"),
+        ("pan right", "pan left"),
+        ("tilt up", "tilt down"),
+        ("tilt down", "tilt up"),
+    ],
+)
+def test_b52_opposite_moves_in_a_row_warn_on_the_second_scene(moves: tuple[str, str]) -> None:
+    brief = cameras_of("slow push in", *moves)
+    (warning,) = warnings_of(brief, "opposite_moves_in_a_row", words=PAIRS)
+    assert warning.scene_number == 3
+    assert warning.message == f"'{moves[0]}' in scene 2 is followed by '{moves[1]}', its opposite"
+
+
+@pytest.mark.parametrize(
+    "moves",
+    [
+        ("pan left", "pan left"),
+        ("pan left", "tilt down"),
+        ("pan left", "slow push in", "pan right"),
+        ("pan left", None, "pan right"),
+        ("pan left",),
+    ],
+)
+def test_b52_moves_that_are_not_opposites_one_after_another_give_no_warning(
+    moves: tuple[str | None, ...],
+) -> None:
+    assert warnings_of(cameras_of(*moves), "opposite_moves_in_a_row", words=PAIRS) == ()
+
+
+def test_b52_the_camera_checks_do_not_run_in_a_profile_that_does_not_name_them() -> None:
+    brief = cameras_of("pan left", "pan right", "crane", "crane")
+    assert run_checks(brief, {}) == ()
+
+
+@pytest.mark.parametrize(
+    ("name", "settings"),
+    [
+        ("special_moves_per_video", {"max": 1, "words": SPECIAL}),
+        ("cranes_per_video", {"max": 1, "words": ["crane"]}),
+        ("opposite_moves_in_a_row", {"words": PAIRS}),
+    ],
+)
+def test_b52_a_camera_check_that_is_off_stays_silent_on_a_reel_that_breaks_it(
+    name: str, settings: dict[str, object]
+) -> None:
+    brief = cameras_of("pan left", "pan right", "crane", "crane")
+    assert warnings_of(brief, name, **settings) != ()
+    assert warnings_of(brief, name, on=False, **settings) == ()
 
 
 def test_b07_a_picture_that_is_an_image_file_needs_no_backup() -> None:

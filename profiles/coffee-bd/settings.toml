@@ -292,10 +292,29 @@ max = 3
 on = true
 max = 2
 
-# At most this many scenes whose camera zooms (L14): 12 scenes less the 2 filmed ones (README 124).
+# At most this many scenes whose camera moves, a zoom or a slide (L14): 12 scenes less the 2 filmed ones (README 124).
 [checks.camera_moves_per_video]
 on = true
 max = 10
+
+# The special moves are few and calm (L14); these three read only the brief. Fewer special moves is no
+# warning: a reel may be calm. `words` are move names from [camera] above.
+# At most this many scenes with a special move.
+[checks.special_moves_per_video]
+on = true
+max = 4
+words = ["pull back", "pan right", "pan left", "tilt up", "tilt down", "crane"]
+
+# At most this many cranes, the grandest move.
+[checks.cranes_per_video]
+on = true
+max = 1
+words = ["crane"]
+
+# Two scenes one after another may not use opposite moves; each word is one such pair.
+[checks.opposite_moves_in_a_row]
+on = true
+words = ["pan left, pan right", "tilt up, tilt down"]
 
 # At most this many sound effects in one scene, and the loudest one's level, 0 to 1 (L31).
 [checks.sound_effects_per_scene]
