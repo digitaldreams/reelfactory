@@ -214,7 +214,7 @@ class CheckStation:
 
 def _scene_spans(timeline: Timeline) -> tuple[SceneSpan, ...]:
     return tuple(
-        SceneSpan(entry.scene_number, entry.start, entry.end, _moving_until(entry))
+        SceneSpan(entry.scene_number, entry.start, entry.end, moving_until(entry))
         for entry in timeline.entries
     )
 
@@ -233,14 +233,14 @@ def _planned_changes(timeline: Timeline) -> tuple[float, ...]:
     return tuple(planned)
 
 
-def _moving_until(entry: TimelineEntry) -> float:
+def moving_until(entry: TimelineEntry) -> float:
     """Where the timeline says the picture stops moving (README 92).
 
-    A clip plays for the whole scene. A still picture moves only while the camera zooms.
+    A clip plays for the whole scene. A still picture moves only while the camera zooms or slides.
     """
     if entry.clip_folder is not None:
         return entry.end
-    if entry.camera.zoom_from == entry.camera.zoom_to:
+    if entry.camera.is_still:
         return entry.start
     return entry.start + min(entry.camera.seconds, entry.length)
 

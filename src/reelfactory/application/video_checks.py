@@ -297,10 +297,11 @@ def hook_pop_in(seen: VideoSeen, settings: CheckSettings) -> list[VideoFinding]:
     """The picture must be complete on frame 0, not still filling in just after it (B54).
 
     Coffee compares frame 0 with the frame half a second later. Our scenes push the camera in
-    from the first frame, which alone changes the picture by 6 to 10 in that half second, so
-    that would flag every video. Instead the first half second is compared with the next one:
-    a camera move changes the picture about as much in both, while a picture that fills in
-    changes far more in the first. The profile's max is how much more (average shade per pixel).
+    from the first frame, and that would flag a picture that is merely moving. Instead the first
+    half second is compared with the next one: a camera move starts softly, so it changes the
+    picture less in the first half second than in the next and is never flagged, while a
+    picture that fills in changes far more in the first. The profile's max is how much more
+    (average shade per pixel).
 
     Its blind spot: a picture that fills in slowly, over a second or more, changes both halves
     alike and is not caught (a fade from black still is, by the full first frame).

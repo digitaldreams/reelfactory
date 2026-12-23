@@ -17,7 +17,7 @@ from timeline_parts import entry_of
 
 from reelfactory.adapters.fakes.fake_tool import Call
 from reelfactory.application.brief_reader import read_brief
-from reelfactory.application.check import CheckStation
+from reelfactory.application.check import CheckStation, moving_until
 from reelfactory.application.check_moments import scene_question_seconds
 from reelfactory.application.sound_checks import SOUND_RATE
 from reelfactory.application.timeline import TimelineBuilder
@@ -42,7 +42,7 @@ from reelfactory.domain.profile import (
     VideoCheckPrompt,
 )
 from reelfactory.domain.project_layout import check_frame_file, check_sheet_file
-from reelfactory.domain.timeline import Timeline
+from reelfactory.domain.timeline import CameraMove, Timeline
 
 SCENES = ("One.|A ship", "Two.|A sea", "Three.|A port")
 FPS = 30
@@ -206,6 +206,20 @@ def test_b60_a_frozen_camera_move_is_flagged_in_its_scene_only(
     assert flags[0].what == (
         f"the picture is frozen from {second.start:.2f} s to {move_ends:.2f} s ({stalled:.1f} s)"
     )
+
+
+def test_b60_a_pan_is_not_a_frozen_picture_while_it_slides() -> None:
+    """The scene moves until its move ends (or the scene does); a still move never moves."""
+    pan = CameraMove(zoom_from=1.2, zoom_to=1.2, seconds=4, across_from=0.1, across_to=0.9)
+    long_scene = entry_of(1, 10, 6, Path("pictures")).model_copy(update={"camera": pan})
+    short_scene = long_scene.model_copy(update={"length": 3})
+    still_scene = long_scene.model_copy(
+        update={"camera": pan.model_copy(update={"across_to": 0.1})}
+    )
+
+    assert moving_until(long_scene) == 14
+    assert moving_until(short_scene) == 13
+    assert moving_until(still_scene) == 10
 
 
 def test_b60_two_frozen_scenes_in_a_row_are_judged_one_scene_at_a_time(

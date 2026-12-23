@@ -122,3 +122,29 @@ def test_b05_a_bangla_brief_on_the_coffee_profile_passes_check_with_no_font_warn
     assert "shots_per_video" in result.output
     warning_lines = [line for line in result.output.splitlines() if line.startswith("- ")]
     assert len(warning_lines) == 1, result.output
+
+
+def test_coffee_has_the_slides_and_keeps_its_push_in_and_still() -> None:
+    camera = load_profile("coffee-bd", profile_text_files(COFFEE)).settings.camera
+
+    assert camera.default == "slow push in"
+    assert set(camera.moves) == {
+        "slow push in",
+        "still",
+        "pull back",
+        "pan right",
+        "pan left",
+        "tilt up",
+        "tilt down",
+        "crane",
+    }
+    push = camera.moves["slow push in"]
+    assert (push.zoom_from, push.zoom_to, push.seconds) == (1.1, 1.2, 3)
+    assert (push.across_from, push.across_to, push.down_from, push.down_to) == (0.5,) * 4
+    assert camera.still_move_name() == "still"
+    for name in ("pull back", "pan right", "pan left", "tilt up", "tilt down", "crane"):
+        assert not camera.moves[name].is_still, name
+    assert camera.moves["pan right"].across_to > camera.moves["pan right"].across_from
+    assert camera.moves["pan left"].across_to < camera.moves["pan left"].across_from
+    assert camera.moves["tilt up"].down_to < camera.moves["tilt up"].down_from
+    assert camera.moves["tilt down"].down_to > camera.moves["tilt down"].down_from

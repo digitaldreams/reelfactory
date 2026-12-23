@@ -5,6 +5,7 @@ All numbers come from the profile and the brief (README decision 50). There is n
 anywhere: a video has a voice and short sound effects only (B55).
 """
 
+from dataclasses import dataclass
 from itertools import pairwise
 from pathlib import Path
 from typing import Annotated, Self
@@ -25,15 +26,62 @@ class _TimelinePart(BaseModel):
 type Colour = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$", strict=True)]
 
 
+@dataclass(frozen=True)
+class CameraView:
+    """Where the camera looks at one moment: how far in, and which part of the spare picture.
+
+    `across` and `down` run from 0 (the left or top edge of the picture) to 1 (the right or
+    bottom edge); 0.5 is the middle.
+    """
+
+    zoom: float
+    across: float
+    down: float
+
+
+def eased(progress: float) -> float:
+    """Smoothstep: the share of a move done at `progress` (0 to 1), slow at both ends.
+
+    The camera starts and stops softly instead of at full speed.
+    """
+    return progress * progress * (3 - 2 * progress)
+
+
 class CameraMove(_TimelinePart):
-    """A slow zoom from one size to another over some seconds; after that the picture holds.
+    """A slow zoom and slide from one view to another over some seconds; after that it holds.
 
     A zoom of 1 is the picture just filling the frame; a smaller one would show empty edges.
+    `across` and `down` say where the camera looks, as a share of the spare picture (the part
+    of the picture the zoom leaves outside the frame): 0 is the left or top edge, 1 the right
+    or bottom edge, 0.5 the middle. So no place can show an empty edge. Left out, both stay in
+    the middle.
     """
 
     zoom_from: float = Field(ge=1, strict=True)
     zoom_to: float = Field(ge=1, strict=True)
     seconds: float = Field(gt=0, strict=True)
+    across_from: float = Field(default=0.5, ge=0, le=1, strict=True)
+    across_to: float = Field(default=0.5, ge=0, le=1, strict=True)
+    down_from: float = Field(default=0.5, ge=0, le=1, strict=True)
+    down_to: float = Field(default=0.5, ge=0, le=1, strict=True)
+
+    @property
+    def is_still(self) -> bool:
+        """True when neither the zoom nor the place changes: the picture holds from the start."""
+        return (
+            self.zoom_from == self.zoom_to
+            and self.across_from == self.across_to
+            and self.down_from == self.down_to
+        )
+
+    def view_at(self, seconds_into_scene: float) -> CameraView:
+        """Where the camera looks at a moment: it moves softly over `seconds`, then holds."""
+        progress = eased(min(max(seconds_into_scene / self.seconds, 0), 1))
+        return CameraView(
+            zoom=self.zoom_from + (self.zoom_to - self.zoom_from) * progress,
+            across=self.across_from + (self.across_to - self.across_from) * progress,
+            down=self.down_from + (self.down_to - self.down_from) * progress,
+        )
 
 
 def looped(frame: int, count: int) -> int:

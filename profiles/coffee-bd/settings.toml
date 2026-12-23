@@ -19,11 +19,54 @@ fps = 30
 # The move a scene gets when its brief names none. A brief's "Camera: slow push in" names one below.
 default = "slow push in"
 
-# Each move is a slow zoom from one size to another; after `seconds` the picture holds still.
+# Each move is a slow zoom, and maybe a slide, from one view to another; after `seconds` the
+# picture holds still. Every move starts and stops softly.
+# `across_*` and `down_*` say where the camera looks, from 0 (the left or top edge of the picture)
+# to 1 (the right or bottom edge); 0.5, the default, is the middle. A slide needs a zoom above 1.
 [camera.moves."slow push in"]
 zoom_from = 1.1
 zoom_to = 1.2
 seconds = 3
+
+[camera.moves."pull back"]
+zoom_from = 1.2
+zoom_to = 1.05
+seconds = 4
+
+[camera.moves."pan right"]
+zoom_from = 1.2
+zoom_to = 1.2
+across_from = 0.1
+across_to = 0.9
+seconds = 4
+
+[camera.moves."pan left"]
+zoom_from = 1.2
+zoom_to = 1.2
+across_from = 0.9
+across_to = 0.1
+seconds = 4
+
+[camera.moves."tilt up"]
+zoom_from = 1.2
+zoom_to = 1.2
+down_from = 0.85
+down_to = 0.15
+seconds = 4
+
+[camera.moves."tilt down"]
+zoom_from = 1.2
+zoom_to = 1.2
+down_from = 0.15
+down_to = 0.85
+seconds = 4
+
+[camera.moves.crane]
+zoom_from = 1.25
+zoom_to = 1.05
+down_from = 0.9
+down_to = 0.3
+seconds = 5
 
 [camera.moves.still]
 zoom_from = 1.0

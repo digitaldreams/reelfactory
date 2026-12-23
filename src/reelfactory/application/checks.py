@@ -319,8 +319,8 @@ def label_contrast(text: TextLook, settings: CheckSettings) -> list[Finding]:
 
 
 def _scene_is_moving(entry: TimelineEntry) -> bool:
-    """The camera zooms during the scene."""
-    return entry.camera.zoom_from != entry.camera.zoom_to
+    """The camera zooms or slides during the scene."""
+    return not entry.camera.is_still
 
 
 def _last_word_end(entry: TimelineEntry) -> float:

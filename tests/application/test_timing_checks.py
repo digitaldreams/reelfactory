@@ -181,6 +181,22 @@ def test_b07_still_seconds_ignores_a_scene_with_a_camera_move_or_a_clip() -> Non
     assert [warning.scene_number for warning in warnings] == [3]  # only the plain still scene
 
 
+def test_b07_a_pan_is_a_camera_move_so_its_scene_is_not_nothing_changes() -> None:
+    pan = CameraMove(zoom_from=1.2, zoom_to=1.2, seconds=4, across_from=0.1, across_to=0.9)
+    timeline, brief = timeline_and_brief(entry(1, 9.0, camera=pan), entry(2, 9.0))
+
+    warnings = timing_warnings("still_seconds", timeline, brief, max=4.5)
+
+    assert [warning.scene_number for warning in warnings] == [2]
+
+
+def test_b07_a_pan_counts_as_a_camera_move_per_video() -> None:
+    tilt = CameraMove(zoom_from=1.2, zoom_to=1.2, seconds=4, down_from=0.9, down_to=0.1)
+    timeline, brief = timeline_and_brief(entry(1, camera=tilt), entry(2, camera=ZOOM))
+
+    assert len(timing_warnings("camera_moves_per_video", timeline, brief, max=1)) == 1
+
+
 def test_b07_a_scene_whose_brief_asks_for_motion_but_has_no_clip_is_a_still_scene() -> None:
     timeline, _ = timeline_and_brief(entry(1, 9.0))
     brief = read_brief(brief_text_of("Line 1. | A picture | mist"))

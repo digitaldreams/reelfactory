@@ -89,13 +89,14 @@ class CameraSettings(_Setting):
         return self
 
     def still_move_name(self) -> str | None:
-        """The name of a move whose zoom does not change, or None when the profile has none.
+        """The name of a move that holds still, or None when the profile has none.
 
-        The engine does not fix a move's name: any move that holds one size counts as still.
+        The engine does not fix a move's name: any move that neither zooms nor slides counts as
+        still.
         A moving scene (a clip) gets this move instead of its camera move (README 87).
         """
         for name, move in self.moves.items():
-            if move.zoom_from == move.zoom_to:
+            if move.is_still:
                 return name
         return None
 

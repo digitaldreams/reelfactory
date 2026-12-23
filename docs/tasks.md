@@ -28,7 +28,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 **Next:**
 
 0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
-0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026. Nothing is built; it waits for the owner's start.
+0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and started the same day (branch `step-13-camera-moves`).
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -918,7 +918,7 @@ Built inline on the owner's request of 22 Dec 2026, without the three agents.
 
 **Goal:** a reel's camera can also pull back, pan, tilt and rise, and each move says something about its line.
 
-Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written down. **Not started: wait for the owner's start.**
+Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written down. **The owner said start on 23 Dec 2026**; branch `step-13-camera-moves`, commits after each task (owner: yes).
 
 **Why:** the engine knows one move, a slow zoom towards the middle of the picture. Every scene without a `Camera: still` gets the same one.
 
@@ -944,8 +944,8 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 | `still` (have it) | is short, or is the follow call | the lantern |
 
 ### T13.1 A move can slide as well as zoom
-- **Status:** todo
-- **Needs:** the owner's start
+- **Status:** done (23 Dec). Approved in the second review round. Moves ease with a soft start and stop (3p² − 2p³). Note for T13.4: the soft start moves less in the first second, so a soft painting that opens with a slide may come close to `hook_motion` (min 0.08); tune the profile there, not the engine.
+- **Needs:** the owner's start (given 23 Dec)
 - **Do:**
   1. `CameraMove` (`domain/timeline.py`) also says where the camera looks at the start and at the end: across and down, each from 0 (left or top edge of
      the picture) to 1 (right or bottom edge), 0.5 being the middle. Left out, both stay 0.5, so every profile's settings load unchanged. The place is a
@@ -976,7 +976,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
   `make check` passes.
 
 ### T13.2 `reel check` keeps the moves few and calm
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T13.1
 - **Do:** warnings, not errors, each with its numbers and move names in the profile. They need only the brief, so they show in `reel check`, before the voice take.
   1. More than 4 special moves in a reel. Fewer than 3 is no warning: a reel may be calm.

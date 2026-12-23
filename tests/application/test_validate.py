@@ -724,3 +724,21 @@ def test_b60_a_profile_without_the_contrast_check_does_not_warn(
     profile = profile_with_pill(files, "#CCCCCC", None)
 
     assert contrast_warnings_of(profile, files, video_folder) == []
+
+
+def test_b43_a_moving_scene_may_not_name_a_pan(files: FakeProjectFiles, video_folder: Path) -> None:
+    brief = read_brief(
+        brief_text(scene_lines="- Picture: A ship\n- Motion: mist\n- Camera: pan right\n")
+    )
+    texts = dict(files.read_profile("sample"))
+    texts["settings.toml"] += (
+        '\n[camera.moves."pan right"]\nzoom_from = 1.2\nzoom_to = 1.2\n'
+        "across_from = 0.1\nacross_to = 0.9\nseconds = 4\n"
+    )
+    profile = load_profile("sample", texts)
+
+    (problem,) = problems_of(brief, profile, video_folder, files)
+
+    assert problem == (
+        "scene 1: a moving scene has no camera move, but it names camera 'pan right'"
+    )

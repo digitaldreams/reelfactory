@@ -15,16 +15,18 @@ from PIL import Image, features
 
 from reelfactory.adapters.pillow.glyphs import characters_without_glyph
 from reelfactory.adapters.pillow.mix import write_mix
-from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame, zoom_at
+from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame
 from reelfactory.adapters.pillow.sheets import contact_sheet, grid_sheet
 from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite, words_wider_than
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
-from reelfactory.domain.timeline import Timeline, TimelineEntry, looped
+from reelfactory.domain.timeline import CameraView, Timeline, TimelineEntry, looped
 
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
+# The end card: the picture just filling the frame, no zoom, in the middle.
+FILLING_THE_FRAME = CameraView(zoom=1, across=0.5, down=0.5)
 RAQM_FIX_HINT = (
     "install fribidi (`brew install fribidi`), then link it once where Pillow looks for it: "
     "`sudo mkdir -p /usr/local/lib && "
@@ -204,7 +206,7 @@ class _Drawing:
 
     def _still(self, path: Path) -> Image.Image:
         """A full-screen picture with no camera move (the end card)."""
-        return picture_on_frame(self._picture(path), self._size, zoom=1)
+        return picture_on_frame(self._picture(path), self._size, FILLING_THE_FRAME)
 
     def _scene_picture(self, index: int, seconds: float) -> Image.Image:
         """The scene's picture or clip frame, dissolved in from the scene before."""
@@ -217,7 +219,7 @@ class _Drawing:
             return Image.blend(last_frame, frame, into_scene / entry.dissolve_seconds)
         return frame
 
-    def _clip_frame(self, folder: Path, frame_in_clip: int, zoom: float) -> Image.Image:
+    def _clip_frame(self, folder: Path, frame_in_clip: int, view: CameraView) -> Image.Image:
         """The clip frame for a frame number in the scene: forward, again and again (B42).
 
         Clip frames are read when they are drawn and not kept, because a clip holds many
@@ -227,18 +229,18 @@ class _Drawing:
             self._clip_files[folder] = sorted(folder.glob(CLIP_FRAMES_GLOB))
         files = self._clip_files[folder]
         picture = load_picture(files[looped(frame_in_clip, len(files))])
-        return picture_on_frame(picture, self._size, zoom)
+        return picture_on_frame(picture, self._size, view)
 
     def _moving_picture(self, entry: TimelineEntry, seconds: float) -> Image.Image:
         """The scene's picture or clip frame at a video moment, with the scene's camera."""
-        zoom = zoom_at(entry.camera, seconds - entry.start)
+        view = entry.camera.view_at(seconds - entry.start)
         if entry.clip_folder is None:
-            return picture_on_frame(self._picture(entry.picture_path), self._size, zoom)
+            return picture_on_frame(self._picture(entry.picture_path), self._size, view)
         # Whole frame numbers, so each video frame moves the clip on by exactly one frame,
         # and the scene opens on clip frame 0 even when it starts between two video frames.
         fps = self._timeline.fps
         frame_in_clip = first_video_frame_of(seconds, fps) - first_video_frame_of(entry.start, fps)
-        return self._clip_frame(entry.clip_folder, frame_in_clip, zoom)
+        return self._clip_frame(entry.clip_folder, frame_in_clip, view)
 
     def _draw_labels(self, frame: Image.Image, entry: TimelineEntry, into_scene: float) -> None:
         """Labels show from their start until the scene ends, fading out over its last seconds."""

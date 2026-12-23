@@ -277,7 +277,7 @@ def _moving_camera_problems(scene: Scene, camera: CameraSettings) -> list[str]:
             f"scene {scene.number}: a moving scene needs a still camera move, the profile has none"
         ]
     named = camera.moves.get(scene.camera) if scene.camera is not None else None
-    if named is None or named.zoom_from == named.zoom_to:
+    if named is None or named.is_still:
         return []  # no camera named, or an unknown one that `camera_problem` reports
     return [
         f"scene {scene.number}: a moving scene has no camera move, "

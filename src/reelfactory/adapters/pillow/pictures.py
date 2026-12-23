@@ -1,4 +1,4 @@
-"""Putting a supplied picture on the frame: cover the frame, then zoom in slowly.
+"""Putting a supplied picture on the frame: cover the frame, then zoom and slide.
 
 Nothing is drawn here but the supplied picture itself, resized.
 """
@@ -7,7 +7,7 @@ from pathlib import Path
 
 from PIL import Image
 
-from reelfactory.domain.timeline import CameraMove
+from reelfactory.domain.timeline import CameraView
 
 
 def load_picture(path: Path) -> Image.Image:
@@ -16,23 +16,20 @@ def load_picture(path: Path) -> Image.Image:
         return opened.convert("RGB")
 
 
-def zoom_at(move: CameraMove, seconds_into_scene: float) -> float:
-    """The zoom at a moment: it moves in a straight line over the move's seconds, then holds."""
-    progress = min(max(seconds_into_scene / move.seconds, 0), 1)
-    return move.zoom_from + (move.zoom_to - move.zoom_from) * progress
-
-
-def picture_on_frame(source: Image.Image, frame_size: tuple[int, int], zoom: float) -> Image.Image:
-    """The picture scaled to fill the frame (centre crop), zoomed in by `zoom` (1 = just filling).
+def picture_on_frame(
+    source: Image.Image, frame_size: tuple[int, int], view: CameraView
+) -> Image.Image:
+    """The picture scaled to fill the frame, seen as `view` says (zoom 1 = just filling).
 
     The visible part is cut out of the original picture and resized once, so a zoom never
-    enlarges an already enlarged picture.
+    enlarges an already enlarged picture. The view's place is a share of the spare picture, the
+    part outside the visible box, so the box never leaves the picture.
     """
     frame_width, frame_height = frame_size
     fill_scale = max(frame_width / source.width, frame_height / source.height)
-    visible_width = frame_width / fill_scale / zoom
-    visible_height = frame_height / fill_scale / zoom
-    left = (source.width - visible_width) / 2
-    top = (source.height - visible_height) / 2
+    visible_width = frame_width / fill_scale / view.zoom
+    visible_height = frame_height / fill_scale / view.zoom
+    left = (source.width - visible_width) * view.across
+    top = (source.height - visible_height) * view.down
     box = (left, top, left + visible_width, top + visible_height)
     return source.resize(frame_size, Image.Resampling.BICUBIC, box=box)

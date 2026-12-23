@@ -8,6 +8,7 @@ The same engine serves any business or story page: coffee, products or tales, in
 (gate 3 passed the same way); step 4 (motion, check, review) done on 12 Dec (gate 4 passed by the owner); step 5 (studio) done on
 17 Dec (gate 5 passed by the manager); step 6 (Bangla) is done on 19 Dec (gate 6 passed by the owner: Liam with moods, 110, 111);
 step 7 (proof) is done on 19 Dec (gate 7 passed by the owner: a real video with OpenAI pictures, 113).
+Step 13 (camera moves with a meaning) started on 23 Dec 2026 at the owner's word, on branch `step-13-camera-moves`.
 
 | Document | What it answers |
 |---|---|
