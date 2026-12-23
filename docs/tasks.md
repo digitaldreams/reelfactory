@@ -1030,7 +1030,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** the documents, the settings and the lessons-map test say 11; `make check` passes.
 
 ### T13.6 Moves for the waiting briefs
-- **Status:** doing (T13.6b)
+- **Status:** doing (T13.6c; T13.6b's fixes are in, their second look is folded into T13.6c's review)
 - **Needs:** T13.5
 - **Do:** give each waiting coffee-bd brief 3 or 4 special moves, by the guide's "Camera moves" section, scene by scene. Only `Camera` lines change, and
   `Picture` text where a slide needs something at both ends; spoken lines, moods, labels and titles stay, so voice takes stay good. `08-how-instant-is-made`
@@ -1041,4 +1041,8 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
     Lessons for the next batches, the manager's calls from the owner's taste (not guide rules, the owner did not agree them as rules): no special move in
     scenes 1 and 2 ("First two scene does not need the zoom at all"); at most two special moves back to back; no `Must show` subject in the top fifth,
     where the label sits; a pan's row "big, about two thirds of the width, ending well inside both edges", never "only the middle".
+  - **T13.6b review (23 Dec):** most pans compared two things side by side, with the Picture rewritten into a small pair only to feed the pan;
+    they were dropped. Added lessons: at most 1 pan per reel, never for a side-by-side comparison; never rewrite a Picture only to feed a move; a
+    pull back is for a big number or a lonely thing; a reel may keep 2 special moves when no third has a reason in its line. Batch b now: 1 pan at most per reel; 2 special moves in 14, 24, 27, 29, 30, 31, 34, 36, and 1 in 32. **Question for the
+    owner:** the guide says "3 or 4"; the reviewer recommends "2 to 4", so no move is invented.
 - **Done when:** every changed brief passes `reel check` with no camera warning, and a `diff` shows only `Camera`, `Picture` and `Backup` lines changed (a `Backup` changes with its `Picture`, so the simpler picture suits the move too).
