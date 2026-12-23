@@ -209,7 +209,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     camera move, how it comes in (cut or dissolve), its labels with their times, and its sound effects with their
     times and level; plus the title and the optional end card. The numbers come from the profile: the frame rate
     in `[video]`, the camera moves by name in `[camera]` (the brief's `Camera` names one; left out, the profile's
-    default), the dissolve length, the text fade-out (0.28 s), how long the title shows, a short breath after the
+    default; changed by 128), the dissolve length, the text fade-out (0.28 s), how long the title shows, a short breath after the
     last word of a scene (`scene_tail_seconds`), the sound effect level, and the end card file and length. A
     `Camera` the profile does not name is a wrong brief. A `Sound: birds` plays the file `sounds/birds.wav`, found
     like any asset (video, theme, `shared/`). `reel check` finds a sound file that is nowhere or a sound name that
@@ -703,3 +703,13 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     The match may miss the script by `most_misfit`, 0.12 of the talk. Measured on 8 real takes: the fast one misses by 0.08, the closest wrong
     script by 0.149; with one line left out of or doubled in the script, all 186 tries were refused. Only one fast take was there to measure on,
     so the limit may need another look. The page's `shortest_break_seconds` stays 0.6.
+128. (23 Dec 2026, agreed with the owner: camera moves with a meaning) The camera can also pull back, pan, tilt and crane, not only push in. This adds to 50.
+    A move says where the camera looks at its start and its end, across and down, each as a share of the spare picture (0 is the left or top edge,
+    1 the right or bottom, left out the middle), so no move shows an empty edge. Every move starts and stops softly, the push in too. The move
+    names, which of them are special, which is the crane and which pairs are opposites are all in the page's settings: the engine knows no move
+    by name, and a check that names a move not in `[camera].moves` stops the profile from loading. coffee-bd has 8 moves; a reel has 3 or 4 special ones
+    (`reel check` warns above 4), at most 1 crane, no pan or tilt straight after its opposite, the follow call stays still, and every other scene
+    pushes in or is still. A move needs a reason in its line (the guide's table). Limits: a painting is flat, so the camera slides over it and near
+    and far things do not move apart; a slide zooms in first (at 1.2 there are 216 pixels to slide across and 384 up or down in 1080 by 1920, so
+    tilts look stronger than pans); the soft start moves less in the first second. An old reel's video is made again on its next `reel make`
+    (the push in changed), but its pictures and voice are not. Pictures cut into layers and wider paintings are not taken now.

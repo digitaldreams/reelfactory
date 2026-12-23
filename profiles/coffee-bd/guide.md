@@ -87,14 +87,40 @@ Each rule has its lesson number (the table of where each came from is in `lesson
   `Image` file in `videos/<id>/`. Do not make one up (L11).
 
 ### Every shot has life
-- Every scene must change: it zooms (the default). A scene with `Camera: still` is held still, so keep it short (L04).
+- Every scene must change: the camera moves (it pushes in by default). A scene with `Camera: still` is held still, so keep it short (L04).
 - Split a long line in two scenes so the picture changes halfway. One picture held over 7 seconds is dull. A
   label change is not a picture change (L82).
 - Write no `Motion` line: there is no motion tool now, and `reel check` refuses it (README 125). Where the voice tells
-  of boiling, pouring or mist, paint the moment itself and let the scene zoom. A street or a shopfront gets a slow
+  of boiling, pouring or mist, paint the moment itself and let the camera move. A street or a shopfront gets a slow
   camera push (L65).
-- Camera moves are slow and gentle. Dissolve only between calm, different places. Use a hard cut (leave out
+- Camera moves are slow and gentle (more under Camera moves). Dissolve only between calm, different places. Use a hard cut (leave out
   Transition) between the two halves of a split line, and between two views of the same thing (L05).
+
+### Camera moves
+- The line decides the move. If you cannot say why the camera goes that way, leave `Camera` out (L14).
+- A reel has 3 or 4 special moves, at most 1 of them a `crane`. Every other scene pushes in or is still.
+- One move in a scene. The important thing stays in view the whole time, away from the title and the labels.
+- The Picture text must suit the move: for `tilt up`, something worth seeing at the bottom and at the top; for a
+  pan, at the left and at the right.
+- The last scene, the follow call, stays `still`.
+
+| `Camera` | Use it when the line | Example |
+|---|---|---|
+| `slow push in` | says "look closer", or holds a secret or a feeling | one bean, a worried face |
+| `pull back` | surprises by how big or how lonely something is | one cup, then the whole empty table |
+| `pan left`, `pan right` | tells of a journey, a row, or before and after | a ship crossing, a line of baskets |
+| `tilt up` | is about height, growth, pride or hope | from the roots to the top of the coffee tree |
+| `tilt down` | is about falling or pouring, or finds the cause | from the steam down to the cup |
+| `crane` (rises while pulling back) | opens a place, or ends a story | the hill garden at dawn |
+| `still` | is short, or is the follow call | the lantern |
+
+What a move cannot do:
+
+| Limit | What it means for the brief |
+|---|---|
+| A painting is flat | The camera slides over it. Near and far things do not move apart. Do not ask for depth |
+| A slide zooms in first | A tilt shows more change than a pan |
+| The first second moves less | A soft, plain painting may move little in the first second (measured in T13.4) |
 
 ### Picture questions (Must show)
 - A question is short, about one thing, and says exactly what it means (L68): "Is it a shrub with several slender
@@ -175,6 +201,9 @@ Write inside these first time. They come from `settings.toml`.
 | Labels in one scene | at most 3 (none is fine) |
 | Must show questions in one scene | at most 3 |
 | Scenes with a Motion line | none |
+| Scenes with a special move (pull back, pan, tilt, crane) | at most 4 |
+| Scenes with a crane | at most 1 |
+| A pan or tilt straight after its opposite (pan left, pan right; tilt up, tilt down) | warned |
 | Library pictures (`Image` from theme or shared) | at most 3, never scene 1 |
 | Every painted picture | needs a Backup |
 | Label text colour against its pill | already good: do not worry |
@@ -183,9 +212,9 @@ Write inside these first time. They come from `settings.toml`.
 
 | What | Limit | How to keep it |
 |---|---|---|
-| Scenes whose camera zooms | at most 10 | The default camera zooms. A `Camera: still` scene does not zoom. Count the others |
+| Scenes whose camera moves (zoom or slide) | at most 10 | The default camera pushes in. A `Camera: still` scene does not move. Count the others |
 | One picture held over scenes | at most 7 seconds | Lines of 8 to 12 words (section 4); split a longer one |
-| Nothing changing (no zoom, no Motion) | at most 4.5 seconds | A `Camera: still` scene needs a line of about 8 words or fewer. Better: let it zoom |
+| Nothing changing (no camera move, no Motion) | at most 4.5 seconds | A `Camera: still` scene needs a line of about 8 words or fewer. Better: let it move |
 | Same picture file in a video | at most 3 times, and 2 scenes in a row | Every `Picture` is a new painting, so this only matters for a repeated `Image` |
 | A label on screen | at least 2 seconds, and it starts at least 0.5 seconds before the line's last word ends | Cue it on an early word of the line, or leave the cue out |
 | A scene under 3 seconds | comes in with a cut, not a dissolve | Lines of 8 words or more are longer than that |
@@ -218,7 +247,7 @@ misspelled field is an error), and fill in the values. Every scene needs a Line,
 | `Image` | a file in `videos/<id>/`, instead of Picture. Optional |
 | `Backup` | a simpler English description. Needed for every Picture |
 | `Must show` | an English yes/no question the picture must pass. Repeat the line for more. Optional |
-| `Camera` | `slow push in` or `still`. Left out, the scene pushes in. |
+| `Camera` | `slow push in`, `still`, `pull back`, `pan left`, `pan right`, `tilt up`, `tilt down` or `crane`. Left out, the scene pushes in. See Camera moves |
 | `Motion` | Leave it out: there is no motion tool (README 125) |
 | `Text` | a Bangla label, with an optional cue (`@ word` or `@ 0.2s`). Repeat the line for more |
 | `Sound` | not used on this page yet |

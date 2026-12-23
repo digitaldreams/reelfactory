@@ -5,6 +5,7 @@ here: its numbers are written down once, below, as the ranges it uses.
 """
 
 import re
+import tomllib
 from pathlib import Path
 
 from sample_project import SHARED_FONTS
@@ -182,9 +183,12 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
         "| Must show questions in one scene | at most 3",
         "| Scenes with a Motion line | none",
         "| Library pictures (`Image` from theme or shared) | at most 3",
-        "| Scenes whose camera zooms | at most 10",
+        "| Scenes with a special move (pull back, pan, tilt, crane) | at most 4",
+        "| Scenes with a crane | at most 1",
+        "| A pan or tilt straight after its opposite (pan left, pan right; tilt up, tilt down)",
+        "| Scenes whose camera moves (zoom or slide) | at most 10",
         "| One picture held over scenes | at most 7 seconds",
-        "| Nothing changing (no zoom, no Motion) | at most 4.5 seconds",
+        "| Nothing changing (no camera move, no Motion) | at most 4.5 seconds",
         "| A label on screen | at least 2 seconds, and it starts at least 0.5",
         "| A scene under 3 seconds",
         "| Sound effects in one scene / loudest | at most 3 / level 0.6",
@@ -200,9 +204,20 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
     assert checks["moving_scenes_per_video"].max == 0
     assert checks["library_pictures"].max == 3
     assert checks["camera_moves_per_video"].max == 10
+    assert checks["special_moves_per_video"].max == 4
+    assert checks["cranes_per_video"].max == 1
+    assert checks["opposite_moves_in_a_row"].words == ["pan left, pan right", "tilt up, tilt down"]
     assert checks["picture_seconds"].max == 7
     assert checks["still_seconds"].max == 4.5
     assert (checks["label_seconds"].min, checks["label_before_line_end"].min) == (2, 0.5)
     assert checks["short_scene_dissolve"].min == 3
     assert (checks["sound_effects_per_scene"].max, checks["loudest_sound_effect"].max) == (3, 0.6)
     assert checks["video_seconds"].max == 80
+
+
+def test_the_guide_names_every_camera_move_in_the_settings() -> None:
+    """The Camera field row of the guide and `[camera].moves` list the same moves (T13.3)."""
+    settings = tomllib.loads((COFFEE / "settings.toml").read_text(encoding="utf-8"))
+    row = next(line for line in guide_text().splitlines() if line.startswith("| `Camera` | `"))
+    for move in settings["camera"]["moves"]:
+        assert f"`{move}`" in row, move

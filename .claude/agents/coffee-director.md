@@ -41,7 +41,7 @@ Do this before the owner makes the voice take, because a line changed later need
 3. **Bangla, line by line, as if spoken.** Mark every line that sounds written, says an idea twice, or repeats a word by accident. Give the better line.
 4. **Facts.** Does any line claim more than its source?
 5. **Pictures.** Is each a rich place with one big subject? Are neighbouring shots different in subject and angle? Could a scene show a face?
-6. **Movement.** Is each zoom slow, and is there a reason for it?
+6. **Movement.** Is each camera move slow, and does its line give the reason (the guide's move table)? At most 4 special moves and 1 crane, the follow call still, and something to see along the way of a slide?
 
 ### 3. Judge a finished reel
 

@@ -39,7 +39,9 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | one picture held at most this long | 7 s | L82 |
 | nothing changing at most this long | 4.5 s | HANDOFF 6 Dec |
 | the same picture: times in a video, times in a row | 3, 2 | L01 |
-| camera moves, moving scenes in a video | 10, 0 (coffee had 8, 6; README 124, 125) | L14, L15 |
+| camera moves (zoom or slide), moving scenes in a video | 10, 0 (coffee had 8, 6; README 124, 125) | L14, L15 |
+| special moves in a video, cranes in a video | 4, 1 (README 128) | L14 |
+| a pan or tilt straight after its opposite | warn (README 128) | L14 |
 | sound effects in one scene, loudest effect | 3, 0.6 | L31 |
 | a short scene comes in with a hard cut | under 3 s | L33 |
 | must-show questions per picture | at most 3 | planner.md |
@@ -93,7 +95,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 |---|---|---|---|---|
 | B50 | Vertical 1080×1920 at 30 fps | engine.py | profile | the output has the profile's size and rate |
 | B51 | Hard cut by default; a soft dissolve only between calm, different places | L05 | profile default + brief (`Transition: dissolve`) | default scenes join with cuts |
-| B52 | Camera moves are slow and gentle: zoom 1.1 to 1.2 over 2 to 4 s | L14 | profile default | the timeline shows the profile's values |
+| B52 | Camera moves are slow and gentle: zoom, slide or both, between zoom 1 and 1.25 over 3 to 5 s, starting and stopping softly; the profile names them (README 128) | L14 | profile default | the timeline shows the profile's values; tests prove each slide's direction, no empty edge and the soft start and stop; `reel check` warns on too many special moves, more than one crane, and opposite moves in a row |
 | B53 | Text fades out in the last 0.28 s of a scene | story.py | Renderer | measured on rendered frames |
 | B54 | The hook: a full first frame, the title readable on a calm area of contrasting colour, motion within the first second, voice at once | L16, L20 | Renderer + Check | Check reports an empty or popping first frame |
 | B55 | No background music; sound effects quiet (0.2 to 0.4) | L31 | profile | coffee mix has no music track |

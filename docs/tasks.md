@@ -988,7 +988,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
   existing coffee-bd briefs still pass `reel check` with no new warning. `make check` passes.
 
 ### T13.3 The rules for writers, and the documents
-- **Status:** doing
+- **Status:** done (23 Dec). Approved in the second review round; README 128. Two writing rules the builder added ("use tilts sparingly", "open with a push in") were taken out: the owner did not agree them. Small follow-up, optional: `test_the_guide_names_every_camera_move_in_the_settings` should read the profile through `load_profile` like its neighbours, and check both ways.
 - **Needs:** T13.2
 - **Do:**
   1. `profiles/coffee-bd/guide.md`: the table above, the new names in the `Camera` row, the limits table, and these rules:
@@ -1002,7 +1002,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** the documents and the settings name the same moves and numbers. `make check` passes.
 
 ### T13.4 One finished reel with the new moves, beside the old one
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T13.3
 - **Do:** a separate video, `videos/07-camera-test/`, from `07-coffee-height-myth`: its `input/` folder (pictures and `voice.mp3`) and its brief, with only the `id` and the
   `Camera` lines changed, 3 or 4 of them special moves. Not one spoken word changes, so the voice take fits. The original 07 is not touched.
