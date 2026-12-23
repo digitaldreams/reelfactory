@@ -28,7 +28,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 **Next:**
 
 0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
-0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and started the same day (branch `step-13-camera-moves`).
+0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and built the same day (branch `step-13-camera-moves`): T13.1 to T13.4 done, owner gate 13 waits.
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -1002,7 +1002,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** the documents and the settings name the same moves and numbers. `make check` passes.
 
 ### T13.4 One finished reel with the new moves, beside the old one
-- **Status:** doing
+- **Status:** done (23 Dec). `videos/07-camera-test/output/07-camera-test-1.mp4` beside the old `07-coffee-height-myth-1.mp4`; no paid call, 2 min 58 s. Moves: 3 tilt up, 4 pan right, 6 tilt down, 11 crane; 10 pushes in (its `still` taken out), 12 still. The opening pushes in, so the slow first second was not tried on a slide. Open for gate 13: (a) `camera_moves_per_video` warns 11 over 10, because every scene but the follow call now moves (its comment still names the filmed scenes of README 124); (b) the art review says the pan in scene 4 cuts the row of shoes and the cup at the frame's edge.
 - **Needs:** T13.3
 - **Do:** a separate video, `videos/07-camera-test/`, from `07-coffee-height-myth`: its `input/` folder (pictures and `voice.mp3`) and its brief, with only the `id` and the
   `Camera` lines changed, 3 or 4 of them special moves. Not one spoken word changes, so the voice take fits. The original 07 is not touched.
@@ -1011,7 +1011,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** `reel check` and `reel make` pass, and the owner has both files to compare.
 
 ### Owner gate 13
-- **Status:** todo
+- **Status:** waiting for the owner (23 Dec)
 - The owner watches the old and the new 07 and says whether the moves are slow enough, mean something, and make the reel better.
 - **If yes:** add the verdict to `guide.md` and `marketing/taste.md`, then choose moves for the waiting briefs (08, 09, 12 to 21, 23 to 50), scene by scene. Only `Camera` lines
   change, and `Picture` text where the move needs it; spoken lines stay, so voice takes stay good.
