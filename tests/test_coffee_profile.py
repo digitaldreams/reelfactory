@@ -77,7 +77,7 @@ def test_b07_the_coffee_profile_has_every_check_on_with_coffees_limits() -> None
         "still_seconds": 4.5,
         "same_picture_per_video": 3,
         "same_picture_in_a_row": 2,
-        "camera_moves_per_video": 10,
+        "camera_moves_per_video": 11,
         "moving_scenes_per_video": 0,
         "sound_effects_per_scene": 3,
         "loudest_sound_effect": 0.6,

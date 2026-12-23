@@ -39,7 +39,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | one picture held at most this long | 7 s | L82 |
 | nothing changing at most this long | 4.5 s | HANDOFF 6 Dec |
 | the same picture: times in a video, times in a row | 3, 2 | L01 |
-| camera moves (zoom or slide), moving scenes in a video | 10, 0 (coffee had 8, 6; README 124, 125) | L14, L15 |
+| camera moves (zoom or slide), moving scenes in a video | 11, 0 (coffee had 8, 6; README 125, 129) | L14, L15 |
 | special moves in a video, cranes in a video | 4, 1 (README 128) | L14 |
 | a pan or tilt straight after its opposite | warn (README 128) | L14 |
 | sound effects in one scene, loudest effect | 3, 0.6 | L31 |

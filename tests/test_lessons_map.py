@@ -5,7 +5,6 @@ here: its numbers are written down once, below, as the ranges it uses.
 """
 
 import re
-import tomllib
 from pathlib import Path
 
 from sample_project import SHARED_FONTS
@@ -186,7 +185,7 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
         "| Scenes with a special move (pull back, pan, tilt, crane) | at most 4",
         "| Scenes with a crane | at most 1",
         "| A pan or tilt straight after its opposite (pan left, pan right; tilt up, tilt down)",
-        "| Scenes whose camera moves (zoom or slide) | at most 10",
+        "| Scenes whose camera moves (zoom or slide) | at most 11",
         "| One picture held over scenes | at most 7 seconds",
         "| Nothing changing (no camera move, no Motion) | at most 4.5 seconds",
         "| A label on screen | at least 2 seconds, and it starts at least 0.5",
@@ -203,7 +202,7 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
     assert checks["must_show_per_picture"].max == 3
     assert checks["moving_scenes_per_video"].max == 0
     assert checks["library_pictures"].max == 3
-    assert checks["camera_moves_per_video"].max == 10
+    assert checks["camera_moves_per_video"].max == 11
     assert checks["special_moves_per_video"].max == 4
     assert checks["cranes_per_video"].max == 1
     assert checks["opposite_moves_in_a_row"].words == ["pan left, pan right", "tilt up, tilt down"]
@@ -216,8 +215,9 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
 
 
 def test_the_guide_names_every_camera_move_in_the_settings() -> None:
-    """The Camera field row of the guide and `[camera].moves` list the same moves (T13.3)."""
-    settings = tomllib.loads((COFFEE / "settings.toml").read_text(encoding="utf-8"))
+    """The guide's Camera field row and the profile's camera moves name the same moves (T13.3)."""
+    files = {name: (COFFEE / name).read_text(encoding="utf-8") for name in PROFILE_FILES}
+    moves = set(load_profile("coffee-bd", files).settings.camera.moves)
     row = next(line for line in guide_text().splitlines() if line.startswith("| `Camera` | `"))
-    for move in settings["camera"]["moves"]:
-        assert f"`{move}`" in row, move
+    names_in_row = set(re.findall(r"`([^`]+)`", row)) - {"Camera"}
+    assert names_in_row == moves

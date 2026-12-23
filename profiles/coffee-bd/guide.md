@@ -120,6 +120,7 @@ What a move cannot do:
 |---|---|
 | A painting is flat | The camera slides over it. Near and far things do not move apart. Do not ask for depth |
 | A slide zooms in first | A tilt shows more change than a pan |
+| A pan zooms in first too | A row as wide as the picture is cut at the frame's edge (07-camera-test, scene 4). Give a pan a row narrower than the picture |
 | The first second moves less | A soft, plain painting may move little in the first second (measured in T13.4) |
 
 ### Picture questions (Must show)
@@ -212,7 +213,7 @@ Write inside these first time. They come from `settings.toml`.
 
 | What | Limit | How to keep it |
 |---|---|---|
-| Scenes whose camera moves (zoom or slide) | at most 10 | The default camera pushes in. A `Camera: still` scene does not move. Count the others |
+| Scenes whose camera moves (zoom or slide) | at most 11 | The default camera pushes in. A `Camera: still` scene does not move. Count the others |
 | One picture held over scenes | at most 7 seconds | Lines of 8 to 12 words (section 4); split a longer one |
 | Nothing changing (no camera move, no Motion) | at most 4.5 seconds | A `Camera: still` scene needs a line of about 8 words or fewer. Better: let it move |
 | Same picture file in a video | at most 3 times, and 2 scenes in a row | Every `Picture` is a new painting, so this only matters for a repeated `Image` |
@@ -325,3 +326,4 @@ engine never reads it.
 | 2026-12-22 | gate5-fresh-beans (build 4, Rahat) | "Sounds great. Next" | keep: one Rahat take per reel, hard cuts between scenes, two labels cued early on the same word |
 | 2026-12-22 | 11-hill-coffee (build 1, `flat-lantern`, Rahat) | "Great liked it." | keep: the lantern look, one person's story in the middle, a warm last line before the follow. Cue a last label earlier: two showed under 2 s |
 | 2026-12-22 | 01-instant-step (build 1, `flat-lantern`, Rahat) | "Good next please"; of the script: "Thats much better" | keep: a reel that asks people to switch is built on one fact they can check themselves, shown as one plain picture |
+| 2026-12-23 | 07-camera-test (build 1, beside 07-coffee-height-myth) | "Camera test 1 looks better" | keep: 3 or 4 special moves, each with a reason in its line (tilt up for growth, tilt down to find the cause, a pan along a row, a crane to end the story); every other scene pushes in; the follow call still |

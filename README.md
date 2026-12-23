@@ -713,3 +713,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     and far things do not move apart; a slide zooms in first (at 1.2 there are 216 pixels to slide across and 384 up or down in 1080 by 1920, so
     tilts look stronger than pans); the soft start moves less in the first second. An old reel's video is made again on its next `reel make`
     (the push in changed), but its pictures and voice are not. Pictures cut into layers and wider paintings are not taken now.
+129. (23 Dec 2026, after gate 13: the owner, of 07-camera-test: "Camera test 1 looks better"; the two points below are the manager's
+    recommendations, not answered by the owner) This adds to 128. coffee-bd allows 11 moving scenes, not 10: a reel of 12 scenes moves in every
+    scene but the follow call, which stays still. The 10 kept room for filmed scenes, which are gone (125). And a pan zooms in first, so a row as
+    wide as the picture is cut at the frame's edge (07-camera-test, scene 4): a pan needs a row narrower than the picture.

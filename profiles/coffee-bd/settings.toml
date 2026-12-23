@@ -292,10 +292,10 @@ max = 3
 on = true
 max = 2
 
-# At most this many scenes whose camera moves, a zoom or a slide (L14): 12 scenes less the 2 filmed ones (README 124).
+# At most this many scenes whose camera moves, a zoom or a slide (L14): 12 scenes, less the follow call, which stays still (README 129).
 [checks.camera_moves_per_video]
 on = true
-max = 10
+max = 11
 
 # The special moves are few and calm (L14); these three read only the brief. Fewer special moves is no
 # warning: a reel may be calm. `words` are move names from [camera] above.

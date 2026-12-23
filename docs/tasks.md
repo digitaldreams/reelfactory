@@ -28,7 +28,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 **Next:**
 
 0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
-0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and built the same day (branch `step-13-camera-moves`): T13.1 to T13.4 done, owner gate 13 waits.
+0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and built the same day (branch `step-13-camera-moves`): T13.1 to T13.4 done, gate 13 passed; T13.5 and T13.6 follow.
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -1011,8 +1011,30 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** `reel check` and `reel make` pass, and the owner has both files to compare.
 
 ### Owner gate 13
-- **Status:** waiting for the owner (23 Dec)
+- **Status:** passed (23 Dec). The owner: "Camera test 1 looks better" (a yes, `marketing/taste.md`). Verdict added to `guide.md` and `taste.md`. The two open points of T13.4 are taken as the manager's recommendations (medium decisions): T13.5.
 - The owner watches the old and the new 07 and says whether the moves are slow enough, mean something, and make the reel better.
 - **If yes:** add the verdict to `guide.md` and `marketing/taste.md`, then choose moves for the waiting briefs (08, 09, 12 to 21, 23 to 50), scene by scene. Only `Camera` lines
   change, and `Picture` text where the move needs it; spoken lines stay, so voice takes stay good.
 - **If no:** tune the values in the profile once and show it again, or keep only the moves the owner liked.
+
+### T13.5 After gate 13: the moving-scene limit, and a pan's row
+- **Status:** done (23 Dec), approved in one round; README 129.
+- **Needs:** owner gate 13 (passed). The owner gave no answer on the two points of T13.4, so the manager's recommendations are taken (medium decisions).
+- **Do:**
+  1. coffee-bd's `camera_moves_per_video` goes from 10 to 11: a reel of 12 scenes moves in every scene but the follow call. The 10 was 12 scenes less
+     the 2 filmed ones (README 124), and filmed scenes are gone (125). Its comment in `settings.toml`, the guide's row, L14, the limits row of
+     `docs/behaviour.md` and the lessons-map test change with it.
+  2. The guide's "What a move cannot do" gets one row: a pan only fits a row narrower than the picture; a row as wide as the picture is cut at the
+     frame's edge (07-camera-test, scene 4).
+  3. README 129 records both. The small follow-up of T13.3: the guide-names test reads the profile through `load_profile`, and checks both ways.
+- **Done when:** the documents, the settings and the lessons-map test say 11; `make check` passes.
+
+### T13.6 Moves for the waiting briefs
+- **Status:** doing (T13.6a)
+- **Needs:** T13.5
+- **Do:** give each waiting coffee-bd brief 3 or 4 special moves, by the guide's "Camera moves" section, scene by scene. Only `Camera` lines change, and
+  `Picture` text where a slide needs something at both ends; spoken lines, moods, labels and titles stay, so voice takes stay good. `08-how-instant-is-made`
+  is already painted and voiced: there only `Camera` lines change, and a slide only where its painted picture has something along the way.
+  The briefs are not tracked by git (README 120), so a copy of each was kept before it was changed: `archive/briefs-before-camera-moves/` (ignored by git).
+  - T13.6a: 08, 09, 12 to 21. T13.6b: 23 to 36. T13.6c: 37 to 50.
+- **Done when:** every changed brief passes `reel check` with no camera warning, and a `diff` shows only `Camera` and `Picture` lines changed.

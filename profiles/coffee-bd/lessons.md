@@ -27,7 +27,7 @@ The last column names the home. A row may have several, separated by `;` (so a r
 | L11 | Mechanism topics stay flat | guide: A picture for each shot |
 | L12 | Something that grows is a set of matching painted steps | guide: A picture for each shot |
 | L13 | Never mix flat and painted on one scene | not taken: there is no flat look, pictures are files (README decision 5) |
-| L14 | Camera moves are slow and gentle, each with a reason from its line; up to 10 moving scenes, at most 4 special moves and 1 crane, no pan or tilt straight after its opposite | check: camera_moves_per_video; check: special_moves_per_video; check: cranes_per_video; check: opposite_moves_in_a_row; guide: Camera moves |
+| L14 | Camera moves are slow and gentle, each with a reason from its line; up to 11 moving scenes, at most 4 special moves and 1 crane, no pan or tilt straight after its opposite | check: camera_moves_per_video; check: special_moves_per_video; check: cranes_per_video; check: opposite_moves_in_a_row; guide: Camera moves |
 | L15 | No moving scenes, because there is no motion tool (README 125; it was up to 2); no people, no camera in them | check: moving_scenes_per_video; engine: B43 |
 | L16 | Hook: full first frame, title of 5 words or fewer, motion in the first second, voice at once | check: words_in_title; check: hook_full_frame; check: hook_pop_in; check: hook_motion; check: hook_voice; guide: The hook (scene 1) |
 | L17 | As few people as possible: hands only, never a face | guide: A picture for each shot; prompt: picture-check.md |

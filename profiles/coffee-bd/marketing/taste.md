@@ -71,6 +71,8 @@ Never fail a reel for something in row 3 when rows 1 and 2 are good. Twice the a
   sake is not. (strong)
 - **Fake movement is worse than none.** Of bent paintings: "Current video effect is useless. There is no real similarity how real world video works." (strong)
 - Storybook scene changes were liked over fast slides and zoom punches ("I like that"). (once)
+- **Moves with a meaning beat one push in everywhere.** Reel 07 with four special moves (tilt up for growth, a pan along a row of shoes, tilt down to
+  the cause, a crane to end the story) beside the same reel with only slow pushes: "Camera test 1 looks better." (once)
 - No music. No captions; short labels instead. (strong)
 
 ## How the owner decides
