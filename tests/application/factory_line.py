@@ -118,7 +118,7 @@ class FactoryLine:
             self.painter, self.vision, FakePictureInspector(), profile, folder, files
         )
         self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
-        self.motion = MotionStation(self.animator, profile, folder, files)
+        self.motion = MotionStation(self.animator, profile, folder)
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)
         self.check = CheckStation(
             self.inspector, self.renderer, self.vision, profile, folder, files

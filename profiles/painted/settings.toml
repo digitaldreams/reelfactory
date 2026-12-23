@@ -331,38 +331,10 @@ use = "molmo"
 # release_wait_seconds = 0                 # do not wait for Strata to unload (decision 102)
 # release_check_seconds = 5                # look this often
 
-# Makes a scene move with Wan 2.2 in the Draw Things app (the same app as the painter): download the
-# model `wan_v2.2_5b_ti2v_q8p.ckpt` in it. One clip takes about 5 minutes. Wan makes the motion, and optical
-# flow bends the sharp painting by it, so the colours and brush detail stay. `style` and `avoid` are set
-# below; every other option shows its default:
+# No real motion tool exists since Wan was removed (README 125), so this is a fake. No style file says `filmed = true`,
+# so `reel check` refuses a Motion line and the fake is never asked for a clip.
 [adapters.motion_generator]
-use = "drawthings"
-[adapters.motion_generator.options]
-# Words added to every motion description after the picture style's own, and words Wan must avoid (in the page's language).
-style = "gentle subtle animation, static camera"
-avoid = "text, letters, watermark, camera movement, zoom, morphing, warping, flicker, people, face, hands, new objects"
-# url = "http://127.0.0.1:7860"
-# width = 1080                             # the size of the clip frames: the video's size
-# height = 1920
-# model = "wan_v2.2_5b_ti2v_q8p.ckpt"
-# wan_width = 512                          # Wan works small; each side a multiple of 64
-# wan_height = 896
-# frames = 121                             # about 5 seconds, played forward then backward
-# steps = 20
-# guidance = 5
-# shift = 5
-# sampler = "UniPC Trailing"
-# strength = 0.62                          # how far Wan may depart from the painting
-# seed = 4242
-# target_pixels = 14                       # Wan's motion is scaled until the biggest movement is about this many pixels
-# max_gain = 3                             # but by no more than this many times
-# ground_line = 0.88                       # share of the height from the top: nothing moves at or below this line
-# full_motion_at = 0.4                     # motion grows from the ground line to full here, and stays full above
-# jpeg_quality = 93                        # of the saved frames
-# tries = 2                                # when the app gives nothing, ask this many times in all
-# wait_seconds = 30                        # and wait this long between tries
-# timeout_seconds = 1800                   # one clip
-# ready_timeout_seconds = 10               # each answer in `reel doctor`
+use = "fake"
 
 # Asks Claude Code (`claude -p`, allowed only to read the two sheets) to review the video's look.
 # The sheets leave this Mac and use your Claude usage. Needs `claude` installed and logged in.

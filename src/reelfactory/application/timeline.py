@@ -64,8 +64,7 @@ def clip_of(job: Job, scene: Scene) -> StationRecord | None:
     if scene.motion is None:
         return None
     motion = job.record_for(scene.number, Station.MOTION)
-    picture = job.record_for(scene.number, Station.PICTURES)
-    if motion is None or picture is None or not made_a_clip(motion, picture):
+    if motion is None or not made_a_clip(motion):
         return None
     return motion
 
@@ -138,7 +137,7 @@ class TimelineBuilder:
         )
 
     def _clip_folder(self, scene: Scene, clip: str) -> Path:
-        """The clip's folder, found through its first frame (the still picture)."""
+        """The clip's folder, found through its first frame."""
         return self._found(scene, f"{clip}/{clip_frame_file_name(0)}").parent
 
     def _camera_move(self, scene: Scene, has_clip: bool) -> CameraMove:

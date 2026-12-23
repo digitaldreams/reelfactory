@@ -30,7 +30,7 @@ AUDIO_FILE = "audio.wav"  # inside the work folder; the mix is always a WAV file
 # The renderer writes them and the finisher reads them, so the names are fixed here, once.
 FRAME_FILE_PATTERN = "frame-%06d.png"  # numbered from 1, six digits
 FRAME_FILES_GLOB = "frame-*.png"  # every frame in a folder
-# A clip is a folder `clips/scene-N/` of numbered frames; frame 0 is the still picture (README 87).
+# A clip is a folder `clips/scene-N/` of numbered frames (README 87).
 CLIP_FRAME_PATTERN = "%04d.jpg"  # numbered from 0, four digits
 CLIP_FRAMES_GLOB = "*.jpg"  # every frame in a clip folder
 OUTPUT_FOLDER = "output"

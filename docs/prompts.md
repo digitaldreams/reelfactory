@@ -52,8 +52,11 @@ Handmade clay miniature scene, stop-motion film set, sculpted clay objects with 
 
 - The text under the front matter is the look: technique, palette, light. It goes to the painter before the
   page's `picture-style.md`. Say nothing about places, people or framing: those are the page's.
-- `motion`: the look in a few words, added to each Motion line.
+- `motion`: the look in a few words, for a scene with a Motion line. That scene is filmed from words alone, so the
+  whole look above follows it (decision 124).
 - `review`: the look in a few words, put where the page's `review.md` says `{style}`.
+- `filmed` (optional): `true` when the motion tool was seen to match this look. Without it `reel check` refuses a Motion line.
+  No style says it now, because there is no motion tool (decision 125).
 - `paper_colour` (optional): the colour of bare paper, when the style can leave paper showing at an edge.
 
 To add a style: write the file, copy `videos/painted/brief.md` to a new folder in `videos/`, change its `id`, set `profile`

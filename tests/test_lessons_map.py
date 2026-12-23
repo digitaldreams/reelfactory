@@ -180,9 +180,9 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
         "| Scenes (shots) in the video | 10 to 12",
         "| Labels in one scene | at most 3",
         "| Must show questions in one scene | at most 3",
-        "| Scenes with a Motion line | at most 6",
+        "| Scenes with a Motion line | none",
         "| Library pictures (`Image` from theme or shared) | at most 3",
-        "| Scenes whose camera zooms | at most 8",
+        "| Scenes whose camera zooms | at most 10",
         "| One picture held over scenes | at most 7 seconds",
         "| Nothing changing (no zoom, no Motion) | at most 4.5 seconds",
         "| A label on screen | at least 2 seconds, and it starts at least 0.5",
@@ -197,9 +197,9 @@ def test_the_limits_in_the_guide_match_the_profile() -> None:
     assert (checks["shots_per_video"].min, checks["shots_per_video"].max) == (10, 12)
     assert checks["labels_per_scene"].max == 3
     assert checks["must_show_per_picture"].max == 3
-    assert checks["moving_scenes_per_video"].max == 6
+    assert checks["moving_scenes_per_video"].max == 0
     assert checks["library_pictures"].max == 3
-    assert checks["camera_moves_per_video"].max == 8
+    assert checks["camera_moves_per_video"].max == 10
     assert checks["picture_seconds"].max == 7
     assert checks["still_seconds"].max == 4.5
     assert (checks["label_seconds"].min, checks["label_before_line_end"].min) == (2, 0.5)

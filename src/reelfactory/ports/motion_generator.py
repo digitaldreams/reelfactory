@@ -1,4 +1,4 @@
-"""The motion generator port: turns a still picture into a short moving clip."""
+"""The motion generator port: films a short clip of a shot described in words."""
 
 from pathlib import Path
 from typing import Protocol
@@ -9,12 +9,15 @@ from reelfactory.ports.tool import Tool
 class MotionGenerator(Tool, Protocol):
     """Makes a clip for scenes whose brief asks for motion."""
 
-    def animate(self, picture_path: Path, motion_description: str, output_folder: Path) -> bool:
-        """Write the clip of the picture moving as `motion_description` says; say if it was made.
+    def film(self, shot_description: str, output_folder: Path) -> bool:
+        """Write the clip of the shot `shot_description` tells about; say if it was made.
+
+        The description holds everything: what moves, what is in the picture, and the look.
 
         A clip is a folder of numbered JPG frames (`0000.jpg`, `0001.jpg`, ...) at the video's
-        size, written into `output_folder`. Frame 0 is the still picture itself, so the scene
-        opens on the painting. The tool knows the size from its own options.
+        size and frame rate, written into `output_folder`. It is played forward, again and
+        again, for as long as the scene lasts, so its last frame must lead into its first. The
+        tool knows the size and the rate from its own options.
 
         The folder holds only the new clip: the adapter removes the old frames first, so a
         shorter remake leaves none of the earlier clip behind.

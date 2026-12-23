@@ -3,12 +3,15 @@
 The take says how long it is and where its long pauses are. The brief says how many lines there
 are and how long each one's text is. A line may only get a stretch whose talking time fits its
 text; of all the ways to cut that fit, the one with the longest pauses wins. So a long pause
-inside a line is not mistaken for the end of it. When no way fits, the take is wrong (a line is
-missing, said twice, or run into the next one) and this says so: it never guesses.
+inside a line is not mistaken for the end of it. When no way fits, the take may only be fast: then
+every short stop is matched to the script's punctuation (`take_phrases.py`, README 127). When that
+does not fit closely either, the take is wrong (a line is missing, said twice, or run into the next
+one) and this says so: it never guesses.
 """
 
 from dataclasses import dataclass
 
+from reelfactory.application.take_phrases import line_breaks_by_phrase
 from reelfactory.domain.errors import NothingUsableError
 from reelfactory.domain.media import Pause, TakeSound
 from reelfactory.domain.profile import VoiceTakeSettings
@@ -47,7 +50,40 @@ def choose_cuts(
     spoken_lines: list[str], sound: TakeSound, settings: VoiceTakeSettings
 ) -> tuple[LineCut, ...]:
     """One cut per line, in order. Raises NothingUsableError when the take does not fit."""
+    try:
+        return _cuts_at_long_pauses(spoken_lines, sound, settings)
+    except NothingUsableError:
+        cuts = _cuts_by_phrase(spoken_lines, sound, settings)
+        if cuts is None:
+            raise
+        return cuts
+
+
+def _cuts_by_phrase(
+    spoken_lines: list[str], sound: TakeSound, settings: VoiceTakeSettings
+) -> tuple[LineCut, ...] | None:
+    """Cut a fast take by the script's punctuation, or None when that does not fit closely."""
     talk = _without_edges(sound)
+    chosen = line_breaks_by_phrase(
+        spoken_lines,
+        talk.stretches,
+        [pause.seconds for pause in talk.pauses],
+        settings.length_tolerance,
+        settings.most_misfit,
+    )
+    if chosen is None:
+        return None
+    return _cuts_at(chosen, talk, sound.total_seconds, settings)
+
+
+def _cuts_at_long_pauses(
+    spoken_lines: list[str], sound: TakeSound, settings: VoiceTakeSettings
+) -> tuple[LineCut, ...]:
+    """Cut at the long pauses only. Raises NothingUsableError when the take does not fit."""
+    long_pauses = tuple(
+        pause for pause in sound.pauses if pause.seconds >= settings.shortest_break_seconds
+    )
+    talk = _without_edges(sound.model_copy(update={"pauses": long_pauses}))
     needed = len(spoken_lines) - 1
     if len(talk.pauses) < needed:
         raise NothingUsableError(
@@ -58,7 +94,7 @@ def choose_cuts(
     chosen = _best_fitting_pauses(expected, talk, settings.length_tolerance)
     if chosen is None:
         raise NothingUsableError(_misfit_message(spoken_lines, expected, talk, settings))
-    return _cuts_at(chosen, talk, sound.total_seconds, settings.kept_quiet_seconds)
+    return _cuts_at(chosen, talk, sound.total_seconds, settings)
 
 
 def _without_edges(sound: TakeSound) -> _Talk:
@@ -114,9 +150,10 @@ def _fits(talking: float, expected: float, tolerance: float) -> bool:
 
 
 def _cuts_at(
-    chosen: tuple[int, ...], talk: _Talk, total_seconds: float, kept_quiet: float
+    chosen: tuple[int, ...], talk: _Talk, total_seconds: float, settings: VoiceTakeSettings
 ) -> tuple[LineCut, ...]:
     """Cut inside each chosen pause, leaving a little quiet so no soft sound is lost."""
+    kept_quiet = settings.kept_quiet_seconds
     breaks = [talk.pauses[number] for number in chosen]
     starts = [max(0.0, talk.start - kept_quiet)]
     ends: list[float] = []
@@ -132,7 +169,10 @@ def _cuts_at(
             tuple(
                 pause
                 for pause in talk.pauses
-                if pause not in breaks and start < pause.start and pause.end < end
+                if pause not in breaks
+                and pause.seconds >= settings.shortest_break_seconds
+                and start < pause.start
+                and pause.end < end
             ),
         )
         for start, end in zip(starts, ends, strict=True)
@@ -146,8 +186,10 @@ def _misfit_message(
     by_length = sorted(range(len(talk.pauses)), key=lambda number: -talk.pauses[number].seconds)
     longest = tuple(sorted(by_length[: len(spoken_lines) - 1]))
     problems: list[str] = []
+    no_quiet = settings.model_copy(update={"kept_quiet_seconds": 0.0})
     for number, (line, seconds, cut) in enumerate(
-        zip(spoken_lines, expected, _cuts_at(longest, talk, talk.end, 0), strict=True), start=1
+        zip(spoken_lines, expected, _cuts_at(longest, talk, talk.end, no_quiet), strict=True),
+        start=1,
     ):
         talking = cut.end - cut.start - sum(pause.seconds for pause in cut.pauses_inside)
         if not _fits(talking, seconds, settings.length_tolerance):

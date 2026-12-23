@@ -23,7 +23,7 @@ from reelfactory.domain.timeline import (
     Timeline,
     TimelineEntry,
     Title,
-    ping_pong,
+    looped,
 )
 
 WIDTH, HEIGHT, FPS = 270, 480, 20
@@ -315,7 +315,7 @@ def clip_of_greys(folder: Path, greys: tuple[int, ...]) -> Path:
     return clip
 
 
-def test_b42_the_renderer_plays_the_clip_forward_then_backward(tmp_path: Path) -> None:
+def test_b42_the_renderer_plays_the_clip_forward_again_and_again(tmp_path: Path) -> None:
     greys = (30, 130, 230)
     entry = scene(tmp_path, 1, 0.0, FIRST_GREY).model_copy(
         update={"clip_folder": clip_of_greys(tmp_path, greys)}
@@ -327,12 +327,12 @@ def test_b42_the_renderer_plays_the_clip_forward_then_backward(tmp_path: Path) -
         pixel_at(frame_at(frames, number / FPS), (WIDTH // 2, HEIGHT - 5))[0]
         for number in range(2 * len(greys) + 2)
     ]
-    expected = [greys[ping_pong(number, len(greys))] for number in range(2 * len(greys) + 2)]
+    expected = [greys[looped(number, len(greys))] for number in range(2 * len(greys) + 2)]
     assert shown == pytest.approx(expected, abs=6)
-    assert expected == [30, 130, 230, 130, 30, 130, 230, 130]  # no jump at the turn
+    assert expected == [30, 130, 230, 30, 130, 230, 30, 130]  # never backward
 
 
-def test_b42_a_moving_scene_ignores_its_still_picture_after_frame_zero(tmp_path: Path) -> None:
+def test_b42_a_moving_scene_ignores_its_still_picture(tmp_path: Path) -> None:
     entry = scene(tmp_path, 1, 0.0, FIRST_GREY).model_copy(
         update={"clip_folder": clip_of_greys(tmp_path, (30, 230))}
     )

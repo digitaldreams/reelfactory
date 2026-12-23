@@ -21,7 +21,7 @@ from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
-from reelfactory.domain.timeline import Timeline, TimelineEntry, ping_pong
+from reelfactory.domain.timeline import Timeline, TimelineEntry, looped
 
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
@@ -218,7 +218,7 @@ class _Drawing:
         return frame
 
     def _clip_frame(self, folder: Path, frame_in_clip: int, zoom: float) -> Image.Image:
-        """The clip frame for a frame number in the scene: forward then backward (B42).
+        """The clip frame for a frame number in the scene: forward, again and again (B42).
 
         Clip frames are read when they are drawn and not kept, because a clip holds many
         full-size frames.
@@ -226,7 +226,7 @@ class _Drawing:
         if folder not in self._clip_files:
             self._clip_files[folder] = sorted(folder.glob(CLIP_FRAMES_GLOB))
         files = self._clip_files[folder]
-        picture = load_picture(files[ping_pong(frame_in_clip, len(files))])
+        picture = load_picture(files[looped(frame_in_clip, len(files))])
         return picture_on_frame(picture, self._size, zoom)
 
     def _moving_picture(self, entry: TimelineEntry, seconds: float) -> Image.Image:

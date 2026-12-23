@@ -22,7 +22,7 @@ from reelfactory.application.video_checks import (
 )
 from reelfactory.domain.inspection import GreyFrame, VideoFacts
 from reelfactory.domain.profile import CheckSettings
-from reelfactory.domain.timeline import ping_pong
+from reelfactory.domain.timeline import looped
 
 FPS = 30
 ANY = CheckSettings()
@@ -140,17 +140,17 @@ def test_b60_the_jump_is_named_by_the_scene_on_screen_then() -> None:
     assert [scene for scene, _ in pairs(jump(seen, ANY))] == [2]
 
 
-def test_b42_a_clip_played_forward_then_backward_has_no_jump_and_no_odd_frame() -> None:
-    """A 9 frame clip that moves one shade a frame, looped five times as the renderer does."""
-    clip = [100 + step for step in range(9)]
-    levels = [clip[ping_pong(number, len(clip))] for number in range(5 * 2 * (len(clip) - 1))]
+def test_b42_a_clip_whose_end_leads_into_its_start_has_no_jump_and_no_odd_frame() -> None:
+    """A clip that goes up and comes back one shade a frame, looped five times by the renderer."""
+    clip = [100, 101, 102, 103, 104, 103, 102, 101]
+    levels = [clip[looped(number, len(clip))] for number in range(5 * len(clip))]
 
     assert jump(seen_of(levels), ANY) == []
     assert odd_frame(seen_of(levels), ANY) == []
 
 
-def test_b42_the_same_clip_looped_straight_round_jumps_where_it_starts_again() -> None:
-    """Shows the check bites: without the ping-pong, the end of the clip leaps back to its start."""
+def test_b42_a_clip_whose_end_does_not_lead_into_its_start_jumps_there() -> None:
+    """Shows the check bites: the end of the clip leaps back to its start."""
     clip = [100 + step * 2 for step in range(9)]
     levels = [clip[number % len(clip)] for number in range(5 * len(clip))]
 

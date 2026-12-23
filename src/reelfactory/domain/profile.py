@@ -149,6 +149,9 @@ class VoiceTakeSettings(_Setting):
     - `length_tolerance`: how far a line's talking time may be from what its text suggests, as a
       share: 0.3 is 30% shorter or longer
     - `kept_quiet_seconds`: how much of the quiet stays before and after each line
+    - `shortest_stop_seconds`: a quiet stretch at least this long is a stop of the voice; a fast
+      take is cut by matching its stops to the script's punctuation (README 127)
+    - `most_misfit`: how far such a match may be from the script, as a share of all the talk
     """
 
     file: str = Field(min_length=1, strict=True)
@@ -156,6 +159,8 @@ class VoiceTakeSettings(_Setting):
     shortest_break_seconds: float = Field(gt=0, strict=True)
     length_tolerance: float = Field(gt=0, lt=1, strict=True)
     kept_quiet_seconds: float = Field(ge=0, strict=True)
+    shortest_stop_seconds: float = Field(default=0.1, gt=0, strict=True)
+    most_misfit: float = Field(default=0.12, gt=0, lt=1, strict=True)
 
     @field_validator("file")
     @classmethod
@@ -340,7 +345,8 @@ class Profile(BaseModel):
     name: str = Field(min_length=1)
     settings: ProfileSettings
     picture_style: str
-    motion_look: str = ""  # the picture style's words for a moving scene
+    can_be_filmed: bool = True  # false when the picture style is one the motion tool cannot match
+    motion_look: str = ""  # the picture style's whole look, for a filmed scene
     picture_check: str  # the judging prompt: the file without its two question lists
     check_questions: tuple[PictureQuestion, ...]
     fact_questions: tuple[PictureQuestion, ...]

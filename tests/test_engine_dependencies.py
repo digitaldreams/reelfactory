@@ -10,10 +10,7 @@ import tomllib
 from pathlib import Path
 
 PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
-# Decision 88 added numpy and opencv-python-headless, for the motion adapter only.
 ALLOWED_DEPENDENCIES = {
-    "numpy",
-    "opencv-python-headless",
     "pillow",
     "pydantic",
     "pydantic-settings",

@@ -110,27 +110,24 @@ def test_the_fake_vision_model_records_its_calls_in_order(tmp_path: Path) -> Non
 
 def test_the_fake_motion_generator_records_everything_it_was_asked(tmp_path: Path) -> None:
     motion = FakeMotionGenerator()
-    picture, output = tmp_path / "a.png", tmp_path / "clip"
-    picture.write_bytes(b"picture")
-    motion.animate(picture, "zoom", output)
-    assert motion.calls == [Call("animate", (picture, "zoom", output))]
+    output = tmp_path / "clip"
+    motion.film("mist drifts", output)
+    assert motion.calls == [Call("film", ("mist drifts", output))]
 
 
-def test_the_fake_clip_opens_on_the_still_picture(tmp_path: Path) -> None:
-    picture, output = tmp_path / "a.png", tmp_path / "clip"
-    picture.write_bytes(b"picture")
-    FakeMotionGenerator().animate(picture, "zoom", output)
-    assert (output / "0000.jpg").read_bytes() == b"picture"
+def test_the_fake_clip_holds_the_shots_description(tmp_path: Path) -> None:
+    output = tmp_path / "clip"
+    FakeMotionGenerator().film("mist drifts", output)
+    assert (output / "0000.jpg").read_bytes() == b"mist drifts"
 
 
 def test_b94_groundwork_the_fake_motion_generator_can_make_nothing(tmp_path: Path) -> None:
     motion = FakeMotionGenerator()
     motion.make_nothing_next()
-    picture, first, second = tmp_path / "a.png", tmp_path / "one", tmp_path / "two"
-    picture.write_bytes(b"picture")
-    assert motion.animate(picture, "zoom", first) is False
+    first, second = tmp_path / "one", tmp_path / "two"
+    assert motion.film("mist drifts", first) is False
     assert not first.exists()
-    assert motion.animate(picture, "zoom", second) is True
+    assert motion.film("mist drifts", second) is True
     assert second.is_dir()
 
 

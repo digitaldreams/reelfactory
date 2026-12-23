@@ -1,4 +1,4 @@
-"""A small local server that plays Draw Things, shared by the painter's and the motion tests."""
+"""A small local server that plays Draw Things, for the painter's tests."""
 
 import json
 from http.server import BaseHTTPRequestHandler, HTTPServer
@@ -18,6 +18,7 @@ class PlayedDrawThings:
     def __init__(self) -> None:
         self.replies: list[Reply] = []
         self.requests: list[dict[str, object]] = []
+        self.paths: list[str] = []  # the address of each request, in the same order
         # The handler class below has its own `self`, so it reaches this server through `owner`.
         owner = self
 
@@ -27,6 +28,7 @@ class PlayedDrawThings:
 
             def do_POST(self) -> None:
                 size = int(self.headers["Content-Length"])
+                owner.paths.append(self.path)
                 owner.requests.append(json.loads(self.rfile.read(size)))
                 reply = owner.replies.pop(0)
                 if isinstance(reply, Dropped):

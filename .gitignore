@@ -15,6 +15,9 @@ dist/
 # this rule, and the tests and the setup guide need them, so git still tracks those four.
 videos/
 
+# Finished reels from the old coffee project, about 1.2 GB, kept to look at (README 126)
+archive/
+
 # Reference videos are large: each person copies the approved one in (README 100). The small demo, openai-demo and sample
 # reference fixtures are tracked on purpose; only the large painted and coffee-bd ones are copied in by hand.
 profiles/*/theme/reference/*.mp4

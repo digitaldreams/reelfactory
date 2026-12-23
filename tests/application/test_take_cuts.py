@@ -87,3 +87,38 @@ def test_a_line_said_twice_stops_and_asks_for_a_new_take() -> None:
 
     with pytest.raises(NothingUsableError, match="make a new take"):
         choose_cuts([line_of(3), line_of(3), line_of(3)], sound, SETTINGS)
+
+
+def phrases(*words: int) -> str:
+    """One line with a phrase of each length, a comma after each."""
+    return " ".join(line_of(count) + "," for count in words)
+
+
+def test_a_fast_take_is_cut_by_its_punctuation_when_its_breaks_are_short() -> None:
+    # The stop after the comma (0.5 s) is longer than the break between the lines (0.3 s).
+    sound = take(1, 0.5, 3, 0.3, 2, 0.4, 3)
+
+    first, second = choose_cuts([phrases(1, 3), phrases(2, 3)], sound, SETTINGS)
+
+    assert (first.end, second.start) == (pytest.approx(4.6), pytest.approx(4.7))
+    assert first.pauses_inside == ()  # a short stop is not worth a listen
+
+
+def test_a_fast_take_may_run_over_a_comma_and_stop_for_a_breath() -> None:
+    sound = take(4, 0.3, 2, 0.1, 3)  # no stop at the first comma; a breath in the second line
+
+    first, second = choose_cuts([phrases(1, 3), line_of(5)], sound, SETTINGS)
+
+    assert (first.end, second.start) == (pytest.approx(4.1), pytest.approx(4.2))
+
+
+@pytest.mark.parametrize(
+    "sound",
+    [
+        take(1, 0.5, 3, 0.3, 2, 0.4, 3),  # the third line is missing
+        take(1, 0.5, 3, 0.3, 2, 0.4, 3, 0.3, 2, 0.4, 3, 0.3, 4),  # the second is said twice
+    ],
+)
+def test_a_fast_take_with_a_wrong_line_still_stops(sound: TakeSound) -> None:
+    with pytest.raises(NothingUsableError, match="make a new take"):
+        choose_cuts([phrases(1, 3), phrases(2, 3), line_of(4)], sound, SETTINGS)

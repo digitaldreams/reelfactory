@@ -274,7 +274,7 @@ def test_b60_a_stretch_of_exactly_the_limit_is_not_frozen_but_a_frame_more_is() 
 
 
 def test_b60_a_small_change_like_a_real_clips_is_not_frozen() -> None:
-    """A Wan clip changes 0.18 or more from frame to frame; here 0.2 (20 of 100 pixels by 1)."""
+    """A filmed clip changes 0.18 or more from frame to frame; here 0.2 (20 of 100 pixels by 1)."""
     plain = GreyFrame(10, 10, bytes([100]) * 100)
     speckled = GreyFrame(10, 10, bytes([100]) * 80 + bytes([101]) * 20)
     frames = (plain, speckled) * (5 * FPS)

@@ -16,8 +16,7 @@ def test_a_brief_with_one_motion_scene_makes_exactly_one_clip(factory: FactoryLi
 
     assert len(factory.animator.calls) == 1
     assert factory.animator.calls[0].arguments == (
-        factory.video_folder / "pictures" / "scene-2-1.png",
-        "mist drifts",
+        "mist drifts. A sea.",
         factory.video_folder / "clips" / "scene-2",
     )
     assert result.record_for(1, Station.MOTION) is None
@@ -72,14 +71,36 @@ def test_a_scene_whose_clip_was_not_made_is_tried_again_on_the_next_run(
     assert (record.result, record.flags) == ("clips/scene-1", ())
 
 
-def test_b90_station_side_a_changed_picture_makes_the_clip_again(factory: FactoryLine) -> None:
+@pytest.mark.parametrize("scene", ["One.|A big ship|mist drifts", "One.|A ship|rain falls"])
+def test_124_changed_words_film_the_shot_again(factory: FactoryLine, scene: str) -> None:
     first = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
-    changed = job_of("One.|A big ship|mist drifts").model_copy(update={"records": first.records})
+    changed = job_of(scene).model_copy(update={"records": first.records})
 
     second = factory.motion.run(factory.pictures.run(changed))
 
     assert len(factory.animator.calls) == 2
     assert second.record_for(1, Station.MOTION) != first.record_for(1, Station.MOTION)
+
+
+def test_124_a_picture_painted_again_from_the_same_words_keeps_the_clip(
+    factory: FactoryLine,
+) -> None:
+    first = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
+    (factory.video_folder / "pictures" / "scene-1-1.png").unlink()
+
+    factory.motion.run(factory.pictures.run(first))
+
+    assert len(factory.animator.calls) == 1
+
+
+def test_124_a_scene_with_a_supplied_image_has_no_words_to_film(factory: FactoryLine) -> None:
+    job = factory.made_before_motion(job_of("One.|A ship|mist drifts"))
+    (scene,) = job.brief.scenes
+    supplied = scene.model_copy(update={"picture": None, "image": "input/a.png"})
+    brief = job.brief.model_copy(update={"scenes": (supplied,)})
+
+    with pytest.raises(UnknownError, match="scene 1: a shot is filmed from a Picture"):
+        factory.motion.run(job.model_copy(update={"brief": brief}))
 
 
 def test_the_station_names_the_tools_it_used_and_releases_none(factory: FactoryLine) -> None:
@@ -92,19 +113,6 @@ def test_the_station_names_the_tools_it_used_and_releases_none(factory: FactoryL
 def test_a_scene_without_a_picture_record_is_an_unknown_error(factory: FactoryLine) -> None:
     with pytest.raises(UnknownError, match="scene 1"):
         factory.motion.run(job_of("One.|A ship|mist drifts"))
-    assert factory.animator.calls == []
-
-
-def test_a_picture_file_that_vanished_is_an_unknown_error_naming_it(
-    factory: FactoryLine,
-) -> None:
-    job = factory.made_before_motion(job_of("One.|A ship|mist drifts"))
-    (factory.video_folder / "pictures" / "scene-1-1.png").unlink()
-
-    with pytest.raises(
-        UnknownError, match=r"scene 1: the picture .pictures/scene-1-1\.png. is gone"
-    ):
-        factory.motion.run(job)
     assert factory.animator.calls == []
 
 
@@ -130,16 +138,16 @@ def test_removing_the_motion_line_of_a_flagged_scene_clears_its_flag(
     assert second.flags == ()
 
 
-def test_119_the_picture_styles_motion_words_follow_the_scenes_own(factory: FactoryLine) -> None:
+def test_124_the_picture_styles_look_follows_the_scenes_words(factory: FactoryLine) -> None:
     plain = factory.motion.run(factory.made_before_motion(job_of("One.|A ship|mist drifts")))
     in_clay = factory.profile.model_copy(update={"motion_look": "clay miniature"})
-    station = MotionStation(factory.animator, in_clay, factory.video_folder, factory.files)
+    station = MotionStation(factory.animator, in_clay, factory.video_folder)
 
     result = station.run(plain)
 
-    assert [call.arguments[1] for call in factory.animator.calls] == [
-        "mist drifts",
-        "mist drifts clay miniature",
+    assert [call.arguments[0] for call in factory.animator.calls] == [
+        "mist drifts. A ship.",
+        "mist drifts. A ship. clay miniature.",
     ]
     record = result.record_for(1, Station.MOTION)
     assert record is not None

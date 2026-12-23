@@ -1,7 +1,6 @@
-"""What the Draw Things adapters share: talking to the one app, and checking sizes and numbers.
+"""What the Draw Things painter needs to talk to the app, and to check sizes and numbers.
 
-The painter and the motion maker both call the same local API server, so the readiness check,
-the server's error words and the size rule live here once (decision 88).
+The readiness check, the server's error words and the size rule live here (decision 88).
 """
 
 import contextlib

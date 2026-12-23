@@ -62,7 +62,7 @@ class VoiceTakeStation:
         _refuse_lines_newer_than_the_take(job, made_from)
         spoken_lines = [self._text_normalizer.to_spoken(scene.line) for scene in scenes]
         sound = self._take_cutter.listen(
-            self._settings.quiet_level, self._settings.shortest_break_seconds
+            self._settings.quiet_level, self._settings.shortest_stop_seconds
         )
         cuts = choose_cuts([line.text for line in spoken_lines], sound, self._settings)
         for scene, spoken_line, cut in zip(scenes, spoken_lines, cuts, strict=True):

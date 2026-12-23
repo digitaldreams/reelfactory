@@ -39,7 +39,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | one picture held at most this long | 7 s | L82 |
 | nothing changing at most this long | 4.5 s | HANDOFF 6 Dec |
 | the same picture: times in a video, times in a row | 3, 2 | L01 |
-| camera moves, moving scenes in a video | 8, 6 | L14, L15 |
+| camera moves, moving scenes in a video | 10, 0 (coffee had 8, 6; README 124, 125) | L14, L15 |
 | sound effects in one scene, loudest effect | 3, 0.6 | L31 |
 | a short scene comes in with a hard cut | under 3 s | L33 |
 | must-show questions per picture | at most 3 | planner.md |
@@ -83,9 +83,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B40 | Motion is applied to the sharp picture: the video model makes the motion, optical flow bends the original, so colours and brush detail stay | move.py | motion adapter | a clip's frames keep the still's sharpness |
-| B41 | The picture stays fixed at its ground, and motion grows towards its top (decision 89) | move.py | motion adapter options | settings in the profile |
-| B42 | A clip plays forward then backward, so it loops without a jump | move.py | Renderer | no jump at the loop point (Check B60 finds none) |
+| B42 | A clip plays forward, again and again, and never runs backward | move.py, changed by README 124 | Renderer | the fake clip's frames are shown in order, then from the first again |
 | B43 | A moving scene has no people, no camera move and no timing cues | L15, move.py | Validate | a brief breaking this fails `reel check` |
 | B44 | Clips are kept and reused on a rebuild | move.py cache | resume rule | a rebuild makes no motion call |
 
@@ -182,7 +180,8 @@ These are writing and design rules a script cannot judge. They go into the coffe
 | A cheaper model for the per-picture checks and the strong one for the planner (L57) | each tool's model is its adapter's option, and the engine has no planner |
 | Queueing at most 3 videos a night (L58) | one brief per run, and the owner decides what runs |
 | Ambient pollen and dust on paintings (L70) | the engine has no ambient effect; life comes from a Motion line and the camera |
-| The background moving less than the props (B41, move.py) | coffee drew props on separate layers; a painted picture is one layer, so there is no background to hold back (decision 89) |
+| The painting itself moving: bent by optical flow, fixed at its ground, the background moving less (B41 and the old B40, move.py) | bending a still cannot make steam rise or water fall; a moving scene is filmed instead (README 124) |
+| A moving scene is real video, filmed by Wan and repaired where the app swaps pixels, its end blended into its start (B40 and part of B42) | Wan was removed (README 125): slow and weak on a 16 GB Mac. The motion port waits for a better tool |
 
 ## Open decisions this list depends on
 

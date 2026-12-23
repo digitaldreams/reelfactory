@@ -36,16 +36,13 @@ class CameraMove(_TimelinePart):
     seconds: float = Field(gt=0, strict=True)
 
 
-def ping_pong(frame: int, count: int) -> int:
-    """Which of `count` clip frames to show at video frame `frame`: forward, then backward.
+def looped(frame: int, count: int) -> int:
+    """Which of `count` clip frames to show at video frame `frame`: forward, again and again.
 
-    It goes 0, 1, ... count-1, count-2, ... 1, 0, 1, ... Neither end is shown twice in a row,
-    so the clip loops with no jump (B42). A clip of one frame is that frame always.
+    A clip's last frame leads into its first (the motion generator port promises it), so it
+    loops with no jump (B42). It never plays backward: steam does not go back into a cup.
     """
-    if count <= 1:
-        return 0
-    position = frame % (2 * (count - 1))
-    return position if position < count else 2 * (count - 1) - position
+    return frame % count
 
 
 class Label(_TimelinePart):
@@ -73,8 +70,8 @@ class TimelineEntry(_TimelinePart):
     Both locations are full paths: an entry is built for one render and never stored, while the
     job stores paths relative to the video folder. A cut has no dissolve length.
 
-    A moving scene has a `clip_folder`: numbered frames, frame 0 the picture itself. Its camera
-    is the still move, and the renderer plays the frames forward then backward (B42).
+    A moving scene has a `clip_folder`: numbered frames. Its camera is the still move, and the
+    renderer plays the frames forward, again and again (B42).
 
     A dissolve starts at this entry's start and blends from the previous entry's last frame over
     `dissolve_seconds`; entries never overlap, so the voice stays where `start` puts it.

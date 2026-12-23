@@ -197,7 +197,7 @@ class StrataVisionModel:
         self._require_the_model_listed(listed)
 
     def release(self) -> None:
-        """Wait until Strata has unloaded its model, so Wan fits in memory (decisions 77, 97).
+        """Wait until Strata has unloaded its model, so its memory is free (decisions 77, 97).
 
         Strata keeps its model loaded until the app closes, unless its "Unload after idle seconds"
         is set (off by default). The engine does not use Strata's unload call: it needs the

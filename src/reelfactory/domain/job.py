@@ -10,6 +10,7 @@ from reelfactory.domain.art_review import ArtReview
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.media import WordTiming
 from reelfactory.domain.picture_questions import QuestionKind
+from reelfactory.domain.project_layout import clip_folder_name
 from reelfactory.domain.spoken import SpokenLine
 from reelfactory.domain.validation import ValidationWarning
 
@@ -183,10 +184,12 @@ class Job(BaseModel):
         )
 
 
-def made_a_clip(motion: StationRecord, picture: StationRecord) -> bool:
+def made_a_clip(motion: StationRecord) -> bool:
     """True when a Motion record holds a clip folder.
 
     When the motion tool makes nothing, the record holds the picture itself as its result
-    (with a flag), so a result that is not the picture's means a clip was made.
+    (with a flag).
     """
-    return motion.result != picture.result
+    return motion.scene_number is not None and motion.result == clip_folder_name(
+        motion.scene_number
+    )

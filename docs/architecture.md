@@ -96,7 +96,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English); ElevenLabs over its web API (Bangla, decisions 104, 107; its key comes from `.env`, handed in by the wiring) | OpenAI TTS (planned), Piper |
 | Take cutter | one supplied voice take → its length and pauses, and pieces cut out of it (decision 123) | ffmpeg, fixed in the wiring (the fake beside the fake finisher); used only on a page with `[voice_take]` | |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
-| Motion generator | still picture → clip (a folder of frames), or nothing made (decisions 86, 87) | Wan 2.2 in Draw Things; optical flow bends the still (decisions 88, 89) | none |
+| Motion generator | a shot in words → clip (a folder of frames that loops), or nothing made (decisions 86, 87) | none: Wan was removed (decision 125), only the fake is left | a better video tool |
 | Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview, look and contact sheets (decisions 50, 51, 93); which characters a font cannot draw (decision 54); which words are wider than a line (decision 96) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64, 68, 69) | ffmpeg | |
 | Art reviewer | the video's sheet + the reference sheet + the review prompt → the raw answer text, or nothing (decision 99) | Claude headless (`claude -p`) | Strata |
@@ -119,8 +119,8 @@ Adapters reach a local server with Python's built-in web client (decision 47). A
 | 1 | Intake | `brief.md` → brief object |
 | 2 | Validate | brief + profile → errors and warnings (the font and label width warnings ask the renderer, decisions 54, 96) |
 | 3 | Pictures | descriptions or files → checked pictures |
-| 4 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decision 123) |
-| 5 | Motion | pictures → moving clips |
+| 4 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decisions 123, 127) |
+| 5 | Motion | the words of a moving scene → a filmed clip; nothing to do until there is a motion tool (decision 125) |
 | 6 | Render | all media → video; the timing checks run on its timeline (decision 55) |
 | 7 | Check | video → faults by time and scene, a contact sheet, vision answers; flags only, never stops the build (decisions 91 to 95) |
 | 8 | Review | video → score and advice |

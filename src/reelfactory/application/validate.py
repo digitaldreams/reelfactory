@@ -237,15 +237,37 @@ def camera_problem(scene: Scene, camera: CameraSettings) -> str | None:
 def _moving_scene_problems(scene: Scene, profile: Profile) -> list[str]:
     """B43: a scene with a `Motion` line has no camera move, no timing cue and no people.
 
-    Wan draws people badly, and a cue cannot land on a clip that loops (README 90).
+    A video model draws people badly, and a cue cannot land on a clip that loops (README 90). It
+    also has a picture description, because its shot is filmed from words (README 124).
     """
     if scene.motion is None:
         return []
     return (
-        _moving_camera_problems(scene, profile.settings.camera)
+        _moving_style_problems(scene, profile)
+        + _moving_image_problems(scene)
+        + _moving_camera_problems(scene, profile.settings.camera)
         + _moving_cue_problems(scene)
         + _moving_people_problems(scene, profile.settings.motion.people_words)
     )
+
+
+def _moving_style_problems(scene: Scene, profile: Profile) -> list[str]:
+    """A filmed scene in a look the motion tool cannot match stands out from the others."""
+    if profile.can_be_filmed:
+        return []
+    return [
+        f"scene {scene.number}: this picture style cannot be filmed (its file in styles/ does not "
+        "say `filmed = true`), so take the Motion line out"
+    ]
+
+
+def _moving_image_problems(scene: Scene) -> list[str]:
+    if scene.image is None:
+        return []
+    return [
+        f"scene {scene.number}: a moving scene is filmed from words, so it needs a Picture "
+        "description, not an Image"
+    ]
 
 
 def _moving_camera_problems(scene: Scene, camera: CameraSettings) -> list[str]:

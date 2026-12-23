@@ -410,10 +410,17 @@ def load_in_style(
     return load_profile_named_by_brief(brief, FakeProjectFiles(root, files))
 
 
+def test_124_a_style_says_whether_it_can_be_filmed() -> None:
+    filmed = STYLE.replace("+++\nThick", "filmed = true\n+++\nThick")
+
+    assert load_in_style(None, {"oil": STYLE}).can_be_filmed is False
+    assert load_in_style(None, {"oil": filmed}).can_be_filmed is True
+
+
 def test_119_the_pages_style_comes_before_the_pages_own_rules() -> None:
     profile = load_in_style(None, {"oil": STYLE})
     assert profile.picture_style == "Thick oil. Rules."
-    assert profile.motion_look == "oil paint"
+    assert profile.motion_look == "oil paint. Thick oil."
     assert profile.review == "A rich oil look."
     assert profile.settings.pictures.paper_colour == "#FFFFFF"
 

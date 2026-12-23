@@ -2,8 +2,8 @@
 # Image API (README 113). It exists to prove that a new picture provider needs no change in the engine.
 # The voice (phonon), aligner, renderer and finisher are the real ones, as in the demo.
 #
-# Honest warning: the vision model, motion generator and art reviewer are fakes here, to keep Strata and
-# Wan out of memory and out of this proof. The fake vision model passes every picture and ranks them
+# Honest warning: the vision model, motion generator and art reviewer are fakes here, to keep Strata
+# out of memory and out of this proof. The fake vision model passes every picture and ranks them
 # in order, so NOBODY CHECKS THE PICTURES. Look at them yourself before you trust them.
 #
 # Every picture costs money (docs/setup.md 4c). The brief asks for 3 pictures; at most 6 if a backup is used.

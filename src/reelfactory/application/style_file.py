@@ -46,7 +46,9 @@ def with_style(profile: Profile, style: PictureStyle) -> Profile:
         update={
             "settings": profile.settings.model_copy(update={"pictures": pictures}),
             "picture_style": f"{style.look} {profile.picture_style}",
-            "motion_look": style.motion,
+            # A filmed scene has no painting to copy, so it needs the whole look (README 124).
+            "motion_look": f"{style.motion}. {style.look}",
+            "can_be_filmed": style.filmed,
             "review": profile.review.replace(STYLE_PLACE, style.review),
         }
     )

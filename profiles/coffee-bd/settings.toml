@@ -120,7 +120,7 @@ options = 3
 rank_hook = false
 # The look of the pictures when a brief names none: a file in styles/ (README 119). A brief picks another with
 # `style = "clay-miniature"` in its front matter.
-style = "gouache"
+style = "flat-lantern"
 
 # A scene with a Motion line may not have these words in its picture description: a motion tool
 # draws people badly. A word matches at the start of a word ("hand" catches "hands", not "chandelier"), so a short
@@ -170,10 +170,10 @@ max = 12
 on = true
 max = 3
 
-# At most this many scenes with a Motion line: a moving clip costs minutes (L15).
+# At most this many scenes with a Motion line: none, there is no motion tool (README 125; it was 2).
 [checks.moving_scenes_per_video]
 on = true
-max = 6
+max = 0
 
 # A word the painter or checker gets wrong. Coffee grows on a shrub with several slender stems, never a
 # single-trunk tree (L76), so the description must not say "coffee tree". Words are English like the descriptions.
@@ -249,10 +249,10 @@ max = 3
 on = true
 max = 2
 
-# At most this many scenes whose camera zooms (L14).
+# At most this many scenes whose camera zooms (L14): 12 scenes less the 2 filmed ones (README 124).
 [checks.camera_moves_per_video]
 on = true
-max = 8
+max = 10
 
 # At most this many sound effects in one scene, and the loudest one's level, 0 to 1 (L31).
 [checks.sound_effects_per_scene]
@@ -375,38 +375,10 @@ use = "molmo"
 # [adapters.vision_model.options]
 # release_wait_seconds = 0                 # do not wait for Strata to unload (decision 102)
 
-# Makes a scene move with Wan 2.2 in the Draw Things app (the same app as the painter): download the
-# model `wan_v2.2_5b_ti2v_q8p.ckpt` in it. One clip takes about 5 minutes. Wan makes the motion, and optical
-# flow bends the sharp painting by it, so the colours and brush detail stay. `style` and `avoid` are set
-# below; every other option shows its default:
+# No real motion tool exists since Wan was removed (README 125), so this is a fake. No style file says `filmed = true`,
+# so `reel check` refuses a Motion line and the fake is never asked for a clip.
 [adapters.motion_generator]
-use = "drawthings"
-[adapters.motion_generator.options]
-# Words added to every motion description after the picture style's own, and words Wan must avoid (English, like the picture descriptions).
-style = "gentle subtle animation, static camera"
-avoid = "text, letters, watermark, camera movement, zoom, morphing, warping, flicker, people, face, hands, new objects"
-# url = "http://127.0.0.1:7860"
-# width = 1080                             # the size of the clip frames: the video's size
-# height = 1920
-# model = "wan_v2.2_5b_ti2v_q8p.ckpt"
-# wan_width = 512                          # Wan works small; each side a multiple of 64
-# wan_height = 896
-# frames = 121                             # about 5 seconds, played forward then backward
-# steps = 20
-# guidance = 5
-# shift = 5
-# sampler = "UniPC Trailing"
-# strength = 0.62                          # how far Wan may depart from the painting
-# seed = 4242
-# target_pixels = 14                       # Wan's motion is scaled until the biggest movement is about this many pixels
-# max_gain = 3                             # but by no more than this many times
-# ground_line = 0.88                       # share of the height from the top: nothing moves at or below this line
-# full_motion_at = 0.4                     # motion grows from the ground line to full here, and stays full above
-# jpeg_quality = 93                        # of the saved frames
-# tries = 2                                # when the app gives nothing, ask this many times in all
-# wait_seconds = 30                        # and wait this long between tries
-# timeout_seconds = 1800                   # one clip
-# ready_timeout_seconds = 10               # each answer in `reel doctor`
+use = "fake"
 
 # Asks Claude Code (`claude -p`, allowed only to read the two sheets) to review the video's look.
 # The sheets leave this Mac and use your Claude usage. Needs `claude` installed and logged in.
@@ -441,6 +413,10 @@ quiet_level = 0.012             # sound below this (0 to 1) is quiet
 shortest_break_seconds = 0.6    # a pause at least this long may be the break between two lines
 length_tolerance = 0.3          # a line may be this share longer or shorter than its text suggests
 kept_quiet_seconds = 0.15       # quiet left before and after each line, so no soft sound is lost
+# A fast take has breaks too short for the rule above. Then its stops are matched to the script's punctuation (README 127).
+# Measured on 8 takes (23 Dec 2026): the fast one misses its script by 0.08; a script with one line too few by 0.149 or more.
+shortest_stop_seconds = 0.1     # quiet at least this long is a stop of the voice
+most_misfit = 0.12              # the match may be this far from the script, as a share of all the talk
 
 # The Bangla voice: ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
 # The API key is not an option: put ELEVENLABS_API_KEY=... in the project's .env (git-ignored). `reel doctor` names it if it is missing.

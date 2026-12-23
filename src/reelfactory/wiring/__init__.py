@@ -215,7 +215,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
             files,
         ),
         voice_station,
-        MotionStation(tools.motion_generator, profile, folder, files),
+        MotionStation(tools.motion_generator, profile, folder),
         RenderStation(tools.renderer, tools.video_finisher, profile, folder, files),
         CheckStation(
             tools.video_inspector, tools.renderer, tools.vision_model, profile, folder, files

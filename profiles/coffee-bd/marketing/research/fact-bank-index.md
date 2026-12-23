@@ -1,0 +1,1857 @@
+# Fact bank index
+
+Short form of `fact-bank.md` for planning: ID, status, fact, number. Look up the source and notes of any
+fact you pick in `fact-bank.md` (search for its ID). Possible duplicates are marked ≈Fxxx.
+
+
+## Coffee at home (brew, store, buy)
+
+- F001 ✅ Pre-ground coffee keeps its caffeine but loses its aroma.
+- F002 ✅ A thin, steady stream, as from a gooseneck kettle, helps extraction.
+- F003 ✅ 3-in-1 sachets and affordable instant coffee are the usual format for home use in Bangladesh (Dhaka Tribune). (none)
+- F004 ✅ Grinding makes static mostly from beans fracturing; a few drops of water before grinding cut static and clumping; static is higher with drier beans, finer grinds and darker roasts (Matter, Univ. of Oregon) (Dec 2023)
+- F005 ✅ In espresso tests, water-spritzed grounds gave longer extraction and stronger, more consistent shots (same Oregon study) (none given)
+- F006 ✅ A higher, slower, unbroken pour stirs grounds through avalanches and extracts more; pouring too high breaks the jet into droplets and lowers extraction (UPenn, Physics of Fluids) (April 2025)
+- F007 ✅ SCA research found that coffee degassing slows significantly at −25 °C (−25 °C)
+- F008 ✅ The 2026 champion's espresso used 20 g of coffee for a 50 g drink; the Gesha came from Finca El Pergamino, Chiriquí, Panama (20 g in, 50 g out; 2026)
+- F009 ✅ A Rangpur shop (Mokhles) serves moka-pot espresso and americano at Tk 30–350 a cup. (Tk 30–350; 2023)
+- F010 ✅ North End's "Hill Tracts Blend" retails at Tk 890 for 250 g (2026). (Tk 890/250 g)
+- F011 ✅ Ground coffee loses its CO2 within minutes and is "fresh" for about one hour after grinding (SCA). (minutes (CO2); about 1 hour (fresh))
+- F012 ✅ Once CO2 escapes from a bag, oxygen-rich air takes its place (SCA Coffee Decoded).
+- F013 ✅ Grinding raises surface area, which speeds degassing and staling of roasted coffee (SCA 2012 review).
+- F014 ✅ Roasted coffee takes up water in humid storage, and water uptake and staling rise with storage humidity (Illy and Viani 2005; Apostolopoulos and Gilbert 1988, via SCA review). (2005; 1988 (cited studies))
+- F015 ✅ Cool storage slowed staling in most studies cited in the SCA review; freezing and refrigeration were not tested for temperature swings.
+- F016 ✅ Shelf life after a bag is opened "has not been well studied" (SCA 2012 review).
+- F017 ✅ Coffee Review (2020, Howard Bryman) measured grind consistency by laser diffraction (Horiba), counting particles within a 400-micron window around the mode. (400 µm window; 13 June 2020)
+- F018 ✅ Whole beans keep longer than ground coffee, and grinding just before brewing gives the most aroma.
+- F019 🟡 A higher, slower, unbroken pour stirs the grounds more and can extract more from fewer beans. (Physics of Fluids, April 2025)
+- F020 🟡 A stream that breaks into drops traps air and extracts less.
+- F021 🟡 A 2016 study led by Christopher Hendon found frozen beans grind into smaller, more even particles, with the biggest change between room temperature and −19 °C (2016; −19 °C)
+- F022 🟡 Ground coffee's degassing Q10 is about twice that of whole beans (Labuza et al. 2001, via SCA review). (Q10 about 2; 2001)
+- F023 🟡 Vacuum packing gave a staling rate five times lower than air-packed beans (Nicoli et al. 1993, via SCA review). (5x lower; 1993 (cited study))
+- F024 🟡 Nitrogen-flushed roasted coffee had a six-month sensory shelf life, against three months unflushed (Alves et al. 2001, via SCA review). (6 vs 3 months; 2001 (cited study)) ≈F022
+- F025 🟡 Two rounds of vacuum packing and gas flushing left 0% residual oxygen in the pack (Sortwell 2008, via SCA review). (0% oxygen; 2008 (cited study))
+- F026 🟡 A study of degassing-valve bags (Walter et al. 2008) used six bags, half of which leaked, so it reached no firm conclusion (via SCA review). (6 bags; 2008 (cited study)) ≈F024
+- F027 🟡 Perfect Daily Grind (2025) calls vacuum sealing "the proven method" for long storage of roasted coffee, but says reliable data is limited. (11 Sept 2025)
+- F028 🟡 Frozen single doses of roasted coffee keep "a week or two"; longer storage needs vacuum sealing; freeze only if the bag will not be finished in about two weeks (PDG 2025). (1 to 2 weeks)
+- F029 🟡 One vacuum-sealed batch of roasted coffee was held for over a year (PDG 2025). (over 1 year (one batch)) ≈F028
+- F030 🟡 Freeze beans in pre-weighed single doses so the main container is not opened often; keep the freezer steady.
+- F031 🟡 Grind beans straight from frozen; frozen beans are more brittle and give a "more consistent size and shape" of grinds (PDG 2025).
+- F032 ⚠️ A fridge brings moisture and food smells into beans; keep beans cool, dry, dark and airtight instead.
+- F033 ⚠️ Freezing can work only if beans are sealed in single doses and ground straight from frozen.
+- F034 ⚠️ Very hot water and robusta-heavy blends make coffee taste harsh; brand blogs advise 85–90 °C water. (85–90 °C)
+- F035 ⚠️ Roaster guides suggest about 5–12 days' rest for filter coffee and 10–21 days for espresso; light roasts need longer. (5–12 days filter; 10–21 days espresso)
+- F036 ⚠️ A retailer (Breville) gives a peak window of about 5–30 days after roasting. (5–30 days)
+- F037 ⚠️ A 12 × 15 g Nescafé 3-in-1 pack is listed at Tk 180 on a retail site. (Tk 180 (12 × 15 g))
+- F038 ⚠️ Indian brand blogs say instant coffee tastes "roasty-bitter" because of robusta, high-yield extraction and chicory in mixes. (none)
+- F039 ⚠️ Brand blogs advise 85–90°C water for filter or instant coffee, rather than boiling water. (85–90°C)
+- F040 ⚠️ A coarser grind gives a less bitter cup of coffee. (none)
+- F041 ⚠️ Oil on beans does not mean fresh: oil appears as beans are roasted darker (none given)
+- F042 ⚠️ Fridge storage: the fridge can do more harm than good for coffee beans through moisture and odours; store cool, dry, dark and airtight (none given)
+- F043 ⚠️ Freezing roasted beans can work if they are vacuum-sealed or single-dosed and ground from frozen; Chowhound argues freezing does not really extend shelf life (none given)
+- F044 ⚠️ Frozen green coffee can last 3–4 years, compared with about 1 year otherwise (3–4 years vs about 1 year) ≈F028
+- F045 ⚠️ Light roasts hold more CO₂ and need a longer rest; roaster guides suggest about 5–12 days for filter and 10–21 days for espresso; dense high-altitude beans degas more slowly (5–12 days filter; 10–21 days espresso) ≈F035
+- F046 ⚠️ Breville says coffee beans peak about 5–30 days after roasting (5–30 days) ≈F036
+- F047 ⚠️ Peet's says dark roasts peak earlier than light roasts, which need a few extra days (none given)
+- F048 ⚠️ A coffee tree yields about 2,000 cherries (about 4,000 beans) a year and roughly 30 cups at 15 g per cup; another estimate gives 40–50 cups (about 30 cups (15 g); 40–50 cups)
+- F049 ⚠️ A US$20 pour-over coffee is reported as paying for the experience as much as the coffee (PDG, Oct 2026) (US$20; Oct 2026)
+- F050 ⚠️ Starbucks introduced an 8-ounce cortado (Sprudge, 2025) (8 oz; 2025)
+- F051 ⚠️ The ideal home-brew yield is "20±2% (18–22%)" (20% (18–22%))
+- F052 ⚠️ Instant coffee is packed in glass jars or sachets, flushed with inert gas and sealed against moisture
+- F053 ⚠️ Instant powder can spoil if it is not kept dry
+- F054 ⚠️ A typical 3-in-1 sachet contains sugar, non-dairy creamer (glucose syrup, hydrogenated vegetable oil, sodium caseinate, emulsifiers) and instant coffee
+- F055 ⚠️ One 3-in-1 label declares 11.5% instant coffee (11.5%)
+- F056 ⚠️ Open Food Facts estimates put instant coffee at about 9–11% of the weight of two 3-in-1 products (9–11%)
+- F057 ⚠️ One 3-in-1 product has 48.5 g sugar per 100 g, about 9.7 g per 20 g sachet (48.5 g/100 g; 9.7 g per sachet)
+- F058 ⚠️ A 3-in-1 sachet holds about 2 teaspoons of sugar (~2 tsp (1 tsp ≈ 4–5 g))
+- F059 ⚠️ A standard espresso uses about 18 g of fine coffee for about 36 g out, in 25–30 seconds at 9 bar (18 g; 36 g; 25–30 s; 9 bar)
+- F060 ⚠️ Coffee is about 98% water (98%)
+- F061 ⚠️ A moka pot uses steam pressure to push water up through the grounds; the result is strong, close to espresso
+- F062 ⚠️ In a French press the grounds steep for about 4 minutes, then a metal filter presses down (4 min)
+- F063 ⚠️ Cold brew is coarse coffee steeped in cold water for 12–24 hours (12–24 h)
+- F064 ⚠️ A cezve (Turkish pot) boils very fine coffee gently with water, and sugar if wanted
+- F065 ⚠️ A Vietnamese phin is a small metal drip filter that sits on top of the cup; it is often used with condensed milk
+- F066 ⚠️ Dalgona is whipped instant coffee (instant, sugar and hot water) foam on cold milk
+- F067 ⚠️ An affogato is espresso poured over vanilla ice cream
+- F068 ⚠️ A blade grinder gives an uneven grind; a burr grinder is the better choice
+- F069 ⚠️ South Indian filter coffee is often made with chicory
+- F070 ⚠️ Brewing ratio is about 1:15 to 1:17 (coffee to water) (1:15–1:17)
+- F071 ⚠️ To reduce curdling: pour coffee into milk rather than the reverse, let the coffee cool a little, and use a less acidic coffee (None)
+- F072 ⚠️ In 3-in-1 sachets, sugar is usually the largest ingredient; the creamer is glucose syrup solids, vegetable or palm kernel fat, sodium caseinate and emulsifiers such as E471 (None)
+- F073 ⚠️ Nescafé 3in1 Milky lists about 11.7 g sugars per sachet made with 175 ml water (11.7 g)
+- F074 ⚠️ Kenco 3-in-1 lists 11 g sugar per 20 g stick (11 g per 20 g)
+- F075 ⚠️ In 3-in-1 sachets the coffee is a small share of the weight; they are mainly sugar and creamer (None)
+- F076 ⚠️ A menu note says a cup at Kolkata's Coffee House costs within 20 Indian rupees, and "Infusion" is the most popular coffee. (20 rupees; undated)
+- F077 ⚠️ Iced coffee: brew double-strength hot coffee, let it cool, pour it over ice, then add milk and sugar to taste.
+- F078 ⚠️ Home cold brew: about 60 g coarse-ground beans to 300 ml cold water, steeped in the fridge for 12–16 hours, then strained. (60 g : 300 ml; 12–16 h)
+- F079 ⚠️ Dalgona-style coffee: whip instant or cooled coffee with sugar and water until thick, then spoon it onto cold milk.
+- F080 ⚠️ Retailer advice says to keep coffee away from oxygen, heat, sunlight and humidity.
+- F081 ⚠️ A cold bag or jar from the fridge can form condensation when opened in a humid room (retailer snippet).
+- F082 ⚠️ Equal Exchange says one-way valves let CO2 out without letting air in.
+- F083 ⚠️ Equal Exchange calls nitrogen flushing "the clear winner" over vacuum sealing.
+- F084 ⚠️ Equal Exchange makes a "24 to 48 hours" CO2 claim for valve bags. (24 to 48 hours)
+- F085 ⚠️ A roaster's informal tasting of valveless bags after three months found them acceptable. (3 months)
+- F086 ⚠️ Cotter and Hopfer (Beverages): roasted beans stored nine weeks, half frozen and half at room temperature; frozen dark roasts kept more aroma, light roasts lost little either way. (9 weeks; 6 roasts; 48-person sensory panel; paper listed Sept 2018, news piece 2019)
+- F087 ⚠️ PDG reports SCA research finding that degassing "significantly slows down" at -25°C. (-25°C) ≈F007
+- F088 ⚠️ One roaster (unidentified, snippet) says freezing dehydrates coffee beans and advises against ever freezing coffee.
+- F089 ⚠️ Many roasters suggest resting roasted beans for several days to a few weeks before brewing.
+- F090 ⚠️ Gas from fresh beans can make espresso shots run fast and uneven; filter brewing is less affected.
+- F091 ⚠️ Thai study (Moon et al. 2025, Journal of Agriculture and Food Research): estimated shelf life at 30°C is about 10 to 11.7 days for light roasts, 7.3 to 8.8 for light-medium and 6.3 to 7.7 for medium. (10 to 11.7 days (light); 6.3 to 7.7 days (medium); 2025)
+- F092 ⚠️ Practical storage advice: buy smaller bags and keep them sealed in an airtight tub, in a cupboard away from the stove and bathroom.
+- F093 ⚠️ A desiccant pack in the storage tub may help if the room is damp.
+- F094 ⚠️ Roast date and best-before date are different things on a coffee bag; a bag also lists origin, altitude, process and roast level.
+- F095 ⚠️ SCA Golden Cup standard: 55 g of coffee per litre of water, with a ±10% margin (49.5 to 60.5 g/L), about 1:18. (55 g/L; 1:18)
+- F096 ⚠️ Most home brewers use about 1:15 to 1:17 coffee to water. (1:15 to 1:17) ≈F095
+- F097 ⚠️ Ratio conversions: 1:15 = 66.7 g/L; 1:16 = 62.5 g/L; 1:17 = 58.8 g/L; 1:18 = 55.6 g/L. (calculated)
+- F098 ⚠️ A 1:16 filter brew with about 240 ml of water uses about 15 g of coffee. (15 g; 240 ml)
+- F099 ⚠️ Spoon weight changes with grind size and bean density, so coffee should be measured in grams.
+- F100 ⚠️ Equal Exchange gives a spoon ratio of "1-2 Tbsp per 6 oz". (1 to 2 tablespoons per 6 oz)
+- F101 ⚠️ Most guides recommend brewing water at 91 to 94°C. (91 to 94°C)
+- F102 ⚠️ Brew temperature "will hardly ever exceed 93°C" because heat is lost while pouring. (93°C)
+- F103 ⚠️ Equal Exchange gives 195 to 205°F (about 90.5 to 96°C) as the perfect brewing temperature. (195 to 205°F)
+- F104 ⚠️ Brewers need at least 1,000 W to reach brewing temperature (Equal Exchange). (1,000 W)
+- F105 ⚠️ Pouring straight from a boil is common, and one author has seen no convincing evidence for 99°C brewing water. (99°C)
+- F106 ⚠️ SCA Standard 310 (2021, home brewing) gives 90 to 96°C. (90 to 96°C; 2021)
+- F107 ⚠️ The SCA Coffee Brewing Handbook is quoted as giving 92 to 96°C. (92 to 96°C)
+- F108 ⚠️ SCA certification reportedly needs 92°C within the first minute and no more than 96°C. (92°C; 96°C)
+- F109 ⚠️ Batali, Ristenpart and Guinard (UC Davis, Scientific Reports 2020) found brewing at 87, 90 or 93°C made little taste difference when strength and extraction were held constant. (87, 90, 93°C; 2020)
+- F110 ⚠️ Under-extracted coffee tastes sour and thin; over-extracted coffee tastes bitter and dry; a finer grind slows flow and raises extraction.
+- F111 ⚠️ Drip brewers should drain in about 3 min 30 s to 4 min 15 s. (3:30 to 4:15)
+- F112 ⚠️ V60 recipe (one author): 22 g coffee at 1:16 with 352 g water; bloom with 66 g; drawdown about 2:30 to 3:30. (22 g; 352 g; 66 g; 2:30 to 3:30)
+- F113 ⚠️ Bloom with about twice the coffee weight of water, for about 30 seconds, to wet and degas the grounds. (2x coffee weight; 30 s) ≈F112
+- F114 ⚠️ Very hard or very soft water changes the taste of coffee.
+- F115 ⚠️ French press steep time is commonly about 4 minutes; press slowly and serve at once. (about 4 minutes)
+- F116 ⚠️ Equal Exchange grind guide: French press and percolator coarse; automatic drip medium-coarse; cone or pour-over medium; espresso fine.
+- F117 ⚠️ Moka pot grind is medium-fine, like fine sand.
+- F118 ⚠️ AeroPress grind is fine, but not so fine that it slows the press.
+- F119 ⚠️ Moka pot: fill the bottom chamber with water up to just below the safety valve.
+- F120 ⚠️ Moka pot: fill the basket level and do not tamp it hard.
+- F121 ⚠️ Moka pot ratio is about 1:9 to 1:10 by weight (Cafely 1:10; a three-cup test 1:9). (1:9 to 1:10)
+- F122 ⚠️ Moka pot: brew on medium-low heat and remove from the heat when it gurgles or hisses, to avoid bitterness.
+- F123 ⚠️ AeroPress: about 18 g coffee with about 260 g water (about 1:14) with a Fellow Prismo; slightly more water without it. (18 g; 260 g; 1:14)
+- F124 ⚠️ AeroPress: use 100°C water (the author experiments at 99°C). (100°C; 99°C)
+- F125 ⚠️ AeroPress: steep about 10 minutes, stir at the start, swirl at 5 minutes, start pressing at 9 minutes or later, then press gently for about 1 minute. (10 min; 5 min; 9 min; 1 min) ≈F123
+- F126 ⚠️ Pot method without equipment: heat water to just off the boil, add coffee at about 1:15 to 1:17, steep 4 minutes, then let grounds sink or strain. (4 min; 1:15 to 1:17)
+- F127 ⚠️ Milk foam in a jar: pour about 150 to 200 ml of milk into a jar no more than half full, with a tight lid. (150 to 200 ml)
+- F128 ⚠️ Shake the jar hard for 20 to 60 seconds until the milk foams. (20 to 60 s)
+- F129 ⚠️ Remove the lid and microwave the foamed milk for about 30 seconds; cold milk foams but its foam collapses faster. (30 s)
+- F130 ⚠️ Burr grinders give more uniform particles, so extraction is more even and dose or temperature changes are more predictable.
+- F131 ⚠️ Blade grinders chop rather than grind, so the grind mixes dust with large pieces; they are cheap and easy to clean.
+- F132 ⚠️ NCA advises grinding just before brewing, with a burr or mill grinder, and matching the grind to the brewer.
+- F133 ⚠️ A blade grinder is not suitable for French press: its dust over-extracts and clogs the filter.
+- F134 ⚠️ Ask a roaster to grind to your method ("French press", "moka" or "filter") and use ground coffee quickly and sealed.
+- F135 ⚠️ A hand burr grinder is the cheapest route to a consistent grind.
+- F136 ❌ In 2017 an iced coffee at a Dhaka café cost Tk 180–220 and an espresso cookie frappé cost Tk 345. (Tk 180–220; Tk 345; 2017)
+- F137 ❌ Burr-vs-blade sieve figures on a Pifferia blog (about 45 to 55% uniform for blade, 75 to 85% for burr) have no stated method. (45 to 55%; 75 to 85%)
+
+## Body, mind and myths
+
+- F138 ✅ Caffeine blocks adenosine, the body's "sleepy" signal, rather than giving energy.
+- F139 ✅ When caffeine wears off, the built-up adenosine hits at once, which is the "crash".
+- F140 ✅ Dark roast beans are bigger and lighter, so a scoop holds fewer of them.
+- F141 ✅ The AHA's 2026 statement says sugar and cream likely blunt any benefit of coffee. (2026)
+- F142 ✅ Caffeine after noon can disrupt sleep (Harvard Health) (none given)
+- F143 ✅ Moderate intake of 1–5 cups a day is linked to benefits; 5–8 cups a day of unfiltered (boiled or French press) coffee may raise LDL cholesterol (Harvard Health) (1–5 cups; 5–8 cups a day)
+- F144 ✅ US FDA final healthy rule: coffee, tea and water with under 5 calories per serving may use the healthy claim (under 5 calories per serving; announced 19 Dec 2024, effective 25 Feb 2025)
+- F145 ✅ In placebo-controlled lab challenges, 51.1% of 237 people with panic disorder had a panic attack after high caffeine doses, versus none after placebo (51.1% of 237 people; 2022 meta-analysis)
+- F146 ✅ WebMD (June 2025) says there is consensus that coffee has health benefits, but they may not apply to everyone (June 2025)
+- F147 ✅ Decaf solvent residues are limited to 10 ppm by the FDA, and independent tests found residues below that; roasting drives off residual solvent (10 ppm; 2024)
+- F148 ✅ Every decaf sample tested by a BBC Science Focus expert contained some caffeine (none given)
+- F149 ✅ Coffee does not dehydrate you at normal intake: coffee is mostly water, which outweighs caffeine's mild diuretic effect (none given)
+- F150 ✅ No study links coffee to children's growth; height is set mostly by genes and nutrition; children should still avoid caffeine because it can hurt sleep (none given)
+- F151 ✅ Cold brew is not low in caffeine: cold extraction pulls less caffeine, and strong cold brew is strong because of its coffee-to-water ratio (none given)
+- F152 ✅ Pre-ground coffee does not lose much caffeine: grinding mainly loses aroma; instant coffee often has under half the caffeine of ground coffee (under half (instant vs ground))
+- F153 ✅ UK Food Standards Agency survey (2004, 400 samples): instant has 21–120 mg per serving, brewed 15–254 mg (21–120 mg; 15–254 mg (2004))
+- F154 ✅ Bunker and McWilliams (1979): brewed coffee has 107–151 mg of caffeine per cup (107–151 mg (1979))
+- F155 ✅ Acrylamide forms naturally when coffee is roasted, as it does in toast and fried potatoes
+- F156 ✅ EU benchmark levels for acrylamide: roast coffee 400 µg/kg, instant (soluble) coffee 850 µg/kg (400 / 850 µg/kg (Reg. 2017/2158))
+- F157 ✅ EU acrylamide benchmarks are performance indicators, not maximum safety limits
+- F158 ✅ Japanese checkup of 8,013 adults found no significant link between coffee and gastric or duodenal ulcer, reflux esophagitis or NERD (2013; gastric ulcer OR 1.26 at 3+ cups a day (95% CI 0.62–2.61))
+- F159 ✅ In the same Japanese adults, H. pylori infection was strongly linked to gastric and duodenal ulcers (2013; OR 18.55 gastric, 37.23 duodenal) ≈F158
+- F160 ✅ The same paper's meta-analysis of earlier studies also found no coffee and ulcer link (2013; pooled OR 0.99) ≈F158
+- F161 ✅ AAP: no caffeine for children under 12 (Age under 12)
+- F162 ✅ AAP: from age 12, at most 100 mg caffeine a day (about two or three 12-oz colas) (100 mg a day)
+- F163 ✅ EFSA 2015: children and adolescents should have no more than 3 mg/kg body weight of caffeine a day (2015; 3 mg/kg (about 150 mg for a 50 kg teen))
+- F164 ✅ FDA: avoid caffeinated drinks under age 2; no numeric caffeine limit for teens; experts advise against energy drinks for children and teens (2024 (FDA content dated 28 Aug 2024))
+- F165 ✅ Caffeine is absorbed within about 45 minutes, and blood levels peak between 15 minutes and 2 hours (About 45 min; 15 min to 2 h; July 2020)
+- F166 ✅ Caffeine can stay in the blood anywhere from 1.5 to 9.5 hours (1.5–9.5 h; July 2020) ≈F165
+- F167 ✅ Late in pregnancy (third trimester) caffeine can stay in the blood up to 15 hours (Up to 15 h; July 2020) ≈F165
+- F168 ✅ FDA: some medications can make people more sensitive to caffeine (2024) ≈F164
+- F169 ✅ Caffeine withdrawal brings headache, irritability, low mood and fatigue (None)
+- F170 ✅ Caffeine withdrawal is strongest within a few days and usually eases after about a week; tapering helps (About 1 week)
+- F171 ✅ Healthy adults: about 400 mg caffeine a day (about 5.7 mg/kg), roughly two to three 12-oz cups of coffee; a 2017 review confirmed this for most adults (2024 (FDA); 2015 (EFSA); 400 mg a day) ≈F164
+- F172 ✅ EFSA: single caffeine doses of up to 200 mg (about 3 mg/kg) for healthy adults (2015; 200 mg) ≈F163
+- F173 ✅ In pregnancy and breastfeeding, EFSA and ACOG advise up to 200 mg caffeine a day (2015; 200 mg a day) ≈F163
+- F174 ✅ Rapid intake of about 1,200 mg caffeine can cause seizures; FDA says that is "less than 1/2 teaspoon of pure caffeine" (1,200 mg)
+- F175 ✅ Caffeine of 400 mg or more a day may raise anxiety in sensitive people (400 mg a day)
+- F176 ✅ Brewed coffee has about 113–247 mg caffeine per 12 fl oz (FDA) and about 95 mg per 8 oz (Harvard) (2024 (FDA); 2020 (Harvard); 113–247 mg per 355 ml) ≈F164
+- F177 ✅ Espresso has about 65 mg caffeine per 1.5 oz shot (65 mg per 1.5 oz) ≈F166
+- F178 ✅ Instant coffee has about 60 mg caffeine per cup (60 mg per cup)
+- F179 ✅ Decaf coffee has about 2–15 mg caffeine per 8 oz (FDA) and about 4 mg per serving (Harvard) (2024; 2020) ≈F164
+- F180 ✅ Black tea has about 71 mg caffeine per 12 oz (FDA) and about 47 mg per cup (Harvard) (2024; 2020) ≈F164
+- F181 ✅ Green tea has about 37 mg caffeine per 12 oz (FDA) and about 28 mg per cup (Harvard) (2024; 2020) ≈F164
+- F182 ✅ Cola has about 23–83 mg caffeine per 12 oz (FDA) and about 40 mg per 12-oz can (Harvard) (2024; 2020) ≈F164
+- F183 ✅ Energy drinks have about 41–246 mg caffeine per 12 oz (FDA), about 85 mg per 8 oz and about 200 mg per 2-oz shot (Harvard) (2024; 2020) ≈F164
+- F184 ✅ EFSA: a single 100 mg caffeine dose (about 1.4 mg/kg) may affect sleep duration and patterns in some adults, especially near bedtime (2015; 100 mg) ≈F163
+- F185 ✅ ISSN 2021 position stand: caffeine improves attention and vigilance in most people; under sleep deprivation it may help thinking and physical performance in some (2021)
+- F186 ✅ ISSN 2021: aerobic endurance shows the most consistent moderate-to-large benefits from caffeine (2021) ≈F185
+- F187 ✅ ISSN 2021: caffeine improves performance in many but not all studies, with small-to-moderate gains in muscular endurance, speed, strength, sprinting, jumping and throwing (2021) ≈F185
+- F188 ✅ ISSN 2021: gains in jumping from caffeine are modest, about 2–4% (2021; 2–4%) ≈F185
+- F189 ✅ ISSN 2021: 3–6 mg/kg caffeine works consistently; the minimum may be as low as 2 mg/kg (2021; 3–6 mg/kg; 2 mg/kg) ≈F185
+- F190 ✅ ISSN 2021: 9 mg/kg caffeine brings a high incidence of side effects with no extra benefit (2021; 9 mg/kg) ≈F185
+- F191 ✅ ISSN 2021: taking caffeine about 60 minutes before exercise is most common; gum may act sooner (2021; about 60 min) ≈F185
+- F192 ✅ ISSN 2021: caffeine helps both trained and untrained people (2021) ≈F185
+- F193 ✅ ISSN 2021: responses to caffeine vary with CYP1A2 genotype and habitual intake; possible downsides are sleep disruption and anxiety (2021) ≈F185
+- F194 ✅ ISSN 2021: gum, mouth rinse, gels and energy drinks also deliver caffeine's performance effects (2021) ≈F185
+- F195 ✅ EFSA: 200 mg caffeine is fine when taken less than two hours before intense exercise (2015; 200 mg) ≈F163
+- F196 ✅ People differ in how bitter they taste things, and genes play a part (2018)
+- F197 ✅ Tufts definitions per 8 oz cup: low added sugar is under 2.5 g (about half a teaspoon); low saturated fat is about 1 g from milk or cream (about 5 tbsp of 2% milk) (2025; 2.5 g; 1 g)
+- F198 ✅ UK Biobank cohort (Annals of Internal Medicine, 31 May 2022) examined sugar-sweetened, artificially sweetened and unsweetened coffee and mortality; DOI 10.7326/m21-2977 (2022)
+- F199 ✅ Harvard Health: caffeine's effect on calcium excretion is small; older studies were confounded because coffee drinkers drank less milk (Article dated 5 May 2026)
+- F200 ✅ The Saudi Ministry of Health advises people to regulate their caffeine intake before Ramadan to avoid unpleasant side effects.
+- F201 ✅ The Saudi MoH says a sudden drop in caffeine can cause headaches, tension and dizziness, which gradually subside.
+- F202 ✅ Cherry infusions above 150 mg/L caffeine must be labelled "High caffeine content. Not recommended for children or pregnant or breast-feeding women." (150 mg/L)
+- F203 🟡 A 2025 Montreal sleep study found caffeine taken before bed kept the sleeping brain more "awake-like", more so in young adults. (2025; about 40 adults)
+- F204 🟡 A Tufts study (Journal of Nutrition, 2025) followed about 46,000 US adults. (46,000 adults; 2025) ≈F197
+- F205 🟡 Morning-only coffee drinkers had lower death risk than non-drinkers; all-day drinkers showed no reduction (US NHANES study, Eur Heart J) (16% lower all-cause mortality (HR 0.84); 40,725 adults; Jan 2025)
+- F206 🟡 Coffee linked to lower death risk only when black or low in sugar and saturated fat (Tufts, J Nutrition, US adults) (about 14% lower all-cause mortality (HR 0.86); about 46,000 adults; 2025) ≈F197
+- F207 🟡 Coffee drinkers had more of one gut bacterium, Lawsonibacter asaccharolyticus, decaf and regular alike; its health meaning is unknown (Nature Microbiology) (about 3.5–8 times more abundant; about 22,000 people; 2024)
+- F208 🟡 After two weeks without coffee, specific gut bacteria shifted in habitual drinkers; overall gut diversity did not change (Nature Communications, Cork and Montreal team) (31 drinkers vs 31 non-drinkers; April 2026)
+- F209 🟡 Caffeine capsules taken before bed made the sleeping brain more alert-like, mainly in non-REM sleep and more in young adults (Université de Montréal, Communications Biology) (40 adults on two nights; 2025) ≈F203
+- F210 🟡 Scientific American (Aug 2026) and a 2025 Nutrients review of 100+ studies: moderate coffee is more beneficial than harmful across a wide range of health outcomes (100+ studies; 2025 review; SciAm 11 Aug 2026) ≈F1030
+- F211 🟡 A 2025 ABCD-cohort paper linked daily prenatal caffeine with higher child BMI, but not with behaviour (Jan 2025)
+- F212 🟡 Children of the mothers with the highest caffeine intake were about 1.5 cm shorter at age 8 (NIH ECHO) (1.5 cm at age 8; 2022)
+- F213 🟡 A 2025 randomised crossover trial found a moderate 150 mg caffeine dose (about 1–1.5 cups) did not raise subjective anxiety (150 mg; 2025)
+- F214 🟡 Coffee and caffeine can stimulate stomach acid and may relax the lower oesophageal valve, so burning in some drinkers is plausible (Background cited 1980–2013 (Thomas 1980; Feldman 1981; Van Deventer 1992)) ≈F158
+- F215 🟡 Drake et al. 2013: 400 mg caffeine taken 0, 3 or 6 h before bed cut objectively measured sleep by over an hour, even at 6 h (2013; n=12; about 1.1–1.2 h)
+- F216 🟡 In Drake 2013 diaries, the 6-h group reported only 41 min less sleep, not significant: people did not notice the sleep they lost (2013; 41 min) ≈F215
+- F217 🟡 Borota et al. 2014 (Nature Neuroscience): 200 mg caffeine given after studying improved telling similar pictures apart 24 h later, in 160 adults who did not usually drink caffeine (2014; 160 adults; P ≈ 0.05)
+- F218 🟡 In Borota 2014, caffeine 1 hour before the test did nothing; 100 mg did nothing; 300 mg was not better than 200 mg (2014; n=10 left in 300 mg group) ≈F217
+- F219 🟡 In Borota 2014, headache and jitters occurred in under 25% of participants (2014; under 25%) ≈F217
+- F220 🟡 Hodgson et al. 2013: 5 mg/kg caffeine or instant coffee made 45-min cycling time trials about 4.5–4.9% faster than decaf or placebo, with coffee and caffeine not different (2013; n=8 trained male cyclists; coffee 38.27 min, caffeine 38.35 min, decaf 40.23 min, placebo 40.06 min)
+- F221 🟡 Ong et al. 2018 (Scientific Reports): taste genes measured in 1,757 Australian twins and applied to up to 438,870 UK Biobank adults (2018; 438,870 adults) ≈F196
+- F222 🟡 People genetically more sensitive to caffeine's bitterness drank slightly more coffee (2018; +0.146 cups a day per SD; OR 1.207 for heavy drinking) ≈F196
+- F223 🟡 People more sensitive to PROP or quinine bitterness drank slightly less coffee and more tea (2018) ≈F196
+- F224 🟡 Ong et al. authors' reading: people may learn to link caffeine's bitterness with its stimulant lift (2018) ≈F196
+- F225 🟡 Renouf et al. (J Nutr 2009/2010): in 9 healthy adults, whole milk did not change overall absorption (AUC) of coffee phenolic acids; sugar and creamer changed peak timing and height but not total exposure (2009/2010; n=9)
+- F226 🟡 Tufts 2025 (J Nutr, observational): about 46,000 US adults (NHANES 1999–2018) followed via National Death Index; black or low-additive coffee linked to lower all-cause death risk (2025; 14% lower vs no coffee) ≈F197
+- F227 🟡 In Tufts 2025 the coffee and death-risk link was not seen with high added sugar and high saturated fat (2025) ≈F197
+- F228 🟡 Tufts 2025: at least 1 cup a day linked to 16% lower mortality; 2–3 cups a day 17% lower; above 3 cups no further reduction (2025; 16%; 17%) ≈F197
+- F229 🟡 Tufts 2025: no significant cancer link; decaf showed no significant link (few decaf drinkers in the sample) (2025) ≈F197
+- F230 🟡 Tufts 2025 (observational): coffee with small milk amounts within the low-saturated-fat definition kept the linked benefit; high added sugar and saturated fat removed it (2025) ≈F197
+- F231 ⚠️ Light and dark roasts have very similar caffeine by weight; which one has slightly more is contested.
+- F232 ⚠️ Robusta can have about twice the caffeine of arabica. (about 2×)
+- F233 ⚠️ Coffee's health link in that study held only for black coffee or coffee with under about half a teaspoon of sugar per cup. (under ~½ tsp sugar)
+- F234 ⚠️ Instant coffee has under half the caffeine of ground coffee (about 30–60 mg against 60–100 mg per cup). (30–60 mg vs 60–100 mg)
+- F235 ⚠️ One brand blog says a cup of filter coffee has about 60–100 mg of caffeine and instant about 30–60 mg. (60–100 mg; 30–60 mg)
+- F236 ⚠️ People with persistent atrial fibrillation who kept drinking about one cup of coffee a day had fewer recurrences than those told to stop (DECAF trial, JAMA, Nov 2025) (47% vs 64% recurred over 6 months; HR 0.61; 2025)
+- F237 ⚠️ Highest caffeinated-coffee intake linked to lower dementia risk; decaf showed no such link (JAMA, Feb 2026, Nurses' and Health Professionals studies) (18% lower risk; strongest at 2–3 cups a day; up to 43 years follow-up; 2026)
+- F238 ⚠️ Five or more cups a day linked to lower cirrhosis, liver cancer and liver-death risk (UK Biobank analysis, Cedars-Sinai, 2026); the lead investigator would not advise starting coffee for liver protection (32% lower cirrhosis; 47% lower liver cancer; 42% lower liver-related death; 354,957 people; about 13 years follow-up; 2026)
+- F239 ⚠️ Highest coffee drinkers had lower Parkinson's risk; caffeine in blood measured years before diagnosis was also linked (Neurology, EPIC cohort) (HR 0.63 (about 37% lower); 184,024 people; 2024)
+- F240 ⚠️ Midlife caffeinated coffee linked to higher odds of reaching 70 free of chronic disease; tea and decaf showed no link (Harvard, NUTRITION 2025 abstract) (2–5% higher odds per cup; 47,513 women; June 2025)
+- F241 ⚠️ A 2024 review of coffee and ageing, funded by an industry-linked coffee institute, estimated coffee adds 1.8 years to life on average; headlines said up to 2 years (1.8 years on average; 2024)
+- F242 ⚠️ Moderate coffee linked to longer telomeres (a biological ageing marker) in people with bipolar disorder or schizophrenia; the link disappeared at higher intake (King's College London, BMJ Mental Health) (436 people (Norway); up to about 3–4 cups a day; about 5 years younger biologically; Nov 2025)
+- F243 ⚠️ Caffeine blocks adenosine receptors, so it hides tiredness rather than adding energy; the sleepy feeling builds as adenosine accumulates (none given)
+- F244 ⚠️ FDA says about 400 mg of caffeine a day (about 4 brewed cups) is safe for most adults (400 mg a day; 2023 (NYT Well, older))
+- F245 ⚠️ AHA 2026 scientific statement: unsweetened caffeinated coffee linked to lower risk of several conditions; 2–4 cups a day is the sweet spot; up to 400 mg caffeine (about 5 cups) is fine for most adults (2–4 cups; 400 mg; July 2026 (Circulation)) ≈F141
+- F246 ⚠️ AHA 2026: above 4 cups a day may raise heart-failure risk; energy drinks and shots are linked to harm (above 4 cups a day; July 2026) ≈F141
+- F247 ⚠️ A late-2025 Nutrients review found no clear safe caffeine threshold in pregnancy; child-outcome signals were called preliminary (late 2025)
+- F248 ⚠️ A 2014 Harvard cohort found that raising coffee intake by more than 1 cup a day over 4 years was linked to lower type 2 diabetes risk (11% lower risk; 2014)
+- F249 ⚠️ The FDA revoked some methylene chloride food uses, but decaf use remains permitted while a petition to ban it is decided (18 Nov 2026)
+- F250 ⚠️ Dark roast does not have more caffeine than light roast: by weight they are similar (none given)
+- F251 ⚠️ AHA 2026: 1–3 cups a day shows no increased atrial fibrillation risk, and 2–4 cups a day is linked to lower heart-disease and stroke risk (1–3 cups; 2–4 cups) ≈F245
+- F252 ⚠️ Very hot coffee and tea are linked to higher esophageal cancer risk (DCN, 24 Nov 2026) (24 Nov 2026)
+- F253 ⚠️ A meta-analysis links coffee to lower odds of depression (DCN, 23 Nov 2026) (23 Nov 2026)
+- F254 ⚠️ A new review finds "clues, not proof" that coffee helps preserve muscle (DCN, 30 Nov 2026) (30 Nov 2026)
+- F255 ⚠️ Coffee-leaf tea showed higher antioxidant levels than green or black tea in the study
+- F256 ⚠️ The health benefits of coffee-leaf tea are unproven; the researchers say more research is needed
+- F257 ⚠️ Robusta has about 2.7% caffeine, against about 1.5% for arabica (2.7% vs 1.5%)
+- F258 ⚠️ Instant coffee powder is about 4.5–5.1% caffeine (dry basis) (4.5–5.1%)
+- F259 ⚠️ Mayo Clinic chart, 8 oz (240 ml): instant has 62 mg of caffeine, brewed coffee 96 mg (62 mg / 96 mg)
+- F260 ⚠️ Gilbert et al. (1976), 225 ml cup: median caffeine is 66 mg for instant (range 29–117) and 112 mg for brewed (66 mg / 112 mg (1976))
+- F261 ⚠️ A cup of instant uses about 1.5–2 g of powder, against 10–15 g of ground coffee for a brewed cup (1.5–2 g; 10–15 g)
+- F262 ⚠️ By estimate, one teaspoon of straight robusta-heavy instant has about 65–100 mg caffeine (65–100 mg)
+- F263 ⚠️ Swift's 4.5 g sachet has roughly 140 mg of caffeine (~140 mg)
+- F264 ⚠️ A Malaysian study of 15 instant products found 2.0–47.5 mg of caffeine per gram (2.0–47.5 mg/g)
+- F265 ⚠️ Measured acrylamide medians: roasted coffee 203 µg/kg, instant 620 µg/kg (203 / 620 µg/kg (Nov 2025))
+- F266 ⚠️ Another dataset of 42 samples gives instant 358 µg/kg against roasted 179 µg/kg (358 / 179 µg/kg)
+- F267 ⚠️ Per cup, 2 g of instant has about 1.2 µg of acrylamide, against about 2.4 µg for 12 g of ground coffee (1.2 µg; 2.4 µg)
+- F268 ⚠️ About 75% of people in the UK habitually drink instant coffee, against about 7% of Americans (75% / 7% (2012))
+- F269 ⚠️ Meta-analysis of 15 case-control studies found no significant coffee and reflux (GERD) link in any subgroup (2014; pooled OR 1.06 (95% CI 0.94–1.19))
+- F270 ⚠️ A 2026 meta-analysis found GERD somewhat more common in coffee drinkers, with no link to Barrett's oesophagus (2026; OR 1.18 (95% CI 1.03–1.36); I² about 89%)
+- F271 ⚠️ Mehta et al. (Nurses' Health Study II, about 48,000 women): highest coffee intake linked to more reflux symptoms; swapping coffee for water linked to fewer (2020; HR about 1.34)
+- F272 ⚠️ ACG 2022 GERD guideline (Katz et al.) usually advises against cutting out all trigger foods routinely; only foods that trigger your own symptoms (2022)
+- F273 ⚠️ Peptic ulcers are mainly caused by H. pylori and, from background knowledge, by NSAID painkillers (none)
+- F274 ⚠️ "Heaty" (garam) and "cooling" foods come from traditional Ayurveda and Unani systems; they are not a measured property in nutrition science (none)
+- F275 ⚠️ Dulloo et al. 1989: 100 mg caffeine raised resting energy use by a few percent (1989; 100 mg)
+- F276 ⚠️ Bain, Lesperance & Jay 2012: a hot drink led to less body heat storage when sweat could evaporate (2012)
+- F277 ⚠️ IARC 2016 classed very hot drinks above about 65 °C as "probably carcinogenic", separately from coffee itself (2016; 65 °C)
+- F278 ⚠️ IARC 2016 classed coffee itself as "not classifiable" as a carcinogen (2016)
+- F279 ⚠️ Skin colour is set by melanin, which depends on genes and sun exposure (standard biology, no source opened) (none)
+- F280 ⚠️ No study was found showing that drinking coffee changes skin colour (none)
+- F281 ⚠️ Herman & Herman 2013 review: caffeine's mechanisms of action and its cosmetic use (Skin Pharmacology and Physiology) (2013)
+- F282 ⚠️ No study links coffee to children's height (none)
+- F283 ⚠️ The "coffee stunts growth" myth is often traced to 1900s ads for Postum, a coffee substitute sold by C.W. Post (1900s)
+- F284 ⚠️ Guidance on children's caffeine conflicts: AAP 100 mg a day, EFSA 3 mg/kg, FDA gives no number for teens (2015; 2024)
+- F285 ⚠️ Caffeine slightly lowers calcium absorption, an effect small enough for a little milk to offset (2002)
+- F286 ⚠️ Caffeine half-life sources conflict: a commonly quoted 3–7 h, while Harvard gives 1.5–9.5 h; FDA gives no half-life (3–7 h vs 1.5–9.5 h)
+- F287 ⚠️ Smoking speeds caffeine clearance; oral contraceptives and some medicines (fluvoxamine, ciprofloxacin) slow it (2018 (Nehlig, Pharmacological Reviews))
+- F288 ⚠️ Juliano & Griffiths 2004 review: headache in about half of people, starting 12–24 h after stopping, peaking at 1–2 days, lasting 2–9 days (2004; 12–24 h; 1–2 days; 2–9 days)
+- F289 ⚠️ Instant coffee measured 62 mg vs 96 mg for brewed per 8 oz (Mayo Clinic); UK FSA survey of 400 samples found 21–120 mg per serving of instant (Mayo (snippet); UK FSA 2004 survey)
+- F290 ⚠️ Bangladeshi milk tea (cha): own estimate of about 20–30 mg caffeine in a small 100–150 ml cup; no Bangladeshi measurement found (Own estimate; Harvard black tea 47 mg per 240 ml)
+- F291 ⚠️ No trial was found testing whether waiting 90–120 minutes after waking before coffee helps (None)
+- F292 ⚠️ The 90–120 minute wait is popularised by neuroscientist Andrew Huberman; an earlier blog version is sometimes credited to Steven Miller (About 2009–2013 (blog))
+- F293 ⚠️ Caffeine raises cortisol, and regular users partly lose this response (2005 (Lovallo et al., Psychosomatic Medicine))
+- F294 ⚠️ Morning-only coffee drinkers (NHANES, 40,725 US adults) had 16% lower all-cause and 31% lower cardiovascular mortality than non-drinkers; all-day drinkers showed no difference (2025 (Wang, Qi et al., European Heart Journal); 16%; 31%)
+- F295 ⚠️ Gardiner et al. 2023 meta-analysis: caffeine cut total sleep by about 45 min; authors suggested stopping about 8–9 h before bed (2023; about 45 min; 8–9 h)
+- F296 ⚠️ University of Bath 2020: strong coffee before breakfast, after a broken night, worsened the next meal's blood-sugar response (2020)
+- F297 ⚠️ EU health claims (EFSA 2011): "helps to increase alertness" and "helps to improve concentration" were authorised for products with at least 75 mg caffeine per serving (2011; 75 mg per serving)
+- F298 ⚠️ McLellan, Caldwell & Lieberman 2016 review: caffeine improves vigilance, reaction time and attention, especially when sleep-deprived; effects on complex memory are smaller (2016)
+- F299 ⚠️ Caffeine nap: drivers given about 200 mg caffeine plus a nap under 15 min were less sleepy in a simulator than with either alone (1996–2003 (Horne & Reyner; Reyner & Horne; Hayashi); about 200 mg; under 15 min)
+- F300 ⚠️ Own arithmetic: 3 mg/kg is 180 mg for a 60 kg person (about 2 cups of brewed coffee); 6 mg/kg is 360 mg, above EFSA's 200 mg single-dose comfort level (180 mg; 360 mg)
+- F301 ⚠️ WADA removed caffeine from its banned list in 2004 and now only monitors it; Grgic et al. (BJSM 2019/2020) umbrella review on caffeine and sport (2004; 2019/2020)
+- F302 ⚠️ Cornelis & van Dam 2021 (Scientific Reports): liking coffee is tied more to genes for caffeine's effects than to taste genes (2021)
+- F303 ⚠️ Roughly a quarter of people are PROP "supertasters" (Bartoshuk) (About 25%)
+- F304 ⚠️ Guest et al. 2018 (MSSE): caffeine improved a 10-km cycling time in fast CYP1A2 (AA) carriers; slow (CC) carriers did worse at 4 mg/kg (2018; 4 mg/kg)
+- F305 ⚠️ Childs et al. 2008 (Neuropsychopharmacology): people with the ADORA2A TT genotype (rs5751876) reported more anxiety after caffeine (2008)
+- F306 ⚠️ Rogers et al. 2010 (Neuropsychopharmacology): ADORA2A and anxiety; argued regular users gain little beyond reversing withdrawal (2010)
+- F307 ⚠️ Alsene et al. 2003 and Retey et al. 2007: ADORA2A variants and caffeine's effects (Retey on sleep) (2003; 2007)
+- F308 ⚠️ Milk proteins (casein, whey) can bind coffee's chlorogenic acids in lab models; a 2011 crossover found lower urinary recovery with milk (2011; urinary recovery 40% ± 27% with milk vs 68% ± 20% without)
+- F309 ⚠️ Milk adds no caffeine to a cup, and the caffeine dose depends on the coffee, not the milk (None)
+- F310 ⚠️ Lab digestion (Massey University thesis): milk-based coffee showed lower caffeine bioaccessibility than black coffee, attributed to caffeine and protein binding (None)
+- F311 ⚠️ Sweetened condensed milk has about 321 kcal and 54.4 g total sugar per 100 g; most of the sugar is added (321 kcal; 54.4 g per 100 g (USDA FDC 171275))
+- F312 ⚠️ A 20 g tablespoon of condensed milk (assumed weight) gives about 64 kcal and 11 g sugar, about 2.7 tsp (20 g (assumed); 64 kcal; 11 g)
+- F313 ⚠️ One branded condensed milk listing shows 433 kcal and 73.3 g sugar per 100 g (433 kcal; 73.3 g per 100 g)
+- F314 ⚠️ One level teaspoon of sugar is about 4 g, or about 16 kcal (4 g; 16 kcal (4 kcal per g))
+- F315 ⚠️ Granulated sugar has about 387 kcal per 100 g (387 kcal per 100 g (USDA FDC 169655))
+- F316 ⚠️ Whole milk (3.25%) has about 61 kcal and about 5 g lactose per 100 g (61 kcal; 5 g lactose per 100 g (USDA FDC 171265))
+- F317 ✅ A plain 8 oz cup of black coffee has only 2 calories; milk and sugar add the rest (2 calories per 8 oz cup)
+- F318 ⚠️ WHO (2015): adults and children should keep free sugars below 10% of energy; below 5% (about 25 g a day) gives extra benefit (2015; 10% and 5% (about 25 g for 2,000 kcal))
+- F319 ⚠️ Free sugars are sugars added to food or drink, plus sugars in honey, syrups and fruit juice; sugars naturally in milk do not count (None)
+- F320 ⚠️ The WHO sugar guideline cites evidence that free sugars are linked to dental caries (tooth decay) (2015) ≈F318
+- F321 ⚠️ For a 2,000 kcal day, 10% of energy is about 200 kcal (50 g sugar) and 5% is about 100 kcal (25 g sugar) (200 kcal; 100 kcal; 50 g; 25 g)
+- F322 ⚠️ Cups needed to reach the 25 g limit: black coffee with 1 tsp about 6 cups; milk coffee with 2 tsp 3 cups (24 g); 3-in-1 sachets 2 sachets (24 g) (6 cups; 3 cups; 2 sachets)
+- F323 ⚠️ Tufts 2025 hazard ratio of 0.86 for black or low-additive coffee (2025; HR 0.86)
+- F324 ⚠️ UK Biobank 2022: about 171,616 participants, median follow-up 7 years, 3,177 deaths (2022; 171,616; 3,177) ≈F198
+- F325 ⚠️ UK Biobank 2022: all-cause death hazard ratios by coffee intake vs non-drinkers were 0.91, 0.69, 0.72, 0.79 and 1.05 across intake levels (2022) ≈F198
+- F326 ⚠️ UK Biobank 2022: 1.5–3.5 cups a day linked to about 29–31% lower likelihood of death (2022; 29–31%) ≈F198
+- F327 ⚠️ In UK Biobank, sugar-sweetened coffee drinkers added about 1 tsp of sugar on average; artificially sweetened coffee results were inconclusive (2022; about 1 tsp) ≈F198
+- F328 ⚠️ The editorial accompanying the UK Biobank paper said the evidence does not clearly show that coffee reduces mortality (2022) ≈F198
+- F329 ⚠️ Bath 2020 (Br J Nutr, randomised crossover, 29 healthy adults): one night of being woken every hour did not worsen breakfast blood glucose or insulin (2020; n=29)
+- F330 ⚠️ Bath 2020: strong black coffee taken 30 min before a sugary drink raised the glucose response by about 50% (2020; about 50%) ≈F329
+- F331 ⚠️ Storhaug et al. 2017: pooled estimate of about 68% adult lactose malabsorption worldwide, with a range by region (2017; 68% (64–72))
+- F332 ⚠️ Coffee's tannins, chlorogenic acids and melanoidins can stain teeth (in vitro studies on extracted or bovine teeth) (None)
+- F333 ⚠️ Milk-based coffee results on teeth are mixed: one study found little colour change; another found milk did not protect enamel; a 2021 study found no beverage protected teeth (2021)
+- F334 ⚠️ Acidic drinks such as cola or orange juice before coffee made staining worse in one study (None)
+- F335 ⚠️ Estimated kcal per assumed drink: black coffee with 1 tsp sugar about 19; milk coffee with 2 tsp about 65; condensed-milk coffee about 67; café latte (230 ml whole milk) about 142 (Own estimates)
+- F336 ⚠️ EFSA: up to 400 mg caffeine a day is not a safety concern for healthy adults (2015; 400 mg a day)
+- F337 ⚠️ A review found under 400 mg caffeine a day had little effect on calcium balance when calcium intake is adequate (Under 400 mg a day)
+- F338 ⚠️ Gur (jaggery) is about 65–85% sucrose, and its calories are about the same as white sugar (about 383 vs 387 kcal per 100 g) (383 vs 387 kcal per 100 g)
+- F339 ⚠️ Gur keeps small amounts of minerals; glycemic index figures for gur conflict between sources (None)
+- F340 ⚠️ Commercial brown sugar is mostly white sugar with molasses added back (None)
+- F341 ⚠️ UK Food Standards Agency: a mug of coffee has about 100–140 mg of caffeine and a mug of tea about 75 mg. (100–140 mg coffee; 75 mg tea)
+- F342 ⚠️ A mug of coffee has more caffeine than a mug of tea; the amount depends on cup size and how it is brewed.
+- F343 ⚠️ British Heart Foundation table: filtered or instant coffee (200 ml) has 90 mg caffeine; black tea (220 ml) has 50 mg. (90 mg; 50 mg)
+- F344 ⚠️ A secondary source says a coffee serving has 200 mg of caffeine. (200 mg)
+- F345 ⚠️ The Saudi MoH says that when eating iftar, people should avoid caffeinated drinks such as coffee and tea.
+- F346 ⚠️ Johns Hopkins Aramco Healthcare says coffee just before fasting is counterproductive, because caffeine's diuretic effect causes dehydration during fasting hours.
+- F347 ⚠️ Johns Hopkins Aramco Healthcare says to wait 1–2 hours after breaking the fast before coffee, and limit it to one cup. (1–2 hours)
+- F348 ⚠️ Johns Hopkins Aramco Healthcare says moderate to severe headaches affect up to 55% of caffeine consumers on Ramadan's first day. (55%)
+- F349 ⚠️ EFSA opinion of 16 Dec 2021: dried husk of arabica (cascara) is safe as a novel food for water-based infusions (16 Dec 2021 (EFSA Journal Feb 2022))
+- F350 ⚠️ EFSA estimated cascara infusions could contain up to 600 mg/L caffeine and advised against them for children and pregnant women above 150 mg/L (600 mg/L; 150 mg/L (2021/22)) ≈F349
+- F351 ⚠️ Cascara is not caffeine-free, according to EFSA and the EU regulation; some marketing says it is nearly caffeine-free
+- F352 ⚠️ Caffeine holds up fairly well during roasting; a 2026 systematic review gives no firm roast-loss figure
+- F353 ⚠️ Caffeine in arabica vs robusta: one snippet gives arabica 0.9–1.3% and robusta 1.5–2.5%; robusta is generally higher (0.9–1.3%; 1.5–2.5%)
+- F354 ❌ Do not use: "tea-to-coffee ratio 1:90 cups". (1:90)
+- F355 ❌ Kopi joss lowers acidity or caffeine, or is healthy
+- F356 ❌ No usable evidence that coffee grounds scrubs help cellulite, "glow" or any skin problem; rough grounds can irritate skin (none)
+- F357 ❌ Cornelis et al. 2006 (JAMA, Costa Rica): slow caffeine metabolisers who drank more coffee had higher heart-attack risk; fast metabolisers did not (2006)
+- F358 ❌ Consumer DNA tests that advise how much coffee to drink go beyond the current evidence (None)
+
+## Bangladesh and Bengal
+
+- F359 ✅ Bangladesh released two local varieties: BARI Coffee-1 (robusta, 2023) and BARI Coffee-2 (arabica, 2025). (2023; 2025)
+- F360 ✅ Mongabay (May 2024) reports about 2,000 ha under coffee in Bangladesh and warns of monoculture, pesticides and loss of native forest trees. (~2,000 ha; May 2024) ≈F1190
+- F361 ✅ Bangladeshi coffee has moved from imported instant granules to cafés and home brewing.
+- F362 ✅ India is Bangladesh's leading coffee source.
+- F363 ✅ Mongabay reported about 2,000 ha of coffee in Bangladesh by May 2024, about 1,800 ha of it in the Chittagong Hill Tracts, all planted in the previous three years. (2,000 ha; 1,800 ha; 2024) ≈F360
+- F364 ✅ The DAE plan for Bangladesh was 10,000 ha and 4,000–5,000 t of coffee a year by 2025, with about 1,000 t possible by 2026–27. (10,000 ha; 4,000–5,000 t (2025); 1,000 t (2026–27))
+- F365 ✅ Coffee Intelligence's Dec 2025 piece on Asia's coffee boom does not mention Bangladesh; India is its only South Asian country. (5 Dec 2025) ≈F1014
+- F366 ✅ Bangladesh's coffee output rose from 35 t of processed ground coffee on 120 ha (2021) to 95 t on nearly 2,000 ha (2025). (35 t, 120 ha (2021); 95 t, ~2,000 ha (2025)) ≈F359
+- F367 ✅ The government targets 1,500 t of coffee by 2030. (1,500 t; 2030)
+- F368 ✅ Khagrachhari has 179 ha of coffee and 1,094 plantations. (179 ha; 1,094 plantations)
+- F369 ✅ Tangail's Madhupur area has 120 farmers growing coffee on 35 ha. (120 farmers; 35 ha) ≈F366
+- F370 ✅ Sylhet has more than 20 ha of commercial coffee in Golapganj, Beanibazar, Fenchuganj and Jaintapur, since 2021. (20+ ha; 2021) ≈F366
+- F371 ✅ Rangpur, Nilphamari and Sherpur are named as promising areas for coffee. (none)
+- F372 ✅ The DAE project covers 45 upazilas in 19 districts outside the Chittagong Hill Tracts, and about 49,500 farmers are being trained. (45 upazilas; 19 districts; 49,500 farmers)
+- F373 ✅ DAE gave saplings to about 2,000 Bandarban farmers in 2021–26. (2,000 farmers; 2021–26) ≈F1001
+- F374 ✅ The DAE project aims to raise output by 50% and grow the area from 2,000 to 6,000 ha; 80–85% of its activity is in the hills. (50%; 2,000 to 6,000 ha) ≈F366
+- F375 ✅ A second phase of the coffee project is proposed for 2027–2032. (2027–2032) ≈F1517
+- F376 ✅ Prothom Alo (2023) reported about 2,000 farmers in seven districts and 700,000 plants to be distributed that year. (2,000 farmers; 7 districts; 700,000 plants; 2023)
+- F377 ✅ North End's "Hill Tracts Blend" costs Tk 890 for 250 g and Tk 1,425 for 400 g. (Tk 890/250 g; Tk 1,425/400 g) ≈F010
+- F378 ✅ Baatighar café in Dhaka charges Tk 50 for a regular cup and Tk 190–270 for a large. (Tk 50; Tk 190–270)
+- F379 ✅ Bangladesh imported 139 t of coffee in 2003, when Nestlé held 67% of the market. (139 t (2003); 67% share)
+- F380 ✅ Bangladesh imported 264 t of coffee in 2012. (264 t (2012))
+- F381 ✅ Domestic output meets about 5% of Bangladesh's coffee demand. (5%) ≈F1434
+- F382 ✅ The Daily Star (Sep 2026) puts Bangladesh's domestic coffee market at nearly Tk 600 crore. (Tk 600 crore; 2026) ≈F1107
+- F383 ✅ Coffee demand in Bangladesh has grown about 56% a year over the last decade, against about 5% for tea. (56% a year; 5% (tea))
+- F384 ✅ Coffee demand grows about 11 times faster than tea in Bangladesh, but the tea market is about 53 times bigger. (11×; 53×)
+- F385 ✅ The Daily Star (5 May 2025) says instant coffee in Bangladesh is almost 100% imported. (~100%)
+- F386 ✅ Nestlé built a processing factory in Bangladesh for about Tk 25 crore. (Tk 25 crore)
+- F387 ✅ PRAN-RFL held about 6% of Bangladesh's coffee market in 2022. (6%; 2022)
+- F388 ✅ North End has bought coffee from Chittagong Hill Tracts farmers since 2011. (2011)
+- F389 ✅ Baatighar book café has sold hill-grown beans since 2022 and serves 70–100 cups a day. (2022; 70–100 cups a day)
+- F390 ✅ Coffee is a "companion for socializing, working, studying" for Bangladeshi students and freelancers. (none)
+- F391 ✅ Bangladeshi customers now ask "when were they roasted?", replacing the old habit of "a spoonful of instant granules" (Daily Star, May 2026). (none)
+- F392 ✅ Bangladesh's coffee habit has shifted from imported instant granules to cafés and home brewing (Daily Star, Sep 2026). (none)
+- F393 ✅ Vietnam is one of the five main suppliers of Bangladesh's coffee imports. (none)
+- F394 ✅ India is Bangladesh's leading coffee import source (bdnews24). (none)
+- F395 ✅ Bangladesh's coffee importers come from about 40 countries (Prothom Alo, 2023). (~40 countries; 2023) ≈F376
+- F396 ✅ Coffee is consumed in 15% of Bangladeshi households, against more than 90% for tea (Daily Star, May 2025). (15%; 90%+)
+- F397 ✅ Nestlé started formal coffee marketing in Bangladesh in 1998. (1998)
+- F398 ✅ Coffee World, the first international café chain in Bangladesh, opened in Banani, Dhaka in 2005. (2005)
+- F399 ✅ Bangladesh's main coffee import suppliers are India, Indonesia, Malaysia, Brazil and Vietnam
+- F400 ✅ Khagrachhari has about 179 ha of coffee and 1,094 plantations (179 ha; 1,094 plantations) ≈F368
+- F401 ✅ Madhupur (Tangail) has 120 coffee farmers on 35 ha (120 farmers; 35 ha) ≈F366
+- F402 ✅ Hill farmers sell fresh coffee cherries for Tk 120-200 per kg (2026 farmgate) (Tk 120-200/kg; 2026) ≈F366
+- F403 ✅ Dried parchment coffee sells for about Tk 600-700 per kg; a Mro farmer says it would need Tk 1,000-1,200 to be worthwhile (Tk 600-700/kg; Tk 1,000-1,200/kg) ≈F1004
+- F404 ✅ Processed green beans in Bangladesh sell for up to Tk 1,300 per kg (2026) (Tk 1,300/kg; 2026) ≈F402
+- F405 ✅ A project evaluation says farmers sell raw or minimally processed coffee at low prices, while processed, value-added coffee commands much higher prices
+- F406 ✅ Coffee is grown in Bandarban, Khagrachhari and Rangamati, and since 2021 in Sylhet (2021 (Sylhet)) ≈F373
+- F407 ✅ About 88% of Bangladesh's coffee comes from India, Indonesia, Malaysia, Brazil and Vietnam (88% (2023)) ≈F376
+- F408 ✅ In Bangladesh, new coffee trees take 3–4 years to fruit, which delays small growers' income. (3–4 years)
+- F409 ✅ Some farmers in Bandarban grow coffee under existing mango and betel nut trees.
+- F410 ✅ In Bangladesh, middlemen and local wholesalers buy fresh coffee cherries in remote Bandarban and Khagrachhari.
+- F411 ✅ Mro, Bawm, Marma and Khumi farmers grow coffee under mango trees in Bandarban and Khagrachhari; they ask for training, water and solar power to process the coffee themselves.
+- F412 ✅ Mangpong Mro planted 600 coffee saplings on half his mango orchard about three years ago; he says "Fair prices were never obtained for mangoes and other fruits." (600 saplings; ~3 years before 2026) ≈F382
+- F413 ✅ About 25 Mro families in Mrolong Para grow coffee under mango trees. (25 families)
+- F414 ✅ Si Aung Khumi takes his beans to Dhaka for processing, because Bandarban has no processing facility.
+- F415 ✅ Rumel Marma (Panchhari, Khagrachhari) has 3 acres of coffee with mango since 2021, and wants solar-powered deep tube wells for summer irrigation. (3 acres; since 2021) ≈F366
+- F416 ✅ In Kadmarsul, Golapganj (Sylhet), a 50 bigha garden has about 3,500 coffee plants with pineapple and a lakeside coffee house for tourists. (50 bigha; 3,500 plants; 2022)
+- F417 ✅ HarvestHill.bd, a Facebook page that collects beans from Bawm farmers in Ruma and Thanchi, sold 30 kg in a month and could not meet demand. (30 kg/month)
+- F418 ✅ Rangpur farmer Mokhlesur Rahman began in 2017 "out of curiosity" with 800 seedlings and roasted his first beans in a home oven. (800 seedlings; 2017) ≈F1758
+- F419 ✅ Bangladeshi coffee is a single main harvest a year, so "new crop" coffee arrives from about December to February.
+- F420 ✅ Bangladesh's harvest: arabica is picked from early November; robusta ripens and is harvested in December–January; Rangpur's harvest is November–December. (Nov (arabica); Dec–Jan (robusta); Nov–Dec (Rangpur))
+- F421 ✅ In Bangladesh, the hard season is summer: seedlings die from lack of water and heat, and pests (mealybugs, dieback, root rot) attack, especially arabica. (Summer (March–May))
+- F422 ✅ In Bangladesh, the biggest field complaint is irrigation: "coffee plants need water but we have a scarcity in hilly areas" (farmer Manyang).
+- F423 ✅ Bangladeshi coffee sits under mango, betel nut, cashew, papaya, pineapple, banana, taro and drumstick trees.
+- F424 ✅ Sanwar Hossain: "Coffee farming does not need separate land."
+- F425 ✅ BARI describes Bawm, Lusai, Marma and Tripura farmers growing coffee as an intercrop on fallow hill land.
+- F426 ✅ Bandarban has the most coffee of any district: 122.9 ha, 473 farmers and 104,589 plants across 7 upazilas (about FY2019–20). (122.9 ha; 473 farmers; 104,589 plants; ~FY2019–20)
+- F427 ✅ The DAE says Ruma, Thanchi and the Chimbuk hills have recorded particularly good yields.
+- F428 ✅ Khagrachhari has 179 ha of coffee on 1,094 plantations (2026), and is home to BARI's Hill Agriculture Research Centre. (179 ha; 1,094 plantations; 2026) ≈F368
+- F429 ✅ Khagrachhari has 7 FAO-supported coffee gardens. (7 gardens)
+- F430 ✅ In Tangail (Madhupur, Sakhipur), 120 farmers grow about 35 ha of robusta (2026). (120 farmers; 35 ha; 2026) ≈F366
+- F431 ✅ Sylhet has more than 20 ha of coffee (2026); commercial coffee began there in 2021. (20+ ha; 2026; 2021 start) ≈F366
+- F432 ✅ Nilphamari and Sherpur are named as promising coffee districts by DAE and bdnews24; no area figure is given.
+- F433 ✅ Mymensingh, Dinajpur and Moulvibazar are named as project plains districts (2022) or as growing areas (2021).
+- F434 ✅ In 2016 the NGO Moanoghar gave 15,300 seedlings to 51 Mro and Khumi families. (2016; 15,300 seedlings; 51 families) ≈F1651
+- F435 ✅ Seedlings from BARI centres: Rangamati sells them at Tk 20 each; yearly demand rose from 4,000–5,000 to 20,000–25,000 seedlings by 2021. (Tk 20 each; 20,000–25,000 by 2021) ≈F426
+- F436 ✅ Sanwar Hossain (Madhupur): "I have achieved a good yield in coffee cultivation without many complications."
+- F437 ✅ Hubbard: "My biggest fear is that middlemen will get in."
+- F438 ✅ Bangladesh has no designated coffee collection centres.
+- F439 ✅ Abul Khair Group grows coffee in the hills itself.
+- F440 ✅ Helen Keller International and PKSF buy coffee from marginal women farmers and small growers; PRAN-RFL and other food companies buy from wholesalers and large farmers.
+- F441 ✅ East Bengal Coffee Roasters sells a "Bandarban Blend".
+- F442 ✅ Madhupur (Tangail) has red soil, called "Madhupur garh", where Sanwar Hossain grows robusta.
+- F443 ✅ Coffee in the CHT is grown by Bawm, Mro, Khumi, Marma and Tripura farmers; no Chakma coffee farmer was found by name.
+- F444 ✅ Tea is in over 90% of Bangladeshi households; coffee is consumed in only 15% of households. (90% tea; 15% coffee; 2025) ≈F396
+- F445 ✅ Tea consumption in Bangladesh has grown about 5% a year. (5% a year)
+- F446 ✅ The tea market in Bangladesh is said to be 53 times larger than the coffee market. (53x; 2025) ≈F444
+- F447 ✅ Bangladesh tea production was about 59 million kg a year. (59 million kg; 2009)
+- F448 ✅ Ordinary tea stalls in Bangladesh now sell different varieties of coffee, not only cafés. (2026)
+- F449 ✅ The Kolkata Coffee House building at College Street was founded as Albert Hall in April 1876. (1876)
+- F450 ✅ At Kolkata's Coffee House, the days of three or four hours of adda with friends at one table are over. (2024)
+- F451 ✅ Coffee House staff no longer encourage customers to sit for hours over one cup of coffee. (2024) ≈F450
+- F452 ✅ Kolkata Coffee House seating grew from 44 to 52 tables downstairs and from 37 to 42 upstairs over two years. (44→52; 37→42; two years to 2024) ≈F450
+- F453 ✅ The song "Coffee Houser Sei Addata" was released in 1983 on the album "Hits of Manna Dey, Vol. 2", sung by Manna Dey. (1983)
+- F454 ✅ The song's lyricist was Gauriprasanna Mazumdar and its composer was Suparna Kanti Ghosh.
+- F455 ✅ The lyricist wrote most of the song in two or three days and finished the last verse on cigarette-pack paper at Howrah station. (2–3 days)
+- F456 ✅ The composer wrote the music on a train to Bombay.
+- F457 ✅ The composer Suparnakanti Ghosh says all the characters in the song are fictional, and the idea was his, not from visiting the Coffee House. (2020)
+- F458 ✅ Madhur Canteen still serves food and tea like any other canteen; it is not a coffee house.
+- F459 ✅ Madhur Canteen was the focal point of socio-cultural and political activities in the 1960s and 1970s. (1960s–1970s)
+- F460 ✅ The modern coffee-shop trend in Bangladesh began gaining momentum around 2010, especially in Dhaka and Chattogram. (2010)
+- F461 ✅ Coffee World in Dhaka started in 2005 and is called one of the pioneer coffee shops in town. (2005)
+- F462 ✅ Coffee was first known to be grown in Lama, Bandarban, in the 1950s. (1950s) ≈F1752
+- F463 ✅ Organised coffee work in Bangladesh started in 2001 at the Khagrachhari research station. (2001)
+- F464 ✅ Commercial hill coffee planting in Bangladesh began in 2021 in Sylhet's Golapganj and Beanibazar. (2021) ≈F373
+- F465 ✅ Bandarban had 850 ha of coffee in 2025 (DAE, reported by UNB in March 2025); no tonnage is given. (850 ha (DAE, Mar 2025))
+- F466 ✅ About 2,000 farmers got coffee saplings from the Department of Agricultural Extension (2021–26). (~2,000 farmers) ≈F373
+- F467 ✅ More than 2,000 marginal farmers earn income from coffee orchards in Bangladesh (2025). (>2,000 farmers (2025)) ≈F373
+- F468 ✅ Domestic coffee production in Bangladesh meets about 5% of demand. (5%) ≈F381
+- F469 ✅ Bangladesh coffee processing is below international standards.
+- F470 ✅ Summer water shortages kill coffee seedlings, and high temperatures can kill plants within one to two years, in Bangladesh. (1–2 years) ≈F1439
+- F471 ✅ Mango and pineapple orchards are spreading in Bangladesh's hill districts
+- F472 ✅ Bangladesh has about 2,000 ha of coffee, about 1,800 ha of it in the Chittagong Hill Tracts, mostly planted in the last three years (2,000 ha; 1,800 ha (2024)) ≈F360
+- F473 ✅ Hill forests are about 9.33% of Bangladesh's land; Khagrachhari, Rangamati and Bandarban hold 1.09 million of the 2.5 million ha of government forest (9.33%; 1.09 Mha of 2.5 Mha)
+- F474 ✅ The government aims to restore 0.75 million ha of forest in the hill areas, including agroforestry (0.75 Mha (target))
+- F475 ✅ Large-scale coffee in hill areas will damage ecosystem diversity; plant native trees (chapalish, gurjan, civit), not foreign species (2024) ≈F1533
+- F476 🟡 Saha et al. 2016: in 166 healthy volunteers near Sylhet, 85.54% (142) were lactose intolerant after a 25 g lactose challenge (2016; n=166; 85.54%; 123 male, 43 female)
+- F477 🟡 Kunder's Garden in Chittagong was set up in 1840 and "became extinct", per the Bangladesh Tea Association. (1840)
+- F478 🟡 Bangladesh has 166 tea estates on about 280,000 acres and produced 97.08 million kg of tea. (97.08 million kg; 2019)
+- F479 🟡 A farmer in Mrolong Para, Bandarban, saw coffee income rise from Tk 2,500 in year one to nearly Tk 40,000 a year after three years, from 600 saplings. (Tk 2,500 → nearly Tk 40,000 a year)
+- F480 🟡 Fonkal Bawm, a Bandarban farmer, has grown coffee on 5 acres since 2016 with papaya and pineapple; he says he often uses pesticides (5 acres; since 2016)
+- F481 🟡 Farmers in the Hill Tracts say coffee gives a good return and they are expanding
+- F482 ⚠️ Bangladesh coffee output grew from 35 t on 120 ha (2021) to 95 t on nearly 2,000 ha (2025). (35 t / 120 ha (2021); 95 t / ~2,000 ha (2025)) ≈F359
+- F483 ⚠️ Local coffee covers only about 5% of Bangladesh's demand. (about 5%) ≈F381
+- F484 ⚠️ Mongabay gives national output as 25 t (2024), against 95 t (2025) from the Department of Agricultural Extension (DAE). (25 t (2024) vs 95 t (2025)) ≈F360
+- F485 ⚠️ Bandarban output: 122.6 t of cherries in one report, "about 16 t" in another. (122.6 t vs ~16 t)
+- F486 ⚠️ The Bangla "phenti" (beaten) coffee and the 2020 dalgona craze give the same "shake or whip" pleasure. (2020 (dalgona))
+- F487 ⚠️ Bangladesh imported 1,745 t of coffee "in 2025". (1,745 t)
+- F488 ⚠️ Bangladesh import duty on coffee is quoted as 59%, 89%, 89.32% or 95%. (59 / 89 / 89.32 / 95 %)
+- F489 ⚠️ Mongabay gave Bangladesh's current coffee output as about 25 t a year (2024). (25 t; 2024) ≈F360
+- F490 ⚠️ Search found no 2023–26 coffee story on Bangladesh from Al Jazeera, Reuters, Nikkei, Guardian, BBC, Perfect Daily Grind or Global Coffee Report. (none)
+- F491 ⚠️ Bandarban's coffee output rose from 41 t on 436 ha (2022–23) to 54.79 t on 493.61 ha (2023–24). (41 t; 54.79 t; 2022–23 to 2023–24) ≈F359
+- F492 ⚠️ Bandarban produced 122.6 t of raw coffee cherries from 544 ha in 2024–25. (122.6 t; 544 ha; 2024–25)
+- F493 ⚠️ The Daily Star says Bandarban produced about 16 tonnes of coffee in 2025. (about 16 t; 2025) ≈F467
+- F494 ⚠️ The Cashew Nut and Coffee Research, Development and Extension Project (DAE) started in June 2021 with a budget of Tk 211 crore. (Tk 211 crore; June 2021) ≈F373
+- F495 ⚠️ Prothom Alo (20 Jun 2023) said Bangladesh imported 1,745 t "last year", so probably in 2022. (1,745 t (probably 2022)) ≈F387
+- F496 ⚠️ Dhaka Tribune and bdnews24 (2026) both say Bangladesh imported 1,745 tons in 2025 alone. (1,745 t (claimed 2025))
+- F497 ⚠️ About 95% of Bangladesh's coffee comes from imports. (95%)
+- F498 ⚠️ A café sales manager gives Bangladesh coffee demand as "100 tonnes monthly". (100 t a month)
+- F499 ⚠️ A low-authority blog gives Bangladesh coffee demand as 1,300 t a year. (1,300 t a year)
+- F500 ⚠️ A vendor guide gives Bangladesh coffee demand as 2,700–3,000 t. (2,700–3,000 t)
+- F501 ⚠️ Financial Express gives Bangladesh coffee demand as 3.00 kt in 2017. (3.00 kt; 2017)
+- F502 ⚠️ Duty on roasted and unroasted coffee in packets up to 2.5 kg is 89%, bulk or loose coffee about 59%, and instant coffee 89% (2023). (89%; 59% (2023)) ≈F376
+- F503 ⚠️ The Daily Star (8 May 2026) says coffee import duties "reach 59%". (59% (2026))
+- F504 ⚠️ A blog claims a 95% duty on coffee in Bangladesh. (95%)
+- F505 ⚠️ A Nestlé executive says "Tea has deep cultural roots in Bangladesh." (none)
+- F506 ⚠️ Coffee cafés are spreading beyond Dhaka to Sylhet, Khulna, Rajshahi and Cox's Bazar. (none)
+- F507 ⚠️ Nescafé 3-in-1 is sold widely in Bangladesh on Daraz, Chaldal and Shwapno. (none)
+- F508 ⚠️ A vendor page calls instant and 3-in-1 coffee "the most popular format" in Bangladesh. (none)
+- F509 ⚠️ Familiarity with coffee in Bangladesh rose from about 20% of people to about 70%, quoting Coffee World. (20% to 70%)
+- F510 ⚠️ TOB News: total tax on coffee in Bangladesh is 89.32%, after a 20% supplementary duty was added in the FY2022–23 budget. (89.32%; 20%; FY2022–23)
+- F511 ⚠️ Nestlé Bangladesh warned that duties could slow the growth of the coffee market (TOB News). (none)
+- F512 ⚠️ Bangladesh imported about 1,745 t of coffee in 2025 (DAE figure, bdnews24) (1,745 t; 2025) ≈F359
+- F513 ⚠️ Bangladesh's coffee imports rose from 264 t in 2012 to 1,745 t in 2025 (about 6x), from about 40 countries (264 t (2012); 1,745 t (2025)) ≈F359
+- F514 ⚠️ Government target: 1,500 t of local coffee output by 2030 (1,500 t; 2030) ≈F367
+- F515 ⚠️ Bangladesh local coffee production rose from 35 t on 120 ha (2021) to 95 t on about 2,000 ha (2025), according to DAE (35 t, 120 ha (2021); 95 t, 2,000 ha (2025)) ≈F359
+- F516 ⚠️ Bandarban coffee output (DAE): 41 t (2022-23), 54.79 t (2023-24), and 122.6 t of raw cherries on 544 ha (2024-25) (41 t; 54.79 t; 122.6 t; 544 ha) ≈F491
+- F517 ⚠️ Ground coffee sells for Tk 3,000-3,500 per kg, sometimes Tk 4,000 (Tk 3,000-3,500/kg; up to Tk 4,000) ≈F1006
+- F518 ⚠️ BARI released BARI Coffee-1 (robusta, 2023) and BARI Coffee-2 (arabica, 2025) (2023; 2025) ≈F467
+- F519 ⚠️ Middlemen dominate coffee trade in remote Bandarban and Khagrachhari, and many hill farmers struggle with processing and marketing
+- F520 ⚠️ Bangladesh's coffee market grew about 56% on average over the decade (DAE review via Dhaka Tribune) (~56% average growth; decade)
+- F521 ⚠️ Local production covers about 5% of Bangladesh's coffee demand (Daily Star) (~5%) ≈F445
+- F522 ⚠️ Cafe growth in Bangladesh is concentrated in Dhanmondi, Banani, Gulshan, Uttara and Mirpur (Dhaka)
+- F523 ⚠️ The first known coffee planting in Bangladesh was in Lama, Bandarban, in the 1950s (1950s)
+- F524 ⚠️ Organised coffee cultivation at the Khagrachhari Agricultural Research Station began in 2001 (2001)
+- F525 ⚠️ National output was 35 t on 120 ha (2021) and 95 t on about 2,000 ha (2025), as processed ground coffee (DAE data) (35 t (2021); 95 t (2025)) ≈F373
+- F526 ⚠️ Mongabay (May 2024) gave Bangladesh's coffee output as about 25 t at that time (25 t (2024)) ≈F360
+- F527 ⚠️ Domestic coffee covers about 5% of Bangladesh's coffee demand (5%) ≈F381
+- F528 ⚠️ Bangladesh's coffee target is 1,500 t by 2030 (1,500 t (2030 target)) ≈F1553
+- F529 ⚠️ The Tk 211 crore Cashew Nut and Coffee project covers 45 upazilas and trained about 49,500 farmers (Tk 211 crore; 45 upazilas; about 49,500 farmers)
+- F530 ⚠️ Bangladesh grows both arabica and robusta; the robusta was brought from Tripura
+- F531 ⚠️ "Almost 100 per cent of the instant coffees are imported" to Bangladesh, a Nestlé Bangladesh executive told the Daily Star (~100% (May 2025)) ≈F385
+- F532 ⚠️ Bangladesh's total coffee imports were 139 t (2003), 264 t (2012) and 1,745 t (2022) (139 t; 264 t; 1,745 t) ≈F379
+- F533 ⚠️ The duty on instant coffee in Bangladesh is 89% (89%) ≈F502
+- F534 ⚠️ Instant is about 75% of coffee consumption in Bangladesh (75%)
+- F535 ⚠️ Shipment data name Vietnam, India and Russia (or India, Vietnam and Turkey) as Bangladesh's top instant suppliers
+- F536 ⚠️ Bangladesh media describe a shift from imported instant granules to cafés and home brewing
+- F537 ⚠️ Paring Mro (Mrolong Para, Bandarban) has about 6,000 coffee plants under mango and betel nut trees; he sells cherries at Tk 200/kg and parchment at Tk 600–700/kg, and says Tk 1,000–1,200 per kg of parchment is needed. (6,000 plants; Tk 200/kg cherry; Tk 600–700/kg parchment; 2026) ≈F374
+- F538 ⚠️ Mangpong Mro (Mrolong Para) saw coffee income rise from Tk 2,500 in year one to nearly Tk 40,000 a year (about US$330). (Tk 2,500 → ~Tk 40,000/yr; ~US$330; 2026) ≈F382
+- F539 ⚠️ Ritlang Mro (Mrolong Para) has 700 coffee trees; he harvested 20 kg last year and expects at least 1 maund (37.3 kg) this year. (700 trees; 20 kg; 1 maund (37.3 kg)) ≈F470
+- F540 ⚠️ Si Aung Khumi (Chimbuk, Bandarban) has about 3,500 coffee plants on about 6 acres; he sells beans at Tk 150–200/kg and ground coffee at Tk 3,000–3,500 (up to Tk 4,000). (3,500 plants; Tk 150–200/kg beans; Tk 3,000–4,000/kg ground; 2026) ≈F402
+- F541 ⚠️ Si Aung Khumi brought robusta seed from Tripura in 2014 and arabica from Mizoram, and trained 116 farmers from 11 villages in 2016. (2014; 116 farmers; 11 villages)
+- F542 ⚠️ Sumion Bawm (Ruma) sold raw coffee at Tk 400/kg in 2022, and says "Wholesalers from all over the country contact us". (Tk 400/kg; 2022)
+- F543 ⚠️ Zing Pian Bawm (Happy Hill Para, Bandarban) earned about Tk 50,000 a year before coffee; her income "nearly tripled" in 2020; North End agreed to buy all Bandarban producers' coffee. (Tk 50,000/yr; "nearly tripled" 2020)
+- F544 ⚠️ Fonkal Bawm (Farukpara, Bandarban) sold his first harvest of 80 kg for Tk 10,400 (about Tk 130/kg) to a Dhaka buyer; the sale date is given as 2015 in one source. (80 kg; Tk 10,400; ~Tk 130/kg; 2015)
+- F545 ⚠️ Mokhlesur Rahman (Taraganj, Rangpur) has about 450 surviving plants and produces about 130 kg of green coffee a year; he offers network farmers Tk 600–800/kg for green beans. (450 plants; ~130 kg/yr; Tk 600–800/kg; 2023) ≈F009
+- F546 ⚠️ Sanwar Hossain (Madhupur, Tangail) sold 70–80 kg of processed coffee at Tk 1,200–2,000/kg. (70–80 kg; Tk 1,200–2,000/kg; 2025)
+- F547 ⚠️ Manyang (Ranglay Para, Bandarban Sadar) sold 130 kg at Tk 300/kg (about Tk 39,000) from 3 acres planted since 2016. (130 kg; Tk 300/kg; ~Tk 39,000)
+- F548 ⚠️ Lal Duh Sang Bawm (Bastlang Para, Ruma) planted 6,000–7,000 seedlings on 15 acres in 2008; about two-thirds died after a wrong pesticide was used recently (reported June 2022). He still grows coffee. (6,000–7,000 seedlings; 15 acres; 2008) ≈F1755
+- F549 ⚠️ BSRM and Kazi Group have invested nearly Tk 250 crore in cashew and coffee processing; the coffee share is not given. (Tk 250 crore) ≈F010
+- F550 ⚠️ DAE sources say coffee needs "little fertilizer, pesticide, or irrigation" (Sylhet, 2022).
+- F551 ⚠️ Bandarban's coffee area grew to 436 ha (2022–23), 493.61 ha (2023–24) and 544 ha (2024–25), with 122.6 t of raw cherries in 2024–25. (436 / 493.61 / 544 ha; 122.6 t cherries) ≈F492
+- F552 ⚠️ In Ruma (Bandarban), about 350 farmers grow coffee on 48 ha with 29,544 plants, giving 39.15 t (about FY2019–20). (48 ha; 29,544 plants; 39.15 t)
+- F553 ⚠️ Taraganj (Rangpur): one farmer grew 800 coffee plants from 2017 to 2020; 62 orchards were started from his plants by 2023. (800 plants; 62 orchards; 2023) ≈F418
+- F554 ⚠️ The Rs 211 crore cashew and coffee project was launched on 20 June 2021 at Bandarban Zila Parishad, with Agriculture Minister Dr Abdur Razzaque as chief guest. (20 Jun 2021; Tk 211 crore)
+- F555 ⚠️ By June 2022, 800 ha of new coffee land had been added in 19 districts, on top of 122 ha before the project; about 80% is in the hills. (800 ha; 19 districts; 122 ha before; ~80% hills; Jun 2022) ≈F1435
+- F556 ⚠️ Mongabay says the ~2,000 ha were all planted in the last three years, though farmers have documented plantings from 2008, 2015 and 2016.
+- F557 ⚠️ The project planned to give out 700,000 free coffee plants in 2023. (700,000 plants; 2023) ≈F376
+- F558 ⚠️ About 2,000 ha of coffee in Bangladesh (2025), and 95 t of coffee in 2025 (DAE figure). (~2,000 ha; 95 t; 2025) ≈F373
+- F559 ⚠️ Bangladesh's government cashew and coffee project has spread area from about 120 ha to about 2,000 ha. (120 → 2,000 ha)
+- F560 ⚠️ Coffee area in Bangladesh's Chittagong Hill Tracts is about 80–85% of project activity (bdnews24) and 80% of new land (Daily Star 2022). (80–85%)
+- F561 ⚠️ The cashew and coffee project covers "45 upazilas in 19 districts outside the CHT", according to the Daily Star (2026). (45 upazilas; 19 districts) ≈F372
+- F562 ⚠️ Bandarban accounts for about 90% of Bangladesh's coffee (Dhaka Tribune news, Jan 2021); a Dhaka Tribune editorial says Hubbard gets 90% of his café's coffee from Bandarban. (~90%)
+- F563 ⚠️ The 2022 target was 4,000 t of beans giving about 1,000 t of coffee "within 2–3 years". (4,000 t; 1,000 t; 2–3 years; 2022) ≈F1438
+- F564 ⚠️ Area targets for Bangladesh coffee have been missed: 1–2 lakh ha (2021 talk), 10,000 ha by 2025 (Mongabay), 6,000 ha (bdnews24). (1–2 lakh ha; 10,000 ha; 6,000 ha)
+- F565 ⚠️ Bandarban's 2024–25 figure of 122.6 t of raw cherries conflicts with about 16 t of coffee in Bandarban in 2025 (Daily Star 2026). (122.6 t; ~16 t) ≈F492
+- F566 ⚠️ North End Coffee Roasters paid Tk 300/kg for "passable" hill coffee and Tk 320/kg for good quality in 2021, which Hubbard calls above Fair Trade prices. (Tk 300/kg; Tk 320/kg; 2021)
+- F567 ⚠️ Bangladesh's cherry price is Tk 120–200/kg; farmers sell cherries at about Tk 200/kg. (Tk 120–200/kg) ≈F366
+- F568 ⚠️ Bangladeshi "raw coffee" sells at Tk 350–400/kg (Daily Star 2026) or Tk 400/kg (2022); raw berries up to Tk 500; beans before husk removal about Tk 900. (Tk 350–500/kg; Tk 900)
+- F569 ⚠️ Ground local coffee sells for Tk 3,000–4,000/kg (Si Aung Khumi); Madhupur growers sell at Tk 2,000–2,200/kg. (Tk 3,000–4,000/kg; Tk 2,000–2,200/kg) ≈F366
+- F570 ⚠️ A project director spoke of "a $1 billion export market for coffee and cashews". (US$1 billion)
+- F571 ⚠️ North End Coffee Roasters says it "buys almost all of Bangladesh's coffee" (2021).
+- F572 ⚠️ Dhaka café Baatighar has used hill beans since 2022, with robusta about 30% of its blend. (~30% robusta; since 2022) ≈F1553
+- F573 ⚠️ A "Sylheti blend" was planned for 2024–25; whether it launched was not found. (2024–25)
+- F574 ⚠️ The first tea garden in Bangladesh was established at Malnichhara, Sylhet. (1854)
+- F575 ⚠️ Malnicherra, Sylhet, began commercial tea production and is called the first commercial tea garden in Bangladesh. (1857)
+- F576 ⚠️ Coffee market growth is given as 56% a year (Daily Star) or as an average 56% over a decade (Dhaka Tribune, citing a DAE review). (56%; 2025) ≈F444
+- F577 ⚠️ Daily Star says coffee demand in Bangladesh is growing 11 times faster than tea demand. (11x)
+- F578 ⚠️ The Coffee Board started a coffee joint in Albert Hall, Kolkata, in 1942. (1942)
+- F579 ⚠️ The central government renamed the Albert Hall coffee joint "Coffee House" in Kolkata. (1947)
+- F580 ⚠️ The chairman of the Indian Coffee Workers' Co-operative says the culture has changed little; only the generation of patrons has changed.
+- F581 ⚠️ In 1958 management decided to shut the Coffee House, but it reopened the same year. (1958)
+- F582 ⚠️ In 2006 a financial crunch stopped the co-operative society from renovating the Coffee House. (2006)
+- F583 ⚠️ During the 2020 Covid-19 pandemic the Coffee House was closed for 103 days and reopened on 2 July 2020. (103 days; 2 Jul 2020)
+- F584 ⚠️ Regular visitors to Kolkata's Coffee House included Satyajit Ray, Amartya Sen, Mrinal Sen and Aparna Sen.
+- F585 ⚠️ A retired bank officer recalls Ray, Mrinal Sen, Sunil Gangopadhyay and Shakti Chattopadhyay at the Coffee House in the early 1980s. (early 1980s)
+- F586 ⚠️ A 2006 BBC Bangla survey ranked the song fourth among the top 20 Bangla songs of all time. (2006; fourth of 20)
+- F587 ⚠️ Madhur Canteen at Dhaka University was started in 1921 by Madhusudan Dey (Modhu) and his father Aditya Chandra. (1921)
+- F588 ⚠️ Other Dhaka adda venues mentioned are the Dhaka University Teacher-Student Centre canteen and Beauty Boarding in Old Dhaka.
+- F589 ⚠️ Dhaka became the Mughal capital of Bengal from about 1610. (c. 1610)
+- F590 ⚠️ Coffee shops are spreading to Sylhet, Khulna, Rajshahi and Cox's Bazar.
+- F591 ⚠️ George's Café had three outlets in Uttara, Banani and Dhanmondi in Dhaka. (3 outlets; 2017) ≈F136
+- F592 ⚠️ Young customers in Dhaka ask for espresso, Americano, cappuccino, latte and cold coffee.
+- F593 ⚠️ Local brands IZH Coffee, Drinkin' and Brewnique sell or test cold-brew packs and drip bags.
+- F594 ⚠️ A May 2025 Daily Star feature describes cold brew and espresso drinks, once high-priced, as a defining feature of urban life. (2025) ≈F444
+- F595 ⚠️ Cold coffee in Dhaka is often blended with milk, sugar and ice, sometimes with ice cream or chocolate.
+- F596 ⚠️ Bangladesh coffee output was 35 t from 120 ha in 2021. (35 t; 120 ha (2021)) ≈F373
+- F597 ⚠️ Bangladesh coffee output reached about 95 t from about 2,000 ha in 2025. (95 t; ~2,000 ha (2025)) ≈F373
+- F598 ⚠️ Bandarban alone produced about 16 t of coffee in 2025. (16 t (2025)) ≈F467
+- F599 ⚠️ About 49,500 farmers are in coffee training in Bangladesh. (~49,500 farmers) ≈F372
+- F600 ⚠️ Raw coffee farm-gate price in Bangladesh is Tk 350–400/kg (Daily Star). (Tk 350–400/kg) ≈F377
+- F601 ⚠️ Processed coffee beans in Bangladesh sell at Tk 1,200–2,000/kg (Daily Star). (Tk 1,200–2,000/kg) ≈F373
+- F602 ⚠️ The 2025 harvest value in Bangladesh is Tk 200/kg (Daily Star). (Tk 200/kg (2025)) ≈F467
+- F603 ⚠️ Bangladesh's target is 1,500 t of coffee by 2030, worth about Tk 30 crore. (1,500 t (2030 target); Tk 30 crore) ≈F528
+- F604 ⚠️ The coffee push is part of a "US$1 billion export market" aim in Bangladesh. (US$1 billion (aim)) ≈F470
+- F605 ⚠️ Bangladesh's domestic coffee market is about Tk 600 crore. (Tk 600 crore)
+- F606 ⚠️ Dhaka Tribune: the coffee market grew by an average of 56% over the last decade, attributed to DAE. (56% (decade average))
+- F607 ⚠️ The Cashew Nut and Coffee Research, Development and Extension Project costs Tk 211 crore and covers 45 upazilas in 19 districts outside the Chittagong Hill Tracts. (Tk 211 crore; 45 upazilas; 19 districts) ≈F372
+- F608 ⚠️ BSRM and Kazi Group invested almost Tk 250 crore in cashew and coffee processing plants. (Tk 250 crore) ≈F010
+- F609 ⚠️ The BSRM and Kazi Group processing plants are estimated to create 2,000–3,200 factory jobs. (2,000–3,200 jobs) ≈F373
+- F610 ⚠️ The modern café trend in Dhaka and Chattogram grew from about 2010. (~2010)
+- F611 ⚠️ Cafés are spreading in Dhanmondi, Banani, Gulshan and Uttara in Dhaka.
+- F612 ⚠️ In Mirpur (Dhaka), café competition is intense and some restaurants close.
+- F613 ⚠️ Bangladesh: Arabica needs high altitude, and Robusta grows anywhere in Bangladesh
+- F614 ⚠️ Bangladesh coffee production is about 25 tonnes a year (25 t (2024)) ≈F360
+- F615 ⚠️ Bangladesh targets: 10,000 ha of coffee by 2025 and 4,000–5,000 tonnes a year (10,000 ha (2025 target); 4,000–5,000 t/yr) ≈F364
+- F616 ⚠️ Coffee plantations reduce landslides and coffee roots hold the soil
+- F617 ⚠️ Cultivation has spread to plains districts such as Tangail and Sylhet; planting material and processing are problems (Oct 2026) ≈F402
+- F618 ⚠️ The Daily Star says Chittagong Hill Tracts soil and weather are suitable for coffee
+- F619 ❌ A Daily Star "tea-to-coffee ratio" of "1:90 cups a year" is unclear and probably garbled. (1:90)
+- F620 ❌ No national Bangladeshi lactose figure was found; the claim "most Bangladeshis are lactose intolerant" is not supported (None)
+- F621 ❌ An unnamed Singapore trader reportedly buys "container loads" of Bangladeshi coffee.
+- F622 ❌ Bandarban coffee output of 41 t on 436 ha in 2022–23. (41 t; 436 ha (2022–23))
+
+## Strange but true
+
+- F623 ✅ Black Ivory coffee: Thai arabica cherries are eaten by elephants; beans are picked from the dung, washed, dried and roasted
+- F624 ✅ Italian astronaut Samantha Cristoforetti drank the first espresso made in orbit, on the International Space Station (3 May 2015, 12:44 GMT)
+- F625 ✅ The ISS espresso machine was made by Lavazza and Argotec with the Italian Space Agency
+- F626 ✅ Before 2015 astronauts drank NASA instant coffee from a pouch, through a straw
+- F627 ✅ A wild jacu bird on Fazenda Camocim, Espírito Santo, eats only the ripest coffee cherries; workers collect beans from its droppings
+- F628 ✅ Jacu coffee sells for 1,118 reais per kg in Brazil; it is less than 2% of the farm's output (R$1,118/kg (Sept 2023); under 2%)
+- F629 ✅ Cambridge computer scientists pointed a camera at the lab's only coffee pot, so they could see from their desks if it was empty (1991; 128×128 greyscale)
+- F630 ✅ The coffee pot camera went on the web in November 1993 and was switched off on 22 August 2001 (Nov 1993; 22 Aug 2001)
+- F631 ✅ The Trojan Room coffee pot sold on eBay for £3,350 to Spiegel Online; the pot sold was a replacement, not the original (£3,350 (2001)) ≈F630
+- F632 ✅ Martin Bacon's "Co-operative Bean Machine" pickup set the Guinness record for the fastest coffee-powered vehicle at 105.451 km/h (105.451 km/h; 19 Feb 2013)
+- F633 ✅ The world's largest cup of coffee held 26,939.22 litres, made in León, Guanajuato, Mexico, on 10 Dec 2022 (26,939.22 L; 300 kg of coffee; 2022)
+- F634 ✅ In Yogyakarta, Indonesia, street stalls drop a red-hot lump of charcoal into sweet coffee; the drink began in the 1960s (1960s)
+- F635 ⚠️ Finland drinks the most coffee per person, at 9.9 to 12 kg a year depending on source. (9.9–12 kg a year) ≈F1205
+- F636 ⚠️ The Crowka Pot is a moka pot shaped like a crow; Sprudge's 2025 year-end roundup calls it the site's most popular story of the year (2025)
+- F637 ⚠️ A parrot was "arrested" for allegedly stealing coffee (Sprudge, 2025) (2025)
+- F638 ⚠️ Italy's oldest barista turned 101 (Sprudge, 2025) (101; 2025)
+- F639 ⚠️ Black Ivory needs about 33 kg of cherries for 1 kg of coffee (33 kg cherries per kg (press figure); about 20 kg (company blog))
+- F640 ⚠️ Black Ivory's 2023 harvest was only about 225 kg for the whole year (225 kg (2023))
+- F641 ⚠️ Black Ivory Coffee Company was founded by Blake Dinkin, with the Golden Triangle Asian Elephant Foundation (2012)
+- F642 ⚠️ Black Ivory says 8% of its sales go to elephant health care (8%)
+- F643 ⚠️ Black Ivory is now produced in Surin province, north-east Thailand; the elephants live in a camp, not in the wild
+- F644 ⚠️ The Asian palm civet eats coffee cherries; kopi luwak beans are collected from its droppings
+- F645 ⚠️ Most kopi luwak now comes from caged civets fed mostly cherries
+- F646 ⚠️ A 2013 BBC investigation found caged-civet coffee sold as "wild" in Europe (2013)
+- F647 ⚠️ Rainforest Alliance does not certify kopi luwak, because a wild origin cannot be proved
+- F648 ⚠️ One cup of Black Ivory coffee in a luxury hotel costs about Tk 6,000 or more (Tk 6,000+)
+- F649 ⚠️ Sources disagree on the space cup: Guinness says 3D-printed plastic, AP says a small pitcher-shaped US-made cup
+- F650 ⚠️ Jacu coffee was about US$3,250 per 60 kg bag, against about US$200 for supermarket coffee (US$3,250 per 60 kg bag (2013))
+- F651 ⚠️ Sources give different start years for jacu coffee: 2009 (birds began raiding) or 2006 (2009 / 2006)
+- F652 ⚠️ An earlier 2011 "Car-puccino" record averaged 66.5 mph (66.5 mph (2011))
+- F653 ⚠️ The previous largest-cup record was 22,739 litres, in Chinchiná, Colombia (June 2019) (22,739 L (2019))
+- F654 ⚠️ The 26,939 litres equals about 1.3 lakh cups of 200 ml (about 130,000 cups)
+- F655 ⚠️ Kopi joss costs about 5,000 rupiah a cup (~5,000 rupiah (year not given))
+- F656 ❌ The jacu bird is "endangered"
+- F657 ❌ Chinchiná, Colombia holds the largest-cup-of-coffee record
+- F658 ❌ Monkey-picked "parchment" coffee from India, where rhesus monkeys spit out beans
+- F659 ❌ Taiwan monkey coffee, picked by Formosan rock macaques
+
+## Bean journey and science
+
+- F660 ✅ Roasted coffee holds about 800 to more than 1,000 aroma compounds. (800 to 1,000+ compounds)
+- F661 ✅ Some aroma compounds fade within a day of roasting. (within 1 day)
+- F662 ✅ Grinding greatly raises the bean's surface area and speeds staling.
+- F663 ✅ Oxygen and moisture speed the staling of roasted coffee.
+- F664 ✅ A coffee tree starts fruiting at about 3 years and is most productive from about 7 to 20 years. (~3 years; 7–20 years)
+- F665 ✅ Arabica survived ice-age climate swings.
+- F666 ✅ All arabica descends from very few original plants, so its genetic diversity is very low.
+- F667 ✅ Caffeine evolved in coffee separately from tea, partly as a natural bug repellent.
+- F668 ✅ A few drops of water before grinding cut grinder static and clumping, and made espresso stronger and more even. (Dec 2023) ≈F004
+- F669 ✅ Grinding makes static mostly from cracking beans; static is higher with drier beans, finer grinds and darker roasts.
+- F670 ✅ Roasting traps CO₂; very fresh beans foam a lot, but too much gas can block extraction.
+- F671 ✅ BARI Coffee-1 is a robusta variety released in 2023, and it needs less irrigation. (2023) ≈F359
+- F672 ✅ BARI Coffee-2 is an arabica variety released in 2025; arabica is worth more but is more vulnerable to pests. (2025) ≈F359
+- F673 ✅ Coffee plants first fruit about 3 years after planting and bear for 18–20 years. (3 years; 18–20 years) ≈F370
+- F674 ✅ Vietnam is the world's second-largest coffee producer, with robusta about 97% of its output. (~97% robusta; 2021)
+- F675 ✅ The Coffee Board of India's post-blossom estimate puts India's 2025–26 output at a record 403,000 t. (403,000 t; 2025–26)
+- F676 ✅ Nepal's coffee production capacity is 586 t (2024–25, Nepal Coffee Producers Association), of which 106 t is exported. (586 t capacity; 106 t exported; 2024–25) ≈F1485
+- F677 ✅ Yunnan grows more than 97% of China's coffee, and its quality is rising (PDG). (97%)
+- F678 ✅ Roasting for too long pushes a coffee toward bitter char: "nuance collapses into char" (Daily Star, May 2026). (none)
+- F679 ✅ Roasted coffee contains more than 800 volatile compounds by older counts and more than 1,000 by newer ones; only a small fraction shapes the aroma (800+ (older), 1,000+ (newer); about 5% (one review) or about 30 key odorants (another))
+- F680 ✅ Aroma forms during roasting through Maillard reactions, Strecker degradation and caramelisation (none given)
+- F681 ✅ Aroma compounds are only about 1 g per kg of bean, yet they dominate the coffee aroma (about 1 g per kg)
+- F682 ✅ Roast degree can shift the aroma profile more than origin does (none given)
+- F683 ✅ Methanethiol, a key aroma compound, drops within a day of roasting (within 1 day) ≈F661
+- F684 ✅ Roasting traps CO₂; degassing is fastest for about the first 20 days and then slows, and aroma leaves with the gas; oxygen causes staling and grinding speeds both (about 20 days)
+- F685 ✅ Coffee stains dry as rings because the drop edge pins and carries particles to the rim; elongated particles suppress the ring (1997 (Nature); 2011 (Nature, Yunker et al.))
+- F686 ✅ Caffeine works partly as a defence against chewing insects, slugs and some fungi, and is concentrated in young leaves and buds (2014 (Science, robusta genome))
+- F687 ✅ Coffee's caffeine genes evolved independently of tea's and cacao's (convergent evolution) (2014 (Science)) ≈F686
+- F688 ✅ Arabica's wild and cultivated lines split about 30,500 years ago (Nature Genetics, 2024) (30,500 years ago; 2024)
+- F689 ✅ Arabica survived population crashes during ice-age climate swings (Nature Genetics, 2024) (2024)
+- F690 ✅ Decaf is made by four main methods: methylene chloride (the most used in Europe), ethyl acetate, Swiss Water (water and carbon filter) and liquid CO₂ (four methods)
+- F691 ✅ Excelsa trees are native to tropical West Africa and Southeast Asia, reached India in the late 1800s, and grow 6–15 m tall (6–15 m tall; late 1800s)
+- F692 ✅ The 2026 champion's milk course used a Colombian Gesha from Finca Las Flores, Huila, processed with 'mosto' (its own fermented juice) (none given)
+- F693 ✅ A coffee tree starts producing cherries after about 3 years, can live about 100 years, and is most productive from age 7 to 20 (3 years; about 100 years; age 7–20) ≈F664
+- F694 ✅ The average coffee tree gives about 10 lb (4.5 kg) of cherries a year, which is only about 2 lb (0.9 kg) of green beans (10 lb cherries; 2 lb green beans)
+- F695 ✅ Coffee beans are seeds: most cherries hold two, and about 5% hold one bean (a peaberry) (about 5% peaberry)
+- F696 ✅ One plant can carry flowers, green cherries and ripe cherries at the same time (none given)
+- F697 ✅ Coffea stenophylla, a wild West African coffee not seen in the wild since 1954, was found again in 2018 (1954 (lost); 2018 (found))
+- F698 ✅ Robusta is the main bean for instant coffee: "most of it is used for instant coffee" (Wikipedia); the EU's CBI says robustas are mostly used in blends, instant and dark espresso
+- F699 ✅ An old belief that instant coffee is mainly made from low-quality robusta is "very broad and oftentimes inaccurate" (2015)
+- F700 ✅ Roasting takes about 2.4 kg of green beans down to about 2.0 kg of roasted beans (2.4 kg to 2.0 kg (about 0.4 kg lost))
+- F701 ✅ Extraction uses a battery of four to eight pressurised columns ("cells"), preferably six (4–8 cells; six preferred (1993))
+- F702 ✅ Counter-current extraction: the freshest water, at 150–180 °C under pressure, meets the most-used coffee first; liquid leaves the last cell at about 100 °C (150–180 °C; about 100 °C)
+- F703 ✅ Nestlé's 1952 extraction process used water up to 175 °C under pressure (175 °C; 1952) ≈F1738
+- F704 ✅ Hot extraction breaks down the bean's insoluble carbohydrates into soluble pieces; higher heat gives more yield but also "organoleptically disagreeable compounds" and hydrolysis caramel flavours
+- F705 ✅ Better plants keep the gentle, aromatic first draw apart from the hotter second draw, then blend them at the end
+- F706 ✅ Premium makers use a spinning cone column to recover aroma: steam at 40–50 °C, a film about 1 mm thick, about 25 seconds inside (40–50 °C; 1 mm; 25 s) ≈F1640
+- F707 ✅ Freeze concentration removes water as pure ice crystals at about −5 °C (−5 °C)
+- F708 ✅ In spray-drying, the concentrate is sprayed as a mist into a tall tower of hot air at about 150–250 °C; the droplets dry in seconds (150–250 °C)
+- F709 ✅ Freeze-drying takes 8–16 hours under vacuum, where ice turns straight to vapour, and needs expensive vacuum equipment (8–16 hours)
+- F710 ✅ Cold brew and hot coffee from six light roasts measured about the same pH, roughly 4.85–5.13 (2018; pH 4.85–5.13)
+- F711 ✅ Cold brew had lower titratable acidity, meaning less total acid to neutralise, than hot brew (2018) ≈F710
+- F712 ✅ Hot brew had more antioxidant activity and more chlorogenic acids than cold brew (2018) ≈F710
+- F713 ✅ Rao & Fuller did not test digestion, so sellers' claim that cold brew eases stomach symptoms is untested (2018) ≈F710
+- F714 ✅ The Copenhagen 2023 paper ("Phenolic Acid–Amino Acid Adducts...", J Agric Food Chem) is a lab study in macrophages with artificial inflammation and no human participants (2023)
+- F715 ✅ Ethiopia's Yirgacheffe harvest runs from October to the end of January. (Oct–Jan)
+- F716 ✅ Honduras's coffee harvest runs from November to April. (Nov–Apr; 2021)
+- F717 ✅ Washed coffee needs selective picking and delivery to washing stations, and earns a premium of up to 30%; under 35% of Ethiopian coffee is washed. (up to 30% premium; under 35% of output; 2024)
+- F718 ✅ In Rangpur, Mokhlesur Rahman beat the dried beans in a sack with a stick to break the parchment, then roasted them in an oven.
+- F719 ✅ In Madhupur, Sanwar Hossain dried the berries, removed the husk and ground the beans, with no machines.
+- F720 ✅ Bangladeshi coffee cherries must be depulped and dried quickly to preserve flavour.
+- F721 ✅ Bangladesh processing is below international standards.
+- F722 ✅ BARI engineers built a pulper, de-huller, roaster and grinder; local versions cost Tk 1–1.25 lakh against Tk 5–6 lakh for imported machines. (Tk 1–1.25 lakh vs Tk 5–6 lakh)
+- F723 ✅ BARI makes pulpers, roasters and grinders "from locally available materials".
+- F724 ✅ Bangladeshi coffee trees bear fruit in about 3 years (most sources); some say 3–4 years, and one says about 4 years. (~3–4 years)
+- F725 ✅ Coffee in the CHT (Bangladesh's hill tracts) is grown under light shade; shade trees named include ipil-ipil, acacia and banana, plus mango orchards.
+- F726 ✅ Bangladeshi coffee needs 20–30°C, hot and humid conditions (Taraganj Upazila Agriculture Department); premium arabica grows best at 18–22°C. (20–30°C; 18–22°C)
+- F727 ✅ Bangladeshi growing areas get 150–200 cm of rain a year, with dry weather while the fruit ripens. (150–200 cm/yr) ≈F1758
+- F728 ✅ Bangladesh's coffee soil is mildly acidic, reddish loam rich in iron, potassium and nitrogen (Taraganj); the Sylhet DAE gives pH 4.5–6.5. (pH 4.5–6.5)
+- F729 ✅ BARI's chief scientific officer: coffee needs acidic soil rich in organic matter, medium to high slopes and light shade.
+- F730 ✅ Rick Hubbard (North End): coffee is usually helped by altitude, consistent rain and volcanic soil, and "Bangladesh has none of those things and yet it is possible to grow good coffee here."
+- F731 ✅ Irrigation is "essential alongside shade" for Bangladeshi coffee, according to Altaf Hossain, then chief scientific officer at Raikhali; he proposed dams between hills to store rainwater.
+- F732 ✅ Robusta suits Khagrachhari and arabica suits the hilly areas of Bandarban; it took about 10 years of trials to show this. (~10 years of trials) ≈F1653
+- F733 ✅ BARI says its arabica performs well in all three hill districts, and its robusta in Khagrachhari.
+- F734 ✅ On the plains (Sylhet, Madhupur, Rangpur) coffee is mainly robusta; in Sylhet "Robusta is the main variety... Arabica is being assessed".
+- F735 ✅ Sylhet Agricultural University collected 200 coffee plants for study. (200 plants)
+- F736 ✅ BARI Coffee-2 (arabica) was released in 2025, when the 2021–25 project period ended. (2025) ≈F359
+- F737 ✅ BARI scientist Dr Md Abu Taher Masud on BARI Coffee-1: "The variety is suitable for the weather of the country... insect infestation is also less."
+- F738 ✅ A BARI Hill Agriculture Research Centre officer says: "We recommend using the local varieties. They are producing good yields."
+- F739 ✅ BARI Coffee-1 was in use before its 2023 release: a farmer planted 800 BARI Coffee-1 trees in 2022. (800 trees; 2022)
+- F740 ✅ Rangpur officials advise fertiliser, lime for acidity, and good drainage for coffee.
+- F741 ✅ Bangladeshi coffee is hit by pests and diseases: mealybug, dieback and root rot (bdnews24); leaf rust, anthracnose and fruit borers (official advice, Rangpur); wrong pesticide use killed plants.
+- F742 ✅ Farmers in Bangladesh see no training on which pesticides to use and when.
+- F743 ✅ Coffee in Bangladesh usually flowers in January–February, and fruit can be harvested in November–December. (Jan–Feb flowering; Nov–Dec harvest)
+- F744 ✅ Coffee in Bangladesh flowers in January and February (Sylhet). (Jan–Feb)
+- F745 ✅ No formal SCA cupping score, Q-grade or lab evaluation of Bangladeshi coffee was found.
+- F746 ✅ Robusta makes up 97% of Vietnam's coffee output. (97%)
+- F747 ✅ Whole roasted beans degas rapidly for the first 20 days after roasting, then much more slowly (SCA). (20 days; year not given) ≈F684
+- F748 ✅ Whole roasted beans can be considered "fresh" for about three weeks after roasting (SCA). (about 3 weeks)
+- F749 ✅ Oxygen is the most important factor controlling the shelf life of roasted coffee (Labuza et al. 2001, cited in SCA review). (2001 (cited study)) ≈F022
+- F750 ✅ Uman et al. 2016 (Scientific Reports): cooling beans from room temperature to about -200°C cut the mode particle size by 31% and gave a narrower distribution. (31% (mode); 2016)
+- F751 ✅ In Uman et al. 2016, the 99% fine cutoff was not monotonic: 70 µm at 20°C, 73 µm at -19°C, 63 µm at -79°C and 61 µm at -196°C. (70, 73, 63, 61 µm; 2016) ≈F750
+- F752 ✅ Libex (Coffea × libex) is a proposed name for liberica × excelsa hybrids; the Kew study is in Scientific Reports, early access 14 May 2026 (14 May 2026; 113 accessions; 7,618 SNPs) ≈F1538
+- F753 ✅ Of 45 Sarawak accessions labelled liberica, 40 showed excelsa admixture and only 5 were pure liberica (40 of 45 (2026)) ≈F752
+- F754 ✅ VTT method paper in the Journal of Agricultural and Food Chemistry (12 Dec 2023): cells are grown in a bioreactor, then harvested, dried, roasted and tasted (12 Dec 2023)
+- F755 ✅ Washed coffee is common in Ethiopia, Kenya, Rwanda and most of Central America (2016 (PDG article))
+- F756 ✅ Natural (dry) coffee is dried with the whole cherry, so the bean stays inside the fruit during drying
+- F757 ✅ Natural coffee method began in Ethiopia; Brazil uses it, and Nicaragua, Guatemala and Rwanda are adopting it (2016 (PDG article)) ≈F755
+- F758 ✅ Costa Rica is strongly associated with honey coffee; Brazil, Nicaragua, Guatemala and Rwanda are also named for it (2016 (PDG article)) ≈F755
+- F759 ✅ Monsooned Malabar uses dry-processed beans only, from the West Coast of Southern India; the process takes 12–16 weeks (12–16 weeks)
+- F760 ✅ Monsooned Malabar is mainly used in blends, to mellow and add richness to rougher, more acidic coffees
+- F761 ✅ In roasting, water leaves the green bean and its colour goes from green to yellow; this is the first phase
+- F762 ✅ Beans lose moisture from about 10–12% in green beans to about 2.5% after roasting (10–12% to 2.5%; 2019)
+- F763 ✅ The Maillard reaction, where sugars and amino acids react, starts at around 150 °C (150 °C; 2019) ≈F762
+- F764 ✅ Caramelisation starts at around 170 °C; large carbohydrates break into smaller water-soluble sugars, giving browning and sweet smell (170 °C; 2019)
+- F765 ✅ During roasting, chlorogenic acids are partly broken down into caffeic acid and quinic acid
+- F766 ✅ First crack: water inside the bean turns to steam, pressure breaks the cell walls, and the bean cracks
+- F767 ✅ Beans expand in volume as they lose mass during roasting
+- F768 ✅ Most of the gas made in roasting is CO2, which is released after the roast (degassing)
+- F769 ✅ CO2 is volatile: it adds no aroma itself but affects the body of the coffee
+- F770 ✅ To be graded as specialty, coffee must score at least 80 points (80 points; 2024)
+- F771 ✅ The SCA's 100-point scale has been used for 24 years (24 years; 2024) ≈F770
+- F772 ✅ Perfect Daily Grind argues that raising the specialty line to 84 points would have major supply-chain implications
+- F773 ✅ In November 2024 the SCA adopted CVA standards 102-2024, 103-2024 and 104-2024, which supersede the 2004 cupping protocol and form (2024 (news dated 4 Nov))
+- F774 ✅ The WCR Sensory Lexicon was made at Kansas State University's Sensory Analysis Center, with 110 flavour, aroma and texture attributes (110 attributes)
+- F775 ✅ World Coffee Research published Coffee Lexicon 2.0 in October 2017 (October 2017)
+- F776 ✅ Brazil: the classic processing is the dry method, now usually called natural; most coffee grows at about 800–1,200 m (800–1,200 m)
+- F777 ✅ Brazilian coffee is described as round and low in acidity, medium in body, chocolaty and nutty in aroma and flavour
+- F778 ✅ Vietnam's Central Highlands produce around 80% of Vietnamese robusta, grown at 300–500 m (80%; 300–500 m; 2021)
+- F779 ✅ Most Vietnamese coffee is hand-picked and then wet processed
+- F780 🟡 A 2010 study found decaf keeps more than 80% of its phenols under every decaffeination method (more than 80% of phenols; 2010)
+- F781 🟡 Coffee and citrus flowers put a little caffeine in their nectar, and bees that taste it remember the flower better
+- F782 🟡 Bees remembered the caffeine-paired scent 3 times as often after 24 h, and 2 times as often after 3 days (3× (24 h); 2× (3 days); 2013)
+- F783 🟡 Your walking rhythm nearly matches the natural sloshing rhythm of coffee in a mug, so each step pushes the wave higher
+- F784 🟡 Coffee spills mostly between the 7th and 10th step (steps 7–10 (2012))
+- F785 🟡 Jiwon Han won the 2017 Ig Nobel Prize for showing a wine glass spills less than a mug, and that a claw-hand grip damps the slosh (2017)
+- F786 🟡 Arabica arose when two wild coffee species (C. canephora and C. eugenioides) crossed naturally, probably in Ethiopia's forests
+- F787 🟡 The oldest bottleneck in arabica's history was about 29,000 generations ago (29,000 generations)
+- F788 🟡 The robusta genome (Science, 4 Sept 2014) has more than 25,000 genes (25,000+ genes (2014))
+- F789 🟡 Coffea stenophylla grows at a mean annual temperature of 24.9 °C, against about 19 °C for arabica and about 23 °C for robusta (24.9 °C; ~19 °C; ~23 °C (2021))
+- F790 🟡 Kew and IRD tested 23 types of coffee leaf for tea (Annals of Botany, Jan 2013); mangiferin was found in 7 African species (23 leaf types; 7 species; 2013)
+- F791 🟡 Aarhus University (Fjældstad & Fernandes, Foods 2020): 156 people tested before and after coffee; sweet sensitivity rose, bitter fell; smell, salt and sour did not change (2020; n=156)
+- F792 🟡 A 2018 study (Rao and Fuller, Scientific Reports) found hot and cold coffee had pH levels from 4.85 to 5.13. (pH 4.85–5.13; 2018)
+- F793 🟡 Rao and Fuller (2018) say cold brew is not a "silver bullet" for avoiding stomach upset, because its pH is comparable to hot coffee's. (2018) ≈F792
+- F794 🟡 Rao and Fuller (2018) found hot-brewed coffee had more antioxidant capacity than cold brew. (2018) ≈F792
+- F795 🟡 Cutting oxygen to 0.5% in a container could extend roasted coffee's shelf life about 20 times (Labuza et al. 2001, via SCA review). (0.5% oxygen; about 20x; 2001) ≈F022
+- F796 🟡 Staling losses are most dramatic within the first few days of storage (Nicoli et al. 1993, cited in SCA review). (1993 (cited study); first few days) ≈F023
+- F797 🟡 Degassing of whole-bean roasted coffee has a Q10 of about 1.5, so a 10°C rise speeds it about 1.5 times (Labuza et al. 2001, via SCA review). (Q10 about 1.5; 2001) ≈F022
+- F798 🟡 In brewed coffee, chlorogenic acid falls with roast level: 1.207 mg/mL light, 0.792 medium, 0.423 darker (1.207, 0.792, 0.423 mg/mL; 2023)
+- F799 ⚠️ CO₂ and aroma leave roasted beans fast for about the first 20 days. (about 20 days) ≈F684
+- F800 ⚠️ Cherry-to-green ratio of about 5–6 kg of cherries per kg of green coffee, with 15–20% roast weight loss. (5–6 : 1; 15–20%)
+- F801 ⚠️ A coffee tree bears fruit for about 18–20 years. (18–20 years)
+- F802 ⚠️ An average coffee tree gives about 4.5 kg of cherries a year, which is only about 0.9 kg of green beans. (4.5 kg cherries; 0.9 kg green)
+- F803 ⚠️ Most coffee cherries hold two seeds; about 5% hold one (a "peaberry"). (about 5%)
+- F804 ⚠️ An average tree yields about 30 cups a year, or 40–50 cups at a stronger brew. (30 vs 40–50 cups) ≈F048
+- F805 ⚠️ Arabica formed from a natural cross between robusta (C. canephora) and C. eugenioides, hundreds of thousands of years ago, in Ethiopia's forests. (350,000–610,000 years (paper); up to 1 million (press release))
+- F806 ⚠️ Nepalese coffee typically cups at 80–85 points. (80–85 points)
+- F807 ⚠️ Estimates of Nepal's coffee production vary from about 300 to 650 t by source. (300–650 t)
+- F808 ⚠️ Light-roast filter coffee is the norm in Finland. (none)
+- F809 ⚠️ Very fresh beans give lots of crema from released CO₂, but too much gas can block extraction (none given)
+- F810 ⚠️ Arabica formed when robusta-type (C. canephora) and C. eugenioides plants hybridised naturally in Ethiopia's forests (350,000–610,000 years ago (study range)) ≈F805
+- F811 ⚠️ Stenophylla is far more heat-tolerant than arabica and more drought-tolerant than robusta, with a flavour close to arabica (Davis et al., Nature Plants) (2021)
+- F812 ⚠️ Arabica has lower genetic diversity than any other major crop, and every arabica descends from a single ancestral plant (WCR study) (none given; 2020 study)
+- F813 ⚠️ Four World Coffee Research F1 hybrid finalists moved to pre-commercial trials in 2024, with that phase ending in 2030 (2024; 2030)
+- F814 ⚠️ Starmaya is the only F1 hybrid arabica propagated by seed (none given)
+- F815 ⚠️ WCR's Innovea network aims for 100 new pureline arabica varieties by 2030 (100 varieties; 2030)
+- F816 ⚠️ Genetic analysis shows some coffees sold as Gesha are not actually Gesha (Fresh Cup headline) (undated)
+- F817 ⚠️ A new study explains why people learn to like bitter coffee (Fresh Cup, 12 Nov 2026) (12 Nov 2026)
+- F818 ⚠️ PDG reports a push for longer coffee fermentation, with a range of 96 to 740 hours (Nov 2026) (96-740 hours; Nov 2026)
+- F819 ⚠️ Green coffee should travel at 15-21 C (60-70 F) and below 65% relative humidity; hermetic liners work best in a full, sealed container (15-21 C; below 65% RH; 2020)
+- F820 ⚠️ Black Ivory says its coffee tastes less bitter because the elephant's gut breaks down some of the protein that makes coffee bitter
+- F821 ⚠️ The 2012 coffee-spill team also won an Ig Nobel
+- F822 ⚠️ Arabica's founding hybrid event happened 350,000–610,000 years ago (350,000–610,000 years (2024)) ≈F689
+- F823 ⚠️ Caffeine arose at least twice in the coffee family's evolution (≥2 times (2014)) ≈F788
+- F824 ⚠️ Coffee leaves hold the most caffeine, and fallen leaves hold back rival plants
+- F825 ✅ Coffee chaff or pellets are heated into a gas (carbon monoxide and hydrogen) that feeds the truck's engine
+- F826 ⚠️ In a blind tasting, 81% of judges thought stenophylla coffee was arabica; its speciality score was 80.25 (81%; 80.25 (2021))
+- F827 ✅ Without its gut bacteria, the coffee berry borer lays about 95% fewer eggs and larvae, because it can no longer break down caffeine (~95% fewer eggs and larvae; 14 July 2015)
+- F828 ⚠️ Robusta is cheaper to grow, yields more fruit, and has a stronger, more bitter taste than arabica
+- F829 ⚠️ Instant roasting is said to use about 165 °C for 8–15 minutes (165 °C; 8–15 min)
+- F830 ⚠️ Instant beans are ground coarsely, to about 0.5–1.1 mm (0.5–1.1 mm)
+- F831 ⚠️ A GEA patent says hydrolysis at 180 °C or more can create off-flavours and toxic substances, and proposes enzymes instead (180 °C)
+- F832 ⚠️ About 30% of roasted coffee is naturally soluble; advanced methods add about 20%; the state-of-the-art yield is 54–60% (30%; +20%; 54–60%)
+- F833 ⚠️ One patent example gives an instant coffee yield of 43% (43%)
+- F834 ⚠️ An older figure gives instant coffee a yield of about one-third, since spent grounds weigh about twice the soluble coffee made (~1/3 yield (Pfluger 1975)) ≈F1392
+- F835 ⚠️ GEA's CONTEX process strips the aroma in a flash evaporator, concentrates it in a column and adds it back before drying
+- F836 ⚠️ Aroma recovery began in the mid-1960s (mid-1960s)
+- F837 ⚠️ GEA says freeze concentration keeps "100% of all the flavour components" (100%)
+- F838 ⚠️ A popular explainer says the freeze-concentrated extract reaches about 40% solids (~40% solids)
+- F839 ⚠️ Spray-dried instant particles are spherical, about 300 µm across (300 µm (1991, Masters))
+- F840 ⚠️ Spray-dried instant powder has under 5% moisture (<5%)
+- F841 ⚠️ Agglomeration clumps fine instant powder into granules that dissolve better; it has been used since about 1968 (c.1968)
+- F842 ⚠️ Freeze-dried instant is frozen to about −40 °C (Nescafé), −40 to −45 °C (WiP), or passed through a tunnel at about −50 °C (Sucafina) (−40 to −50 °C) ≈F706
+- F843 ⚠️ Freeze-dried granules come out porous, because the ice leaves holes where it was
+- F844 ⚠️ About 2–2.5 kg of green beans make about 1 kg of instant coffee (2–2.5 kg green per 1 kg instant)
+- F845 ⚠️ Roasted coffee has 800 to more than 1,000 volatile compounds, but about 30 key odorants shape its smell (one review) (800+; ~30)
+- F846 ⚠️ Instant coffee manufacture causes the loss of a large part of the aroma constituents
+- F847 ⚠️ One study found freeze-drying kept 77% of volatile compounds, against 57% for spray-drying (77% vs 57%)
+- F848 ⚠️ Instant coffee sealed dry stays stable for years, not days: a maker's claim ("years" (company claim))
+- F849 ⚠️ Roasted beans are best within a few weeks of roasting, and lose CO₂ and aroma fastest in about the first 20 days (~20 days)
+- F850 ⚠️ Instant powder (dry basis) is about 16–21% protein, 9–10% minerals, 5.2–7.4% chlorogenic acids and about 15% humic acids in dark roasts (16–21%; 9–10%; 5.2–7.4%; ~15%) ≈F1393
+- F851 ⚠️ Swift says its instant is "100% coffee… No additives"
+- F852 ⚠️ A dark roast high in N-methylpyridinium (NMP) stimulated less stomach acid than a medium roast (2012 lab study; 2014 small human study)
+- F853 ⚠️ In vitro digestion: milk caused an immediate drop in coffee chlorogenic acid bioaccessibility through protein binding; the effect depended on fat content (None)
+- F854 ⚠️ University of Copenhagen 2023 lab study: polyphenol–amino acid combinations were "twice as effective at fighting inflammation" in macrophage cells as polyphenols alone (January 2023; no sample sizes in press text) ≈F714
+- F855 ⚠️ A companion paper on polyphenol–protein reactions in milk-based coffee drinks is in Food Chemistry (2022 or 2023 (sources disagree))
+- F856 ⚠️ Shimizu et al. 2015 (University of York, lab): sugar may change how caffeine molecules clump in water, reducing bitterness (2015)
+- F857 ⚠️ An expert quoted in Chemistry World said sugar's bitterness-reducing effect is significant only at high concentrations, above about 15% sugar (About 15% sugar)
+- F858 ⚠️ Milk's fat and protein coat the tongue and dilute acid and bitterness (general sensory knowledge) (None)
+- F859 ⚠️ Barista and trade sites say milk tastes sweetest near 60 °C; no controlled sensory study was found (About 60 °C)
+- F860 ⚠️ A foam thesis tested steaming from 30–80 °C and found 50–60 °C best for frothing; it did not measure sweetness (50–60 °C)
+- F861 ⚠️ Milk's own sugar is lactose, a natural sugar that is less sweet than sucrose (secondary figures differ) (None)
+- F862 ⚠️ Milk overheated above about 70 °C can brown and develop off-flavours from its lactose and proteins (About 70 °C)
+- F863 ⚠️ ACS 2024 spectroscopy study of milk, caffeine and cappuccino looked at protein structure, not absorption (2024)
+- F864 ⚠️ Coffee is acidic (pH around 5); acid and heat reduce the charge on casein micelles, so milk proteins clump (pH about 5)
+- F865 ⚠️ Plant milks, skimmed milk and milk near its best-before date curdle more easily in coffee (None)
+- F866 ⚠️ Arabica on steep slopes is picked cherry by cherry (only the red ones); robusta in India is stripped by the branch, which explains the higher kilos.
+- F867 ⚠️ Tanzania's Southern Highlands coffee harvest runs about May to September, after which women work maize and bean farms. (about May–Sep)
+- F868 ⚠️ Cuppers taste by smelling and slurping from a spoon, about 4–5 ml per slurp. (4–5 ml per slurp)
+- F869 ⚠️ A roaster weighs green beans, charges them into a preheated drum, listens for first crack, and cools the batch; the work includes logging each batch and cleaning chaff. Risks: heat, smoke and chaff fire.
+- F870 ⚠️ The Khagrachhari research centre's chief scientist said the team plans to set up a coffee processing factory after the project ends.
+- F871 ⚠️ In Bangladesh, a 300 kg cherry lot gives 80 kg of beans (conversion reported). (300 kg → 80 kg) ≈F566
+- F872 ⚠️ About 4 kg of cherries gives about 1 kg of parchment, according to Paring Mro. (4:1)
+- F873 ⚠️ Six kg of fruit gives 1 kg of shelled beans, then 750 g of beans (Sylhet). (6:1; 750 g) ≈F1441
+- F874 ⚠️ Two kg of fruit gives 250 g of dried coffee. (2:1)
+- F875 ⚠️ The productive life of a coffee tree in Bangladesh is given as 18–20 years, 50–60 years, or 60–100 years by different sources. (18–20; 50–60; 60–100 years) ≈F370
+- F876 ⚠️ BARI Coffee-1 is said to do well at "1000–2000mm" of rain and thrive at "500-1000mm" altitude. (1000–2000 mm; 500–1000 "mm")
+- F877 ⚠️ Arabica is the "main variety in the CHT" (Daily Star, 2026), though Khagrachhari is mainly robusta.
+- F878 ⚠️ In FY2019–20, DAE recorded 55.75 t of coffee from 118.3 ha, about 400 farmers and about 1.8 lakh trees; Bandarban gave about 90% of the country's coffee. (55.75 t; 118.3 ha; FY2019–20)
+- F879 ⚠️ In February 2021 BARI Coffee-1 (robusta) was "expected to receive government approval within about two months". (Feb 2021)
+- F880 ⚠️ BARI Coffee-1 (robusta) was released in 2023; in December 2023 a report said BARI Coffee-1 and -2 were "being planted now" in the hills. (2023; Dec 2023) ≈F359
+- F881 ⚠️ In Bangladesh, the BARI Coffee-1 variety is said to be fast-yielding, less prone to insects and to need no irrigation; processed coffee keeps up to a year.
+- F882 ⚠️ Arabica pest attacks are "particularly severe" in Bangladesh (Si Aung Khumi).
+- F883 ⚠️ Bangladeshi coffee seedlings include imported seedlings distributed "without laboratory testing"; no Bangladeshi source names the cultivars (Catimor etc.).
+- F884 ⚠️ BARI Coffee-1 is bred at the Khagrachhari Hill Agriculture Research Centre, according to TBS; Business Mirror credits the Raikhali Agricultural Research Center, Kaptai, Rangamati.
+- F885 ⚠️ Yield of BARI Coffee-1: each tree gives about 7–8 kg per season; the Khagrachhari garden of 395 plants produced 450 kg in the previous season. (7–8 kg/tree; 450 kg)
+- F886 ⚠️ Business Mirror (2023) for both varieties: trees bear at 3–4 years, 4–5 kg of fruit per tree at first, and mature yield of about 7–8 t per hectare. (3–4 years; 4–5 kg/tree; 7–8 t/ha)
+- F887 ⚠️ Robusta yields in Bangladesh are 7.5–11 t/ha and arabica 3–6 t/ha, according to Financial Express (2021). (7.5–11 t/ha; 3–6 t/ha; 2021) ≈F435
+- F888 ⚠️ The Daily Star (2022) puts Bangladesh's coffee yield at 2–2.5 t/ha. (2–2.5 t/ha; 2022) ≈F563
+- F889 ⚠️ Coffee trees in Bangladesh give about 7–8 kg per tree (Khagrachhari), about 6 kg of fruit (Sylhet) and about 2 kg of fruit (young Madhupur trees). (7–8, 6 and 2 kg/tree) ≈F873
+- F890 ⚠️ Bangladesh coffee plants flower after about 18 months in Rangpur, and large-scale yield comes in 6–7 years (Sylhet). (18 months; 6–7 years) ≈F726
+- F891 ⚠️ The harvest falls in the dry winter (Nov–Feb), which may help sun-drying, but drying may stall on cloudy or misty days. (Nov–Feb)
+- F892 ⚠️ North End Coffee Roasters says Bangladeshi coffee gets "pretty great reviews" and compares with Central and South American coffee; its blend sells fast.
+- F893 ⚠️ East Bengal Coffee Roasters' Sharjeel Abdul Karim says the CHT's coffee has "come of age".
+- F894 ⚠️ BARI's chief scientific officer says BARI "began coffee research in 2021" and has "developed two improved coffee varieties". (2021; two varieties)
+- F895 ⚠️ About 1,350 processing sets were planned (ICE Business Times, 2021). (1,350 sets)
+- F896 ⚠️ The project planned 500 solar irrigation units (ICE Business Times, 2021). (500 units)
+- F897 ⚠️ Green coffee beans take up moisture above about 60 to 65% relative humidity, and mould risk rises at 70% or more (industry snippet). (60 to 65%; 70%)
+- F898 ⚠️ A snippet reports that sucrose in beans fell 35% after storage at above 80% humidity and 37°C. (35%; above 80% humidity; 37°C)
+- F899 ⚠️ FAO-linked snippet: moisture and insects are the main storage problems for green coffee beans in bulk (India focus).
+- F900 ⚠️ The 18 to 22% extraction band used in coffee brewing comes from a 1957 study with unclear methods (Coffee Chronicler author). (18 to 22%; 1957) ≈F095
+- F901 ⚠️ SCA cupping standard is 200°F ±2°F (about 92 to 94°C); it applies to cupping, not brewing. (200°F ±2°F)
+- F902 ⚠️ The Golden Cup target brew strength is 1.15 to 1.35 TDS. (1.15 to 1.35 TDS)
+- F903 ⚠️ Silverskin, the roasting by-product, is about 1 t per 120 t of roasted beans (1 t per 120 t)
+- F904 ⚠️ Coffee flour (ground dried husk) is more a spice than a flour; a science writer calls it virtually sugar-free and fat-free
+- F905 ⚠️ In a 2024 baking study, replacing wheat flour with 4.49%, 8.99% or 15.73% cherry flour reduced dough rise but raised minerals and fibre (4.49%, 8.99%, 15.73% (2024))
+- F906 ⚠️ Raw spent coffee grounds contain phytotoxic polyphenols and should not be applied to plants, even at about 2.5% (about 2.5% of substrate (2023 review))
+- F907 ⚠️ Composting or vermicomposting reduces the harm of spent grounds to plants; composting time matters
+- F908 ⚠️ A 2016 field study found direct application of grounds to urban garden soil greatly reduced plant growth through nitrate immobilisation (2016)
+- F909 ⚠️ Oyster mushrooms grew best on a 50:50 maize-straw and spent-grounds mix; straw alone gave the worst yield
+- F910 ⚠️ Mushroom fruiting was inhibited when spent grounds exceeded 30% of the substrate; up to 20% did not change the main nutrients (30% (w/w); 20% (Chai et al. 2021))
+- F911 ⚠️ Wild Coffea stenophylla from West Africa: a blind taste panel found an Arabica-like flavour (Davis et al. 2021, Nature Plants) (2021) ≈F811
+- F912 ⚠️ Coffea stenophylla has a claimed mean temperature tolerance of 24.9 °C, about 6 °C higher than Arabica (24.9 °C (press figure)) ≈F789
+- F913 ⚠️ Coffea stenophylla is listed on the IUCN Red List
+- F914 ⚠️ Kew's 2025 study split liberica into three species: C. liberica, C. dewevrei (excelsa) and C. klainei (2025 (Nature Plants, DOI 10.1038/s41477-025-02073-y))
+- F915 ⚠️ Excelsa (C. dewevrei) trees grow 6–15 m tall (6–15 m)
+- F916 ⚠️ Liberica yields about a third of arabica's green beans (about one third)
+- F917 ⚠️ Libex is claimed to have higher yield potential and possible leaf-rust resistance; the authors say rigorous sensory and yield testing is still needed
+- F918 ⚠️ WCR's four F1 hybrid finalists moved to pre-commercial trials in 2024, a phase ending in 2030; Starmaya is the only F1 propagated by seed (2024; 2030) ≈F813
+- F919 ⚠️ Atomo cold brew is made from date seed, chicory root and grape skin extracts, with inulin, natural flavours and caffeine
+- F920 ⚠️ Atomo's newer espresso and grounds list date seeds, ramon seeds, sunflower seed extract, pea protein, millet, fenugreek seeds and caffeine
+- F921 ⚠️ Minus ferments roasted upcycled roots, seeds and pits (date pits, carob, chicory, lentils, millet malt) into a beanless cold brew
+- F922 ⚠️ Northern Wonder (Netherlands) makes beanless coffee mainly from lupin beans, with chickpeas and chicory
+- F923 ⚠️ VTT (Finland) first brewed coffee from lab-grown cells in 2021 (2021)
+- F924 ⚠️ VTT says a batch of lab-grown coffee can be made in a month, against 1–2 harvests a year for farmed coffee (1 month vs 1–2 harvests/yr)
+- F925 ⚠️ Each coffee cherry usually has two seeds; about 5% have one (peaberry); an average tree gives about 0.9 kg of green beans a year (0.9 kg/tree/yr (NCA, date not given)) ≈F802
+- F926 ⚠️ A coffee bean is the seed inside a coffee cherry; processing decides how much cherry flesh (mucilage) is removed before drying
+- F927 ⚠️ Washed process: cherries are pulped, the bean ferments in water tanks to remove mucilage, is washed, then dried
+- F928 ⚠️ Honey coffee keeps part of the sticky mucilage on the bean while it dries; the amount controls sweetness and body (2016 (PDG article)) ≈F755
+- F929 ⚠️ Wet-hulled (giling basah) coffee is hulled while still wet, then dried; found in Sumatra, and also Sulawesi, Flores and Papua on small farms
+- F930 ⚠️ Wet-hulled coffee is hulled at about 30–35% moisture (Wikipedia) or about 40% (National Geographic expert quote) (30–35% or about 40%)
+- F931 ⚠️ Wet-hulled coffee has low acidity, heavy body and earthy or spice notes
+- F932 ⚠️ Wet-hulled fermentation sources disagree: one describes an overnight ferment, another a ferment that loosens fruit flesh; neither describes controlled anaerobic fermentation
+- F933 ⚠️ Wet hulling suits humid climates, where sun-drying for weeks is hard, and hulling wet speeds drying
+- F934 ⚠️ Monsooned Malabar beans are spread in layers in aired warehouses and exposed to monsoon air, which changes acidity and colour
+- F935 ⚠️ Monsooned Malabar beans turn yellowed or pale gold, with low acidity and a heavy, syrupy body
+- F936 ⚠️ Monsooned Malabar has geographical indication (GI) status
+- F937 ⚠️ Wikipedia names three Indian states where Monsooned Malabar is made (3 states)
+- F938 ⚠️ The Coffee Board names Monsooned Malabar and Robusta Kaapi Royale as its named products
+- F939 ⚠️ Anaerobic coffee is fermented in sealed tanks with limited oxygen, then dried
+- F940 ⚠️ Anaerobic lots are often reported to give intense fruit or wine notes
+- F941 ⚠️ Washed and honey coffees tended to do better in one 2023 Cup of Excellence Guatemala competition; the competition calls this an observation, not a rule (2023)
+- F942 ⚠️ In a 2023 Cup of Excellence competition, experimental processes appeared more often in the top 30 samples (2023) ≈F941
+- F943 ⚠️ Sugars with amino acids react at 185–240 °C at high heat, according to Scientific American (185–240 °C; 2015)
+- F944 ⚠️ ACS infographic gives the Maillard range as 150–200 °C and caramelisation as 170–200 °C (150–200 °C; 170–200 °C)
+- F945 ⚠️ Quinic acid levels rise during roasting
+- F946 ⚠️ First crack happens at about 205 °C (205 °C)
+- F947 ⚠️ Second crack is at about 224 °C (SlideShare) or 225–230 °C (ACS): the sources disagree (224 °C or 225–230 °C)
+- F948 ⚠️ At second crack, beans are dark brown, the crackle is thinner and faster, and oil appears on the surface
+- F949 ⚠️ Development is the time after first crack, when colour darkens and sugars and acids transform
+- F950 ⚠️ Beans lose on average 12–20% of their weight in roasting (12–20%; 2019) ≈F762
+- F951 ⚠️ About 5% of weight is lost before first crack and about 13% by medium brown (5%; 13%)
+- F952 ⚠️ Roasted coffee has more than 1,000 volatile molecules, against some 250 in green coffee (More than 1,000 vs some 250; 2015) ≈F943
+- F953 ⚠️ Lighter roasts keep more acidity and origin character; darker roasts show roast flavours and lower acidity
+- F954 ⚠️ Older SCA cupping form: specialty needs at least 80 points and no more than five primary defects per 300 g sample (80 points; 5 defects; 300 g)
+- F955 ⚠️ Older SCA form tiers: 80–84.99 Very Good, 85–89.99 Excellent, 90–100 Outstanding (Tiers as listed)
+- F956 ⚠️ The 100-point scale is not stated as kept or dropped under the 2024 CVA standards
+- F957 ⚠️ The SCA describes the CVA as a work in progress in 2024, so the final standard may differ (2024)
+- F958 ⚠️ The June 2024 SCA CVA document describes a descriptive assessment and an affective assessment on a 9-point affective scale (9-point scale; June 2024)
+- F959 ⚠️ A search summary says an SCA calculator converts the affective score to 100 points (100 points)
+- F960 ⚠️ The SCA Coffee Taster's Flavor Wheel was revised in 2016 and built on the WCR Sensory Lexicon (2016)
+- F961 ⚠️ The lexicon was sent to UC Davis to be sorted into categories and levels for the flavour wheel, which was unveiled at the Sensory Summit
+- F962 ⚠️ The original Coffee Taster's flavour wheel dates from 1995 and was made by Ted Lingle (1995)
+- F963 ⚠️ The SCA flavour wheel is licensed CC BY-NC-ND 4.0: it may not be translated or changed for a Reel without permission
+- F964 ⚠️ One review says 110 descriptors are too many for a single cupping, so a subset is used in practice (110 descriptors) ≈F774
+- F965 ⚠️ Which aroma molecules give jasmine or chocolate notes is not confirmed in the files; do not name molecules in Reels yet
+- F966 ⚠️ Ethiopia 2024 study of 20 agro-ecological zones: altitude and temperature were the most decisive factors for bean quality; rainfall was not linked to bean traits (20 zones; 2024)
+- F967 ⚠️ Higher altitude gives cooler growth, which slows cherry maturation; the authors link this to acidity and complexity
+- F968 ⚠️ Pu'er, Yunnan (Foods, 2024): samples grown at 930 to 1,520 m; altitude is framed as a key quality factor (930–1,520 m; 2024)
+- F969 ⚠️ Peru (Pache and Caturra): sensory quality rose with altitude, but there was no significant difference across altitudes overall; Caturra gained more acidity and flavour
+- F970 ⚠️ Agronomy 2022 field trial (650–935 m): altitude lengthened fruit maturation by about four weeks (About 4 weeks; 650–935 m; 2022)
+- F971 ⚠️ In the same 2022 trial, bean density rose at 935 m but fell under full sun at 650 m
+- F972 ⚠️ Sarzynski et al. (2023) review: high temperature is linked with low bean weight and density, and with higher chlorogenic acids, alkaloids and fatty acids (2023)
+- F973 ⚠️ Altitude is hard to separate from harvest timing and processing, and most altitude studies are small and cultivar-specific
+- F974 ⚠️ Ethiopia origin profile: bright acidity, with fruity and floral notes
+- F975 ⚠️ Kenya origin profile: zesty and fruity
+- F976 ⚠️ Colombia origin profile: from chocolate, caramel and nuts to bright, fruity notes, depending on region
+- F977 ⚠️ Sumatra origin profile: rich and spicy
+- F978 ⚠️ Brazil Cerrado and pulped-natural details
+- F979 ⚠️ Vietnamese specialty honey and anaerobic lots are reported, but not sourced to a study
+- F980 ⚠️ Trigonelline: arabica 0.6–2.0%; robusta 0.6–0.7% (0.6–2.0% and 0.6–0.7%; 2026)
+- F981 ⚠️ Chlorogenic acids make up roughly 4–12% of dry weight in coffee (4–12%; 2026) ≈F980
+- F982 ⚠️ Arabica is richer in sucrose and oil; robusta has higher measured bioactive compounds (green and roasted beans study)
+- F983 ⚠️ Robusta brews have more soluble solids and caffeine; arabica is valued for cup quality
+- F984 ⚠️ Green coffee beans are about 60% carbohydrate by dry weight, with smaller amounts of protein, fat, tannin and caffeine (About 60%)
+- F985 ❌ Do not use: "40% of CO₂ escapes in the first 24 hours after roasting". (40% in 24 h)
+- F986 ❌ A widely repeated claim says 40% of roasted CO₂ escapes in the first 24 hours (40% in 24 hours)
+- F987 ❌ Coffee nectar contains as much caffeine as a cup of instant coffee
+- F988 ❌ First crack happens at 196 °C (196 °C)
+
+## People, trade and money
+
+- F989 ✅ The 2026 Coffee Barometer found farmgate prices rise more slowly than shop prices and fall faster.
+- F990 ✅ The University of Melbourne puts the farmer's share of a café cup at about 7–15%. (7–15%) ≈F1238
+- F991 ✅ The "validate first, then elevate" method comes from Shobhit Agrawal of Mushin Coffee House, an Indian café owner.
+- F992 ✅ Arabica futures closed at a record 425.10 US cents per lb on 13 February 2025. (425.10 cents/lb; 13 Feb 2025) ≈F1216
+- F993 ✅ Shop prices lag behind world coffee prices by months, and prices that rise tend to stay up.
+- F994 ✅ A washed Geisha from Hacienda La Esmeralda, sold at Best of Panama 2025, scored 98/100 and sold for US$30,204 per kg. (US$30,204/kg; 98/100; 2025) ≈F1260
+- F995 ✅ That Panama Geisha price was about three times the 2024 record. (~3× the 2024 record) ≈F1261
+- F996 ✅ Thirty of the 50 lots at Best of Panama 2025 sold above US$1,000 per kg. (30 of 50 lots; US$1,000/kg)
+- F997 ✅ Coffee was once the second most valuable export of developing countries.
+- F998 ✅ About 12.5 million farms grow coffee, 95% of them under 5 ha. (12.5 million farms; 95% under 5 ha) ≈F1245
+- F999 ✅ Bangladeshi farmers report that imported seedlings were handed out without laboratory testing. (none)
+- F1000 ✅ Bandarban has no coffee processing, too little solar power for machines, and no collection centres. (none)
+- F1001 ✅ BSRM and Kazi Group have put nearly Tk 250 crore into cashew and coffee processing, an estimated 2,000–3,200 jobs. (Tk 250 crore; 2,000–3,200 jobs) ≈F010
+- F1002 ✅ Farmers get Tk 120–200 per kg for fresh coffee cherries (DAE); the Daily Star gives Tk 200/kg. (Tk 120–200/kg)
+- F1003 ✅ Raw coffee sells for Tk 350–400 per kg in Bangladesh. (Tk 350–400/kg)
+- F1004 ✅ Dried coffee is about Tk 600 per kg in Bangladesh. (Tk 600/kg)
+- F1005 ✅ Processed green beans sell for up to Tk 1,300 per kg in Bangladesh. (up to Tk 1,300/kg)
+- F1006 ✅ Local ground coffee sells for Tk 3,000–3,500 per kg, sometimes Tk 4,000. (Tk 3,000–3,500/kg; Tk 4,000/kg)
+- F1007 ✅ Five countries (India, Indonesia, Malaysia, Brazil, Vietnam) supply 88% of Bangladesh's coffee imports; more than 250 companies import. (88%; 250+ companies)
+- F1008 ✅ The robusta average price rose from about US$2,000/t to US$5,400/t in three years, according to the Daily Star (2025). (US$2,000/t to US$5,400/t)
+- F1009 ✅ The forex crisis and import duties push up retail coffee prices in Bangladesh (Daily Star, 2025). (none)
+- F1010 ✅ Some importers evade tax and counterfeit coffee is sold in Bangladesh (Daily Star, 2025). (none)
+- F1011 ✅ Asian coffee consumption is up 14.5% since 2018, against 3.4% worldwide (CoBank). (14.5%; 3.4%; since 2018)
+- F1012 ✅ China's branded cafés grew 58% in 2023 to more than 50,000, overtaking the US as the largest branded coffee-shop market. (58%; 50,000+; 2023)
+- F1013 ✅ Luckin opened about one store every two hours in China in 2023. (1 store per 2 hours; 2023) ≈F1012
+- F1014 ✅ Indonesia's coffee consumption has tripled since before the pandemic, to 4.8M bags; it is now the 5th-largest consumer. (4.8M bags; 3×; 5th)
+- F1015 ✅ Vietnam has more than 500,000 cafés, and per-capita coffee use of 2.5–3 kg, against 6–8 kg in Europe. (500,000+ cafés; 2.5–3 kg; 6–8 kg) ≈F1014
+- F1016 ✅ India's coffee industry is expected to double by 2030. (2030)
+- F1017 ✅ India's coffee exports hit a record US$1.8B in FY2024–25, up 40%. (US$1.8B; +40%; FY2024–25)
+- F1018 ✅ The local farmer-to-buyer link is weak: farmers take beans to Dhaka for processing, and there are no collection centres. (none)
+- F1019 ✅ Korea's registered coffee and beverage shops peaked at 96,080 in early 2024, then fell to 95,337 in Q1 2025, the first reversal. (96,080 (2024); 95,337 (Q1 2025))
+- F1020 ✅ Closure-support applications from Korean cafés rose 64.2% year on year (reported May 2025). (+64.2%)
+- F1021 ✅ South Korea had about 405 coffee cups per person in 2023, about 2.7 times the global average of 152 (Euromonitor, via Korean press). (405; 152 (2023))
+- F1022 ✅ Starbucks Korea has passed 2,000 stores, more than Japan has. (2,000 stores; 2025)
+- F1023 ✅ Brazil imports about 80% of its fertiliser. (80%)
+- F1024 ✅ In September 2026, Brazilian growers needed 19.4% more coffee than in August to buy the same fertiliser. (19.4%; Sep 2026)
+- F1025 ✅ Freight in Minas Gerais rose 36% in August 2026. (36%; Aug 2026) ≈F1024
+- F1026 ✅ Physical arabica grade 1 sold FOB Hanoi at €7.88/kg on 21 Nov 2026; robusta scr16 at €4.18/kg. (€7.88/kg; €4.18/kg; 21 Nov 2026) ≈F1024
+- F1027 ✅ CMB News (Nov 2026) expects bulk commercial coffee prices to stay stable to bearish, while harvest rain could widen premiums for top arabica. (none)
+- F1028 ✅ Harvest rain hurt quality in parts of Brazil, so the gap between standard and premium arabica may widen (CMB News, Nov 2026). (none)
+- F1029 ✅ In 2018 a café coffee costing Tk 350–400 was "considered too expensive by most people" (Daily Star). (Tk 350–400; 2018)
+- F1030 ✅ About two-thirds of US adults drink coffee every day (Scientific American, Aug 2026) (about 2/3 of US adults; 2026)
+- F1031 ✅ Tariffs gone does not mean cheaper coffee: shop prices lag and stay high once raised, according to a Cornell professor cited by Fresh Cup (none given)
+- F1032 ✅ The day after the US cut tariffs on Brazilian coffee, arabica futures fell to two-month lows and robusta fell more than 10% (citing Reuters) (more than 10% (robusta); Dec 2025)
+- F1033 ✅ Illycaffè raised prices 8–10% in 2025 with another rise planned for January; J.M. Smucker raised prices twice in 2025 (8–10%; twice) ≈F1032
+- F1034 ✅ The US buys about 20% of Brazil's instant-coffee exports, and Brazilian instant coffee got no exemption from the tariff cut (about 20%)
+- F1035 ✅ Pan Wei of China won the 2026 World Barista Championship in Panama City (2026 (Oct)) ≈F008
+- F1036 ✅ In the 2026 World Barista Championship, Shing Win of Malaysia finished 2nd, the country's first-ever podium finish (2nd place; Oct 2026) ≈F008
+- F1037 ✅ The 2026 champion's signature drink, 'The Family Link', was nitrogenated with sparkling water and a coffee-cherry honey infusion, described as similar to sparkling wine (none given)
+- F1038 ✅ Arabica is about 57% and robusta about 43% of world production (57% / 43%)
+- F1039 ✅ Morgan Eckroth (morgandrinkscoffee) has about 6.2M TikTok and 1.4M YouTube followers; her skits are based on real cafe moments (6.2M TikTok; 1.4M YouTube; Oct 2024)
+- F1040 ✅ One Eckroth TikTok skit (a barista brings water after a customer sets down a cortado) had over 1.7M views and nearly 100,000 likes (1.7M+ views; ~100,000 likes; Oct 2024) ≈F1039
+- F1041 ✅ The 2026 Coffee Barometer counts about 12.5 million coffee-growing households, and about 95% of farm plots are under 5 ha (12.5M households; 95% under 5 ha; 2026)
+- F1042 ✅ Farms under 2 ha are about 80% of coffee farms and grow about 60% of world supply (2026 Coffee Barometer) (80% of farms; ~60% of supply; 2026) ≈F1041
+- F1043 ✅ Labour is 40-60% of coffee production costs in many producing countries, and family labour is often counted as "free" (2026 Coffee Barometer) (40-60%; 2026) ≈F1041
+- F1044 ✅ Women do 20-70% of farm work across producing regions but run only 20-30% of farms (2026 Coffee Barometer) (20-70% of work; 20-30% of farms; 2026) ≈F1041
+- F1045 ✅ In 8 of the 10 largest producing countries, the average coffee household earns less than a living income (2026 Coffee Barometer, 8th edition) (8 of 10; 2026) ≈F1041
+- F1046 ✅ Farmgate prices rise more slowly than retail prices and fall faster, so farmers absorb most of the price swings (2026 Coffee Barometer)
+- F1047 ✅ Trase data (2020) for top exporters by assessed supply: Olam/ofi 7.6%, Louis Dreyfus 4.1%, Neumann 3.4%, Sucafina 3.0% (7.6%; 4.1%; 3.4%; 3.0%; 2020)
+- F1048 ✅ Trase data (2020) for top importers: Neumann 6.8%, Nestle 5.5%, Olam 4.6%; Starbucks ranks 8th and Lavazza 11th (6.8%; 5.5%; 4.6%; 2020) ≈F1047
+- F1049 ✅ The top 10 companies ship 35% of world coffee exports and the top 30 ship 55% (Trase, 2020 data) (35%; 55%; 2020) ≈F1047
+- F1050 ✅ The top five traders held about 30% of global green coffee trade in 2018 and an estimated 50% by 2025 (Coffee Barometer) (30% (2018); ~50% (2025, estimate))
+- F1051 ✅ 2020 export shares by origin: Brazil 32%, Vietnam 18%, Colombia 9%, Indonesia 7%, together about two-thirds of producer exports (32%; 18%; 9%; 7%; 2020) ≈F1047
+- F1052 ✅ The EU takes 40% of producer-country coffee exports and the US takes 18% (40%; 18%; 2020) ≈F1047
+- F1053 ✅ Germany, Italy and Belgium make up 71% of EU coffee imports (71%; 2020) ≈F1047
+- F1054 ✅ Uganda, Honduras and India each send about 57-58% of their coffee exports to the EU (57-58%; 2020) ≈F1047
+- F1055 ✅ Certifications and company schemes "raised awareness" but often stalled short of structural change (2026 Coffee Barometer) (2026) ≈F1041
+- F1056 ✅ Roasters Specialty Coffee House in Dubai holds the Guinness record for the most expensive cup: AED 2,500 (about US$680), a V60 of Panama Geisha (AED 2,500 (~US$680); 2025)
+- F1057 ✅ Café Julith in Dubai sells a "Nido 7" Geisha at AED 3,600 (about US$980) a cup, with about 400 cups available (AED 3,600 (~US$980); about 400 cups; 2025)
+- F1058 ✅ Soluble coffee was 14.24% of all coffee exports in the first four months of coffee year 2025/26; green beans 85.23%, roasted 0.53% (14.24% (2025/26, first four months))
+- F1059 ✅ In January 2026 the top soluble exporters were Vietnam (0.57 m bags), Indonesia (0.32 m) and Brazil (0.27 m); total soluble exports were 1.7 m bags, up 19.6% (0.57 / 0.32 / 0.27 m bags; 1.7 m; +19.6% (Jan 2026))
+- F1060 ✅ India exported 122,908 t of instant coffee in 2021 (122,908 t (2021))
+- F1061 ✅ Russia and Japan are named as quality-conscious soluble markets
+- F1062 ✅ China is driving soluble import growth
+- F1063 ✅ World soluble coffee consumption was on track for a record high in 2024; pandemic demand partly stayed (2024)
+- F1064 ✅ Freeze-dried volumes grew 5.4% in 2014 (5.4% (2014))
+- F1065 ✅ Swift (Lancaster, Pennsylvania) was founded in 2016 as Swift Cup and brews and freeze-dries other roasters' beans (2016)
+- F1066 ✅ Premium freeze-dried instant from some roasters costs about US$2.50 a cup, about 35 times standard instant (about US$0.07 a cup) (US$2.50; 35×; US$0.07)
+- F1067 ✅ Freeze-dried instant costs about twice as much as spray-dried (2×)
+- F1068 ✅ Cometeer (founded 2016) brews coffee at about 10× strength and flash-freezes it in capsules, at about US$2–7.50 a cup (10×; US$2–7.50 a cup) ≈F1067
+- F1069 ✅ Pickers are paid by unit picked, not by the hour: per kg in Colombia and India, per lata in Honduras, per 20-litre bucket in Tanzania, per 60-litre medida in Brazil.
+- F1070 ✅ A Colombian picker averages 90–100 kg of cherries a day, paid COP 1,100–1,200 per kg (about US$0.28–0.30). (90–100 kg/day; COP 1,100–1,200/kg; 2025)
+- F1071 ✅ Robusta pickers in Kodagu, India, strip about 200 kg of fruit a day, paid ₹4–5 per kg (January 2026). (200 kg/day; ₹4–5/kg; 2026)
+- F1072 ✅ In Honduras the picking trucks leave before 5 a.m., and work runs from about 6 a.m. to 3 p.m. (2023)
+- F1073 ✅ Older Colombian figure: pickers managed 80–90 kg a day, versus 360 kg a day for the FNC's DSC18 hand-held stripping machine, which needs two people. (80–90 kg/day; 360 kg/day; 2018)
+- F1074 ✅ Experienced Honduran pickers cut 11–14 latas a day; beginners cut 4–5. (11–14 and 4–5 latas/day; 2023) ≈F1072
+- F1075 ✅ On one Ecuadorian farm, pickers have a daily quota of 120 lb (about 54 kg) of "red and bright" cherry. (120 lb (~54 kg)/day; 2019)
+- F1076 ✅ In Honduras, sacks of picked coffee weigh up to 200 lb (about 90 kg). (up to 200 lb (~90 kg); 2023) ≈F1072
+- F1077 ✅ At La Arboleda farm, Antioquia (Colombia), pay was COP 1,400 per kg (about US$0.36) in January 2025, which the article estimates at about US$588 a month. (COP 1,400/kg; US$588/month; Jan 2025)
+- F1078 ✅ At La Arboleda (Colombia), 12 dormitories each held 60–80 workers, and one shed had 37 bunk beds. (12 dorms; 60–80 per dorm; 37 bunks; 2025) ≈F1077
+- F1079 ✅ Huila, Colombia, alone needs 40,000+ pickers for each harvest. (40,000+; per harvest; 2025) ≈F1070
+- F1080 ✅ In Kodagu, India, migrant pickers from West Bengal went home for more than 10 days in January 2026 for the voter-list check, leaving harvests short. (Jan 2026) ≈F1071
+- F1081 ✅ Honduras's 2020–21 harvest needed about 350,000 temporary pickers (November to April); foreign workers have filled more than 35% of these jobs in the past. (350,000 pickers; 35%+; 2020–21)
+- F1082 ✅ Pickers Moisés López and Adolfo Ramos came from Orocuina (Choluteca) to El Paraíso because there was no work at home. (2023) ≈F1072
+- F1083 ✅ Y Dem, a rice farmer from Dak Lak (Vietnam), takes his family of seven to Dak Nong for each coffee harvest. (7 people; 2020)
+- F1084 ✅ In Kalungu district, Uganda, school absence and lateness rise by more than 30% at harvest; some pupils arrive at 2 p.m. or miss a month. (30%+; 2025)
+- F1085 ✅ A deputy head teacher in Uganda says some parents tell the school that "their children's school fees will come from the coffee they are harvesting". (2025) ≈F1084
+- F1086 ✅ An ILO factsheet puts child-labour estimates in Uganda's coffee chain at 25–75%, depending on place and season. (25–75%; Sep 2026)
+- F1087 ✅ In 2015, at the Dumerso site in Yirgacheffe, Ethiopia, children helped their mothers after school because "there is no one to look after them at home". (2015)
+- F1088 ✅ A Verité study of Latin American coffee says piece rates and production quotas push families to work longer days or bring children; it is based on more than 2,000 worker interviews. (Nov 2024; 2,000+ interviews)
+- F1089 ✅ Coffee pickers "almost never have access to credit, healthcare, or insurance".
+- F1090 ✅ Central America's harvest runs from November to March. (Nov–Mar)
+- F1091 ✅ Smallholders are usually paid once a year, so one payment must cover the whole year; fertiliser and labour often come before food.
+- F1092 ✅ In 2007, 67% of surveyed farmers in Mexico, Guatemala and Nicaragua faced extreme food scarcity for 3–8 months a year. (67%; 3–8 months; 2007)
+- F1093 ✅ The average hungry gap for these farmers fell from 3.81 to 2.83 months between 2007 and 2013. (3.81 → 2.83 months; 2007–2013) ≈F1092
+- F1094 ✅ Marcela Pino (Food 4 Farmers) on why farmers keep coffee: "If they don't grow a cash crop, how do they pay for their kid's school uniform?" (2016)
+- F1095 ✅ In Uganda, women do the post-harvest work (pulping, fermenting, washing, drying) and walk to collection points at least twice a week.
+- F1096 ✅ Uganda founder Meridah Nandudu: "women do the donkey work." (2025)
+- F1097 ✅ ILO: poor skills at harvest and post-harvest cost Uganda's coffee chain 30–40% of output. (30–40% of output; Sep 2026) ≈F1086
+- F1098 ✅ ILO: quality control was scarce or unavailable for 40–41 of 47 Ugandan coffee firms surveyed. (40–41 of 47 firms; Sep 2026) ≈F1086
+- F1099 ✅ Phoebe Nabutsale sorts beans at Darling Coffee Ltd, a roastery in Mbale, Uganda. (May 2025) ≈F1096
+- F1100 ✅ Uganda's off-season runs from February to August. (Feb–Aug)
+- F1101 ✅ In Kigali, Rwanda, 65+ women sorted coffee for the exporter SOPECAF at the National Agriculture Exports Board in Gikondo; Yvonne Ukwitegetse had done it for 7+ years. (65+ women; 7+ years; 2015)
+- F1102 ✅ In Uganda, roasting is a skills mismatch, and demand for roasters is rising. (Sep 2026) ≈F1086
+- F1103 ✅ Jack Simpson, the 2025 World Barista Champion, names early mornings and demanding customers as hard parts of the job. (2025)
+- F1104 ✅ Many cafés now expect barista experience, so barista is less of an entry-level job. (2026)
+- F1105 ✅ Uganda has a national TVET barista apprenticeship inside a hotel-operations certificate.
+- F1106 ✅ Dhaka coffee industry figures cite a "lack of trained and skilled baristas". (2025)
+- F1107 ✅ Dhaka café Baatighar sells 70–100 cups of coffee a day. (70–100 cups/day; Sep 2026)
+- F1108 ✅ Global Living Wage Coalition monthly benchmarks: central Colombia rural COP 2,406,318; rural Guatemala GTQ 3,859 (≈US$502); rural Sidama, Ethiopia 20,798 birr (≈US$154); Vietnam Region 4 VND 6,670,404; South Minas Gerais, Brazil (urban) R$2,867. (per month; year not stated on the page)
+- F1109 ✅ Vietnam, Dak Nong, 2020: pickers were paid 400,000 VND a day, and one family of seven picked 1 ha for 12 million VND. (400,000 VND/day; 12 m VND/ha; 2020) ≈F1083
+- F1110 ✅ In Vietnam, owners house and feed hired pickers; one grower said: "They will leave if something makes them unhappy during the harvest." (2020) ≈F1083
+- F1111 ✅ Young labourers from Vietnam's Central Highlands are moving to cities and industrial zones. (2020) ≈F1083
+- F1112 ✅ ILO farmer trainings in Viet Nam (Dec 2025) covered seasonal workers without written contracts, illegal deposits taken from workers, and keeping older children away from hazardous tasks. (10 Dec 2025)
+- F1113 ✅ Honduran lata rate was L65 per lata in 2023; experienced pickers earned L500–800 a day (about US$20–32), beginners L240–300+. (L65/lata; L500–800/day; 2023) ≈F1072
+- F1114 ✅ In Brazil, pay per medida (60 litres) rose about 50% in the 2025 harvest and about 322% since 2020. (+50% (2025); +322% (since 2020))
+- F1115 ✅ Labour is over 40% of operating costs on Brazil's mountain coffee farms, and under 10% on mechanised Monte Carmelo. (40%+; under 10%)
+- F1116 ✅ In Kodagu, robusta pickers are normally paid ₹4–5 per kg and demand ₹7–8 per kg during shortages; a picker can earn ₹800–1,200 a day for 200–250 kg. (₹4–5/kg; ₹7–8/kg; ₹800–1,200/day; 2025–26) ≈F1071
+- F1117 ✅ In Kodagu, harvesting one robusta acre takes 15–17 pickers, and one tonne of green coffee takes 4,500–4,700 kg of fruit. (15–17 pickers/acre; 4,500–4,700 kg fruit per tonne green; Jan 2026) ≈F1071
+- F1118 ✅ In 2026 the ILO ran labour-law and wage trainings in Hawassa and Arba Minch, Ethiopia, and notes low wages, gender wage gaps, and informal, seasonal work. (Sep 2026)
+- F1119 ✅ One harvest site in Yirgacheffe, Ethiopia, employed 290+ workers, 95% of them women. (290+ workers; 95% women; 2015) ≈F1087
+- F1120 ✅ Coffee supports 15–20 million Ethiopians, and over 95% of Ethiopian coffee is grown by smallholders. (15–20 m people; 95%+)
+- F1121 ✅ In Ethiopia, selling fresh red cherries weakens the farmer's bargaining power, compared with dried cherries that can be stored and sold when the farmer chooses.
+- F1122 ✅ Bangladesh's coffee processing machines (pulpers, dryers, parchment machines) exist but there is not enough solar power to run them in Bandarban.
+- F1123 ✅ A farmer in Madhupur says: "The machines are expensive and the farmers can't afford them."
+- F1124 ✅ Bangladesh has no dedicated coffee quality-grading institution.
+- F1125 ✅ Bangladesh's coffee imports (NBR, by fiscal year): FY2021–22 1,767 t; FY2022–23 1,732 t; FY2023–24 1,439 t; FY2024–25 1,355 t. (1,767 / 1,732 / 1,439 / 1,355 t; FY2021–22 to FY2024–25)
+- F1126 ✅ Mokhlesur Rahman: "coffee farming costs less but maximises the profit".
+- F1127 ✅ In 1910, European companies owned 95% of tea-producing land in Bangladesh; local people owned 5%. (95% / 5%; 1910)
+- F1128 ✅ Bangladesh coffee imports were 139 tonnes in 2003 and 264 tonnes in 2012. (139 t (2003); 264 t (2012))
+- F1129 ✅ 88% of Bangladesh's coffee imports come from just five countries. (88%; five countries; 2022)
+- F1130 ✅ In the mid-1950s the Coffee Board decided to close the Indian Coffee Houses and lay off workers; a workers' movement made it hand the outlets to the workers. (mid-1950s)
+- F1131 ✅ The Indian Coffee House workers' co-operative first began in Bangalore on 19 August 1957. (19 Aug 1957)
+- F1132 ✅ The All India federation of Indian Coffee House co-operatives was formed in 1960. (1960)
+- F1133 ✅ Brazil produced about 20% of world coffee in the 1820s and about 30% in the 1830s. (20% (1820s); 30% (1830s))
+- F1134 ✅ Coffee was 43.8% of Brazil's exports in 1831–40 and 41.4% in 1841–50. (43.8% (1831–40); 41.4% (1841–50))
+- F1135 ✅ Coffee was about three-quarters of Brazil's export earnings in the early 20th century. (about 75% (early 1900s))
+- F1136 ✅ Coffee was 63.9% of Brazil's exports in 1950, its peak. (63.9% (1950))
+- F1137 ✅ Coffee's share of Brazil's exports fell to 12.3% in 1980 and 2.5% in 2006. (12.3% (1980); 2.5% (2006))
+- F1138 ✅ After the foreign slave trade ended in 1850, Brazilian planters turned to European immigrant workers. (1850)
+- F1139 ✅ The Taubaté Agreement (Feb 1906) had the Brazilian government buy surplus coffee to raise prices. (Feb 1906)
+- F1140 ✅ The 1906 valorization raised prices and encouraged expansion, leading to oversupply that worsened the 1930s crash.
+- F1141 ✅ Vietnam is the world's second-largest coffee producer, after Brazil.
+- F1142 ✅ Vietnam exported 1.62 million tonnes of coffee in 2023. (1.62 million t (2023))
+- F1143 ✅ Real coffee prices fell 21% in 1999, 25% in 2000 and 29% in 2001, the lowest annual average since 1971. (21%, 25%, 29%; since 1971)
+- F1144 ✅ The coffee quota deal ended in 1989, when the Coffee Council suspended export quotas on 4 July 1989. (4 Jul 1989; expiry 1 Oct 1989)
+- F1145 ✅ The ICO indicator price averaged US$1.34/lb in the five years before the 1989 quota end, and US$0.77/lb in the five years after. (US$1.34/lb; US$0.77/lb (five-year averages))
+- F1146 ✅ FAO: "Market interventions ended ... for coffee in 1989". Some see the end of the agreement as one reason for the coffee crisis. (1989)
+- F1147 ✅ Fewer than half of Rwanda's washing stations are farmer-owned, by one expert's estimate. (<50% of stations)
+- F1148 ✅ The five largest exporters handle more than 80% of Rwanda's coffee exports. (>80%)
+- F1149 ✅ The Q Grader course runs six days, with 8 practical evaluations and 1 written exam; two attempts each, and all must be passed (6 days; 8 practical; 1 written)
+- F1150 ✅ The Q Grader licence is valid for three years and is renewed through continued professional development, without retaking the course (3 years)
+- F1151 ✅ The Q Grader course is designed for people with experience in cupping or sensory evaluation
+- F1152 ✅ Q Instructors need a valid Q Grader licence earned through the six-day course
+- F1153 ✅ Cup of Excellence samples are numbered and scored blind; those scoring 86 or more pass pre-selection, which takes no more than 150 samples (86 points; max 150 samples; 2 Nov 2023)
+- F1154 ✅ Cup of Excellence rounds: a national-jury pre-selection, two national rounds cutting to 40 samples, then three international rounds; six rounds in total (40 samples; 6 rounds; 2023) ≈F1153
+- F1155 ✅ In Cup of Excellence round 2, a maximum of 30 samples scoring over 87 are cupped again to be awarded (30 samples; over 87; 2023) ≈F1153
+- F1156 ✅ The ten highest-scoring Cup of Excellence samples are cupped once more to set the final rankings (10 samples; 2023) ≈F1153
+- F1157 🟡 The average Italian espresso rose from €1.04 in 2021 to €1.25 in August 2025, per a CRC/Assoutenti survey. (€1.04 (2021); €1.25 (Aug 2025))
+- F1158 🟡 Producer countries' share of retail coffee prices rose only from 21% (1997–2001) to 23.5% (2015–2019), per a 2025 study of two decades of prices. (21% (1997–2001); 23.5% (2015–2019))
+- F1159 🟡 By company, the farmer's share of the retail coffee price ranges from about 10% to above 40%. (10% to 40%+)
+- F1160 🟡 Extreme weather 'likely contributed' to recent coffee price spikes, according to the Climate Central report (none given)
+- F1161 🟡 Emplifi (Mar 2026): brand Facebook Reels with speech in the first 3 s retain better than music-only videos: 3 s +11.7%, 10 s +24.7%, 30 s +6.6% (+11.7% (3 s); +24.7% (10 s); +6.6% (30 s); Mar 2026)
+- F1162 🟡 Emplifi (Mar 2026): 61.8% of brand Facebook Reels have no speech (61.8%; Mar 2026) ≈F1161
+- F1163 🟡 Emplifi (Mar 2026): a visible person in the first 3 s lifts 3 s retention by 3.6% but cuts reach by 7.4% and 30 s retention by 2.4% (+3.6% (3 s); -7.4% reach; -2.4% (30 s); Mar 2026) ≈F1161
+- F1164 🟡 Emplifi (Mar 2026): on-screen text lifts 3 s retention by 5.1%, but in speech-led videos it cuts 10 s retention by 6% (+5.1% (3 s); -6% (10 s, speech-led); Mar 2026) ≈F1161
+- F1165 🟡 Emplifi (Mar 2026): vertical video gets 38.5% higher 30 s retention and 20.9% higher reach than other formats (+38.5% (30 s retention); +20.9% reach; Mar 2026) ≈F1161
+- F1166 🟡 Emplifi (Mar 2026): slower-paced videos get 7.8% higher 30 s retention, and a slower start gets 7.7% (+7.8%; +7.7%; Mar 2026) ≈F1161
+- F1167 🟡 Emplifi (Mar 2026): seamless loops in videos of 7 s or less raise replays 18.7% and reach 23.6%; loops help less as videos get longer (+18.7% replays; +23.6% reach; Mar 2026) ≈F1161
+- F1168 🟡 Average barista pay in India is ₹13,804 a month (about US$160), from 74 self-reported salaries (range ₹8,086–35,392). (₹13,804/month; 74 salaries; 2026)
+- F1169 🟡 Average barista pay in Indonesia is Rp 3,311,559 a month (about US$200), from 245 self-reported salaries; higher in Jakarta and Bali. (Rp 3,311,559/month; 245 salaries; 2026)
+- F1170 🟡 In Barista Magazine's 2026 Coffee Industry Emotional Safety Survey, 68% of respondents had experienced burnout and 12% were burning out at the time. (68%; 12%; 2026)
+- F1171 🟡 The US coffee industry's total economic effect was US$343.2 billion in 2022, up 52.4% from the 2015 study. (US$343.2 billion (2022); +52.4% vs 2015)
+- F1172 🟡 The US coffee industry supports more than 2.2 million jobs (NCA study, 2022). (2.2 million jobs (2022)) ≈F1171
+- F1173 🟡 US coffee industry wages are more than US$100 billion a year (NCA study). (>US$100 billion a year)
+- F1174 ⚠️ Hill farmers get Tk 120–200 per kg for fresh coffee cherries. (Tk 120–200/kg) ≈F1002
+- F1175 ⚠️ Parchment coffee sells for Tk 600–700 per kg; farmers say Tk 1,000–1,200 would be fair. (Tk 600–700/kg; Tk 1,000–1,200/kg) ≈F1004
+- F1176 ⚠️ Processed green beans reach up to Tk 1,300 per kg. (Tk 1,300/kg) ≈F1005
+- F1177 ⚠️ Local ground coffee sells for Tk 3,000–4,000 per kg. (Tk 3,000–4,000/kg)
+- F1178 ⚠️ A project evaluation says farmers sell raw products cheaply while processed coffee "commands much higher prices".
+- F1179 ⚠️ Robusta's average price rose from about US$2,000 to US$5,400 a tonne in three years. (US$2,000 to 5,400/t) ≈F1008
+- F1180 ⚠️ Robusta reached about US$5,800 a tonne in early 2025. (~US$5,800/t)
+- F1181 ⚠️ Coffee prices eased in late 2026 on a record Brazilian crop.
+- F1182 ⚠️ Ordinary coffee is priced on an exchange like gold; special coffee is priced by its taste score.
+- F1183 ⚠️ US$30,204 per kg is about Tk 36 lakh (3.6 million taka) per kg. (~Tk 36 lakh)
+- F1184 ⚠️ One analysis ranked coffee about 107th among traded goods in 2017. (107th (2017))
+- F1185 ⚠️ The coffee market grows "56% a year" and is "11 times faster than tea". (56% a year; 11×)
+- F1186 ⚠️ James Hoffmann criticised romantic and pity-based coffee origin films as not the whole truth (Nov 2026). (Nov 2026)
+- F1187 ⚠️ Vietnam's 2025 coffee export value was US$8.92 billion. (US$8.92 billion (2025))
+- F1188 ⚠️ India's 2025 coffee exports were US$2.058 billion. (US$2.058 billion (2025))
+- F1189 ⚠️ Nepal's import-to-export ratio for coffee (figure not in the file).
+- F1190 ⚠️ Mongabay quoted Statista: Bangladesh coffee revenue of US$25.98M in 2024, projected at US$48.97M by 2029. (US$25.98M (2024); US$48.97M (2029))
+- F1191 ⚠️ Processed beans sell for Tk 1,200–2,000, but the unit is not stated. (Tk 1,200–2,000) ≈F1001
+- F1192 ⚠️ USDA data (June 2026): Vietnam's 2025/26 output was revised to 31.7M bags, 30.5M of it robusta. (31.7M; 30.5M (2025/26))
+- F1193 ⚠️ USDA forecasts Vietnam's 2026/27 coffee output at 32.5M bags. (32.5M bags; 2026/27)
+- F1194 ⚠️ Vietnam exported 28.5M bags of coffee in 2025/26 (USDA). (28.5M bags; 2025/26) ≈F1192
+- F1195 ⚠️ Vietnam's 2025 coffee export value was a reported record US$8.92B, up 58.8%. (US$8.92B; +58.8%; 2025)
+- F1196 ⚠️ India's calendar-2025 coffee exports reached US$2.058B, up from US$1.679B in 2024; value rose about 22.5%. (US$2.058B; US$1.679B; 2025)
+- F1197 ⚠️ India's 2025 coffee export volume fell 4.47% to 3.84 lakh t; robusta and instant exports grew while arabica fell. (3.84 lakh t; −4.47% (2025))
+- F1198 ⚠️ India's top coffee export buyers in 2025 were Italy, Russia and Germany. (none)
+- F1199 ⚠️ India's domestic coffee consumption is about 200,000 t in 2025 (Coffee Board estimate via an aggregator). (200,000 t; 2025)
+- F1200 ⚠️ India has 5,339 branded café outlets (aggregator figure). (5,339 outlets)
+- F1201 ⚠️ Nepal exports 97% of its coffee as raw green beans. (97%)
+- F1202 ⚠️ Nepal imports about 26 rupees of coffee for every 1 rupee it exports. (26:1)
+- F1203 ⚠️ A trade headline says Italian bars struggle on €4.20 average tabs (Nov 2026). (€4.20; 2026)
+- F1204 ⚠️ Ikea calls its daily break a "national institution" in Sweden, according to BBC reporting as summarised by WEF. (none)
+- F1205 ⚠️ Finland's per-capita coffee use is about 12 kg a year, the most-cited figure (attributed to the ICO via lifestyle press). (~12 kg a year)
+- F1206 ⚠️ A University of Turku publication gives Finland's coffee use as 9.9 kg per person a year. (9.9 kg)
+- F1207 ⚠️ Herald Corp cites 106,452 coffee shops in Korea for 2023, against about 95–96k from the National Tax Service. (106,452 (2023); ~95–96k)
+- F1208 ⚠️ World Coffee Portal (2018) said South Korea had about one café per 600 people. (1 per 600 people; 2018)
+- F1209 ⚠️ Coffee breaks in Finland are often described as legally guaranteed; one article says two mandatory breaks a day. (none)
+- F1210 ⚠️ Only 47% of Gen Z drink coffee daily, against 65% of millennials and over 70% of boomers. (47%; 65%; 70%)
+- F1211 ⚠️ About 50% of Gen Z had a specialty coffee in the past day, and 40% of them had it iced (NCA data via AOL). (~50%; 40%)
+- F1212 ⚠️ Gen Z buys more cold than hot coffee, and Starbucks gets most of its revenue from cold drinks (trade press). (none)
+- F1213 ⚠️ Robusta set a record in April 2024 as dry weather threatened the next crop (Bloomberg, 3 Apr 2024). (3 Apr 2024)
+- F1214 ⚠️ Coffee prices hit new highs in December 2024 (RTÉ, 11 Dec 2024). (Dec 2024)
+- F1215 ⚠️ Arabica futures passed US$3.60/lb at the end of January 2025. (US$3.60/lb; Jan 2025)
+- F1216 ⚠️ Arabica's New York May contract closed at a record 425.10 c/lb on 13 Feb 2025, breaking the US$4 mark. (425.10 c/lb; 13 Feb 2025)
+- F1217 ⚠️ Perfect Daily Grind put the early-February 2025 arabica peak at about US$4.41/lb. (US$4.41/lb; Feb 2025)
+- F1218 ⚠️ Robusta's record in early 2025 was about US$5,800/t; sources give US$5,821 to US$5,849. (US$5,821–5,849/t; Jan–Feb 2025)
+- F1219 ⚠️ A February 2025 Reuters poll expected arabica to fall about 30% by end-2025, to a median US$2.95/lb. (US$2.95/lb; −30%)
+- F1220 ⚠️ New York arabica jumped nearly 4% to US$4.36/lb on 24 Oct 2025 on Brazil weather. (US$4.36/lb; 24 Oct 2025)
+- F1221 ⚠️ Addis Insight, citing ICE, put the December arabica contract at US$4.263/lb, a new all-time high, on 25 Oct 2025. (US$4.263/lb; 25 Oct 2025)
+- F1222 ⚠️ Arabica eased to near US$2.9/lb in early November 2025. (US$2.9/lb; Nov 2025)
+- F1223 ⚠️ In July 2025 the US put a 40% tariff on Brazilian food goods, including coffee, on top of a 10% reciprocal tariff, over the prosecution of Jair Bolsonaro. (40%; 10%; Jul 2025)
+- F1224 ⚠️ Brazilian exporters blamed US tariffs for an August 2025 arabica rally of more than 30% on ICE. (>30%; Aug 2025) ≈F1223
+- F1225 ⚠️ Trump removed the 40% tariff on Brazilian coffee by an order of 20 Nov 2025, backdated to imports from 13 Nov 2025. (20 Nov 2025; 13 Nov 2025)
+- F1226 ⚠️ US retail coffee prices rose "as much as 40%" in 2025 (Fortune/Reuters), but calculator sites show about +9–10% for the 2024–25 annual average. (40%; +8.9% to +10.2%)
+- F1227 ⚠️ ICE-certified arabica stocks fell to a 27-year low of 223,712 bags by 3 Sep 2026. (223,712 bags; Sep 2026)
+- F1228 ⚠️ US-certified coffee stocks fell 30% in July 2026, to their lowest since January 2024 (ICO report). (30%; Jan 2024)
+- F1229 ⚠️ The US coffee consumer price index reached 285.370 in Nov 2025, the highest on record, and the average US retail price was US$9.258/lb. (285.370; US$9.258/lb; Nov 2025)
+- F1230 ⚠️ US coffee prices rose about 33% over 2020–2025, against about 4.4% general inflation (StoneX framing). (33%; 4.4%)
+- F1231 ⚠️ Arabica (Dec 2026 contract) was about 279.75 c/lb on 4 Nov 2026; its 2026 range ran from 244.40 c (June) to 363.60 c (20 Aug). (279.75 c/lb; 244.40–363.60 c/lb)
+- F1232 ⚠️ Arabica traded near US$3.40/lb on 25 Aug 2026 and eased toward US$3 in early September. (US$3.40/lb; Aug 2026) ≈F1227
+- F1233 ⚠️ Robusta's January 2027 contract closed at US$3,241/t on 2 Nov 2026, the lowest since March 2024. (US$3,241/t; Nov 2026)
+- F1234 ⚠️ Robusta reached a 2026 peak of US$4,044/t in July 2026. (US$4,044/t; Jul 2026) ≈F1233
+- F1235 ⚠️ Vietnam farmgate robusta was about 81,300–82,000 VND/kg on 17 Nov 2026, over 10,000 VND below a month earlier. (81,300–82,000 VND/kg; 17 Nov 2026)
+- F1236 ⚠️ USDA (July 2026) forecasts record world coffee output of 189.7 million bags for 2026/27. (189.7M bags; 2026/27)
+- F1237 ⚠️ USDA puts Brazil's 2026/27 output at 71.9M bags (+14.1%); CMB News estimates 72.5M bags (+15%). (71.9M; 72.5M (2026/27)) ≈F1236
+- F1238 ⚠️ A farmer's share of a café cup is about 7–15%, roughly 40 Australian cents of an AU$6 cup (University of Melbourne). (7–15%; AU$6 cup)
+- F1239 ⚠️ A blog estimates that about 4 cents of a US$4 café cup goes to the farmer, about 1%. (4 cents of US$4; ~1%)
+- F1240 ⚠️ An older estimate says about 2% or less of a café cup reaches the farmer (Petchers and Harris). (≤2%)
+- F1241 ⚠️ Farmers' share of the export price (UNIDO, May 2026): Ethiopia about 61%, Uganda about 78%, Brazil and Vietnam up to 95%. (61%; 78%; up to 95% (2025 study, pub. May 2026))
+- F1242 ⚠️ One analysis ranked coffee about 107th among traded commodities, at US$30.4 billion traded in 2017. (US$30.4bn; 2017; 107th) ≈F1184
+- F1243 ⚠️ Soy and wheat lead agricultural trade (MSU globalEDGE). (none)
+- F1244 ⚠️ About 12.5 million coffee farms grow coffee worldwide, in more than 50 countries (Fairtrade risk map). (12.5 million farms; 50+ countries)
+- F1245 ⚠️ IISD (2022): 95% of coffee farms are 5 ha or less, and 67–80% are smallholder farms. (95%; 67–80%; 2022)
+- F1246 ⚠️ FAO says smallholders are as much as 80% of coffee farms. (80%)
+- F1247 ⚠️ Smallholders produce 60% of coffee (Fairtrade) or 84% (Fairtrade risk map, citing Solidaridad/IISD 2023). (60%; 84%)
+- F1248 ⚠️ "25 million farming families" grow coffee, a figure often repeated with no 2024–26 primary source. (25 million)
+- F1249 ⚠️ USDA (July 2026): world coffee exports for 2026/27 are a record 131.4 million bags. (131.4M bags; 2026/27) ≈F1236
+- F1250 ⚠️ USDA (July 2026): Brazil's 2026/27 output is 71.9M bags (arabica 47.5M, robusta 24.4M), with record green exports of 45.0M bags. (71.9M; 47.5M; 24.4M; 45.0M) ≈F1237
+- F1251 ⚠️ USDA (July 2026): Vietnam's 2026/27 output is 32.5M bags (31.4M robusta), with exports of 25.4M bags. (32.5M; 31.4M; 25.4M)
+- F1252 ⚠️ The Vietnam Coffee Association (VICOFA) forecasts 2026/27 robusta output up 5%, to 2.1 million tonnes. (+5%; 2.1M t)
+- F1253 ⚠️ Finland drinks about 12 kg of coffee per person a year, the most-cited per-capita leader (StoneX). (~12 kg)
+- F1254 ⚠️ Starbucks sold up to 60% of its China retail business to Boyu Capital in November 2025, at about US$4bn enterprise value. (60%; US$4bn; Nov 2025)
+- F1255 ⚠️ The Starbucks China venture takes about 8,000 stores and aims for 20,000. (8,000; 20,000)
+- F1256 ⚠️ Luckin overtook Starbucks as China's biggest coffee chain by selling at about a third of the price (Fortune/Bloomberg, Nov 2025). (about one-third of price)
+- F1257 ⚠️ Starbucks' China market share fell from 5.6% in 2022 to 4.2% in 2024 (Caixin). (5.6% (2022); 4.2% (2024))
+- F1258 ⚠️ Blue Tokai (India) raised a US$25M bridge round in Sep 2025 and targets 800 stores by FY30. (US$25M; 800 stores; Sep 2025)
+- F1259 ⚠️ Third Wave Coffee (India) raised INR 408 crore (about US$43M) led by WestBridge Capital, valued at about INR 2,000 crore (Aug 2026). (INR 408 crore; INR 2,000 crore; Aug 2026)
+- F1260 ⚠️ At Best of Panama 2025, a washed Geisha from Hacienda La Esmeralda (lot GW-01) sold for US$30,204/kg, a world record. (US$30,204/kg; 2025)
+- F1261 ⚠️ The 2024 Best of Panama record was US$10,013/kg, so the 2025 price was about three times higher. (US$10,013/kg (2024))
+- F1262 ⚠️ At Best of Panama 2025, 50 lots raised US$2,861,200 in total, and 30 lots sold above US$1,000/kg. (US$2,861,200; 50 lots; 30 lots)
+- F1263 ⚠️ A natural Geisha sold for US$23,608/kg to JD.com (China) at Best of Panama 2025. (US$23,608/kg)
+- F1264 ⚠️ At the separate Panama Cup of Excellence, 28 of 40 Gesha lots sold above US$1,000/kg. (28 of 40 lots)
+- F1265 ⚠️ Fairtrade's minimum price for washed arabica rose from US$1.40 to US$1.80/lb from 1 Aug 2023, with a Premium of US$0.20/lb. (US$1.40 to 1.80/lb; US$0.20/lb; 2023)
+- F1266 ⚠️ Fairtrade's washed-arabica minimum price rises to US$2.00/lb from 1 Dec 2026; the Premium is unchanged. (US$2.00/lb; 1 Dec 2026)
+- F1267 ⚠️ Fair Trade USA is moving its washed-arabica minimum from US$1.40 to US$2.00/lb, but market prices are above it, so the near-term effect is limited. (US$2.00/lb)
+- F1268 ⚠️ Arabica futures hit a record above US$3.60 per lb in January 2025 (above $3.60 per lb; Jan 2025) ≈F1215
+- F1269 ⚠️ Coffee was set for its longest gaining streak in 45 years in Feb 2025 on supply woes (45 years; Feb 2025)
+- F1270 ⚠️ Arabica futures passed US$4.30 per lb (above $4.30 per lb; date not confirmed)
+- F1271 ⚠️ Arabica hit a new record in Oct 2025 as US tariffs (50% on Brazilian goods) and crop worries tightened supply (50% tariff; Oct 2025)
+- F1272 ⚠️ Brazil's drought drove arabica to a record; Volcafe cut its 2025/26 Brazil arabica estimate to 34.4 million bags and projected a global arabica deficit of 8.5 million bags (34.4 M bags; deficit 8.5 M bags; date unclear)
+- F1273 ⚠️ Arabica coffee hit its highest level since 2011 in Sept 2024 on supply woes (highest since 2011; Sept 2024)
+- F1274 ⚠️ After the Nov 2025 tariff cuts, soluble (instant) coffee still faced the 50% rate (50%; Nov 2025)
+- F1275 ⚠️ USDA FAS (June 2026) forecast a record 2026/27 world crop of 189.667 million 60-kg bags, up 6% (189.667 M bags; +6%; June 2026)
+- F1276 ⚠️ Brazil is forecast at a record 71.9 million bags in 2026/27 (arabica 47.5 M); Vietnam at a record 32.5 M (71.9 M; 47.5 M; 32.5 M; 2026/27)
+- F1277 ⚠️ The 2026/27 coffee market is forecast to have a surplus of about 9.9 million bags, with ending stocks of 26.3 million bags (9.9 M surplus; 26.3 M ending stocks; 2026/27)
+- F1278 ⚠️ Shop prices stay high because importers lock in prices months ahead, so price cuts reach shoppers late (none given)
+- F1279 ⚠️ India's South India Coffee Company sold more than 4 tons of green excelsa in 2025 and expects about 5 tons in 2026 (more than 4 t (2025); about 5 t (2026))
+- F1280 ⚠️ 'Infused', 'flavoured' and 'co-fermented' coffees are often used interchangeably, which confuses buyers (none given)
+- F1281 ⚠️ Co-fermentation adds non-coffee ingredients during processing, while infusion means additives are applied later, such as flavoured oils or bourbon soaks (none given)
+- F1282 ⚠️ Objections to infused coffee range from allergen risk to 'cheating' in competitions (none given)
+- F1283 ⚠️ The SCA changed World Barista Championship rules in late 2023 to allow infused and co-fermented coffees, if additives go in before the green-coffee stage (late 2023)
+- F1284 ⚠️ Kenyan farmers are struggling to meet the EU deforestation requirements (none given)
+- F1285 ⚠️ Jack Simpson of Australia won the 2025 World Barista Championship in Milan; Simon SunLei of China was runner-up (2025)
+- F1286 ⚠️ George Jinyang Peng of China won the 2025 World Brewers Cup at World of Coffee Jakarta, the first such event in Indonesia (2025)
+- F1287 ⚠️ Mikael Jasin of Indonesia was the 2024 World Barista Champion (2024)
+- F1288 ⚠️ Creator Morgan Eckroth says her coffee science and brewing videos got less engagement than her skits because they "felt like lessons"
+- F1289 ⚠️ Buffer analysed 2.7M+ Instagram Reels published Jan to Aug 2026; best reach came from Reels of about 90 s to 3 min; Reels over 3 min reached about 49% fewer people than baseline (2.7M+ Reels; -49% over 3 min; 2026)
+- F1290 ⚠️ Socialinsider (Jul 2026): Instagram Reels of 45-60 s had the highest engagement rate; 180 s and over the lowest (0.35% (45-60 s); 0.15% (180 s+); Jul 2026)
+- F1291 ⚠️ Klap cites a 2026 analysis of about 140,000 business-account Reels that found 45-60 s performed best (~140,000 Reels; 2026)
+- F1292 ⚠️ Instagram reportedly added a "Skip Rate" metric in Aug 2025 showing the share of viewers who leave in the first 3 s (Aug 2025)
+- F1293 ⚠️ A practitioner's test of 120 videos gives an average viewer decision time of 1.4 s in short-form video (1.4 s; 2026)
+- F1294 ⚠️ An unnamed "2025 study" is cited for the claim that 54% of Reels views start muted (54%; 2025)
+- F1295 ⚠️ Nescafe Sri Lanka x Ogilvy "Cloud Coffee" campaign with local creators reached about 1.03M people in 14 days (1.03M reach; 14 days; no date given)
+- F1296 ⚠️ Same Nescafe Sri Lanka campaign: 3.4M+ video views, 435,902 six-second views, 792 new followers, CPM $0.22 vs local average $0.70 (3.4M+ views; 435,902; 792; $0.22 vs $0.70; no date)
+- F1297 ⚠️ Same Nescafe Sri Lanka campaign reports 15,154 clicks in the body, but its headline says "+59K clicks" (15,154 vs 59K)
+- F1298 ⚠️ The Dalgona (whipped) coffee trend reportedly drew about 750M TikTok views (~750M views; 2020)
+- F1299 ⚠️ Subko (Mumbai): India's specialty coffee segment was worth about Rs 25,000 crore (US$2.94B) in 2024 (Rs 25,000 crore; US$2.94B; 2024)
+- F1300 ⚠️ Saudi Arabia has 5,130 branded coffee outlets, 46% of the Middle East's coffee stores (Project Cafe Middle East 2025) (5,130 outlets; 46%; 2025)
+- F1301 ⚠️ Over 60% of Saudi Arabia's population is under 30 (>60%; year not given)
+- F1302 ⚠️ A consultant quoted by PDG says specialty coffee in Indonesia was first a luxury costing over 30% of median income (>30% of median income)
+- F1303 ⚠️ Research cited by PDG says 75% of Gen Z add flavourings or syrups to their coffee (75%; year not given)
+- F1304 ⚠️ Coffee production in India fell nearly 7% as arabica declined (Daily Coffee News, 30 Nov 2026) (~7%; Nov 2026)
+- F1305 ⚠️ About 125 million people earn their livelihoods from coffee (~125 million; year not given)
+- F1306 ⚠️ Smallholders are 67-80% of coffee farms; IISD reports differ ("roughly 80%" in others) (67-80%; ~80%; year not given)
+- F1307 ⚠️ Most jobs on coffee farms are seasonal, informal, paid by the day, and below a living wage
+- F1308 ⚠️ Colombia 2025: one farm paid seasonal pickers 1,000 pesos (about US$0.20) per kilo plus food and lodging; others paid 400-600 pesos per kilo after food deductions (1,000 COP/kg; 400-600 COP/kg; 2025)
+- F1309 ⚠️ StoneX puts the average Colombian picker pay at about COP 1,100 per kilo collected (COP 1,100/kg; year not given)
+- F1310 ⚠️ Colombian pickers are usually paid up to COP 1,500 per kg on steep slopes and about COP 1,200 per kg on flatter farms; StoneX expects rises after the 2026 minimum wage of about COP 2 million (about US$530) (COP 1,500/kg; COP 1,200/kg; 2026)
+- F1311 ⚠️ In Brazil, piece-rate pay pushes pickers into gruelling work and is a risk factor for exploitation
+- F1312 ⚠️ About 9 in 10 Colombian coffee pickers are Venezuelan (FNC CEO quote, 2022) (9 in 10; 2022)
+- F1313 ⚠️ Colombian growers say Venezuelan arrivals ended the chronic shortage of pickers
+- F1314 ⚠️ Costa Rica needs about 70,000 farmworkers at the December harvest peak (ICAFE), and about 40% usually come from Nicaragua (70,000; ~40%; 2025)
+- F1315 ⚠️ Conflicting Costa Rica picker counts: AFP (2023) says about 25,000 pickers a season, mostly Nicaraguan; other outlets say 45,000+ Nicaraguans (25,000 (2023); 45,000+)
+- F1316 ⚠️ Costa Rica's coffee industry lost up to 10% of the 2024/25 harvest from Nicaraguan migration rules plus unseasonal rain (up to 10%; 2024/25)
+- F1317 ⚠️ In 2023, mass emigration of seasonal coffee workers to the US cut harvests in Central America (2023)
+- F1318 ⚠️ Brazil rescued 214 coffee workers from slave-like conditions in 2024, the second-highest of any sector after construction (214; 2024)
+- F1319 ⚠️ Brazil's national count was 2,004 people rescued from slave-like work in 2024, after 1,035 inspections (2,004; 1,035 inspections; 2024) ≈F1318
+- F1320 ⚠️ In 2022, Brazil rescued 159 coffee workers from slave-like conditions (159; 2022)
+- F1321 ⚠️ In mid-2025, 81 workers were rescued from five farms linked to Cooxupe, Brazil's largest coffee cooperative; some were minors (81 workers; five farms; 2025)
+- F1322 ⚠️ Cooxupe has 19,000+ member farms, handles about 10% of Brazil's coffee exports, and received 6.6M bags in 2024 (80% exported) (19,000+ farms; 10%; 6.6M bags (2024))
+- F1323 ⚠️ Starbucks says it buys from "a small fraction" of Cooxupe farms, verified under its C.A.F.E. Practices
+- F1324 ⚠️ In April 2025, four Cooxupe-linked producers were put on Brazil's "Dirty List" for holding 36 workers in such conditions (4 producers; 36 workers; Apr 2025) ≈F1321
+- F1325 ⚠️ In 2023, "Bitter Brew" (Reporter Brasil/Conectas) reported slave and child labour on certified farms in Minas Gerais: 39 estates inspected, 159 workers rescued (39 estates; 159 workers; 2023)
+- F1326 ⚠️ More than 700 people were rescued from Minas Gerais coffee farms in 2017-2025 (700+; 2017-2025)
+- F1327 ⚠️ April 2024: eight Brazilian workers sued Starbucks in US federal court over its purchases from Cooxupe (an allegation, no ruling) (8 workers; Apr 2024)
+- F1328 ⚠️ On 24 April 2024, Coffee Watch petitioned US Customs and Border Protection to bar Brazilian coffee linked to forced labour from large buyers (24 Apr 2024)
+- F1329 ⚠️ A farm kept its Starbucks C.A.F.E. Practices certification after a slave-labour case, and its owner was on the Dirty List (Oct 2025); Starbucks said it "remains committed" to its suppliers (Oct 2025)
+- F1330 ⚠️ Child labour: the US DOL's 2024 list has 204 goods from 82 countries, with coffee listed for child labour in several countries (204 goods; 82 countries; 5 Sep 2024)
+- F1331 ⚠️ Channel 4 Dispatches (2020, via the Guardian) found child labour on all 12 Guatemalan coffee farms it visited (7 linked to Nespresso, 5 to Starbucks); children were as young as 8 (12 farms; 2020; age 8)
+- F1332 ⚠️ Women head 20-30% of coffee households and have less access to land, credit and training (Fairtrade) (20-30%; year not given)
+- F1333 ⚠️ Fewer young people follow their parents into coffee farming; young Colombians prefer careers in Bogota (Global Coffee Report, 2025) (2025)
+- F1334 ⚠️ Farmers' average age sources disagree: "above 50" (SCA), 56 (Barista Magazine citing SCA), 60 across Africa (ICO), 56 in Colombia (Food Tank) (50+; 56; 60)
+- F1335 ⚠️ In Mexico, coffee workers are moving to avocado and citrus plantations, which pay the same or more
+- F1336 ⚠️ Central Kenyan coffee smallholders earn about 109 KSh a day on average, 35% of the 312 KSh living-income benchmark (IFPRI/CGIAR, 2025) (109 KSh/day; 35%; 2025)
+- F1337 ⚠️ Farmers are paid only after much of the income is "already committed to debt and production costs" (2026 Barometer coverage)
+- F1338 ⚠️ Starbucks Workers United began an open-ended strike on 13 Nov 2025 at about 65 stores in 40 cities, with more than 1,000 baristas (65 stores; 40 cities; 1,000+; 13 Nov 2025)
+- F1339 ⚠️ By Black Friday 2025, the union said 2,500 baristas at 120 stores in 85+ cities had walked out (2,500; 120 stores; 85+ cities; Nov 2025)
+- F1340 ⚠️ The 2025 Starbucks strike involved about 3,000 baristas in 100 cities and more than 550 unfair-labour-practice charges (3,000; 100 cities; 550+; 2025)
+- F1341 ⚠️ In March 2026 the union sent Starbucks a contract proposal asking for 4% annual raises; one outlet reports a US$17 floor for the lowest-paid workers (4%; US$17 floor; Mar 2026)
+- F1342 ⚠️ On 25 Aug 2026 Starbucks Workers United announced a national boycott, endorsed by the AFL-CIO; the union represents roughly 5-6% of US stores, with 700+ election wins and no contract yet (25 Aug 2026; 5-6%; 700+)
+- F1343 ⚠️ In December 2024 a multi-day Starbucks strike covering 300+ stores ended without a contract (300+ stores; Dec 2024)
+- F1344 ⚠️ In February 2024 Starbucks agreed to restart bargaining after about 2.5 years of standoff with the union (~2.5 years; Feb 2024)
+- F1345 ⚠️ Green coffee travels in 60 kg sacks; a 20-ft container holds 275-320 bags (16.5-19.2 t) (60 kg/bag; 275-320 bags; 16.5-19.2 t)
+- F1346 ⚠️ Santos to Hamburg or Trieste by sea takes about 18-25 days (18-25 days)
+- F1347 ⚠️ Routes via the Cape of Good Hope or the Suez Canal take about 35-45 days (35-45 days)
+- F1348 ⚠️ Neumann Kaffee Gruppe "pulls back after turbulent year" (Bloomberg, 23 Mar 2026) (23 Mar 2026)
+- F1349 ⚠️ Major coffee traders agreed on two procurement principles for sustainability (Mar 2026) (Mar 2026)
+- F1350 ⚠️ Over a quarter of Europe's coffee imports come from Southeast Asia, mostly Vietnam (>25%)
+- F1351 ⚠️ China's green coffee imports rose 15.7% in 2025 from 3.2 million bags (191,242,978 kg) in 2024 (China customs via StoneX) (+15.7%; 2025)
+- F1352 ⚠️ USDA FAS (Dec 2024): China's total coffee imports nearly tripled in a decade to about 5.5 million bags (5.5M bags; Dec 2024)
+- F1353 ⚠️ Vietnam and Malaysia are China's main green coffee suppliers by volume; Shanghai port took 28% of the value of China's green imports in 2025 (28%; 2025)
+- F1354 ⚠️ About 70% of ICE arabica certified stocks sit in Antwerp, Belgium (some reports say nearly all) (~70%)
+- F1355 ⚠️ ICE arabica certified stocks fell to a 27-year low in 2025, e.g. 186,414 bags on 16 November (186,414 bags; 16 Nov (2025, verify))
+- F1356 ⚠️ In January 2024, buyers turned down Vietnamese robusta routed through the Red Sea; Vietnam and Indonesia deliveries ran up to 3 weeks late as ships went round the Cape (up to 3 weeks; Jan 2024)
+- F1357 ⚠️ One Vietnamese exporter sends about 60% of his coffee to Europe each year (Jan 2024) (60%)
+- F1358 ⚠️ Shipping costs rose more than 122% from early Dec 2023 (Drewry World Container Index, cited in Jan 2024 coverage) (122%; Dec 2023)
+- F1359 ⚠️ StoneX estimates the Cape diversion adds about US$180-280 per container (about 0.5-0.6 US cents per lb for Asian green coffee) (US$180-280/container; 0.5-0.6 c/lb)
+- F1360 ⚠️ Shipping lines were still rerouting around the Cape in 2026, and StoneX calls the higher costs "the new normal" (2026)
+- F1361 ⚠️ A Gaza ceasefire let some cargo ships transit the Red Sea again
+- F1362 ⚠️ A 50% US tariff (10% base plus 40% add-on) on Brazilian goods took effect in Aug 2025; coffee was not among the exemptions (50%; Aug 2025)
+- F1363 ⚠️ Brazil's coffee exports to the US fell 57% by volume in Sep 2025 year on year, and conilon (robusta) fell 86% (Cecafe data) (57%; 86%; Sep 2025)
+- F1364 ⚠️ On 13 Nov 2025 a US order removed baseline tariffs on most coffee origins but not Brazil; on 20 Nov 2025 the remaining 40% on Brazilian coffee was removed, retroactive to goods entered from 13 Nov (13 Nov 2025; 20 Nov 2025; 40%)
+- F1365 ⚠️ Reuters-sourced item: the US kept 50% on Brazilian instant (soluble) coffee while green coffee duties were cut; the US takes about 20% of Brazil's instant exports (50%; ~20%)
+- F1366 ⚠️ Colombia gained as US roasters looked for alternatives to Brazilian coffee after the tariffs (NPR, Sep 2025) (Sep 2025)
+- F1367 ⚠️ China approved 183 new Brazilian coffee exporters on 30 July 2025, a partial route around US tariffs (183; 30 Jul 2025)
+- F1368 ⚠️ Brazilian industry says re-routing beans to the US via third countries is "not an option"
+- F1369 ⚠️ Coffee is one of 7 commodities covered by the EU Deforestation Regulation (EUDR); for large and medium firms it applies from 30 Dec 2026, micro and small firms from 30 June 2027 (Reg. (EU) 2025/2650) (30 Dec 2026; 30 Jun 2027)
+- F1370 ⚠️ The Commission's simplification review (4 May 2026) left the core EUDR text unchanged but proposed adding soluble/instant coffee extracts to scope; green and roasted beans were already covered (4 May 2026; HS 2101 11)
+- F1371 ⚠️ The large-company EUDR deadline (30 Dec 2026) is about four weeks from 4 Dec 2026; no third delay was found (30 Dec 2026)
+- F1372 ⚠️ NGOs WRI and Rainforest Alliance opposed the EUDR delays
+- F1373 ⚠️ Fairtrade's 2025 evidence map found 10 studies in which Fairtrade farmers had higher incomes than non-Fairtrade farmers (10 studies; 2025)
+- F1374 ⚠️ In one cited study, Fairtrade coffee farmers in India had 66% more net revenue than non-Fairtrade farmers (66%; 2025)
+- F1375 ⚠️ Ethiopia (IGC, 2025): certified coffee farmers saw significant rises in yield, price and dividends, but also higher production costs (2025)
+- F1376 ⚠️ Costa Rica (NBER, 2018): Fair Trade producers sell at higher prices, and the income gains went mostly to households employed in coffee (2018)
+- F1377 ⚠️ Rwanda panel study (Nov 2025): only third-party certification was significantly linked to better yield, prices, profits and returns; the authors warn the evidence base is small (Nov 2025)
+- F1378 ⚠️ The Global Coffee Platform reported a drop in sustainable purchasing among large green coffee buyers (Nov 2026) (Nov 2026)
+- F1379 ⚠️ Black Ivory price: US$1,100/kg at launch, about US$2,000–3,000/kg now, about US$50–75 a cup in luxury hotels (US$1,100/kg (2012); US$2,000–3,000/kg (now))
+- F1380 ⚠️ A Geisha coffee from Hacienda La Esmeralda, Panama, sold for a record US$30,204 per kg at the 2025 Best of Panama auction (US$30,204/kg (2025))
+- F1381 ⚠️ The Panama Geisha record was about three times the 2024 record (US$10,013/kg (2024))
+- F1382 ⚠️ The Panama Geisha record is about Tk 36 lakh per kg (Tk 36 lakh per kg (own conversion))
+- F1383 ⚠️ Dubai cup prices in taka: about Tk 82,000 and Tk 1.18 lakh (Tk 82,000; Tk 1.18 lakh (at Tk 120/US$))
+- F1384 ⚠️ Coffee is the second most traded commodity after oil
+- F1385 ⚠️ Many instant blends contain arabica; a Colombian soluble maker says firms that cannot afford all-arabica often use 40–60% arabica (40–60% (company figure))
+- F1386 ⚠️ About 70% of soluble coffee is spray-dried, 26% freeze-dried and 4% sold as liquid extract (70% / 26% / 4% (2013–14, Euromonitor))
+- F1387 ⚠️ A vendor says freeze-drying is about 15% of world capacity (15%)
+- F1388 ⚠️ About one-third of world coffee went into solubles (about 47.6 million bags in 2014) (~1/3; 47.6 m bags (2014)) ≈F1064
+- F1389 ⚠️ An older academic figure says about 50% of world green coffee production is used for instant (~50% (2009))
+- F1390 ⚠️ In December 2023 soluble's year-to-date share of coffee exports was 9.3% (9.3% (Dec 2023))
+- F1391 ⚠️ Brazil led soluble exports with 2.96 m bags (Oct 2021–Jun 2022), then India with 1.6 m (2.96 m; 1.6 m (2021–22))
+- F1392 ⚠️ A 2014 BBC report gave instant a 77% share of UK coffee, against 1% in Italy, 4% in France and 7% in the US (77% / 1% / 4% / 7% (2014))
+- F1393 ⚠️ By region, Asia-Pacific has 39% of the instant market, Europe 28%, North America 24% and the Middle East and Africa 9% (2025) (39 / 28 / 24 / 9% (2025))
+- F1394 ⚠️ Swift's 4.5 g sachets cost about US$1.38–2.25 a cup (US$1.38–2.25 a cup)
+- F1395 ⚠️ Tanzanian picker Christina Job (45, picking for 32 years) works 5 a.m. to 3 p.m., then does 2–4 hours of water, cooking, cleaning and childcare. (2026)
+- F1396 ⚠️ Colombian pickers work about 22.5 days a month, Monday to Saturday, for about three months in each half-year harvest. (22.5 days/month; ~3 months per harvest; 2025) ≈F1070
+- F1397 ⚠️ Fairtrade says workers on certified Colombian coffee farms claim they work "from sun up to sun down", beyond the 8-hour legal day. (June 2025)
+- F1398 ⚠️ Honduras, late 2026: pickers average about 6 latas a day. (~6 latas/day; 2026)
+- F1399 ⚠️ Tanzanian pickers fill up to 5–7 twenty-litre buckets a day. (5–7 buckets/day; 2026) ≈F1395
+- F1400 ⚠️ In Brazil in 2025, a worker ate lunch cold under a coffee tree because there was no place to eat; some sites had no drinking water or toilets. (2025) ≈F1321
+- F1401 ⚠️ Brazilian harvest workers travel 1,200–2,300 km from northeast states (one family from Aracatu, Bahia, about 1,200 km; workers from Mauriti, Ceará, about 2,300 km) and pay the trip themselves. (1,200–2,300 km; 2025) ≈F1321
+- F1402 ⚠️ Colombia's FNC sought about 450,000 pickers for the 2025 record crop of 14.87 million bags. (450,000 pickers; 14.87 m bags; 2025) ≈F1070
+- F1403 ⚠️ Seasonal workers from Tamil Nadu, Assam and Bihar traditionally arrive in Kodagu in December.
+- F1404 ⚠️ Dak Lak (Vietnam) now registers seasonal coffee workers more strictly.
+- F1405 ⚠️ In Tanzania, mothers bring young children to the coffee farm because they cannot leave them alone at home; the children play among the trees. (2026) ≈F1395
+- F1406 ⚠️ Families cope with the thin months by eating less, buying cheaper food or borrowing against the next harvest.
+- F1407 ⚠️ Bayaaya Specialty Coffee (Uganda) pays women an extra UGX 200 per kg, has 600+ women members, and gives an off-season bonus. (UGX 200/kg; 600+ members; 2025) ≈F1096
+- F1408 ⚠️ About 12 million Ugandans depend on coffee, and about 85% of Uganda's coffee is grown by smallholders. (12 million; 85%)
+- F1409 ⚠️ Uganda exported 8.8 million bags of coffee worth US$2.4 billion (April 2025 to March 2026). (8.8 m bags; US$2.4 bn; Apr 2025–Mar 2026)
+- F1410 ⚠️ In Tanzania, Christina Job sorted dried coffee for three years at a processing plant in Mlowo and was paid Sh3,500 per sack sorted. (Sh3,500/sack; 2026) ≈F1395
+- F1411 ⚠️ One account says women at a Rwandan cooperative's dry mill sort for 7 hours a day while a supervisor checks their piles. (7 hours/day)
+- F1412 ⚠️ Ethiopian casual labourer Seifu Abafita washed and loaded coffee at the Garuke cooperative for about US$1 a day for 13 years; his wage later doubled. (US$1/day; 13 years; before 2016)
+- F1413 ⚠️ A past Garuke cooperative manager described children under 14 working there and seven-day weeks with no sick leave; the cooperative now hires no one under 18.
+- F1414 ⚠️ Green coffee travels in about 60 kg bags, about 320 to a 20-ft container. (60 kg; ~320 bags/container)
+- F1415 ⚠️ The ILO Encyclopaedia links bags of up to 60 kg to health risks for coffee workers. (up to 60 kg)
+- F1416 ⚠️ At Cartagena's container coffee-stuffing station, 60 kg bags can be loaded straight into containers, though they pack less densely than bulk. (60 kg bags)
+- F1417 ⚠️ Mombasa (Kenya, April 2025): cargo loaders ("Mashogi") protested pay, citing a negotiated Sh35 per 50 kg bag while brokers offered Sh15. (Sh35 vs Sh15 per 50 kg; Apr 2025)
+- F1418 ⚠️ The Q Arabica course usually takes six days, and candidates must pass 19 tests (CQI's figure). (6 days; 19 tests)
+- F1419 ⚠️ A Q-grader certificate lasts 36 months; renewal requires passing a calibration exam. (36 months)
+- F1420 ⚠️ In the Go Fund Bean wage survey (US), 49% of hourly coffee workers could not comfortably pay their bills, against 20% of salaried workers; most baristas are scheduled about 26 hours a week. (49%; 20%; 26 h/week; undated)
+- F1421 ⚠️ Vietnam pickers earn about 250,000 VND a day on day rates, or about 500,000 VND a day on contract (Dak Lak, about 2024). (250,000 and 500,000 VND/day; ~2024)
+- F1422 ⚠️ Honduran lata rate rose to L120 per lata in November 2026; about 6 latas gives about L720 a day (about US$27). (L120/lata; L720/day; Nov 2026) ≈F1398
+- F1423 ⚠️ In Honduras the lata rate rose from L60 to L100 because of the labour shortage. (L60 → L100/lata; undated (probably 2024–25))
+- F1424 ⚠️ In 2014, half of south Minas's coffee harvest was mechanised, up from 20% five years earlier, after day wages rose 46%. (50%; 20%; 46%; 2014)
+- F1425 ⚠️ The legal minimum wage for plantation labour in Kodagu is ₹476.11 a day (April 2025 to March 2026). (₹476.11/day; 2025–26)
+- F1426 ⚠️ ILO 2020 study: Ethiopian field workers earned US$37.5 "during the harvest season" (unit unclear), the lowest of five countries studied. (US$37.5; 2020)
+- F1427 ⚠️ Ethiopia has no coffee-sector minimum wage.
+- F1428 ⚠️ Kenya's government raised its cherry advance to Sh80 per kg in January 2024: Sh40 at delivery to the factory and Sh40 when the coffee reaches the miller. (Sh80/kg; Jan 2024)
+- F1429 ⚠️ Kirinyaga (Kenya) growers got Sh104–157.40 per kg of cherry last season; farmer Edward Njoka harvested 46,000 kg from 8 acres and hires up to 70 pickers at peak. (Sh104–157.40/kg; 46,000 kg; 2026)
+- F1430 ⚠️ Kirinyaga's record Sh7.4 billion payout to growers followed sector reforms. (Sh7.4 bn; 2026) ≈F1429
+- F1431 ⚠️ Bangladesh imported 1,967.2 t of coffee in FY2025–26; 85% was instant (1,662 t) and 15% beans (305 t). (1,967.2 t; 1,662 t instant; 305 t beans; FY2025–26)
+- F1432 ⚠️ "1,745 t in 2025" is a Bangladesh coffee import figure repeated by bdnews24, Dhaka Tribune and Prothom Alo. (1,745 t; 2025)
+- F1433 ⚠️ Bangladesh's coffee import duty in 2026 is 96.1% on packets up to 2.5 kg and 64.25% on bulk, replacing the 2023 rates of 89% and 59%. (96.1%; 64.25%; 2026)
+- F1434 ⚠️ Bangladesh's local coffee output (95 t) is "about 5% of demand" against roughly 2,000 t of imports. (95 t; ~2,000 t; 5%) ≈F1001
+- F1435 ⚠️ Bangladesh's coffee demand is about 1,200 t (Daily Star, 2022) or about 2,000 t (BARI, 2025). (1,200 t (2022); 2,000 t (2025))
+- F1436 ⚠️ Bangladesh's coffee output was about 25 t, according to Mongabay (2024). (~25 t; 2024) ≈F1190
+- F1437 ⚠️ In 2021 Bangladesh produced 35 t of "processed ground coffee" on about 120 ha (bdnews24). (35 t; ~120 ha; 2021) ≈F1002
+- F1438 ⚠️ Daily Star (2022) gives Bangladesh's coffee output as 60–70 t a year. (60–70 t; 2022)
+- F1439 ⚠️ Bangladesh's 95 t of coffee in 2025 is valued at Tk 200/kg (about Tk 2 crore) in the Daily Star, which suggests the 95 t is cherry weight, not ground coffee. (95 t; Tk 200/kg; ~Tk 2 crore) ≈F1434
+- F1440 ⚠️ DAE claims a farmer can earn about Tk 3 lakh from Tk 50,000 spent on coffee. (Tk 3 lakh; Tk 50,000)
+- F1441 ⚠️ Robusta profit in Sylhet is put at Tk 1–1.5 lakh per acre. (Tk 1–1.5 lakh/acre)
+- F1442 ⚠️ Bangladesh imported 1,745 tonnes of coffee in the latest year. (1,745 t; 2022 or 2025) ≈F1106
+- F1443 ⚠️ Brazil produced about 40% of world coffee in the 1840s and was the largest producer. (40% (1840s)) ≈F1134
+- F1444 ⚠️ Brazil produced about 80% of world coffee in the 1920s. (80% (1920s))
+- F1445 ⚠️ Brazil produces about 31% of world coffee today. (31% (no year))
+- F1446 ⚠️ Colombian coffee growers organised their federation in 1927 at the Second National Coffee Congress. (1927)
+- F1447 ⚠️ Colombia's government recognised the coffee federation as a private, non-profit body by Resolución Ejecutiva No. 33. (2 Sep 1927) ≈F1446
+- F1448 ⚠️ The Colombian federation (FNC) administers the Fondo Nacional del Café, the coffee levy fund.
+- F1449 ⚠️ "Café de Colombia" was registered as a Geographical Indication in December 2004. (Dec 2004)
+- F1450 ⚠️ "Café de Colombia" received an EU protected designation of origin in 2007. (2007)
+- F1451 ⚠️ Colombia's coffee levy fund had a treasury deficit of 263,377 million pesos at end-2000, and 2001 cuts to fund programmes. (263,377 million pesos (end-2000))
+- F1452 ⚠️ An academic paper credits the Colombian coffee federation with funding hospitals and roads in coffee areas.
+- F1453 ⚠️ A 2023 Vietnamese coffee export value of US$4.24 billion appears only in a Wikipedia reference title. (US$4.24 billion (2023)) ≈F1142
+- F1454 ⚠️ Vietnam is the second-largest coffee exporter, behind Brazil.
+- F1455 ⚠️ Some sources say Vietnam overtook Colombia as the second producer around 2000. (~2000)
+- F1456 ⚠️ Vietnam's poverty rate fell from about 58% in 1993 to 14.5% by 2008. (58% (1993); 14.5% (2008))
+- F1457 ⚠️ After the 2001 price crash, many Vietnamese households cut meals or relied on food donations.
+- F1458 ⚠️ Vietnam's coffee output was 29.5 million bags in 2013–14, against 17 million the year before. (29.5 million bags (2013–14); 17 million (year before))
+- F1459 ⚠️ Coffee prices fell to a September 2001 low of 41 US cents per lb, the lowest in real terms in 100 years. (41 US cents/lb (Sep 2001))
+- F1460 ⚠️ The average coffee price in the 1980s was US$1.20 per lb. (US$1.20/lb (1980s avg))
+- F1461 ⚠️ The ICO composite price averaged 45.60 US cents/lb in 2001, against 133.91 in 1997. (45.60 (2001); 133.91 (1997) US cents/lb)
+- F1462 ⚠️ The New York C price for washed Arabica fell below 100 US cents/lb on 20 Sep 2018, a 12-year low. (100 US cents/lb; 20 Sep 2018)
+- F1463 ⚠️ Global 2018/19 coffee output may be over 170 million bags, about 10 million more than consumption. (170 million bags; 10 million surplus)
+- F1464 ⚠️ The FAO said the ICO composite price was down about 14% in 2018 against 2017. (14% (2018 vs 2017))
+- F1465 ⚠️ Coffee makes up about 22% (IFPRI), 30–35% (USDA FAS) or up to one-third (2026 minister) of Ethiopia's export earnings. (22%; 30–35%; up to one-third)
+- F1466 ⚠️ Ethiopia's Ministry of Agriculture says coffee supports more than four million smallholders (2026). (4 million+)
+- F1467 ⚠️ After 1994, Rwanda built washing stations and replanted trees to make fully washed coffee; a 1999–2003 Coffee Strategy followed. (1999–2003)
+- F1468 ⚠️ Rwanda had one or two washing stations in 2000–02 and 245 by 2015 (NAEB census). (245 (2015); 1–2 (2000–02))
+- F1469 ⚠️ At the Masaka washing station, specialty buyers paid well above commercial prices, so farmers got about twice the value for cherries. (~2x (one station))
+- F1470 ⚠️ Before reform, Rwandan farmers were paid about 60 Rwandan francs per kg of coffee. (60 RWF/kg (pre-reform))
+- F1471 ⚠️ About 14% of Rwandan coffee farmers belong to a cooperative. (14%)
+- F1472 ⚠️ The AgEcon brief says Rwandan coffee producers have shared the least in the new coffee prosperity.
+- F1473 ⚠️ The 2015 National Coffee Census counted 352,830 coffee farmers on over 35,000 ha in Rwanda. (352,830 farmers; 35,000+ ha (2015))
+- F1474 ⚠️ Karnataka, Kerala and Tamil Nadu produce about 96% of India's coffee. (96%)
+- F1475 ⚠️ Karnataka's coffee output for 2025–26 is estimated at 280,275 t. (280,275 t (2025–26 estimate))
+- F1476 ⚠️ About 70% of India's coffee output is exported. (70%)
+- F1477 ⚠️ Value-added products make up about 38% of India's coffee exports. (38%)
+- F1478 ⚠️ About 680,000 daily workers were employed on India's coffee plantations in FY2023 (Coffee Board data, via Statista). (680,000 (FY2023))
+- F1479 ⚠️ About 517,000 daily workers were employed in Karnataka's coffee plantations in FY2022. (517,000 (FY2022))
+- F1480 ⚠️ The Bolaven Plateau produces about 95% of Laos's coffee. (95%)
+- F1481 ⚠️ Coffee supports up to about 25,000 households on the Bolaven Plateau. (up to 25,000 households)
+- F1482 ⚠️ A 2023 agroforestry study found all four Laos coffee models were profitable before COVID, with cooperative growers earning more than smallholders. (2023)
+- F1483 ⚠️ Processing cherry to parchment in the village roughly quadrupled one Laos farmer's income in 2015. (~4x (2015))
+- F1484 ⚠️ Nepal's coffee demand is above 2,800 t, against about 641 t of domestic output. (2,800 t demand; 641 t output)
+- F1485 ⚠️ The Nepal Coffee Producers Association reports 586 t of processing capacity and 106 t exported in 2024–25. (586 t capacity; 106 t exported (2024–25))
+- F1486 ⚠️ Nepal imports about 26 times what it exports in the first nine months of FY 2025/26. (~26x (first nine months of FY 2025/26))
+- F1487 ⚠️ Every US$1 of coffee imported to the United States creates an estimated US$43 in value at home (NCA). (US$43 per US$1 imported)
+- F1488 ⚠️ The 2015 NCA study counted 1.6 million US coffee workers. (1.6 million (2015))
+- F1489 ⚠️ The US coffee industry adds about 1.3% to the US economy (NCA press release). (~1.3%)
+- F1490 ⚠️ US coffee industry produced nearly US$38 billion in federal, state and local taxes (NCA). (~US$38 billion)
+- F1491 ⚠️ US consumers spent nearly US$110 billion on coffee (about US$301 million a day). (~US$110 billion; US$301 million a day)
+- F1492 ⚠️ The UK branded café market was about £6.1 billion with 11,456 outlets in 2025, up 5.2% in 12 months (Allegra, Project Café UK). (£6.1 billion; 11,456 outlets (2025))
+- F1493 ⚠️ IBISWorld puts the UK café and coffee shop market at about £6.6 billion for 2025 (broader definition). (£6.6 billion (2025))
+- F1494 ⚠️ Mintel puts the UK coffee market above £10 billion in 2025. (>£10 billion (2025))
+- F1495 ⚠️ East Asia's branded café market had 180,268 outlets, and China had 87,505 (up 31.5% in 12 months) (Allegra, 2026). (180,268 outlets; China 87,505 (up 31.5%))
+- F1496 ⚠️ Salvadoran farmer Aida Batlle promoted cascara husk tea for export from about 2005 (about 2005)
+- F1497 ⚠️ Q Grader practical exam names: Triangulation, Olfactory Recognition, Green Coffee Grading, Roasted Coffee Grading, Sensory Skills, Sample Roast Identification, Matching Pairs (2021 guidebook)
+- F1498 ⚠️ One source says the Cup of Excellence form adds 36 base points to the element sum to give a score out of 100 (36 points)
+- F1499 ⚠️ The claim that Cup of Excellence is "the world's most-watched coffee auction" is not sourced
+- F1500 ❌ A Colombian picker rate of COP 350-500 per kg is outdated (2022-era data) (COP 350-500/kg; ~2022)
+- F1501 ❌ Vietnam: 34,131 child labourers growing coffee (national survey, 2012) (34,131; 2012)
+- F1502 ❌ A market-research firm gave Neumann a 1% market share in 2024; do not use, because it does not fit Trase volume data (1%; 2024)
+- F1503 ❌ An Organiser article (August 2024) makes claims about Bangladeshi workers in Kodagu. (Aug 2024)
+- F1504 ❌ An older estimate says coffee supports about 15 million Ethiopians, partly dependent on it. (15 million)
+- F1505 ❌ An older USAID/EU report gave coffee 60–70% of Ethiopia's foreign exchange. (60–70% (dated))
+
+## Planet and future
+
+- F1506 ✅ Conservationists warn that coffee expansion in the Hill Tracts brings monoculture, pesticide use and loss of native trees such as chapalish, gurjan and civit. (none)
+- F1507 ✅ Summer water shortage and heat kill coffee plants in Bangladesh, and mealybug, dieback and root rot also hit them. (none)
+- F1508 ✅ Climate change added about 47 extra days a year above 30 °C across the 25 countries that grow about 97% of the world's coffee (2021–2025 data) (about 47 days a year; report of 18 Feb 2026)
+- F1509 ✅ The top five coffee producers (Brazil, Vietnam, Colombia, Ethiopia, Indonesia) averaged 57 extra harmful-heat days a year; Brazil had 70 (57 days; Brazil 70 days; 2021–2025)
+- F1510 ✅ Largest rises in harmful-heat days: El Salvador about 99, Nicaragua about 77, Thailand about 75 (99, 77 and 75 days a year)
+- F1511 ✅ 60% of the 124 wild coffee species (75 species) are threatened with extinction (Kew, Science Advances) (60%; 75 of 124 species; Jan 2019)
+- F1512 ✅ Above 30 °C, coffee yields fall and bean quality suffers; arabica is more heat-sensitive than robusta (30 °C)
+- F1513 ✅ At least 200 farms in Uganda produce excelsa for export, with more farms in India, Vietnam and South Sudan (200+ farms in Uganda)
+- F1514 ✅ Shell and start-up bio-bean used oil from used coffee grounds in B20 fuel (20% bio, 80% diesel) for some London buses (20 Nov 2017; B20 (20%/80%))
+- F1515 ✅ The coffee-ground oil produced so far was enough for one bus for a year (1 bus, 1 year)
+- F1516 ✅ Mongabay reports that hill farmers use chemical fertilisers and regular pesticides on coffee.
+- F1517 ✅ Bangladesh's government evaluation recommends a second project phase for 2027–2032. (2027–2032)
+- F1518 ✅ Coffee grown on cleared hills in the CHT is a monoculture risk; conservationist Farid Uddin Ahmed (Arannayk Foundation) says "in the long run, the practice will destroy the region's natural ecosystems" and urges native trees.
+- F1519 ✅ Slopes in Bangladesh's coffee areas face landslide and erosion risk.
+- F1520 ✅ Coffee expansion in Vietnam's Dak Lak region is linked to considerable deforestation and biodiversity loss.
+- F1521 ✅ EU Regulation 2022/47 (13 Jan 2022) authorises dried cherry pulp and its infusion as a traditional food from a third country (13 Jan 2022)
+- F1522 ✅ Smithsonian Bird Friendly certification requires organic, deforestation-free farms that protect habitat through agroforestry or forest conservation
+- F1523 ✅ Coffee grows under shade trees in most traditional farming systems
+- F1524 ✅ Ovalle-Rivera et al. 2015: Brazil loses about 25% of suitable coffee area; Indonesia 21–37%; Colombia and the Andes 16–20% (25%; 21–37%; 16–20% (2015))
+- F1525 ✅ Climate Central (18 Feb 2026): 25 countries produce about 97% of world coffee, which averages about 47 extra days a year above 30 °C from climate change (47 days/yr; 97% (2021–2025 data)) ≈F1508
+- F1526 ✅ Climate Central: the top five coffee producers average 57 extra hot days a year; Brazil has 70 (57 days (top five); 70 days (Brazil)) ≈F1509
+- F1527 ✅ Farmers may not move upslope, because land is limited and they may choose other crops
+- F1528 🟡 Ovalle-Rivera et al. (PLoS ONE 2015) model: some highlands gain coffee suitability while places such as India and Vietnam lose it (2015)
+- F1529 🟡 75 of 124 wild coffee species are threatened with extinction, announced 16 Jan 2019 (75 of 124 (2019))
+- F1530 🟡 Grüter 2022: class S2 land falls 31–41% and class S3 falls 5–13% by 2041–2060 (31–41% (S2); 5–13% (S3))
+- F1531 🟡 Grüter 2022: Brazil, Vietnam, Indonesia and Colombia lose 48–97% of top-class land and 18–51% of class S2 land (48–97% (S1); 18–51% (S2)) ≈F1530
+- F1532 ⚠️ Climate Central (18 Feb 2026): the top five coffee producers averaged 57 extra harmful heat days a year, and Brazil about 70. (57 days/yr; Brazil ~70; 2021–2025) ≈F1509
+- F1533 ⚠️ Daily Coffee News (3 Jul 2024) reported environmentalists warning against monoculture coffee growth in Bangladesh. (3 Jul 2024)
+- F1534 ⚠️ Brazil's weather, frost scares and dry spells drove coffee price rallies in 2025 and 2026. (13 Aug 2026 (example))
+- F1535 ⚠️ The EU deforestation rule (EUDR), which covers coffee, was delayed twice; large operators comply from 30 Dec 2026, small firms from 30 Jun 2027. (30 Dec 2026; 30 Jun 2027)
+- F1536 ⚠️ India: the same report gives Kerala 65, Tamil Nadu 43 and Karnataka 32 extra heat days a year, but Mongabay India says about 30 extra days on India's coffee farms (65, 43, 32 (state figures); about 30 (Mongabay India); 2026)
+- F1537 ⚠️ Some suitability models project that arabica could lose about 50–56% of suitable land by 2050 (50–56%; by 2050)
+- F1538 ⚠️ Kew researchers proposed the name Coffea × libex ('Libex') for liberica × excelsa hybrids as a fast commercial route under climate change (2026 (May))
+- F1539 ⚠️ A Kew team's 2025 Nature Plants study helped define liberica and excelsa as separate species (2025)
+- F1540 ⚠️ Liberica yields only about a third as many green beans as arabica, and its flavour can be unfamiliar and challenging (about 1/3 of arabica's yield)
+- F1541 ⚠️ The EU proposed another 12-month delay to the deforestation regulation (EUDR) in Sept 2025, citing IT issues (12 months; Sept 2025)
+- F1542 ⚠️ Large companies must comply with the EU deforestation rule by 30 Dec 2026, and micro and small companies by 30 June 2027 (30 Dec 2026; 30 June 2027)
+- F1543 ⚠️ Coffee importers must prove deforestation-free, legal origin using farm-level geolocation (none given)
+- F1544 ⚠️ NGOs including Rainforest Alliance and WRI opposed the EU delay (none given)
+- F1545 ⚠️ Conservationists warn that coffee expansion in the Chittagong Hill Tracts can become monoculture on cleared forest (May 2024; Jul 2024) ≈F1190
+- F1546 ⚠️ A 2016 Oxford / World Animal Protection study found none of 48 caged civets at 16 Bali plantations met basic welfare needs (48 civets; 16 plantations; 2016)
+- F1547 ⚠️ Conservationists warn that hill coffee monoculture harms soil, erosion, chemical use and biodiversity; DAE says coffee holds soil and cuts jhum-linked deforestation
+- F1548 ⚠️ Londoners produce more than 200,000 t of coffee waste a year, about 2.3 cups a day each (>200,000 t a year)
+- F1549 ⚠️ About 22% of plants in general are threatened, according to Kew (~22%)
+- F1550 ⚠️ Spent coffee grounds leave the process and can be reused, for example as fertiliser
+- F1551 ⚠️ The DAE project director says coffee farming helps reduce deforestation linked to jhum (shifting cultivation).
+- F1552 ⚠️ Bangladesh's coffee area was about 2,000 ha in 2024, about 1,800 ha of it in the CHT, according to Mongabay. (~2,000 ha; ~1,800 ha CHT; 2024) ≈F1190
+- F1553 ⚠️ The 2030 target of 1,500 t of coffee is valued at Tk 30 crore (Daily Star 2026). (1,500 t by 2030; Tk 30 crore)
+- F1554 ⚠️ BARI calls coffee agroforestry "a proven scientific method for environmental conservation".
+- F1555 ⚠️ DAE replies that coffee roots hold soil and that one aim is "to increase the green coverage".
+- F1556 ⚠️ Land rights of Indigenous communities in relation to coffee are not discussed in any source found.
+- F1557 ⚠️ UNESCO inscribed the Coffee Cultural Landscape of Colombia in 2011 at its 35th session, under criteria (v) and (vi). (2011)
+- F1558 ⚠️ The UNESCO coffee landscape has a core area of 141,120 ha and a buffer zone of 207,000 ha. (141,120 ha; 207,000 ha)
+- F1559 ⚠️ The Colombian coffee landscape is described as the largest productive designated cultural landscape in Latin America.
+- F1560 ⚠️ One tonne of cherries yields about 200 kg of green coffee, so about 5 kg of cherry per kg of green bean (200 kg green per t cherry (ICO 2022–23))
+- F1561 ⚠️ Husk is about 45% of cherry weight (natural process); pulp 39% and mucilage 22% (washed process) (45%; 39%; 22% (ICO 2022–23)) ≈F1560
+- F1562 ⚠️ Fresh coffee yields about 0.5 t of pulp per tonne; the Biomass and Bioenergy review gives 0.12–0.18 t husk (dry process) (0.5 t pulp/t (Roussos 1995); 0.12–0.18 t husk/t)
+- F1563 ⚠️ Spent coffee grounds are about 650 kg per tonne of green coffee processed (650 kg/t (Murthy & Naidu 2012))
+- F1564 ⚠️ About 6 million tonnes of spent coffee grounds are produced worldwide each year (6 million t (Mussatto 2011))
+- F1565 ⚠️ One review says primary coffee processing makes about ten million tonnes of waste per year (10 million t/yr)
+- F1566 ⚠️ Another review says the whole coffee industry produces 23 million tons of waste (23 million t)
+- F1567 ⚠️ London buses ran on a B20 blend from 20 Nov 2017, where the 20% bio-component was partly coffee oil; Shell, bio-bean and Argent Energy launched it (20 Nov 2017; 20% bio-component)
+- F1568 ⚠️ The volume of coffee oil used in the London bus blend
+- F1569 ⚠️ Global disposable coffee cups: "500 billion a year" is the most quoted figure, but the source only calls it an estimate (500 billion/yr)
+- F1570 ⚠️ Another source says at least 250 billion coffee cups are used worldwide, with no study cited (at least 250 billion)
+- F1571 ⚠️ The UK gets about 2.5 billion disposable coffee cups a year, and about 0.25% (1 in 400) are recycled (2.5 billion/yr; 0.25%)
+- F1572 ⚠️ Germany uses about 2.8 billion coffee cups a year (2.8 billion/yr (WEF, 2017))
+- F1573 ⚠️ Shade cover of 12–30 tree species in Peru supported more than 240 bird species (12–30 species; 240+ birds)
+- F1574 ⚠️ A review of more than 50 studies found shade coffee farms had more birds than sun-grown farms (more than 50 studies)
+- F1575 ⚠️ In Nicaragua, sun-grown coffee plots lost over 2.5 times more soil to erosion than shade plots (2.5 times (year not given))
+- F1576 ⚠️ Farmers were encouraged in the early 1990s to clear forest for sun-grown coffee; the Bird Friendly programme started in 1996 or 1997 (early 1990s; 1996 or 1997)
+- F1577 ⚠️ Coffee is about 1% of agriculture-driven global deforestation (Chalmers DeDuCE study, Nature Food) (about 1% (2001–2022))
+- F1578 ⚠️ Coffee drove about 1.2 million ha of agriculture-driven deforestation in 2001–2022 (about 55,000 ha a year), out of 122 million ha; beef about 40% (1.2 Mha; 55,000 ha/yr; 122 Mha; beef ~40% (2001–2022)) ≈F1577
+- F1579 ⚠️ Brazil's coffee area grew from about 0.6 to 1.23 million ha between 1990 and 2023 (0.6 to 1.23 Mha (1990–2023))
+- F1580 ⚠️ In Brazil, at least 312,803 ha of intact forest was converted directly to coffee (2001–2023); about 737,000 ha of forest was lost inside coffee farm boundaries (312,803 ha; 737,000 ha (2001–2023)) ≈F1579
+- F1581 ⚠️ In Brazil, more than 11 million ha of forest was lost in high-density coffee municipalities; cattle is still a bigger driver overall (11 million ha)
+- F1582 ⚠️ Monoculture often gives poor growth, low yield and serious soil-borne disease (2018 (Zhao et al., Nature))
+- F1583 ⚠️ One standard 125 ml cup of coffee in the Netherlands takes about 140 litres of water (Chapagain & Hoekstra) (about 140 L (2003; 2007 paper))
+- F1584 ⚠️ Tea water footprint is about 34 litres per cup in the 2007 paper; tea cup size is disputed (125 ml or 250 ml) (34 L)
+- F1585 ⚠️ Over 99% of a coffee cup's water footprint comes from growing the plant; wet processing is 0.34% of the total (99%; 0.34%)
+- F1586 ⚠️ Brewed coffee emits about 0.25 kg CO2e per litre, against about 0.064 kg per litre for tea (Swedish supply chain, no milk) (0.25 vs 0.064 kg CO2e/L (SLU/WWF report 122, 2022))
+- F1587 ⚠️ Milk raises a latte's climate impact substantially; a latte has several times the footprint of black coffee
+- F1588 ⚠️ A 12 oz black coffee emits about 0.258 kg CO2e; a latte about 0.844 kg, mainly from dairy (CDP) (0.258 kg vs 0.844 kg CO2e (per cup))
+- F1589 ⚠️ Cirad review of 34 studies: median 3.6 kg CO2e per kg of green coffee (range 0.15–14.5) (3.6 kg/kg median (Cirad, 2024))
+- F1590 ⚠️ An environmental meta-analysis gives a median of 2.18 kg CO2e per kg of green beans, with a wide spread (2.18 kg/kg median)
+- F1591 ⚠️ WWF 2022 brief: on-farm coffee emissions are 0.9–8 kg CO2e per kg of roasted coffee equivalent, driven by fertiliser and nitrous oxide (0.9–8 kg CO2e/kg (2022))
+- F1592 ⚠️ Brazil and Vietnam Arabica farms averaged 15.33 kg CO2e/kg under conventional and 3.51 under sustainable management; the gap is mostly agrochemicals (15.33 vs 3.51 kg CO2e/kg)
+- F1593 ⚠️ Highest-suitability coffee land (class S1) falls by more than 50% under all three scenarios (2041–2060 average) (more than 50% (2041–2060))
+- F1594 ⚠️ Bunn et al. 2015 "A bitter cup": climate change will reduce the global area suitable for coffee by about 50% across emission scenarios (about 50% (no target year in abstract))
+- F1595 ⚠️ Bunn et al. 2015: losses are largest at low latitudes and altitudes; Brazil and Vietnam lose most; plantations last about 30 years (about 30 years plantation life)
+- F1596 ⚠️ Ovalle-Rivera 2015: Ethiopia may become more suitable (abstract), but the table shows a small decline
+- F1597 ⚠️ Ethiopia and Kenya may gain suitable land as climate changes
+- F1598 ⚠️ Atomo (company claim): 94% less water and 93% fewer carbon emissions than conventional cold brew (94% water; 93% carbon)
+- F1599 ⚠️ Minus (company claim, SF Standard): 91% lower emissions than coffee, based on its own life-cycle analysis (91%)
+- F1600 ⚠️ Minus: 86% lower emissions, per a life-cycle analysis cited by New Hope (86%)
+
+## World history and culture
+
+- F1601 ✅ Coffee leaf rust later spread to every coffee-growing region.
+- F1602 ✅ Beans are often roasted fresh in front of guests during the ceremony.
+- F1603 ✅ Ethiopia's Kaffa region is coffee's home.
+- F1604 ✅ The frappé became a Greek staple.
+- F1605 ✅ The claim that coffee is the second most traded commodity after oil dates to the 1970s; PolitiFact rated it false in 2017. (1970s; 2017)
+- F1606 ✅ A Starbucks official repeated the "second most traded after oil" claim to the US Senate.
+- F1607 ✅ Ethiopia's coffee ceremony serves three rounds: abol (strongest), tona (milder) and baraka (lightest, the "blessing"). (3 rounds)
+- F1608 ✅ Turkish coffee culture and tradition was inscribed on UNESCO's Representative List in 2013 (decision 8.COM). (2013)
+- F1609 ✅ Turkish coffee is brewed slowly on a stove, served in small cups with a glass of water, and grounds left in the cup are used to tell fortunes. (none)
+- F1610 ✅ The UNESCO text for Turkish coffee does not mention the cezve, Turkish delight or the salty-coffee custom for suitors. (none)
+- F1611 ✅ In Arabic coffee culture, elders and guests are served first, and the drinker shakes the cup to say "enough". (none)
+- F1612 ✅ UNESCO Austria's national inventory lists "Viennese coffee house culture", inscribed 2011. (2011)
+- F1613 ✅ Viennese coffee-house culture began at the end of the 17th century, linked to the Turkish siege of Vienna. (late 17th century)
+- F1614 ✅ Women were admitted to Viennese coffee houses in 1856; before that the cafés were men-only. (1856)
+- F1615 ✅ Italian cuisine, not espresso, was inscribed on UNESCO's heritage list in December 2025. (Dec 2025)
+- F1616 ✅ The Swedish word "fika" comes from reversing the syllables of "kaffi" (coffee). (none)
+- F1617 ✅ In the 19th century Swedish patisseries made fika a coffee-and-cake ritual. (19th century)
+- F1618 ✅ Filter kaapi is poured between a tumbler and a davara to cool and froth it; brass gave way to stainless steel. (none)
+- F1619 ✅ Japan's kissaten coffee shops peaked at over 155,000 in 1981 and fell to about 60,000 by 2021. (155,000+ (1981); ~60,000 (2021))
+- F1620 ✅ Young Japanese are opening new kissaten, nostalgic for the Shōwa era (Semafor, Jan 2026). (2026)
+- F1621 ✅ London coffeehouses were called "penny universities" because a penny bought a cup plus access to talk on news, politics, science and commerce. (1 penny)
+- F1622 ✅ A 1661 pamphlet complained that London coffeehouses had no rules or moderators, "like a school without a master". (1661)
+- F1623 ✅ Lloyd's coffeehouse moved to Lombard Street in 1692, and Lloyd's List began in 1734. (1692; 1734)
+- F1624 ✅ Dalgona coffee went viral after Korean actor Jung Il-woo tried it on TV in January 2020, and became the "quarantine drink". (Jan 2020)
+- F1625 ✅ Coffee leaf rust (Hemileia vastatrix) was reported in Ceylon around 1867–1869; Ceylon exported about 118 million lb of coffee in 1870 (1867–1869; 118 million lb in 1870)
+- F1626 ✅ Ceylon coffee exports fell 80% by 1886, and by 1890 about 90% of coffee land was abandoned as planters switched to tea (80% fall by 1886; 90% of land by 1890)
+- F1627 ✅ Between 1865 and 1985 the coffee rust spread from Ceylon to every coffee-growing region (1865–1985)
+- F1628 ✅ Kerehaklu Estate in Chikkamagaluru, India, has grown liberica and excelsa since 1953 (1953)
+- F1629 ✅ Brazil destroyed its own coffee in the Great Depression to prop up prices: it burned it, dumped it in the sea and made it into fuel (1931–1944)
+- F1630 ✅ TIME (1934): 31.5 million bags (about 4 billion lb) of Brazilian coffee were destroyed in three years, worth about US$500 million (31.5 m bags; about US$500 m; 1934)
+- F1631 ✅ Frederick the Great made coffee roasting a state monopoly and hired retired soldiers to sniff out illegal roasting in homes (c.1780; 1781–1787)
+- F1632 ✅ The Prussian coffee monopoly ended in 1787, after Frederick's death (1787) ≈F1631
+- F1633 ✅ UNESCO lists Arabic coffee hospitality as intangible heritage; the 2024 extension covers UAE, Oman, Qatar, Saudi Arabia and Jordan (2024 extension)
+- F1634 ✅ In Gulf Arabic coffee hospitality, elders and guests are served first, and shaking the cup means "no more"
+- F1635 ✅ Turkish coffee culture and tradition is on UNESCO's Representative List (2013); the grounds left in the cup are read to tell fortunes (2013) ≈F1608
+- F1636 ✅ Lloyd's of London grew out of Edward Lloyd's coffee house, where ship owners and merchants met to insure voyages
+- F1637 ✅ Edward Lloyd's coffee house was first mentioned in the London Gazette in 1688 (Tower Street) (1688)
+- F1638 ✅ In wartime Germans drank roasted acorns, chicory, barley and rye; in WWI one substitute was made from oats and barley flavoured with coal-tar extracts
+- F1639 ✅ J.S. Bach wrote the Coffee Cantata (BWV 211), a comic opera in which a father tries to stop his coffee-mad daughter drinking coffee (c.1732–1735)
+- F1640 ✅ Nestlé's 1938 instant powder was about half coffee solids and half maltodextrin or glucose (~50% coffee (1938))
+- F1641 ✅ John Dring of London patented a "coffee compound" in 1771; it failed (1771)
+- F1642 ✅ In WWI the US army bought nearly all of Washington's output, up to 37,000 lb (16.7 t) a day (37,000 lb (16.7 t) a day; WWI)
+- F1643 ✅ Nescafé launched in Switzerland in 1938, after Max Morgenthaler's breakthrough in April 1937 (1937 (breakthrough); 1938 (launch)) ≈F1640
+- F1644 ✅ In 1942 the US government classed instant coffee as "a commodity vital to the war effort" (1942)
+- F1645 ✅ US troops introduced instant coffee to Britain
+- F1646 ✅ General Foods/Maxwell House launched the first freeze-dried instant in 1963; Nescafé Gold followed in 1965 (1963; 1965)
+- F1647 ✅ Starbucks VIA (2009) added microground roasted coffee for body, which leaves some sediment in the cup (2009)
+- F1648 ✅ The first organised planting in Khagrachhari was in 2001: 395 robusta and 200 arabica saplings at the Hill Agriculture Research Centre, with 10,000 more later in 10 gardens. (2001; 395 robusta; 200 arabica; 10,000 later)
+- F1649 ✅ The Khagrachhari research centre has produced coffee seedlings since 2005. (since 2005)
+- F1650 ✅ Hubbard: "There was no focused effort before that. We started the move to make coffee a commercial crop." (~2011)
+- F1651 ✅ The DAE Director General said in 2016 that "the government's endeavour is still in the piloting phase." (2016)
+- F1652 ✅ Under the USAID SAPLING project (August 2018), six top Bandarban producers went to Nepal for four days of training and then trained 13 others. (Aug 2018; 6 + 13 people)
+- F1653 ✅ In 2019 the Hill Agriculture Research Center and Rangamati DAE produced 1,000 saplings in Sajek; with FAO support, 7 gardens in Khagrachhari and 3 in Sajek were set up, each with 1,000 saplings. (2019; 1,000 saplings per garden; 10 gardens)
+- F1654 ✅ The Language Movements of 1948 and 1952 were born at Madhur Canteen, according to Dhaka Tribune. (1948; 1952)
+- F1655 ✅ Coffeehouses proliferated in Istanbul, Isfahan and Delhi between the 16th and 18th centuries. (16th–18th century)
+- F1656 ✅ Costa Rica placed a tax on coffee, its main export, to pay for a National Theatre.
+- F1657 ✅ The National Theatre of Costa Rica opened on 21 October 1897. (21 Oct 1897)
+- F1658 ✅ The National Theatre opened with Goethe's Faust.
+- F1659 ✅ Construction of the theatre is said to have taken seven years. (7 years (ends 1897)) ≈F1657
+- F1660 ✅ Brazil abolished slavery in 1888. (1888)
+- F1661 ✅ The Juan Valdez figure was created in 1958 for Colombia's coffee federation by an advertising agency. (1958)
+- F1662 ✅ The Juan Valdez US trademark was registered in 1960. (1960)
+- F1663 ✅ Actor José F. Duval played Juan Valdez in print and on TV until 1969. (1969)
+- F1664 ✅ Doi Tung's opium-replacement project was established in 1988, and the Royal Project in 1969. (1988; 1969)
+- F1665 ✅ The EU regulation's recital cites a history of safe food use of cherry pulp in Yemen, Ethiopia and Bolivia
+- F1666 🟡 Chattogram: a 1786 letter by Sir William Jones mentions coffee growing there ("this Indian Montpelier"), but it is unclear whether he saw wild or planted coffee. (1786)
+- F1667 📜 The legend says a Sufi saint smuggled seven coffee seeds out of Mocha, Yemen, after Hajj, and planted them near Chikmagalur, Karnataka. (7 seeds)
+- F1668 📜 Yemen exported only roasted or boiled beans so no one else could grow coffee.
+- F1669 📜 Leaving before the baraka round is described as refusing the blessing.
+- F1670 📜 Baba Budan's seven-beans story: a 16th-century Sufi is said to have smuggled beans from Yemen after hajj. (16th century)
+- F1671 📜 The Greek frappé was reportedly invented at the 1957 Thessaloniki International Fair, when a Nestlé representative had no hot water and shook instant coffee with cold water and ice. (1957)
+- F1672 📜 Ottoman Sultan Murad IV's death penalty for coffee is widely told, but details such as him beheading drinkers are story-level. (none)
+- F1673 📜 The Swedish "coffee twin experiment" attributed to King Gustav III is doubtful: no twin names, prison or protocol survive. (none)
+- F1674 📜 Kaldi legend: a goatherd notices his goats dancing after eating red berries; the first written version is from 1671 (Faustus Nairon) (1671 (first written); the legend is often dated to about 850 CE)
+- F1675 📜 Baba Budan legend: a Sufi saint is said to have smuggled 7 coffee seeds out of Mocha on his return from Hajj and planted them in the Chandragiri hills, Karnataka (7 seeds; 1600–1670 (dates vary)) ≈F1667
+- F1676 📜 Yemen exported only roasted or boiled beans so no one could grow coffee; British commercial plantations in India came about two centuries later (about two centuries later)
+- F1677 📜 Beethoven is said to have counted 60 beans for each cup (60 beans; 1840 (Schindler's account))
+- F1678 📜 Santos dock porters (estivadores) carried burlap coffee sacks on the 1905 quays. The legend of "Samson of the pier" stacking five 60 kg bags is folklore. (1905; five 60 kg bags (legend))
+- F1679 📜 The Bawm community has long grown coffee at home for daily drinking.
+- F1680 📜 Wikipedia says the earliest reports of coffee drinking concern its use among the Sufis of Yemen.
+- F1681 📜 Sufi circles used coffee (qahwa) to stay awake for night-long religious rituals.
+- F1682 ⚠️ Coffee leaf rust was reported in Ceylon (Sri Lanka) around 1867–1869. (1867–1869) ≈F1625
+- F1683 ⚠️ Ceylon exported about 118 million lb of coffee in 1870. (118 million lb (1870)) ≈F1625
+- F1684 ⚠️ Ceylon coffee exports fell 80% by 1886 after leaf rust. (80% by 1886) ≈F1626
+- F1685 ⚠️ By 1890 about 90% of Ceylon's coffee land was abandoned, and planters switched to tea. (~90% by 1890)
+- F1686 ⚠️ The Baba Budan dates vary from 1600 to 1670, and the hiding place is "beard or belt" depending on the telling. (1600–1670)
+- F1687 ⚠️ British plantations in India came about two centuries after the smuggling legend. (~200 years)
+- F1688 ⚠️ Ethiopia's coffee ceremony serves three rounds from the same grounds: abol, tona and baraka (the lightest, "blessing"). (3 rounds) ≈F1607
+- F1689 ⚠️ At the 1957 Thessaloniki fair, a Nestlé representative found no hot water and shook his coffee with cold water and ice. (1957) ≈F1671
+- F1690 ⚠️ Japan's old coffee rooms fell from over 155,000 in 1981 to about 60,000 by 2021. (155,000 (1981); 60,000 (2021)) ≈F1619
+- F1691 ⚠️ Hanoi's egg coffee was born in a 1946 milk shortage. (1946)
+- F1692 ⚠️ Kaldi and the dancing goats: the story is first written down in 1671, centuries after the supposed events. (1671) ≈F1674
+- F1693 ⚠️ Arabic coffee's UNESCO listing year is given as 2015 in one source and 2024 (extension) in another. (2015 vs 2024) ≈F1633
+- F1694 ⚠️ Baba Budan reportedly smuggled seven beans from Yemen to Chikmagalur, India, in the 1600s. (1600s)
+- F1695 ⚠️ In Tigrinya the three Ethiopian coffee rounds are called awel, kale'i and baraka; seasonings vary by region. (none)
+- F1696 ⚠️ In Ethiopia the coffee ceremony is traditionally performed by a woman of the household, and elders are served first. (none)
+- F1697 ⚠️ UNESCO lists "Arabic coffee, a symbol of generosity" as inscribed in 2024 (19.COM), submitted by Qatar, Oman, Jordan, UAE and Saudi Arabia. (2024) ≈F1633
+- F1698 ⚠️ Italy has no national espresso UNESCO nomination found for 2025–26; a Campania bid for Neapolitan espresso culture has gone to Italy's UNESCO Commission. (2025–26)
+- F1699 ⚠️ "Kohteliaisuuskahvi" ("politeness coffee") is a Finnish term for coffee offered even to unannounced guests. (none)
+- F1700 ⚠️ Winter darkness is the most repeated explanation for Finland's high coffee use. (none)
+- F1701 ⚠️ Vietnamese egg coffee dates from 1946, when milk was scarce; Nguyen Van Giang, a Metropole hotel bartender in Hanoi, whisked egg yolk with sugar and condensed milk. (1946) ≈F1691
+- F1702 ⚠️ Ration coffee in Cuba has been mixed with roasted peas (about 50%) for years; from May 2023 even the pea blend was not delivered for a period. (~50% peas; May 2023)
+- F1703 ⚠️ Edward Lloyd's coffeehouse in London is first mentioned in the London Gazette in 1688 or 1689, depending on the source. (1688 or 1689)
+- F1704 ⚠️ Mecca's governor Khair Beg banned coffee in 1511 after men drank it outside the mosque; punishments are described as lashes. (1511)
+- F1705 ⚠️ Sweden issued a 1760 edict against "misuse and excesses" of tea and coffee drinking. (1760)
+- F1706 ⚠️ Dalgona coffee's origin is disputed; a Macau café owner (Hon Kee Café) says he learned it in 1997. (1997)
+- F1707 ⚠️ India and Pakistan claim "phenti hui coffee" (beaten coffee) as a long-standing local drink, close to dalgona. (none)
+- F1708 ⚠️ Coffee is not the world's second most traded commodity after oil; that claim is a 1970s myth (PolitiFact, 8 May 2017). (none)
+- F1709 ⚠️ Coffee was once the second most valuable commodity exported by developing countries. (none)
+- F1710 ⚠️ Coffee drinking appears in Yemen's Sufi monasteries in the 15th century (15th century)
+- F1711 ⚠️ French naval officer Gabriel de Clieu carried a coffee seedling to Martinique in about 1720–1723 and shared his water ration with it on the voyage (about 1720–1723)
+- F1712 ⚠️ Popular histories say de Clieu's coffee seeded much of the Caribbean and Latin America (except Brazil); historians note coffee already grew elsewhere in the Caribbean (none given)
+- F1713 ⚠️ Coffee was once called a cure and a 'heathenish liquor' (Jonathan Morris history piece, Guardian, 2024) (2024)
+- F1714 ⚠️ A Sprudge investigation suggests a 1990s alt-weekly article shows singer Tori Amos came before Starbucks' pumpkin spice latte (1990s; 2025)
+- F1715 ⚠️ Film director David Lynch is described as a coffee lover (Sprudge, 2025) (2025)
+- F1716 ⚠️ About 78.2 million bags of Brazilian coffee were burned between 1931 and 1944 (about 10.3 billion lb) (78.2 m bags (1931–1944)) ≈F1629
+- F1717 ⚠️ Share of stocks burned: about 12% in 1931, 70% in 1937, 27% a year on average (12% (1931); 70% (1937); 27% average) ≈F1629
+- F1718 ⚠️ In 1929 coffee was more than half of Brazil's export value, and a bag lost about 90% of its value during 1929 (>50% of exports; about 90% (1929))
+- F1719 ⚠️ A 1932 test ran a 610-ton steam locomotive for two hours on 2,912 kg of green coffee (2,912 kg; 2 hours; 1932)
+- F1720 ⚠️ The main coffee-burning site was the port of Santos
+- F1721 ⚠️ About 400 war invalids were used as "coffee sniffers" (~400 (1781–1787))
+- F1722 ⚠️ Earlier coffee roasting bans are dated 1766 or 1777, depending on the source (1766 / 1777)
+- F1723 ⚠️ The king promoted beer as the healthier drink
+- F1724 ⚠️ The original UNESCO listing of Arabic coffee was in 2015 (2015)
+- F1725 ⚠️ Brazil asked Nestlé to find a use for its huge coffee surplus (1929–1930 (date unclear))
+- F1726 ⚠️ Coffee-leaf tea was shown at the Great Exhibition in 1851 (1851)
+- F1727 ⚠️ Lloyd's moved to Lombard Street in 1691 (1691 (1692 per Britannica))
+- F1728 ⚠️ London had more than 80 coffee houses at that time (80+)
+- F1729 ⚠️ Lloyd's List shipping news began in 1734 (1734)
+- F1730 ⚠️ Northern Finns dunk squeaky bread cheese (leipäjuusto) in hot coffee; in Swedish it is called kaffeost, "coffee cheese"
+- F1731 ⚠️ Bread cheese is traditionally made from cow's colostrum; it softens in coffee but does not melt
+- F1732 ⚠️ Chicory coffee was nicknamed "Muckefuck" in Germany
+- F1733 ⚠️ French naval officer Gabriel de Clieu carried coffee seedlings to Martinique and, by his own account, shared his rationed drinking water with them (1720 (his 1774 account) or 1723) ≈F1711
+- F1734 ⚠️ Coffee was already in Saint-Domingue (1715) and Surinam (1718), so "first coffee in the Americas" is wrong (1715; 1718)
+- F1735 ⚠️ The Coffee Cantata was probably first performed at Café Zimmermann in Leipzig (c.1732–1735) ≈F1639
+- F1736 ⚠️ Ottoman law let a wife divorce a husband who gave her no coffee
+- F1737 ⚠️ Balzac drank 50 cups of coffee a day (50 cups a day)
+- F1738 ⚠️ Pure (100% coffee) instant powder came in the 1950s: Nestlé in 1952 (WiP) or General Foods (Wikipedia) (1950s (1952 or 1950s))
+- F1739 ⚠️ David Strang of Invercargill, New Zealand, made a "Dry Hot-Air" soluble coffee powder (1889 or 1890 (NZ patent 3518, 1890))
+- F1740 ⚠️ Satori Kato, a Japanese chemist in Chicago, showed soluble coffee at the 1901 Pan-American Exposition in Buffalo; US patent 735,777 was granted on 11 Aug 1903 (1901; 11 Aug 1903)
+- F1741 ⚠️ The popular claim that Kato invented instant coffee is disputed, because Strang came about 12 years earlier
+- F1742 ⚠️ George Constant Louis Washington's "Red E Coffee" was the first commercially successful instant coffee, made at Brooklyn's Bush Terminal (1909 or 1910)
+- F1743 ⚠️ In 1929–30 Brazil's coffee price collapsed and it burned surplus stocks; Brazilian interests asked Nestlé for a way to preserve or sell it (1929 or 1930)
+- F1744 ⚠️ Nescafé was in every US soldier's emergency ration
+- F1745 ⚠️ Instant overtook tea as Britain's most popular hot drink in 2005, with a 33.5% share (2005; 33.5%)
+- F1746 ⚠️ Arabic qahwa is made from light-roast coffee with cardamom (and sometimes saffron), served in small cups with dates
+- F1747 ⚠️ Women sorters (escogedoras) in Colombia's mills (trilladoras) were a large, organised workforce from 1910 to 1970, with labour struggles in the late 1930s. (1910–1970; late 1930s)
+- F1748 ⚠️ A "Dr Chapman" reportedly began coffee cultivation in Chattogram in 1832, per a later letter. (1832)
+- F1749 ⚠️ Surveyor Boileau's 1835–41 map of Chattogram shows a coffee garden on the site of today's Chittagong Medical College and War Cemetery. (1835–41)
+- F1750 ⚠️ In April 1843 Commissioner Sconce proposed the "Chittagong Joint Stock Coffee Company" (6 acres, capital Tk 6,000 from 50 shareholders). (7 Apr 1843; 6 acres; Tk 6,000; 50 shareholders)
+- F1751 ⚠️ Coffee in Chattogram faded into obscurity in the later 1800s because of tea expansion, land disputes and staffing problems. (later 1800s)
+- F1752 ⚠️ The Lama area of Bandarban is said to be the first known coffee-growing area, with cultivation starting in the 1950s. (1950s)
+- F1753 ⚠️ Chittagong Hill Tracts farmers first brought coffee seeds and saplings from Mizoram, India; robusta came later from Tripura.
+- F1754 ⚠️ Research on 40 coffee plants began in the early 1990s at the Khagrachhari Hill Agriculture Research Centre (BARI). (early 1990s; 40 plants)
+- F1755 ⚠️ In 2008, Lal Duh Sang Bawm's first planting was the earliest dated farmer planting found in Bangladesh. (2008)
+- F1756 ⚠️ North End Coffee Roasters (Rick Hubbard) began buying hill coffee around 2011 and sold it as "Hill Tracts Blend". (~2011) ≈F1650
+- F1757 ⚠️ Si Aung Khumi (Bandarban) brought robusta seeds from Tripura state in 2014; he trained in India. (2014)
+- F1758 ⚠️ Plains pioneer Mokhlesur Rahman (Taraganj, Rangpur) planted 800 seedlings from a Cox's Bazar nursery in 2017, and Sanwar Hossain (Madhupur, Tangail) planted 200 seedlings from the Raikhali centre. (2017; 800 and 200 seedlings)
+- F1759 ⚠️ The USAID SAPLING project ended in 2021 with 220 producers; its successor, USAID BANI, continued with 220 producers in Bandarban Sadar and Ruma. (220 producers (both projects))
+- F1760 ⚠️ The Indian Coffee House chain's first outlet opened in Bombay in 1936. (1936)
+- F1761 ⚠️ Wikipedia says the composer got the adda idea in Paris after visiting Montmartre cafés.
+- F1762 ⚠️ The Pakistani army targeted Madhur Canteen in March 1971, and attackers tried to blow it up with dynamite. (25 March 1971)
+- F1763 ⚠️ Madhusudan Dey was killed in Dhaka on 25 or 26 March 1971, depending on the source. (25 or 26 Mar 1971) ≈F1762
+- F1764 ⚠️ Aramco World (1997) says Shaykh Abu Hasan al-Shadhili, founder of al-Mukha, promoted coffee for religious contemplation. (13th century (per Aramco))
+- F1765 ⚠️ The Folger Shakespeare Library blog says Sufi saints introduced coffee as a hot drink in 15th-century Yemen. (15th century)
+- F1766 ⚠️ Britannica (snippet): tradition holds that Sufi monks were among the first to brew coffee and used it to pray through the night.
+- F1767 ⚠️ Al-Jazīrī asserts that coffee was introduced to Cairo at the start of the 16th century by Sufi devotees. (16th century)
+- F1768 ⚠️ The first coffeehouse in the Ottoman Empire opened in 1555 in Tahtakale, Istanbul. (1555 (EBSCO: about 1554–1555))
+- F1769 ⚠️ A Wikipedia passage links Pope Clement VIII with coffee in 1600. (1600)
+- F1770 ⚠️ Coffee was widely drunk at the court of Emperor Jahangir in Mughal India, and Delhi's qahwakhanas were hubs of talk.
+- F1771 ⚠️ The Greek frappé was invented in 1957 at the Thessaloniki fair by Nestlé's Dimitris Vakondios, who shook instant coffee with cold water and ice. (1957)
+- F1772 ⚠️ The coffee tax rate and who imposed it are disputed: growers or merchants proposed it. (20 céntimos per 100 lb (Tico Times) vs 5 céntimos (La República))
+- F1773 ⚠️ Works on the theatre began in 1891 under a decree of 1890 (Dialnet PDF; a 1890 law is also cited). (27 May 1890 decree; works from 12 Jan 1891; law 26 May 1890)
+- F1774 ⚠️ The National Theatre was declared a National Monument in 1965. (1965)
+- F1775 ⚠️ A railway carried Brazilian coffee to market and built skilled labour.
+- F1776 ⚠️ The Brazilian coffee railway concession was granted in 1856 and a 139 km line was completed in 1867. (1856; 1867; 139 km)
+- F1777 ⚠️ Juan Valdez first appeared on TV in 1983, and the logo dates from the early 1980s. (1983; early 1980s)
+- F1778 ⚠️ Doi Moi reforms (1986) ended collective farming and let family farms grow, and coffee expansion is a key example. (1986)
+- F1779 ⚠️ Thailand's Doi Tung coffee received a geographical indication in 2006. (2006)
+- F1780 ⚠️ Doi Chaang, an Akha village project in Chiang Rai, grew from about 40 coffee families to about 1,300. (40 families → ~1,300 families)
+- F1781 ⚠️ Coffee Review says the Akha village was led by the late Wicha Promyong, with help from Canadian businessman John M. Darch.
+- F1782 ⚠️ Agencies began to see coffee as an opium replacement in the 1970s (Coffee Review). (1970s)
+- F1783 ⚠️ Doi Chaang runs a vertically integrated cooperative; no income figures are given.
+- F1784 ⚠️ Cascara (dried cherry husk or pulp) is a traditional drink in Yemen and Ethiopia
+- F1785 ⚠️ Yemeni qishr is a spiced hot drink from dried husks, ginger and sometimes cinnamon, made without roasting
+- F1786 ⚠️ Ethiopian hashara: the sun-dried fruit is roasted until almost black, then infused into a fruity brew
+- F1787 ⚠️ A 2020 WCR study found all arabica descends from one ancestral plant (2020)
+- F1788 ❌ The story that Khair Beg was executed over the Mecca coffee ban is unverified. (none)
+- F1789 ❌ Claims of Sámi origin and reindeer milk for coffee cheese conflict between sources
+- F1790 ❌ Caffè Florian in Venice (1720) is the world's oldest café (1720)
+- F1791 ❌ An instant coffee was first made in America in 1851 (1851)
+- F1792 ✅ One 3-in-1 sold in Australia lists instant coffee as 9% of its ingredients; creamer is listed first and sugar second (9%)
+- F1793 ✅ Flavour compounds are inevitably lost while instant coffee is dried, even with gentler methods
+- F1794 ✅ Coffee can be made in a saucepan: boil water and grounds for 2 minutes, rest 4 minutes, then ladle or filter (2 min; 4 min)
+- F1795 ✅ Elephant coffee beans are recovered from the dung after 12 to 72 hours (12 to 72 h)
+- F1796 ✅ In Surin, Thailand, the wives of the mahouts pick the coffee beans out of the elephant dung
+- F1797 ✅ Many elephant coffee beans are chewed up, broken or lost in tall grass
+- F1798 ✅ Swiss chemist Max Morgenthaler began the instant coffee project in 1932; the company cut its funding in 1935, and he bought his own beans and went on from home (1932; 1935)
+- F1799 ✅ Boiling brewed coffee down to concentrate it damages the flavour and makes a bitter drink
+- F1800 ✅ For freeze-drying, coffee extract is frozen to between −40 and −45 °C, then broken into granules (−40 to −45 °C)
+- F1801 ✅ Astronaut Don Pettit folded a zero-gravity coffee cup from plastic torn out of his mission book; its narrow angle wicks the coffee up (Nov 2008)
+- F1802 ✅ The ISS espresso machine weighed nearly 20 kg and arrived in April 2015 (20 kg; 2015)
+- F1803 ✅ James Taylor set out 19 acres of tea on the Loolecondera estate in Ceylon before the coffee rust was named (1867; 19 acres)
+- F1804 ✅ Drying the whole coffee fruit in the sun can take up to four weeks, turned by hand or rakes (4 weeks)
+- F1805 ✅ A Macau cafe owner learned beaten coffee from a foreign couple and found it troublesome; it is stirred no fewer than 400 times (400)
+- F1806 ✅ In a bowl or pot: one tablespoon of coarse coffee a cup, boiling water, four minutes to stand; a fine strainer or clean cotton cloth holds the grounds (1 tbsp; 4 min)
+- F1807 ✅ None of the makers of the Coffee House song had visited the Coffee House before 1983, says the composer (1983)
+- F1808 ✅ The 2024 arabica study dates the species to at least about 610,000 years ago, from 39 varieties and an 18th century specimen (610,000 years; 39)
+- F1809 ✅ On Timor robusta crossed back into arabica and brought disease defence genes
+- F1810 ✅ Tea leaves hold more caffeine by weight than coffee beans, but a cup of coffee uses more beans
+- F1811 ✅ The coffee berry borer is about 2 mm long and lays its eggs inside the bean (2 mm)
+- F1812 ✅ Bitter taste receptors detect toxins, mostly from plants
+- F1813 ✅ The 98-point Panama Geisha lot weighed 20 kg and sold for US$604,080 in all (20 kg; $604,080)
+- F1814 ✅ Light roast suits pour-over; medium roast works with most brew methods
+- F1815 ✅ Prussian coffee sniffers wore uniforms, searched houses and got a quarter of each fine (1/4)
+- F1816 ✅ Date palm sap drips into earthen pots overnight and is boiled into gur; sap of the first two to three weeks makes Nolen Gur (2-3 weeks)
+- F1817 ✅ Grind and brew about 2 to 7 days after roasting for the peak flavour (2-7 days)
+- F1818 ✅ Coffee takes in moisture, smells and tastes from the air; buy enough for one or two weeks and keep it airtight and cool (1-2 weeks)
+- F1819 ✅ One to two tablespoons of ground coffee for every six ounces of water, about 1 to 17 by weight (1-2 tbsp per 180 ml)
+- F1820 ✅ Arabic coffee is brewed in a dallah with cardamom and served in a small handleless finjan; the sound of the mortar told neighbours that guests were welcome
+- F1821 ✅ Iced coffee is brewed stronger to make up for the melting ice
+- F1822 ✅ French missionaries are believed to have brought coffee to Vietnam in 1857; output surged after the 1986 reforms allowed private enterprise (1857; 1986)
+- F1823 ✅ A US soldier of World War I wrote home that he was happy despite the rats, rain and mud, because his oil heater made instant coffee in a minute
+- F1824 ✅ Chattogram merchant Sheikh Obaidullah grew coffee; his samples did well at the Agricultural Society in Kolkata before 1843 (1843)
+- F1825 ✅ To avoid curdling, let the coffee cool a little and pour it slowly into the milk (written about plant milk)
+- F1826 ✅ Coffee-leaf tea is called kuti in Ethiopia; in some regions such as Sumatra only the leaves are picked
+- F1827 ✅ Around 2005 Salvadoran farmer Aida Batlle noticed the floral smell of coffee husks and brewed them; cascara has about as much caffeine as black tea (2005)
+- F1828 ✅ Growers keep roughly a tenth of the retail price of a UK café coffee (1/10)

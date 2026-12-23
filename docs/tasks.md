@@ -28,6 +28,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 **Next:**
 
 0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
+0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026. Nothing is built; it waits for the owner's start.
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -895,3 +896,123 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
 ### Owner gate 10
 - **Status:** todo; next: `reel make videos/01-bitter-coffee/brief.md`
 - One reel made from a single website take: every line is whole, nothing is cut off, and the labels follow the voice.
+
+## Step 11: Real video for one or two scenes (README 124)
+
+Built inline on the owner's request of 21 Dec 2026, without the three agents.
+
+- **T11.1 Wan films a moving scene from words, in the brief's style:** code and tests done (21 Dec). Two photo-style test shots (boiling kettle, dripping
+  coffee) moved for real; about 22 minutes each. Real builds: `painted-6` (gouache) failed the look, so that demo lost its Motion line;
+  `style-clay-2` fits, with faint steam. `style-flat-lantern-3` fits fairly once the style's `motion` named calm colours; its leaves stay a little lime.
+- **T11.2 Wan removed (README 125):** done (22 Dec), inline on the owner's request. Briefs with a Motion line fail `reel check` until it is taken out.
+
+## Step 12: coffee-bd in production (README 126)
+
+Built inline on the owner's request of 22 Dec 2026, without the three agents.
+
+- **T12.1 The move:** done (22 Dec). `flat-lantern` is the page's default; plan, briefs and research are in `profiles/coffee-bd/marketing/`; the old finished reels are in `archive/coffee-reels/`.
+- **T12.2 Pilot `11-hill-coffee`:** the brief passes `reel check`, its sources were opened. Next: the owner's voice take, then `reel make`.
+- **Owner gate 12:** todo. The owner approves the pilot; then the next three briefs (positions 1 to 3) are written.
+
+## Step 13: Camera moves with a meaning
+
+**Goal:** a reel's camera can also pull back, pan, tilt and rise, and each move says something about its line.
+
+Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written down. **Not started: wait for the owner's start.**
+
+**Why:** the engine knows one move, a slow zoom towards the middle of the picture. Every scene without a `Camera: still` gets the same one.
+
+**Agreed with the owner:** 3 or 4 special moves in a reel, at most one of them a crane. Every other scene pushes in or is still.
+
+**Limits, known before building:**
+
+- **A painting is flat.** The camera slides over it; near and far things do not move apart, as they do in a real crane shot. Cutting pictures into layers is
+  not part of this step: the owner called bent paintings "useless" (`marketing/taste.md`).
+- **A slide needs spare picture.** Our pictures have the shape of the screen, so a slide zooms in first. At zoom 1.2 there are 216 pixels to slide
+  sideways and 384 up or down (frame 1080 x 1920), so tilts look stronger than pans. Wider paintings are not part of this step.
+
+**When to use each move** (T13.3 puts this table in the coffee-bd guide):
+
+| `Camera` | Use it when the line | Example |
+|---|---|---|
+| `slow push in` (have it) | says "look closer", or holds a secret or a feeling | one bean, a worried face |
+| `pull back` | surprises by how big or how lonely something is | one cup, then the whole empty table |
+| `pan left`, `pan right` | tells of a journey, a row, or before and after | a ship crossing, a line of baskets |
+| `tilt up` | is about height, growth, pride or hope | from the roots to the top of the coffee tree |
+| `tilt down` | is about falling or pouring, or finds the cause | from the steam down to the cup |
+| `crane` (rises while pulling back) | opens a place, or ends a story | the hill garden at dawn |
+| `still` (have it) | is short, or is the follow call | the lantern |
+
+### T13.1 A move can slide as well as zoom
+- **Status:** todo
+- **Needs:** the owner's start
+- **Do:**
+  1. `CameraMove` (`domain/timeline.py`) also says where the camera looks at the start and at the end: across and down, each from 0 (left or top edge of
+     the picture) to 1 (right or bottom edge), 0.5 being the middle. Left out, both stay 0.5, so every profile's settings load unchanged. The place is a
+     share of the spare picture, so no value can show an empty edge.
+  2. The move itself answers "does it move?" (zoom or place changes). Today four files compare the two zooms themselves and would call a pan still:
+     `CameraSettings.still_move_name`, `_moving_until` (`check.py`), `_scene_is_moving` (`checks.py`) and `_moving_camera_problems` (`validate.py`). All four ask the move instead.
+  3. The renderer (`adapters/pillow/pictures.py`) cuts out the part the camera looks at, still with one resize from the original picture.
+  4. Every move starts and stops softly, the push in too. Today it runs at one speed and stops suddenly.
+  5. `profiles/coffee-bd/settings.toml` gets the six new moves. First values, to be tuned by eye in T13.4:
+
+     | Move | Zoom | Looks from, to | Seconds |
+     |---|---|---|---|
+     | pull back | 1.2 to 1.05 | middle | 4 |
+     | pan right, pan left | 1.2 | across 0.1 to 0.9, and the reverse | 4 |
+     | tilt up, tilt down | 1.2 | down 0.85 to 0.15, and the reverse | 4 |
+     | crane | 1.25 to 1.05 | down 0.9 to 0.3 | 5 |
+
+- **Watch out:** the timeline and "made from" hold the whole move, so an old reel's video may be built again on its next `reel make`. That is right
+  (its push in changed), but its pictures and voice must not be made again. A scene shorter than its move is cut to the next scene in mid-move, as now.
+- **Done when:** tests prove:
+  - pan right shows a part further right at its end than at its start, and the same for each other direction;
+  - no move shows an empty edge at any moment, also with a picture wider or taller than the frame;
+  - the first and last steps of a move are smaller than its middle ones, and after `seconds` the picture holds still;
+  - a move without places looks at the middle, as before;
+  - a pan is not reported as "nothing changes" or as a frozen picture, and a moving scene may not name one (B43);
+  - the hook check (B54) does not flag a first scene that pans or tilts.
+
+  `make check` passes.
+
+### T13.2 `reel check` keeps the moves few and calm
+- **Status:** todo
+- **Needs:** T13.1
+- **Do:** warnings, not errors, each with its numbers and move names in the profile. They need only the brief, so they show in `reel check`, before the voice take.
+  1. More than 4 special moves in a reel. Fewer than 3 is no warning: a reel may be calm.
+  2. More than one crane.
+  3. Two scenes in a row with opposite moves: `pan left` and `pan right`, or `tilt up` and `tilt down`.
+  - Which moves are special, which one is the crane and which are opposites is written in the profile. The engine knows no move by name.
+  - `camera_moves_per_video` (at most 10) stays. It now counts every scene that moves, slides too.
+- **Done when:** tests prove each warning on a brief that breaks the rule and silence on one that keeps it; the check is off in a profile that does not name it; all
+  existing coffee-bd briefs still pass `reel check` with no new warning. `make check` passes.
+
+### T13.3 The rules for writers, and the documents
+- **Status:** todo
+- **Needs:** T13.2
+- **Do:**
+  1. `profiles/coffee-bd/guide.md`: the table above, the new names in the `Camera` row, the limits table, and these rules:
+     - The line decides the move. If you cannot say why the camera goes that way, leave `Camera` out.
+     - One move in a scene. The important thing stays in view the whole time, away from the title and the labels.
+     - The Picture text must suit the move: for `tilt up`, something worth seeing at the bottom and at the top; for a pan, at the left and at the right.
+     - The last scene, the follow call, stays still.
+  2. `lessons.md` (L14) and `docs/behaviour.md` (B52 and the limits rows), with the new checks.
+  3. A new decision in `README.md` (the next free number, 128 when this was written), `docs/architecture.md` and `docs/brief-format.md`.
+  4. The `coffee-director` agent, if its file names the camera moves.
+- **Done when:** the documents and the settings name the same moves and numbers. `make check` passes.
+
+### T13.4 One finished reel with the new moves, beside the old one
+- **Status:** todo
+- **Needs:** T13.3
+- **Do:** a separate video, `videos/07-camera-test/`, from `07-coffee-height-myth`: its `input/` folder (pictures and `voice.mp3`) and its brief, with only the `id` and the
+  `Camera` lines changed, 3 or 4 of them special moves. Not one spoken word changes, so the voice take fits. The original 07 is not touched.
+  - Its pictures were painted without a camera in mind. Look at each one first and give a slide only to a picture that has something to show along the way.
+  - Its pictures and voice are supplied files, so it needs no paid call.
+- **Done when:** `reel check` and `reel make` pass, and the owner has both files to compare.
+
+### Owner gate 13
+- **Status:** todo
+- The owner watches the old and the new 07 and says whether the moves are slow enough, mean something, and make the reel better.
+- **If yes:** add the verdict to `guide.md` and `marketing/taste.md`, then choose moves for the waiting briefs (08, 09, 12 to 21, 23 to 50), scene by scene. Only `Camera` lines
+  change, and `Picture` text where the move needs it; spoken lines stay, so voice takes stay good.
+- **If no:** tune the values in the profile once and show it again, or keep only the moves the owner liked.

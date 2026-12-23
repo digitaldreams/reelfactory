@@ -13,7 +13,7 @@ from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
-from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsMotionGenerator
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
 from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
@@ -454,24 +454,13 @@ def test_a_wrong_strata_option_value_is_a_profile_error() -> None:
         build_tools(profile_with(strata_settings('\noptions.check_effort = "extreme"')))
 
 
-def test_use_drawthings_builds_the_wan_motion_maker() -> None:
+def test_125_drawthings_no_longer_makes_motion() -> None:
     settings = all_fake_settings().replace(
         '[adapters.motion_generator]\nuse = "fake"',
-        '[adapters.motion_generator]\nuse = "drawthings"\noptions.frames = 25',
+        '[adapters.motion_generator]\nuse = "drawthings"',
     )
 
-    tools = build_tools(profile_with(settings))
-
-    assert isinstance(tools.motion_generator, DrawThingsMotionGenerator)
-
-
-def test_a_wrong_motion_option_value_is_a_profile_error() -> None:
-    settings = all_fake_settings().replace(
-        '[adapters.motion_generator]\nuse = "fake"',
-        '[adapters.motion_generator]\nuse = "drawthings"\noptions.ground_line = 2',
-    )
-
-    with pytest.raises(ProfileWrongError, match="ground_line"):
+    with pytest.raises(ProfileWrongError, match="drawthings"):
         build_tools(profile_with(settings))
 
 

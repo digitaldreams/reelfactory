@@ -5,8 +5,6 @@ description = "A local command line video factory: brief.md in, video and report
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
-    "numpy>=2.5.5",
-    "opencv-python-headless>=5.1.0.95",
     "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
@@ -152,17 +150,4 @@ ignore_imports = [
   "reelfactory.adapters.drawthings.trim -> PIL",
   "reelfactory.adapters.strata.** -> PIL",
   "reelfactory.adapters.ollama.vision_model -> PIL",
-]
-
-# README decision 88: OpenCV and NumPy are imported only by the motion adapter.
-[[tool.importlinter.contracts]]
-name = "Only the motion adapter imports OpenCV and NumPy"
-type = "forbidden"
-source_modules = ["reelfactory"]
-forbidden_modules = ["cv2", "numpy"]
-ignore_imports = [
-  "reelfactory.adapters.drawthings.motion -> cv2",
-  "reelfactory.adapters.drawthings.motion -> numpy",
-  "reelfactory.adapters.drawthings.flow -> cv2",
-  "reelfactory.adapters.drawthings.flow -> numpy",
 ]

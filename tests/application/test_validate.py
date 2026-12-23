@@ -198,6 +198,29 @@ def test_b43_a_moving_scene_with_a_text_and_no_cue_passes(
     assert run_validate(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
+def test_124_a_moving_scene_with_an_image_fails_because_it_is_filmed_from_words(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Image: input/a.png\n- Motion: mist\n"))
+    profile = load_profile_named_by_brief(brief, files)
+
+    assert (
+        "scene 1: a moving scene is filmed from words, so it needs a Picture description, "
+        "not an Image"
+    ) in problems_of(brief, profile, video_folder, files)
+
+
+def test_124_a_moving_scene_in_a_style_that_cannot_be_filmed_fails(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text(scene_lines="- Picture: A ship\n- Motion: mist\n"))
+    profile = load_profile_named_by_brief(brief, files).model_copy(update={"can_be_filmed": False})
+
+    (problem,) = problems_of(brief, profile, video_folder, files)
+
+    assert problem.startswith("scene 1: this picture style cannot be filmed")
+
+
 def test_b43_a_people_word_in_the_picture_or_the_backup_fails(
     files: FakeProjectFiles, video_folder: Path
 ) -> None:

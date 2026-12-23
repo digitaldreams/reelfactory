@@ -1,6 +1,7 @@
 # Studio guide: the coffee-bd page
 
-Read all of this before you write. It is the only thing you need.
+Read all of this before you write. It holds every rule. What to make next, and the facts to make it from, are in
+`marketing/` beside this file: read `marketing/README.md` first.
 
 ## 1. The page
 
@@ -12,12 +13,13 @@ no captions, and no host on screen. A lively voice speaks to the buyer and still
 You write the whole script. The engine makes no creative choices: what you write is what the viewer gets.
 
 **Picture style.** Each style is a file in `styles/`; `ls styles` shows them all. Name one in the front matter,
-`style = "clay-miniature"`. Left out, the video is `gouache`, the hand-painted picture book. Use another style only
+`style = "clay-miniature"`. Left out, the video is `flat-lantern`, the page's look (README 126). Use another style only
 when the user asks for it or agrees to it. Never describe the look in a Picture line: the style adds it.
 
 | Style | Look | Take care |
 |---|---|---|
-| `gouache` | hand-painted picture book | the default |
+| `flat-lantern` | flat storybook shapes in warm lantern light | the default. It likes to add people with faces: name objects, places and animals, and say what fills the scene |
+| `gouache` | hand-painted picture book | the look of the older videos |
 | `clay-miniature` | a handmade miniature, almost like a photo | name real materials (glass cup, metal kettle) and everything that must be seen, also the coffee in the dripper. Hands may need several tries; a Backup without hands must not show a kettle pouring by itself |
 | `realistic-photo` | a real, everyday photo | best for facts, brewing and farm stories. Say the colour of every liquid: "clear, colourless water" from the kettle, "dark brown coffee" in the cup, or the water may look like coffee. It can pass for real footage, so remind the user to turn on the platform's AI label when posting |
 
@@ -60,8 +62,8 @@ Each rule has its lesson number (the table of where each came from is in `lesson
 - Paint the subject into its scene, with one light and real shadows. Never a thing pasted on a table (L02).
 - The subject is big: about a third of the frame or more. Vary the angle like a film: wide, medium, close,
   top (L03).
-- Never mix flat drawings with paintings, and never ask for a "simple drawing", an icon or a flat page (L81).
-  A shot is always made easier, never flatter.
+- Keep one look in the whole video, and never ask for a "simple drawing", an icon, a diagram or a flat page (L81).
+  Lantern's shapes are flat, its scenes are not: every shot is a full place with depth and light.
 - Lived-in sets: a table sits in a real room, with a few small things around it (spice jars, a plant, a cloth,
   a kettle far behind, a window) that never compete with the subject (L09).
 - Say that the picture fills the frame to every edge. Never ask for a "blank" or "empty" top; write "the wall
@@ -85,12 +87,12 @@ Each rule has its lesson number (the table of where each came from is in `lesson
   `Image` file in `videos/<id>/`. Do not make one up (L11).
 
 ### Every shot has life
-- Every scene must change: it zooms (the default), or it moves (a Motion line). A scene with `Camera: still`
-  and no Motion is held still, so keep it short (L04).
+- Every scene must change: it zooms (the default). A scene with `Camera: still` is held still, so keep it short (L04).
 - Split a long line in two scenes so the picture changes halfway. One picture held over 7 seconds is dull. A
   label change is not a picture change (L82).
-- Moving scenes (Motion) are steam, pouring, mist, water, leaves or smoke (L65). Give one clear movement to a
-  moving scene, not several (L15). A street or a shopfront gets a slow camera push instead (L65).
+- Write no `Motion` line: there is no motion tool now, and `reel check` refuses it (README 125). Where the voice tells
+  of boiling, pouring or mist, paint the moment itself and let the scene zoom. A street or a shopfront gets a slow
+  camera push (L65).
 - Camera moves are slow and gentle. Dissolve only between calm, different places. Use a hard cut (leave out
   Transition) between the two halves of a split line, and between two views of the same thing (L05).
 
@@ -104,7 +106,7 @@ Each rule has its lesson number (the table of where each came from is in `lesson
 ### The hook (scene 1)
 - The viewer sees and hears scene 1 first. The picture is complete on the first frame: the subject fills about
   40% of the frame, and its calm area for the title is at most the top quarter (L83, L16).
-- Something moves in the first second: use a Motion line, or the default push-in.
+- Something moves in the first second: the default push-in is enough.
 - The title already shows at the start. Scene 1 is best with no label (L16, L83). If you add one, make it
   one short label: it shows together with the title. The engine does not check that they fit together, so
   look at the preview if the user asks for a build.
@@ -172,7 +174,7 @@ Write inside these first time. They come from `settings.toml`.
 | Scenes (shots) in the video | 10 to 12 |
 | Labels in one scene | at most 3 (none is fine) |
 | Must show questions in one scene | at most 3 |
-| Scenes with a Motion line | at most 6 |
+| Scenes with a Motion line | none |
 | Library pictures (`Image` from theme or shared) | at most 3, never scene 1 |
 | Every painted picture | needs a Backup |
 | Label text colour against its pill | already good: do not worry |
@@ -181,7 +183,7 @@ Write inside these first time. They come from `settings.toml`.
 
 | What | Limit | How to keep it |
 |---|---|---|
-| Scenes whose camera zooms | at most 8 | The default camera zooms. A Motion scene or `Camera: still` does not zoom. Count the others |
+| Scenes whose camera zooms | at most 10 | The default camera zooms. A `Camera: still` scene does not zoom. Count the others |
 | One picture held over scenes | at most 7 seconds | Lines of 8 to 12 words (section 4); split a longer one |
 | Nothing changing (no zoom, no Motion) | at most 4.5 seconds | A `Camera: still` scene needs a line of about 8 words or fewer. Better: let it zoom |
 | Same picture file in a video | at most 3 times, and 2 scenes in a row | Every `Picture` is a new painting, so this only matters for a repeated `Image` |
@@ -200,9 +202,6 @@ Words the engine flags. Each word list is English, and each is searched only in 
   of a scene with a `Motion` line, and a word that starts with one is caught ("many", "manual", "handful",
   "faces", "childhood"). This is an error, not a warning. The `Motion` line itself is not searched.
 
-A scene with a Motion line also takes: no `Camera` that zooms, and no timing cue on its Text lines
-(`@ word` or `@ 0.2s`). `reel check` rejects it otherwise.
-
 The engine also checks the finished video (hook, frozen pictures, black frames, empty frames). You cannot
 check those from a brief. A full first frame, big subject, no blank area and something moving prevent them.
 
@@ -219,8 +218,8 @@ misspelled field is an error), and fill in the values. Every scene needs a Line,
 | `Image` | a file in `videos/<id>/`, instead of Picture. Optional |
 | `Backup` | a simpler English description. Needed for every Picture |
 | `Must show` | an English yes/no question the picture must pass. Repeat the line for more. Optional |
-| `Camera` | `slow push in` or `still`. Left out, the scene pushes in. Never in a Motion scene |
-| `Motion` | English: what moves ("mist drifts", "steam rises"). Optional |
+| `Camera` | `slow push in` or `still`. Left out, the scene pushes in. |
+| `Motion` | Leave it out: there is no motion tool (README 125) |
 | `Text` | a Bangla label, with an optional cue (`@ word` or `@ 0.2s`). Repeat the line for more |
 | `Sound` | not used on this page yet |
 | `Transition` | `dissolve`. Left out, a hard cut |
@@ -243,7 +242,6 @@ title = "আমাদের পাহাড়ের কফি"
 - Picture: A coffee branch heavy with ripe red cherries, big in front, misty green hills behind, soft morning light
 - Backup: Red coffee cherries on one green branch, soft green background
 - Must show: Is there a coffee branch with red cherries in front?
-- Motion: mist drifts over the hills
 - Text: কফির মৌসুম
 
 ## Scene 2
@@ -295,3 +293,6 @@ engine never reads it.
 | 2026-12-18 | gate5-fresh-beans (build 1) | "Bangla voice is perfect for BBC podcast or some kind of story telling not marketing." | open with energy and speak to the buyer; use livelier moods (excited, curious, playful), few calm or thoughtful lines |
 | 2026-12-19 | gate5-fresh-beans (build 2, Liam) | "Yes it looks great" | keep: an excited opening and a mix of moods, one painted style, no people |
 | 2026-12-20 | 01-bitter-coffee (build 1, `realistic-photo`) | "It works" | keep: real materials named, "clear, colourless water", one hand at most. Use a hard cut when a label must not show over the picture before it; an empty jug until the coffee is brewed |
+| 2026-12-22 | gate5-fresh-beans (build 4, Rahat) | "Sounds great. Next" | keep: one Rahat take per reel, hard cuts between scenes, two labels cued early on the same word |
+| 2026-12-22 | 11-hill-coffee (build 1, `flat-lantern`, Rahat) | "Great liked it." | keep: the lantern look, one person's story in the middle, a warm last line before the follow. Cue a last label earlier: two showed under 2 s |
+| 2026-12-22 | 01-instant-step (build 1, `flat-lantern`, Rahat) | "Good next please"; of the script: "Thats much better" | keep: a reel that asks people to switch is built on one fact they can check themselves, shown as one plain picture |

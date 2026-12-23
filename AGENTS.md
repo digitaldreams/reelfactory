@@ -24,7 +24,9 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
   ask the owner before running it.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
-  `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`.
+  `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`
+  (and, for coffee-bd, in `marketing/taste.md`).
+- The agent `coffee-director` (`.claude/agents/`) writes and judges coffee-bd reels by the owner's taste. It advises: it never passes a gate, picks a topic or spends money.
 - Writing a new reel: follow `.claude/skills/reelfactory-write-brief/SKILL.md` and the page's `guide.md`, and stop at a passing `reel check`.
 - Setting up a Mac: after the user says yes, you may run the install commands `docs/setup.md` lists. Follow `.claude/skills/reelfactory-setup/SKILL.md` and `docs/setup.md`.
 
@@ -62,6 +64,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Global assets: `shared/`, kept once and never copied into videos. The engine only reads it.
 - Assets of one page: `profiles/<page>/theme/`.
+- coffee-bd's reel plan, briefs and fact bank: `profiles/coffee-bd/marketing/` (start at its `README.md`). Old finished reels to look at: `archive/coffee-reels/`, ignored by git (README 126).
 - Everything made or supplied for one video: `videos/<id>/`. Git ignores `videos/` (README 120): never commit a reel or its brief.
 - Picture styles: `styles/<name>.md`, one file per look, for every page. The brief's `style` names one, else the page's `[pictures] style` (README 119). A new look is a new style file, never a new profile.
 - Lookup order by name: video, page theme, `shared/`.
@@ -73,7 +76,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Readable first: simple, plain code a Python learner can follow, never at the cost of the layers and ports.
 - Python 3.14 with uv, as an installable package with one `reel` command.
-- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters (README 39, 51, 72, 77). Pillow also reads pictures for the picture inspector (README 116). OpenCV and NumPy are imported only by the motion adapter (README 88).
+- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters (README 39, 51, 72, 77). Pillow also reads pictures for the picture inspector (README 116).
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
   The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.

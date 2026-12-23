@@ -208,7 +208,7 @@ class NewPaintingEveryTime(FakeImageGenerator):
         return made
 
 
-def test_114_a_deleted_picture_is_painted_again_and_its_clip_and_the_video_follow(
+def test_114_a_deleted_picture_is_painted_again_and_the_video_follows_but_not_its_clip(
     factory: FactoryLine,
 ) -> None:
     factory.painter = NewPaintingEveryTime()
@@ -232,5 +232,5 @@ def test_114_a_deleted_picture_is_painted_again_and_its_clip_and_the_video_follo
     factory.run()
 
     assert [call.arguments[0] for call in factory.painter.calls[paints:]] == ["A sea"]
-    assert len(factory.animator.calls) == clips + 1
+    assert len(factory.animator.calls) == clips  # filmed from the same words (README 124)
     assert len(factory.renders) == renders + 1

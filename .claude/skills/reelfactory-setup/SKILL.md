@@ -97,7 +97,7 @@ uv run reel doctor videos/painted/brief.md
 Tell the human, in these words, for each tool that is not ready:
 
 - Draw Things: "Please install Draw Things from the Mac App Store. Open it, turn on its API server (protocol HTTP,
-  port 7860), then download the models `flux_3_klein_i4x.ckpt` (select it) and `wan_v2.2_5b_ti2v_q8p.ckpt` inside
+  port 7860), then download the model `flux_3_klein_i4x.ckpt` (and select it) inside
   the app. I cannot check the models from here."
 - Molmo, the picture checker: ask "May I run `ollama pull molmo3`? It downloads 4.5 GB." and run it after a yes.
 - Strata, only when the page's `settings.toml` says `use = "strata"`: "Please install the Strata app from
@@ -124,7 +124,7 @@ Check: `reel doctor videos/painted/brief.md` exits 0. Doctor cannot see the Draw
 or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2b has Strata's idle unload and
 `release_wait_seconds` settings. Do not change `profiles/painted/settings.toml` unless the human agrees.
 
-Do not run `reel make videos/painted/brief.md` unless the human asks. It takes 15 to 31 minutes, uses Draw Things,
+Do not run `reel make videos/painted/brief.md` unless the human asks. It takes about 40 minutes, uses Draw Things,
 Molmo and the human's Claude usage.
 
 ## Step 6: the real tests (only when asked)

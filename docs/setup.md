@@ -17,10 +17,10 @@ Prompts are explained in [prompts.md](prompts.md). The brief is explained in [br
 - An Apple silicon Mac. The painted page has been run on an M-series Mac with 16 GB of memory.
 - [Homebrew](https://brew.sh).
 - Free disk space for the models. Known sizes: Ollama's `phonon` voice is 112 MB; `molmo3`, the picture
-  checker, is 4.5 GB on disk and 5 to 7 GB of memory while it checks. The sizes of the two
-  Draw Things models were not measured.
+  checker, is 4.5 GB on disk and 5 to 7 GB of memory while it checks. The size of the
+  Draw Things model was not measured.
 - Time. `make check` takes about 20 seconds. The demo video takes about half a minute. A painted video takes about
-  15 minutes, and 31 minutes with a moving scene, the checks and Claude's review (measured on 12 Dec 2026).
+  15 minutes (on an M6 with 16 GB).
 
 ## 2. Install the tools
 
@@ -111,17 +111,14 @@ uv run reel status
 The `painted` page makes pictures from descriptions. It needs two more apps, one more Ollama model and one large file. Do each step,
 then run `reel doctor` (step 4.5).
 
-### 4.1 Draw Things (the painter and the motion)
+### 4.1 Draw Things (the painter)
 
 1. Install Draw Things from the Mac App Store. It is free.
 2. Open it and turn on its API server: protocol HTTP, port 7860.
-3. In the app, download these two models:
-   - `flux_3_klein_i4x.ckpt` for the pictures. Select it.
-   - `wan_v2.2_5b_ti2v_q8p.ckpt` (Wan 2.2) for moving scenes. Only a scene with a `Motion:` line needs it. Each
-     moving scene takes about 5 more minutes.
+3. In the app, download `flux_3_klein_i4x.ckpt` for the pictures, and select it.
 
-**Trap: `reel doctor` cannot see the models.** It checks only that the server answers. A missing picture model
-shows when the first picture is painted. A missing Wan model shows only when the first clip is made.
+**Trap: `reel doctor` cannot see the model.** It checks only that the server answers. A missing picture model
+shows when the first picture is painted.
 
 Draw Things must stay open for the whole build.
 
@@ -155,10 +152,9 @@ Strata is an open source model server that runs on the Mac (github.com/Niko1221/
 ```
 
 **Memory.** Strata holds about 11 GB while its model is loaded. By default it keeps the model until the app
-closes. On a 16 GB Mac, close other big apps. The build does not wait for Strata to let go. Wan runs beside it and
-macOS swaps to the SSD: slower, but it works (decision 102).
+closes. On a 16 GB Mac, close other big apps. The build does not wait for Strata to let go. See decision 102.
 
-If Strata or Draw Things fails while a scene is moving, make Strata let go on its own:
+If Strata or Draw Things fails for lack of memory, make Strata let go on its own:
 
 1. In the Strata app, open Models, then Expert mode, then Expert settings. Set "Unload after idle seconds" to
    `120`. It is off by default.
@@ -211,7 +207,7 @@ uv run reel doctor videos/painted/brief.md
 uv run reel make videos/painted/brief.md
 ```
 
-Open Draw Things before `make`. Expect 15 minutes, and 31 minutes with a moving scene. The report lists
+Open Draw Things before `make`. Expect 15 minutes. The report lists
 every picture that only nearly passed, with the question it missed, and every flag from the video check and the
 review.
 
@@ -226,7 +222,7 @@ ElevenLabs' servers, so there is nothing to install, only a key.
 2. Paste it into the ElevenLabs website, pick the voice (Rahat) and Eleven v4, and generate once. This uses website credits.
 3. Listen to it, then save the download as `videos/<id>/input/voice.mp3` and run `reel make`.
 
-If the take does not fit the lines, the run stops and names them: make a new take. A line changed after the take needs a new one too.
+A fast take with short breaks is matched to the script's punctuation (decision 127). If the take still does not fit the lines, the run stops and names them: make a new take. A line changed after the take needs a new one too.
 Do not swap files in `voice/` by hand: `reel make` does not notice. The free plan's sound may not be posted, from the website either.
 
 **To let the API speak instead,** take the `[voice_take]` table out of `profiles/coffee-bd/settings.toml`. The rest of this section is about that way:
@@ -265,7 +261,7 @@ What to know:
 The `openai-demo` page (`profiles/openai-demo`, brief `videos/openai-demo/brief.md`) is the proof that a new picture
 provider needs no change in the engine (decision 113). It is a small cold brew coffee video of 3 scenes. Its pictures are
 drawn by OpenAI's Image API (`gpt-image-2.6-flare`, 1088 x 1920, medium quality). Its voice is phonon, so set that up
-first (step 3). It needs no Draw Things, Strata, Wan or Claude Code.
+first (step 3). It needs no Draw Things, Strata or Claude Code.
 
 1. Make an OpenAI API account, add credit, and create an API key.
 2. Put the key in the project's `.env` file, one line:
@@ -401,13 +397,11 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `option 'width' ...` or `option 'quality' ...` | The size or quality is not one OpenAI takes | Fix the image generator options: sides multiples of 16, at most 3840, ratio at most 3:1, 655,360 to 8,294,400 pixels |
 | `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
 | The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |
-| The first clip fails, pictures were fine | The Wan model is missing | In Draw Things, download `wan_v2.2_5b_ti2v_q8p.ckpt` |
 | The picture size is refused | Draw Things needs sides in multiples of 64, from 128 to 8192 | Set `width` and `height` of the image generator in the profile to such a size (default 896 by 1600) |
-| A clip times out | The Mac is busy or swapping | The manager treats it as a temporary error and waits and tries again. Close big apps |
 | `the model 'molmo3' is not installed in Ollama` | The checker was not downloaded | `ollama pull molmo3` |
 | `Strata does not answer` | The app is closed | Open Strata and load `inkling-2-mini-sq-10` |
 | `Strata does not list the model` | The model is not in the app | In Strata, get `inkling-2-mini-sq-10` and load it |
-| Strata or Draw Things crashes while a scene moves | Memory: Strata keeps 11 GB beside Wan | Close other big apps. Check that only one Strata runs (step 4.2b). Then set the idle unload and `release_wait_seconds` as in step 4.2b, or use Molmo |
+| Strata or Draw Things crashes | Memory: Strata keeps 11 GB | Close other big apps. Check that only one Strata runs (step 4.2b). Then set the idle unload and `release_wait_seconds` as in step 4.2b, or use Molmo |
 | Many good pictures fail one question | The question is vague or asks for what a painting cannot show | Rewrite it in `prompts/picture-check.md` or the brief's `Must show` ([prompts.md](prompts.md)) |
 | The report says "no answer" from the checker | The checker gave no readable reply | Look at Ollama (or Strata). The pictures are kept and flagged, not failed |
 | `claude is not installed` | Claude Code is missing | Install it, run `claude` once and sign in |

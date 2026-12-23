@@ -85,8 +85,8 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    uv run reel make videos/painted/brief.md
    ```
 
-   A first build takes about 15 minutes, and 31 minutes with a moving scene, the checks and Claude's review
-   (12 Dec, on an M-series Mac with 16 GB). `report.md` lists any picture that only nearly passed (or that was the
+   A first build takes about 15 minutes, with the checks and Claude's review
+   (on an M-series Mac with 16 GB). `report.md` lists any picture that only nearly passed (or that was the
    closest of its options), with the question it missed, so you know which pictures to look at in the look sheet.
 
    The `openai-demo` page (`profiles/openai-demo`) draws its 3 pictures with OpenAI's Image API instead (decision 113). It
@@ -643,7 +643,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     again on the next `reel make`. The hand question stays as it was. "Are the hands or arms twisted,
     doubled or melted?" was tried for paper and clay and refused all 6 hand paintings, good ones too; the old one refused 12 of 12 in paper and chunky clay
     but passed a hand in `clay-miniature`. Paper-cut was tried and dropped: the
-    owner does not consider it viable for video. The styles are `gouache`, `clay-miniature` and `realistic-photo`.
+    owner does not consider it viable for video. The styles are `gouache`, `clay-miniature`, `realistic-photo` and, since 21 Dec, `flat-lantern` (the owner's choice; coffee-bd's default since 126).
     The review's reference video stays the page's, and the prompt says to compare quality, not style.
 120. (20 Dec 2026, the owner: "videos folder will be completely ignored") Git ignores all of `videos/`: a reel, its brief too, stays on
     the Mac that made it. Only the files of `demo`, `sample`, `painted` and `openai-demo` that were already tracked stay, because
@@ -671,3 +671,34 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     cut again (its fingerprint counts); a line edited after the take was made stops the run, because the new words are not in it. A changed
     `Mood` alone is not noticed. A short line said twice can slip through when it is small beside its neighbour: its pause is then flagged. A separate station does this
     (`application/voice_take.py`), so the speaking one did not change. coffee-bd uses it; take the table out and ElevenLabs' API speaks again.
+124. (Replaced by 125: Wan is removed. 21 Dec 2026, the owner: "current video effect is useless", then "text to video", "1/2 video that necessary for our reels", "matches the choose
+    style") A moving scene is filmed by Wan from words alone, and Wan's own frames are shown. This replaces 88's optical flow and 89, and changes 87:
+    a clip no longer opens on the still. Why: bending a painting by 14 pixels cannot make steam rise, and Draw Things ignores a first picture for
+    this model (tested 20 Dec at full strength: it filmed another glass). The words are the Motion line, the Picture description and the style's
+    whole look, so the clip wears the brief's style; the motion port takes that text and no picture. Wan runs at the size and rate it was made
+    for, 704 by 1280 at 24 frames a second, 81 frames: about 22 minutes a clip. Draw Things hands over each frame with two pixels swapped in
+    every block of 2 by 2 (a fine mesh on every edge); the adapter puts them back, and leaves right frames alone. The clip keeps its real speed,
+    its last 12 frames are blended into its first, and it plays forward only (B42). A moving scene needs a Picture, not an Image. The still is
+    still painted: it is what the scene shows, flagged, when Wan makes nothing. The filmed scene has its own objects and room, so coffee-bd
+    allows at most 2 in a reel, where the voice tells of something happening; its limit of zooming scenes went from 8 to 10 to make room.
+    Wan cannot match every look: its gouache was acid yellow-green beside the muted paintings and hardly moved, while photo and clay fit. So a
+    style file says `filmed = true` once it was seen to work, and `reel check` refuses a Motion line in any other style.
+    No model checks the clip itself against `Must show`: only the finished video's frames are looked at.
+125. (22 Dec 2026, the owner: "Lets remove the wan", then "Remove everything") Wan is gone: its adapter, tests, settings, model files, and
+    OpenCV and NumPy, which only it used (this ends 88 and 124). Why: 22 minutes a clip for a weak picture, and the better video models need more
+    memory than a 16 GB Mac has. The motion port, its station and its fake stay, so another tool can be added as one new adapter. Until then no
+    style file says `filmed = true`, so `reel check` refuses every Motion line in a picture style, and coffee-bd allows 0 moving scenes. Its
+    scenes move by the camera.
+126. (22 Dec 2026, the owner: "choose lantern style to coffee-bd", "the testing phase is over") coffee-bd's default style is `flat-lantern`, for every
+    reel; `gouache` stays for a brief that names it. A video whose brief names no style (gate5-fresh-beans) would paint again in lantern on its next `reel make`.
+    The old coffee project's plan, briefs and research are copied to `profiles/coffee-bd/marketing/`, tracked by git; the engine never reads them.
+    There `fact-bank.md` is edited by hand: the old script that built it was left out, because it renumbers the facts the plan points to. A fact is
+    verified (its source opened) when its reel is written, not the whole bank at once. The old project's finished reels are in `archive/coffee-reels/`,
+    which git ignores: they are to look at, not to post, and good stories are made again in lantern. Two reels a week, the first 12 posted by hand.
+127. (23 Dec 2026, the owner: "Same script why should i download the audio again?") A fast voice take is cut by the script's punctuation. This adds to 123:
+    its long-pause rule is tried first and is unchanged; only when that fails are all stops of 0.1 s or more matched to the commas, full stops
+    and line ends of the script (`application/take_phrases.py`), and the closest match is used. Why: in the take of 05-grind-three-rules some
+    commas have longer stops than some line ends, so length alone cannot find the lines, yet every line was there.
+    The match may miss the script by `most_misfit`, 0.12 of the talk. Measured on 8 real takes: the fast one misses by 0.08, the closest wrong
+    script by 0.149; with one line left out of or doubled in the script, all 186 tries were refused. Only one fast take was there to measure on,
+    so the limit may need another look. The page's `shortest_break_seconds` stays 0.6.
