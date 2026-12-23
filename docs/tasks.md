@@ -28,7 +28,7 @@ The test did not measure how much memory closing frees, because Draw Things held
 **Next:**
 
 0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
-0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and built the same day (branch `step-13-camera-moves`): T13.1 to T13.4 done, gate 13 passed; T13.5 and T13.6 follow.
+0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and built the same day (branch `step-13-camera-moves`): every task done, gate 13 passed. Waits for the owner: whether the guide's "3 or 4" special moves becomes "1 to 4, only with a reason in the line" (half the briefs have fewer than 3, because no move was invented); and merging the branch.
 1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
 2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
 
@@ -1030,7 +1030,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Done when:** the documents, the settings and the lessons-map test say 11; `make check` passes.
 
 ### T13.6 Moves for the waiting briefs
-- **Status:** doing (T13.6c; T13.6b's fixes are in, their second look is folded into T13.6c's review)
+- **Status:** done (23 Dec). 40 briefs; each passes `reel check`, and its diff against `archive/briefs-before-camera-moves/` shows only Camera, Picture and Backup lines. Special moves per brief: 4 in 08, 18, 19, 33; 3 in 09, 12, 13, 15, 16, 17, 20, 21, 23, 25, 28, 35, 40, 41, 42, 46, 50; 2 in 14, 24, 26, 29, 30, 31, 34, 36, 37, 38, 39, 43, 44, 45, 47, 49; 1 in 27, 32, 48. Batch c's review confirmed batch b's fixes; its four small fixes and one more drop (27 s11, a side-by-side pan) are in.
 - **Needs:** T13.5
 - **Do:** give each waiting coffee-bd brief 3 or 4 special moves, by the guide's "Camera moves" section, scene by scene. Only `Camera` lines change, and
   `Picture` text where a slide needs something at both ends; spoken lines, moods, labels and titles stay, so voice takes stay good. `08-how-instant-is-made`
