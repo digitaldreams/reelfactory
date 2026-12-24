@@ -13,17 +13,16 @@ from typing import Annotated, Self
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
 from reelfactory.domain.brief import Transition
+from reelfactory.domain.colour import Colour
+from reelfactory.domain.effects import Effects
 from reelfactory.domain.media import WordTiming
+from reelfactory.domain.route import Place, Route
 
 
 class _TimelinePart(BaseModel):
     """Base of every timeline model: frozen, and no unknown field."""
 
     model_config = ConfigDict(frozen=True, extra="forbid")
-
-
-# A colour is written `#RRGGBB`: six hex digits, nothing else. The profile reuses it.
-type Colour = Annotated[str, Field(pattern=r"^#[0-9a-fA-F]{6}$", strict=True)]
 
 
 @dataclass(frozen=True)
@@ -42,7 +41,7 @@ class CameraView:
 def eased(progress: float) -> float:
     """Smoothstep: the share of a move done at `progress` (0 to 1), slow at both ends.
 
-    The camera starts and stops softly instead of at full speed.
+    The camera, and a traveller, starts and stops softly instead of at full speed.
     """
     return progress * progress * (3 - 2 * progress)
 
@@ -97,19 +96,83 @@ class Label(_TimelinePart):
     """A text on the screen: the second it appears, and how long it fades out at the end.
 
     A label shows until the end of its scene, and fades out over its last `fade_out_seconds`.
+    `under` is the point it sits below: the name of a stop has one. Left out, the label takes its
+    turn in the stack at the profile's label height.
     """
 
     text: str = Field(min_length=1)
     start: float = Field(ge=0)
     fade_out_seconds: float = Field(ge=0)
+    under: Place | None = None
+
+
+class JourneyLook(_TimelinePart):
+    """How a journey looks (README 131). Sizes are in pixels of the finished frame.
+
+    Written once here: the profile's `[journey]` table is this, and the timeline carries it so the
+    renderer decides nothing.
+
+    - `traveller_width`: how wide the travelling picture is drawn; its height follows its shape
+    - `trail_colour`, `dot_size`, `dot_spacing`: the dotted trail it leaves, a dot's width and the
+      distance from the middle of one dot to the next
+    - `bend`: how far the way between two stops bows out, as a share of its length; 0 is straight
+    """
+
+    traveller_width: int = Field(gt=0, strict=True)
+    trail_colour: Colour
+    dot_size: int = Field(gt=0, strict=True)
+    dot_spacing: int = Field(gt=0, strict=True)
+    bend: float = Field(ge=0, le=1, strict=True)
+
+
+class JourneyStop(_TimelinePart):
+    """A place the traveller reaches, and the second of the scene it is there."""
+
+    place: Place
+    arrives: float = Field(ge=0)
+
+
+class Journey(_TimelinePart):
+    """A small picture that travels over the scene's picture, from stop to stop (README 131).
+
+    It stands on the first stop until that stop's second, then leaves each stop at its second and
+    is at the next one at that one's. It stays on the last stop until the scene ends.
+    """
+
+    traveller_path: Path
+    look: JourneyLook
+    stops: tuple[JourneyStop, ...] = Field(min_length=2)
+
+    @model_validator(mode="after")
+    def _each_stop_is_later_than_the_one_before(self) -> Self:
+        if any(later.arrives <= earlier.arrives for earlier, later in pairwise(self.stops)):
+            raise ValueError("each stop of a journey is reached later than the one before")
+        return self
+
+    def route(self) -> Route:
+        """The path through the stops. Work it out once, not for every frame."""
+        return Route([stop.place for stop in self.stops], self.look.bend)
+
+    def distance_at(self, seconds_into_scene: float, route: Route) -> float:
+        """How far along the path the traveller is; it leaves and reaches each stop softly."""
+        for index, (start, end) in enumerate(pairwise(self.stops)):
+            if seconds_into_scene < end.arrives:
+                share = (seconds_into_scene - start.arrives) / (end.arrives - start.arrives)
+                from_here, to_there = route.stop_distances[index : index + 2]
+                return from_here + (to_there - from_here) * eased(max(share, 0))
+        return route.stop_distances[-1]
 
 
 class Sound(_TimelinePart):
-    """A sound effect file, with the second it starts and its level (0 to 1)."""
+    """A sound effect file, with the second it starts and its level (0 to 1).
+
+    It ends with its scene at the latest, and then fades out over its last `fade_out_seconds`.
+    """
 
     file_path: Path
     start: float = Field(ge=0)
     level: float = Field(ge=0, le=1)
+    fade_out_seconds: float = Field(default=0, ge=0)
 
 
 class TimelineEntry(_TimelinePart):
@@ -133,6 +196,8 @@ class TimelineEntry(_TimelinePart):
     camera: CameraMove
     clip_folder: Path | None = None
     word_timings: tuple[WordTiming, ...] = ()
+    journey: Journey | None = None
+    effects: Effects | None = None
     comes_in: Transition = Transition.CUT
     dissolve_seconds: float = Field(default=0, ge=0)
     labels: tuple[Label, ...] = ()

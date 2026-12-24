@@ -9,11 +9,13 @@ knows what its font can draw and how wide it draws; it opens no file itself.
 
 import unicodedata
 from collections.abc import Sequence
+from itertools import pairwise
 from pathlib import Path, PurePath
+from typing import Literal
 
 from reelfactory.application.checks import descriptions_of, run_checks, starts_a_word
 from reelfactory.application.outcome import RunOutcome
-from reelfactory.domain.brief import Brief, Fact, Scene
+from reelfactory.domain.brief import Brief, Fact, Scene, Stop
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
@@ -23,6 +25,7 @@ from reelfactory.domain.project_layout import (
     sound_file_name,
     sound_leaves_project,
 )
+from reelfactory.domain.spoken import written_words
 from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.renderer import Renderer
@@ -76,6 +79,8 @@ def run_validate(
         if problem is not None:
             problems.append(problem)
         problems += _moving_scene_problems(scene, profile)
+        problems += _journey_problems(scene, video_folder, profile, files)
+        problems += _effect_problems(scene, video_folder, profile, files)
     if profile.settings.facts.required:
         problems += _fact_problems(brief.facts)
     if problems:
@@ -119,7 +124,7 @@ def _font_warnings(
     font_name = profile.settings.text.font
     on_screen: list[tuple[int | None, str, str]] = [(None, "title", brief.title)]
     for scene in brief.scenes:
-        on_screen += [(scene.number, "label", label.text) for label in scene.labels]
+        on_screen += [(scene.number, "label", name) for name in scene.names_on_screen]
     warnings: list[ValidationWarning] = []
     for scene_number, kind, text in on_screen:
         for character in renderer.characters_it_cannot_draw(text, font_path):
@@ -147,7 +152,7 @@ def _width_warnings(
     ]
     for scene in brief.scenes:
         on_screen += [
-            (scene.number, "label", label.text, text.label_size) for label in scene.labels
+            (scene.number, "label", name, text.label_size) for name in scene.names_on_screen
         ]
     warnings: list[ValidationWarning] = []
     for scene_number, kind, shown, size in on_screen:
@@ -173,16 +178,24 @@ def _image_problems(
     scene: Scene, video_folder: Path, profile: Profile, files: ProjectFiles
 ) -> list[str]:
     """B03: a named image must be inside the project folders and be found by the lookup."""
-    name = scene.image
-    if name is None:
+    if scene.image is None:
         return []
+    return _picture_file_problems("image", scene.image, scene, video_folder, profile, files)
+
+
+def _picture_file_problems(
+    kind: Literal["image", "traveller", "effect"],
+    name: str,
+    scene: Scene,
+    video_folder: Path,
+    profile: Profile,
+    files: ProjectFiles,
+) -> list[str]:
     path = PurePath(name)
     if path.is_absolute() or ".." in path.parts:
-        return [f"scene {scene.number}: image '{name}' leaves the project folders"]
+        return [f"scene {scene.number}: {kind} '{name}' leaves the project folders"]
     if files.find_asset(name, video_folder, profile.name) is None:
-        return [
-            asset_not_found_message("image", scene.number, name, video_folder.name, profile.name)
-        ]
+        return [asset_not_found_message(kind, scene.number, name, video_folder.name, profile.name)]
     return []
 
 
@@ -270,18 +283,17 @@ def _moving_image_problems(scene: Scene) -> list[str]:
     ]
 
 
-def _moving_camera_problems(scene: Scene, camera: CameraSettings) -> list[str]:
-    """A moving scene gets the profile's still move; it may only name a move that holds still."""
+def _moving_camera_problems(
+    scene: Scene, camera: CameraSettings, kind: str = "a moving scene"
+) -> list[str]:
+    """Such a scene gets the profile's still move; it may only name a move that holds still."""
     if camera.still_move_name() is None:
-        return [
-            f"scene {scene.number}: a moving scene needs a still camera move, the profile has none"
-        ]
+        return [f"scene {scene.number}: {kind} needs a still camera move, the profile has none"]
     named = camera.moves.get(scene.camera) if scene.camera is not None else None
     if named is None or named.is_still:
         return []  # no camera named, or an unknown one that `camera_problem` reports
     return [
-        f"scene {scene.number}: a moving scene has no camera move, "
-        f"but it names camera '{scene.camera}'"
+        f"scene {scene.number}: {kind} has no camera move, but it names camera '{scene.camera}'"
     ]
 
 
@@ -305,6 +317,96 @@ def _moving_people_problems(scene: Scene, people_words: list[str]) -> list[str]:
         for word in people_words
         if starts_a_word(text, word)
     ]
+
+
+def _journey_problems(
+    scene: Scene, video_folder: Path, profile: Profile, files: ProjectFiles
+) -> list[str]:
+    """README 131: a traveller needs a page with a `[journey]` look, a picture file, a camera
+    that holds still, and stops inside the frame that the voice names one after another."""
+    if scene.traveller is None:
+        return []
+    settings = profile.settings
+    where = f"scene {scene.number}"
+    problems = _picture_file_problems(
+        "traveller", scene.traveller, scene, video_folder, profile, files
+    )
+    problems += _moving_camera_problems(scene, settings.camera, "a scene with a Traveller")
+    if settings.journey is None:
+        problems.append(f"{where}: this page has no [journey] table, so it cannot have a Traveller")
+    if scene.motion is not None:
+        problems.append(f"{where}: a scene has a Traveller or a Motion line, not both")
+    problems += [
+        f"{where}: the stop '{stop.text}' ({stop.x}, {stop.y}) is outside the "
+        f"{settings.video.width}x{settings.video.height} frame"
+        for stop in scene.stops
+        if stop.x >= settings.video.width or stop.y >= settings.video.height
+    ]
+    return problems + _stop_order_problems(scene)
+
+
+def _effect_problems(
+    scene: Scene, video_folder: Path, profile: Profile, files: ProjectFiles
+) -> list[str]:
+    """README 132: effects need a page with an `[effects]` look, a painting that is not a clip,
+    places inside the frame, and the files they name."""
+    if not scene.effects:
+        return []
+    where = f"scene {scene.number}"
+    video = profile.settings.video
+    problems: list[str] = []
+    if profile.settings.effects is None:
+        problems.append(f"{where}: this page has no [effects] table, so it cannot have an Effect")
+    if scene.motion is not None:
+        problems.append(f"{where}: a scene has an Effect or a Motion line, not both")
+    for effect in scene.effects:
+        if any(place.x > video.width or place.y > video.height for place in effect.places):
+            problems.append(
+                f"{where}: the effect '{effect.text}' has a place outside the "
+                f"{video.width}x{video.height} frame"
+            )
+        if effect.file is not None:
+            problems += _picture_file_problems(
+                "effect", effect.file, scene, video_folder, profile, files
+            )
+    return problems
+
+
+def _stop_order_problems(scene: Scene) -> list[str]:
+    """Each stop is reached after the one before; only the first may have no cue (scene start).
+
+    Words and seconds cannot be compared before the voice exists, so one scene uses one kind.
+    """
+    where = f"scene {scene.number}"
+    first, *later = scene.stops
+    without_cue = [s.text for s in later if s.cue_word is None and s.cue_seconds is None]
+    if without_cue:
+        return [
+            f"{where}: the stop '{name}' needs a cue, only the first may have none"
+            for name in without_cue
+        ]
+    cued = scene.stops if first.cue_word or first.cue_seconds is not None else tuple(later)
+    if len({stop.cue_word is None for stop in cued}) > 1:
+        return [f"{where}: its stops must all be cued by words or all by seconds"]
+    when = [_cue_order(scene.line, stop) for stop in scene.stops]
+    return [
+        f"{where}: the stop '{stop.text}' must be cued later than the stop '{before.text}'"
+        for (before, at_before), (stop, at) in pairwise(zip(scene.stops, when, strict=True))
+        if at <= at_before
+    ]
+
+
+def _cue_order(line: str, stop: Stop) -> float:
+    """Something that grows with the time of the cue: its seconds, or its word's place in the line.
+
+    No cue is the scene start, which comes before both.
+    """
+    if stop.cue_seconds is not None:
+        return stop.cue_seconds
+    if stop.cue_word is None:
+        return -1
+    words, cue = written_words(line), written_words(stop.cue_word)
+    return next(i for i in range(len(words)) if words[i : i + len(cue)] == cue)
 
 
 def _check_profile_files(profile: Profile, video_folder: Path, files: ProjectFiles) -> Path:

@@ -717,3 +717,32 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     recommendations, not answered by the owner) This adds to 128. coffee-bd allows 11 moving scenes, not 10: a reel of 12 scenes moves in every
     scene but the follow call, which stays still. The 10 kept room for filmed scenes, which are gone (125). And a pan zooms in first, so a row as
     wide as the picture is cut at the frame's edge (07-camera-test, scene 4): a pan needs a row narrower than the picture.
+130. (24 Dec 2026, the owner: "yes to all three", of `reports/Maps and visuals for lantern reels.md`) The line decides the kind of picture. The owner
+    chooses the menu: painted scene (the default), inside view, steps, comparison, amount. The brief's writer (for coffee-bd the coffee-director)
+    picks from it while writing the brief, before the voice take; the owner sees the choice with the script and may say no; the engine never
+    chooses. 0 to 2 special pictures in a reel, no minimum: judgement, not research. The table is in the guide.
+    An agent may supply an exact picture made from a trusted source, not only the user, and this changes 5 a little. The engine still draws
+    nothing and does not check an `Image`.
+    A real-geography map was tried and refused the same day (`videos/coffeehouse-map-test`): "The map is terribly failed", "It does not add any value". So a
+    special picture must show something the voice does not already say.
+131. (24 Dec 2026, the owner: "yes, add the travelling cup and rebuild scene 2") A small picture may travel over a scene's picture, as in the old
+    coffee project's first coffeehouse reel. The brief names a `Traveller` (a see-through picture file) and two or more `Stop` lines, each a name, a
+    point in pixels of the finished frame, and a cue. The traveller is at each stop when its cue is said, and the stop's name, an ordinary label,
+    shows below the point from then on. The look (size, trail, how far the way bows) is the profile's `[journey]` table; a page without one may not use
+    a Traveller. The camera holds still, so the points stay on the picture. This narrows 5: the engine still draws no illustrations, but it draws
+    the dotted trail. The path is plain geometry in the domain (`route.py`), drawn by `adapters/pillow/journey.py`. The owner, of
+    `videos/coffeehouse-map-test`: "That moving cup is much better", so it is on the guide's menu.
+132. (24 Dec 2026, the owner: "its about making some new kind of effects so that make the reel more attractive to watch", then "Yes exactly" to
+    light that wakes, living air and things that arrive, in one test reel) A brief may name an `Effect` in a scene: `light`, `steam`, `rain` or
+    `arrives`. The look (night and glow colours, seconds, heights) is the profile's `[effects]` table; a page without one may not use an Effect.
+    Effects are drawn on the painting before the camera looks at it, so they move with it, and the painting itself is never bent (B40, B41 stay out).
+    This narrows 5 again: the engine draws light, steam and rain; an arriving thing is a supplied picture. Two new checks limit them: coffee-bd allows
+    5 scenes with an effect, one kind in a scene. Of the test reel `videos/coffeehouse-effects-test` the owner said "I liked the improvement", and of `videos/16-effects-test` "I liked it.": the effects stay.
+    Sounds: the owner asked for "subtle sound", then "just few common one". coffee-bd has six CC0 recordings in `theme/sounds/`. A sound now ends
+    with its scene and fades out before it (`[sound] fade_out_seconds`), so one scene's rain never falls in the next.
+133. (24 Dec 2026, the owner: "But how our engine will produce it ?", then "Sure" to a fixed step for the agents) An effect is made in two builds,
+    because nobody knows where a painting's lamps or cup are before it is painted. The brief first plans it without places (`Effect: light @ word`);
+    `reel make` paints, builds without it, and the check `effects_without_places` names it. An agent then looks at the painting, writes the places in
+    the brief, and the second `reel make` only draws the video again. An agent places them, not the owner, so README 115 stands. A `Sound` with the same cue as an arriving
+    thing is heard as it lands, so nobody has to count the fall. Not taken yet: Molmo
+    finding the places itself, untested.

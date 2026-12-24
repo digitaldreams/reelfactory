@@ -12,8 +12,9 @@ from dataclasses import dataclass, field
 from pydantic import ValidationError
 
 from reelfactory.application.validation_messages import plain_problems
-from reelfactory.domain.brief import Brief, Scene, Transition
+from reelfactory.domain.brief import Brief, EffectKind, Scene, Transition
 from reelfactory.domain.errors import BriefWrongError
+from reelfactory.domain.route import Place
 from reelfactory.domain.spoken import written_words
 
 FRONT_MATTER_FENCE = "+++"
@@ -33,9 +34,12 @@ SCENE_FIELDS = {
     "Motion": "motion",
     "Text": "labels",
     "Sound": "sounds",
+    "Traveller": "traveller",
+    "Stop": "stops",
+    "Effect": "effects",
     "Transition": "transition",
 }
-REPEATABLE_FIELDS = frozenset({"Must show", "Text", "Sound"})
+REPEATABLE_FIELDS = frozenset({"Must show", "Text", "Sound", "Stop", "Effect"})
 CUED_FIELDS = frozenset({"Text", "Sound"})
 FACTS_HEADING = "Facts and sources"
 FACTS_HEADER = ("Claim", "Source", "Sure?")
@@ -45,6 +49,17 @@ SCENE_HEADING = re.compile(r"^## Scene ([0-9]+)$")
 FIELD_LINE = re.compile(r"^- ([^:]+):(.*)$")
 SECONDS_CUE = re.compile(r"^([0-9]+(?:\.[0-9]+)?)s$")
 LOOKS_LIKE_SECONDS = re.compile(r"^[-+]?[0-9.]+\s*s$")
+# A stop is its name and its place on the frame: `Egypt (300, 1080)`.
+STOP_TEXT = re.compile(r"^(.+?)\s*\(([0-9]+),\s*([0-9]+)\)$")
+# An effect is its kind, maybe a file, and numbers in brackets: `arrives cup.png (540, 900, 120)`.
+EFFECT_TEXT = re.compile(r"^(\S+)(?:\s+([^\s()]+))?((?:\s*\([0-9,\s]+\))*)$")
+BRACKETS = re.compile(r"\(([0-9,\s]+)\)")
+EFFECT_EXAMPLES = {
+    EffectKind.LIGHT: "light (300, 500) (800, 500) @ word",
+    EffectKind.STEAM: "steam (540, 900, 160)",
+    EffectKind.RAIN: "rain (0, 0) (500, 0) (500, 900) (0, 900)",
+    EffectKind.ARRIVES: "arrives travellers/cup.png (540, 900, 160) @ word",
+}
 TABLE_SEPARATOR_CELL = re.compile(r"^:?-+:?$")
 
 
@@ -212,6 +227,10 @@ class _BriefReader:
             key = SCENE_FIELDS[name]
             if name in CUED_FIELDS:
                 values[key] = [self._timed_item(draft, name, item) for item in items]
+            elif name == "Stop":
+                values[key] = [self._stop(draft, item) for item in items]
+            elif name == "Effect":
+                values[key] = [self._effect(draft, item) for item in items]
             elif name == "Must show":
                 values[key] = tuple(items)
             elif name == "Transition":
@@ -252,6 +271,51 @@ class _BriefReader:
         else:
             return {"text": text, "cue_word": cue}
         return {"text": item}
+
+    def _stop(self, draft: _SceneDraft, item: str) -> dict[str, object]:
+        """A stop is a timed item whose text also holds its place: `Egypt (300, 1080) @ Egypt`."""
+        problems_before = len(draft.problems)
+        timed = self._timed_item(draft, "Stop", item)
+        if len(draft.problems) > problems_before:
+            return timed  # its cue is reported already
+        match = STOP_TEXT.match(str(timed["text"]))
+        if match is None:
+            draft.problems.append(
+                f"{draft.name}: field 'Stop' ('{item}'): write a name and its place in pixels, "
+                "for example: Egypt (300, 1080) @ Egypt"
+            )
+            return timed
+        name, x, y = match.groups()
+        return {**timed, "text": name, "x": int(x), "y": int(y)}
+
+    def _effect(self, draft: _SceneDraft, item: str) -> dict[str, object]:
+        """One effect line (README 132), or a problem that shows how its kind is written."""
+        problems_before = len(draft.problems)
+        timed = self._timed_item(draft, "Effect", item)
+        if len(draft.problems) > problems_before:
+            return timed  # its cue is reported already
+        match = EFFECT_TEXT.match(str(timed["text"]))
+        kinds = {kind.value: kind for kind in EffectKind}
+        where = f"{draft.name}: field 'Effect' ('{item}')"
+        if match is None or match.group(1) not in kinds:
+            draft.problems.append(f"{where}: write one of {', '.join(kinds)}, then its places")
+            return timed
+        kind, file = kinds[match.group(1)], match.group(2)
+        brackets = [
+            [int(number) for number in group.replace(",", " ").split()]
+            for group in BRACKETS.findall(match.group(3))
+        ]
+        cued = "cue_word" in timed or "cue_seconds" in timed
+        if not _effect_is_whole(kind, file, brackets, cued):
+            draft.problems.append(f"{where}: write it like: {EFFECT_EXAMPLES[kind]}")
+            return timed
+        return {
+            **timed,
+            "kind": kind,
+            "file": file,
+            "places": tuple(Place(numbers[0], numbers[1]) for numbers in brackets),
+            "width": brackets[0][2] if brackets and len(brackets[0]) == 3 else None,
+        }
 
     def _transition(self, draft: _SceneDraft, value: str) -> str:
         if value != Transition.DISSOLVE.value:
@@ -298,6 +362,30 @@ class _BriefReader:
             self._problems.append(f"{FACTS_HEADING}: a row has an empty Claim")
             return None
         return {"claim": claim, "source": source, "sure": sure}
+
+
+def _effect_is_whole(
+    kind: EffectKind, file: str | None, brackets: list[list[int]], cued: bool
+) -> bool:
+    """Does the line have exactly the parts its kind needs?
+
+    No places at all is fine: the effect is planned, and its places are written once the
+    painting exists (README 133).
+    """
+    sizes = [len(numbers) for numbers in brackets]
+    if (file is not None) != (kind is EffectKind.ARRIVES):
+        return False
+    if not sizes:
+        return cued or kind in (EffectKind.STEAM, EffectKind.RAIN)
+    match kind:
+        case EffectKind.LIGHT:
+            return cued and set(sizes) == {2}
+        case EffectKind.RAIN:
+            return len(sizes) >= 3 and set(sizes) == {2}
+        case EffectKind.STEAM:
+            return sizes == [3] and brackets[0][2] > 0
+        case EffectKind.ARRIVES:
+            return cued and sizes == [3] and brackets[0][2] > 0
 
 
 def _table_cells(line: str) -> list[str]:

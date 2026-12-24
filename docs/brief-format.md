@@ -30,7 +30,10 @@ Text values are in quotes. Everything below it is Markdown, read by a small stri
 | Camera | no | a camera move the profile names, for example: slow push in, pan left, tilt up; left out, the profile's default (decision 50). A move says something about its line (decision 128) |
 | Motion | no | not usable now: there is no motion tool, so `reel check` refuses it in every picture style (decision 125). When there is one: what moves, for example: mist drifts over the hill without stopping. The scene is then filmed as video from its Motion and Picture words and the style, never from the painting (decision 124), so only in a style whose file says `filmed = true`. A moving scene takes a Picture, not an Image, no camera move, no timing cue on its Text or Sound lines, and no people (the profile's `[motion] people_words`); `reel check` rejects one that breaks this (decision 90) |
 | Text | no | a label, year or stamp on screen, with an optional cue; repeat the line for more labels, shown in order |
-| Sound | no | a sound effect, for example: birds, with an optional cue; repeat the line for more. It plays `sounds/birds.wav`, found in the video, the page theme or `shared/`; `reel check` rejects a sound that is nowhere (decision 50) |
+| Sound | no | a sound effect, for example: birds, with an optional cue; repeat the line for more. It plays `sounds/birds.wav`, found in the video, the page theme or `shared/`; `reel check` rejects a sound that is nowhere (decision 50). It ends with its scene, faded out (decision 132). With the same cue as an arriving object, it is heard as the object lands (decision 133) |
+| Traveller | no | a small see-through picture file that travels over the scene's picture, for example: travellers/cup.png, found like an Image. The camera holds still, and the scene has no Motion (decision 131) |
+| Stop | with a Traveller, two or more | a place it travels to: a name, a point in pixels of the finished frame, and a cue. See below |
+| Effect | no | something small that happens in the picture: light, steam, rain or an arriving object; repeat the line for more (decision 132). See below |
 | Transition | no | `dissolve` for a soft dissolve into this scene; left out, the scene comes in with a hard cut |
 
 Anything left out comes from the profile's defaults.
@@ -42,6 +45,25 @@ A Text or Sound line may end with a cue that says when it starts:
 - `- Text: Mostly imported @ abroad`: when the voice says "abroad" (the first time the line says it)
 - `- Text: 1880 @ 0.2s`: 0.2 seconds into the scene
 - no cue: when the scene starts
+
+A Stop line has a place as well, and its cue says when the traveller is there:
+
+- `- Stop: Egypt (420, 1000) @ Egypt`: 420 pixels from the left and 1000 from the top; the traveller stands on that point
+- only the first stop may have no cue (it is there when the scene starts); the cues of one scene are all words or all seconds, each later than the one before
+
+The name of a stop shows just below its point, from its cue to the end of the scene, and counts as one of the scene's labels.
+
+An Effect line is one of these four. Points are pixels of the finished frame when the picture just fills it; the camera moves picture and effect together:
+
+- `- Effect: light (300, 500) (800, 500) @ word`: the picture is dark, and on the word the lamps at these points light it. It needs a cue
+- `- Effect: arrives travellers/cup.png (540, 900, 160) @ word`: a small see-through picture, 160 pixels wide, lands with its foot on the point. It needs a cue
+- `- Effect: steam (540, 900, 160)`: steam 160 pixels wide rises from the point
+- `- Effect: rain (0, 0) (500, 0) (500, 900) (0, 900)`: rain inside this area, its corners in order
+
+`steam` and `rain` may have a cue too; without one they are there from the start of the scene.
+
+The brackets may be left out while the painting does not exist yet: `- Effect: steam`, `- Effect: light @ word`,
+`- Effect: arrives travellers/cup.png @ word`. The engine then paints and builds without the effect, and the check `effects_without_places` names it (decision 133).
 
 A cue word must be in the scene's line, or the brief is rejected. A cue on a number is written as the line
 writes it (`@ 350`); the engine matches it to the spoken words after numbers become words (decision 41).
@@ -96,7 +118,9 @@ title = "Coffee in our own hills"
 - a cue word that is not in the scene's line, or a cue that is neither a word nor seconds
 - a cue that could be read both as seconds and as a word of the line
 - a Transition other than `dissolve`
-- an image file that is not in the video's folder, the page theme or `shared/`
+- a Traveller with fewer than two stops, a stop outside the frame or out of order, or a page with no `[journey]` table
+- an Effect that is not one of the four, lacks a part, or has a point outside the frame, or a page with no `[effects]` table
+- an image, traveller or effect file that is not in the video's folder, the page theme or `shared/`
 - a profile that does not exist
 - no facts, when the profile requires them
 

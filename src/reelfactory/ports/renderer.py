@@ -10,7 +10,11 @@ from reelfactory.ports.tool import Tool
 
 
 class Renderer(Tool, Protocol):
-    """Composes the pictures and voice of every scene. It draws no illustrations."""
+    """Composes the pictures and voice of every scene. It draws no illustrations.
+
+    A traveller is a supplied picture too; only the dotted trail behind it is drawn (README 131),
+    and light, steam and rain over a painting (README 132).
+    """
 
     def render(self, timeline: Timeline, frames_folder: Path, audio_path: Path) -> None:
         """Write the frames into `frames_folder` and the mixed audio to `audio_path`.

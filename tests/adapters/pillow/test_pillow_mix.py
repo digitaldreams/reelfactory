@@ -121,6 +121,22 @@ def test_b55_an_effect_starts_from_its_scene_start_and_ends_with_the_video(
     assert loudness_between(mix, 1.5, 2.0) == pytest.approx(0.4, abs=TOLERANCE)
 
 
+def test_132_a_long_sound_fades_out_and_ends_with_its_scene(tmp_path: Path) -> None:
+    effect_file = tmp_path / "rain.wav"
+    write_tone(effect_file, 5.0, loudness=0.4)
+    sound = Sound(file_path=effect_file, start=0.0, level=1.0, fade_out_seconds=0.5)
+    rainy = scene(tmp_path, 1, 0.0, 1.0, voice_loudness=0.0, sounds=(sound,))
+    dry = scene(tmp_path, 2, 1.0, 1.0, voice_loudness=0.0)
+    audio = tmp_path / "audio.wav"
+
+    write_mix(timeline_of(rainy, dry), 2.0, audio)
+
+    _, mix = read_mix(audio)
+    assert loudness_between(mix, 0.0, 0.5) == pytest.approx(0.4, abs=TOLERANCE)
+    assert 0 < loudness_between(mix, 0.9, 1.0) < 0.1
+    assert loudness_between(mix, 1.0, 2.0) == 0
+
+
 def test_b55_voice_and_effect_add_up_and_the_sum_is_cut_off_not_wrapped_round(
     tmp_path: Path,
 ) -> None:

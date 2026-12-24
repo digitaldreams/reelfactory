@@ -13,15 +13,23 @@ from pathlib import Path
 
 from PIL import Image, features
 
+from reelfactory.adapters.pillow.effects import EffectsDrawing
 from reelfactory.adapters.pillow.glyphs import characters_without_glyph
+from reelfactory.adapters.pillow.journey import JourneyDrawing
 from reelfactory.adapters.pillow.mix import write_mix
 from reelfactory.adapters.pillow.pictures import load_picture, picture_on_frame
 from reelfactory.adapters.pillow.sheets import contact_sheet, grid_sheet
-from reelfactory.adapters.pillow.text import Sprite, label_sprites, title_sprite, words_wider_than
+from reelfactory.adapters.pillow.text import (
+    Sprite,
+    label_sprites,
+    name_sprite,
+    title_sprite,
+    words_wider_than,
+)
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
-from reelfactory.domain.timeline import CameraView, Timeline, TimelineEntry, looped
+from reelfactory.domain.timeline import CameraView, Label, Timeline, TimelineEntry, looped
 
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
@@ -174,12 +182,15 @@ class _Drawing:
         self._size = (timeline.width, timeline.height)
         self._pictures: dict[Path, Image.Image] = {}
         self._clip_files: dict[Path, list[Path]] = {}
+        self._effects: dict[int, EffectsDrawing] = {}
         self._title = title_sprite(timeline.title.text, timeline.text_style, timeline.width)
         self._labels = {
-            entry.scene_number: label_sprites(
-                tuple(label.text for label in entry.labels), timeline.text_style, timeline.width
-            )
+            entry.scene_number: _sprites_of(entry, timeline) for entry in timeline.entries
+        }
+        self._journeys = {
+            entry.scene_number: JourneyDrawing(entry.journey)
             for entry in timeline.entries
+            if entry.journey is not None
         }
 
     def frame_at(self, seconds: float) -> Image.Image:
@@ -233,19 +244,32 @@ class _Drawing:
 
     def _moving_picture(self, entry: TimelineEntry, seconds: float) -> Image.Image:
         """The scene's picture or clip frame at a video moment, with the scene's camera."""
-        view = entry.camera.view_at(seconds - entry.start)
+        into_scene = seconds - entry.start
+        view = entry.camera.view_at(into_scene)
         if entry.clip_folder is None:
-            return picture_on_frame(self._picture(entry.picture_path), self._size, view)
+            frame = picture_on_frame(self._painting(entry, into_scene), self._size, view)
+            if entry.scene_number in self._journeys:
+                self._journeys[entry.scene_number].draw_on(frame, into_scene)
+            return frame
         # Whole frame numbers, so each video frame moves the clip on by exactly one frame,
         # and the scene opens on clip frame 0 even when it starts between two video frames.
         fps = self._timeline.fps
         frame_in_clip = first_video_frame_of(seconds, fps) - first_video_frame_of(entry.start, fps)
         return self._clip_frame(entry.clip_folder, frame_in_clip, view)
 
+    def _painting(self, entry: TimelineEntry, into_scene: float) -> Image.Image:
+        """The scene's painting, with its effects drawn on it when it has any (README 132)."""
+        painting = self._picture(entry.picture_path)
+        if entry.effects is None:
+            return painting
+        number = entry.scene_number
+        if number not in self._effects:
+            self._effects[number] = EffectsDrawing(entry.effects, painting, self._size)
+        return self._effects[number].picture_at(into_scene)
+
     def _draw_labels(self, frame: Image.Image, entry: TimelineEntry, into_scene: float) -> None:
         """Labels show from their start until the scene ends, fading out over its last seconds."""
-        sprites = self._labels[entry.scene_number]
-        for label, sprite in zip(entry.labels, sprites, strict=True):
+        for label, sprite in self._labels[entry.scene_number]:
             if into_scene >= label.start:
                 opacity = _opacity(entry.length - into_scene, label.fade_out_seconds)
                 _paste(frame, sprite, opacity)
@@ -254,6 +278,19 @@ class _Drawing:
         title = self._timeline.title
         if seconds < title.seconds:
             _paste(frame, self._title, _opacity(title.seconds - seconds, title.fade_out_seconds))
+
+
+def _sprites_of(entry: TimelineEntry, timeline: Timeline) -> list[tuple[Label, Sprite]]:
+    """Each label with its drawn pill: the stacked ones, then the names below their stops."""
+    style, width = timeline.text_style, timeline.width
+    stacked = [label for label in entry.labels if label.under is None]
+    pills = label_sprites(tuple(label.text for label in stacked), style, width)
+    names = [
+        (label, name_sprite(label.text, label.under, style, width))
+        for label in entry.labels
+        if label.under is not None
+    ]
+    return [*zip(stacked, pills, strict=True), *names]
 
 
 def first_video_frame_of(start: float, fps: int) -> int:

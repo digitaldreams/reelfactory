@@ -62,7 +62,7 @@ Each rule has its lesson number (the table of where each came from is in `lesson
 - Paint the subject into its scene, with one light and real shadows. Never a thing pasted on a table (L02).
 - The subject is big: about a third of the frame or more. Vary the angle like a film: wide, medium, close,
   top (L03).
-- Keep one look in the whole video, and never ask for a "simple drawing", an icon, a diagram or a flat page (L81).
+- Keep one look in the whole video, and never ask the painter for a "simple drawing", an icon, a diagram or a flat page (L81).
   Lantern's shapes are flat, its scenes are not: every shot is a full place with depth and light.
 - Lived-in sets: a table sits in a real room, with a few small things around it (spice jars, a plant, a cloth,
   a kettle far behind, a window) that never compete with the subject (L09).
@@ -83,8 +83,30 @@ Each rule has its lesson number (the table of where each came from is in `lesson
   carry that idea (L63).
 - A thing that grows or changes is several scenes with matching pictures, each cut or dissolved into the next
   (L12).
-- A mechanism topic (how a lock works, a graph) cannot be painted. Only the user supplies such a picture, as an
-  `Image` file in `videos/<id>/`. Do not make one up (L11).
+- A mechanism topic (how a lock works, a graph) cannot be painted. It needs a supplied `Image` file in `videos/<id>/input/`,
+  from the user or made by an agent from a trusted source (next section). Do not make one up (L11).
+
+### Which kind of picture
+The line decides the kind of picture. First ask: can one painted moment show this line? If yes, paint it. If not, read down the
+table and take the first row that fits (README 130).
+
+| Kind | Use it when the line | Not when | How |
+|---|---|---|---|
+| inside view | tells what is hidden inside a thing | the outside already explains it | one real thing cut open, very big. Try one painting; if it comes out wrong, an `Image` |
+| travel drawing | follows one thing on its way from place to place | a place is only named: paint the place | old paper with one big thing for each stop, and a small cup that travels between them: `Traveller` and 2 or 3 `Stop` lines (section 6). Not a real map |
+| steps | tells an order, or "this causes that" | the order does not matter | one scene for each step, or a row of 3 or 4 things |
+| comparison | sets two things, or two times, against each other | the difference is too fine to see on a phone (L63) | two big things, both whole in the frame. Before and after: two matching scenes |
+| amount | has a number that surprises | the number is a small detail: a label is enough | real things showing the size, the digits in a label. An exact count is an `Image` |
+| painted scene | does anything else | | the default. Close-ups, old objects and metaphors are painted scenes |
+
+- A special picture must show something the voice does not already say. If it only repeats the line, paint the scene.
+- No real-geography maps. One was tried and refused: "It does not add any value", "Its not a geography lession" (section 7). For a journey, use a travel drawing, or paint the thing that travels.
+- Use 0 to 2 special pictures in a reel. There is no minimum: a reel of painted scenes is good.
+- Every kind keeps the reel's look: the same colours, warm light and depth.
+- Never bend a line, or invent a fact, to fit a picture.
+- If a wrong picture would teach something false (an inside view, an exact count), supply it from a trusted source and put that source in the
+  Facts table. The engine does not check an `Image`: look at it before you hand over the brief.
+- Tell the user each special picture and its reason in one line. Do not ask about it.
 
 ### Every shot has life
 - Every scene must change: the camera moves (it pushes in by default). A scene with `Camera: still` is held still, so keep it short (L04).
@@ -123,6 +145,31 @@ What a move cannot do:
 | A pan zooms in first too | A row as wide as the picture is cut at the frame's edge (07-camera-test, scene 4). Give a pan a row narrower than the picture |
 | The first second moves less | A soft, plain painting may move little in the first second (measured in T13.4) |
 
+### Effects
+In a few scenes one small thing happens inside the picture, just as the voice says it (README 132). The line decides: no reason, no effect.
+
+| Effect | Use it when the line | How |
+|---|---|---|
+| `light` | reveals a place, or something begins | the picture is dark, then its lamps light it. One point for each lamp in the painting, and the word that wakes them |
+| `arrives` | gathers people or things, counts a few, or names the thing the line has waited for | `travellers/small-cup.png` lands on its word. The painting must leave the place empty |
+| `steam` | shows something hot, close up | a point and a width, and a word when it starts at a moment (`steam @ ফুটলে`). Ask the painter for "no steam", or there are two |
+| `rain` | is set on a rainy day | the corners of the window or the sky, in order |
+| a travelling cup | follows a journey | `Traveller` and `Stop` (section 6) |
+
+- At most 5 scenes of a reel, and one kind in a scene. Never on the first or the last scene only to decorate.
+- **Before the painting exists, plan it without points**: `- Effect: steam`, `- Effect: light @ word`. Let the `Picture` line leave room for it: "no steam",
+  "the tray completely bare", lamps that are big enough to see.
+- **After the first `reel make`, set the points.** Open the scene's painting in `videos/<id>/pictures/`. When a scene has several (`scene-N-1`, `scene-N-2`), the video uses
+  the one that the scene's `pictures` record in `job.json` names as `result`. Find the lamp, cup or window, and multiply its x and y by 1.2
+  (the painting is 896 wide, the frame 1080). Steam starts at the coffee's surface, never at a lid; an arriving cup's point is its foot; a cup is about as wide as the
+  painted cups near it, or a third of a pot; its width is the whole file's, handle included. Then `reel make` again: only the video is drawn again.
+- **Steam:** as wide as a third of a pot or most of a cup; it rises about 2.6 times its width. It is pale cream, so put it where something darker is behind it.
+- **The camera zooms, the labels do not.** Points are on the frame before the zoom; on screen a thing sits up to 1.25 times further from the middle. Leave
+  room for that below a label and at the edges.
+- `small-cup.png` has its own still steam: never add `steam` to it.
+- **Then look at the frames** (`videos/<id>/work/frames/`, 30 a second): is each effect on its thing, clear of the labels?
+- The painting itself is never bent or stretched: "Current video effect is useless" (6 Dec).
+
 ### Picture questions (Must show)
 - A question is short, about one thing, and says exactly what it means (L68): "Is it a shrub with several slender
   stems?" (L69). The checker reads a long question badly: two things need two questions.
@@ -154,7 +201,11 @@ What a move cannot do:
 
 ### Sound
 - No music, ever (L31). Sound effects are quiet.
-- `Sound` needs a file named `sounds/<name>.wav`. This page has none yet, so leave `Sound` out.
+- The page has six: `pour`, `rain`, `cup`, `page`, `fire`, `birds` (`theme/sounds/SOURCES.md`). Use one only when the picture shows that thing and the scene needs it;
+  most scenes have none. The owner: "We does not need a lot of sound effect just few common one" (24 Dec).
+- A sound ends with its scene. Cue it on the word, or on the moment the thing is seen: give a landing cup's sound the same word as the cup,
+  and it is heard as the cup lands.
+- About 2 to 4 scenes of a reel have a sound. When the line itself says the action ("pour slowly"), change the `Picture` so it shows it, then add the sound.
 
 ### Library pictures
 - Reuse a library picture first when one fits, but at most 3 in a video, and never in scene 1 (L77).
@@ -219,7 +270,8 @@ Write inside these first time. They come from `settings.toml`.
 | Same picture file in a video | at most 3 times, and 2 scenes in a row | Every `Picture` is a new painting, so this only matters for a repeated `Image` |
 | A label on screen | at least 2 seconds, and it starts at least 0.5 seconds before the line's last word ends | Cue it on an early word of the line, or leave the cue out |
 | A scene under 3 seconds | comes in with a cut, not a dissolve | Lines of 8 words or more are longer than that |
-| Sound effects in one scene / loudest | at most 3 / level 0.6 | Leave `Sound` out |
+| Sound effects in one scene / loudest | at most 3 / level 0.6 | Few, and quiet |
+| Scenes with an effect or a Traveller / kinds in one scene | at most 5 / 1 | See Effects |
 | The video's length | at most 80 seconds | 100 to 110 voice words |
 
 Words the engine flags. Each word list is English, and each is searched only in the fields named here:
@@ -251,7 +303,10 @@ misspelled field is an error), and fill in the values. Every scene needs a Line,
 | `Camera` | `slow push in`, `still`, `pull back`, `pan left`, `pan right`, `tilt up`, `tilt down` or `crane`. Left out, the scene pushes in. See Camera moves |
 | `Motion` | Leave it out: there is no motion tool (README 125) |
 | `Text` | a Bangla label, with an optional cue (`@ word` or `@ 0.2s`). Repeat the line for more |
-| `Sound` | not used on this page yet |
+| `Sound` | `pour`, `rain`, `cup`, `page`, `fire` or `birds`, with an optional cue. Only when the scene needs it |
+| `Effect` | `light (x, y) (x, y) @ word`, `arrives travellers/small-cup.png (x, y, width) @ word`, `steam (x, y, width)` or `rain (x, y) (x, y) (x, y)`. Repeat the line for more of the same kind |
+| `Traveller` | a small see-through picture that travels over the scene's picture: `travellers/cup.png` is in the page theme. The camera then holds still. Optional |
+| `Stop` | with a Traveller, 2 or 3 of these: a Bangla name, the point it stands on in pixels of the 1080x1920 frame, and the word that brings it there: `মিশর (420, 1000) @ মিশর`. The name shows just below the point; it counts as a label. Look at the painted picture first, then set the points on its empty paper |
 | `Transition` | `dissolve`. Left out, a hard cut |
 
 The Facts table lists each claim, its link and how sure it is. The `Sure?` column is words such as `yes`,
@@ -327,3 +382,7 @@ engine never reads it.
 | 2026-12-22 | 11-hill-coffee (build 1, `flat-lantern`, Rahat) | "Great liked it." | keep: the lantern look, one person's story in the middle, a warm last line before the follow. Cue a last label earlier: two showed under 2 s |
 | 2026-12-22 | 01-instant-step (build 1, `flat-lantern`, Rahat) | "Good next please"; of the script: "Thats much better" | keep: a reel that asks people to switch is built on one fact they can check themselves, shown as one plain picture |
 | 2026-12-23 | 07-camera-test (build 1, beside 07-coffee-height-myth) | "Camera test 1 looks better" | keep: 3 or 4 special moves, each with a reason in its line (tilt up for growth, tilt down to find the cause, a pan along a row, a crane to end the story); every other scene pushes in; the follow call still |
+| 2026-12-24 | coffeehouse-map-test (build 1, a route map in scene 2, beside coffeehouse) | "The map is terribly failed" · "It does not add any value" · "Its not a geography lession" · "Some kind of other drawing like on the very fast coffee house" | no real-geography maps. A special picture must show something the voice does not already say; else a painted scene |
+| 2026-12-24 | coffeehouse-map-test (build 4, a cup travels over old paper in scene 2) | "That moving cup is much better" | keep: for a journey, one thing to follow, a big picture for each stop with its name under it, no real map |
+| 2026-12-24 | coffeehouse-effects-test (build 3: a travelling cup, pouring with steam, landing cups, lanterns that light, rain, quiet sounds) | "I liked the improvement" | the direction is right: small effects tied to the line. No single effect or sound judged yet, so they stay on trial |
+| 2026-12-24 | 16-effects-test (build 2, beside 16-coffee-without-machine: fire, steam on "boil", pouring, one cup landing; planned and placed by `coffee-director`) | "I liked it." | keep: 2 to 5 scenes with an effect or a sound, each asked for by its line. Effects are no longer on trial |

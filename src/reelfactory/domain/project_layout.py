@@ -192,7 +192,7 @@ def sound_leaves_project(sound_name: str) -> bool:
 
 
 def asset_not_found_message(
-    kind: Literal["image", "sound"],
+    kind: Literal["image", "sound", "traveller", "effect"],
     scene_number: int,
     name: str,
     video_id: str,

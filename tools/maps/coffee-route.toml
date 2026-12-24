@@ -1,0 +1,37 @@
+# How coffee moved north in the 1500s: Yemen, Egypt, Istanbul.
+# The route is a broad direction, not a ship's track: no source gives the exact way.
+# Every place is [east, north] in degrees. The signs are drawn by storybook_map.py.
+
+[view]
+# The place that sits at `centre_at` in a 1080 x 1920 picture, and how big one degree is there.
+centre = [36.0, 29.0]
+centre_at = [530, 1118]
+pixels_per_degree = 15.5
+
+# One picture is made for each place, in this order: the first shows only the first place, the
+# next adds the way to the second place, and so on.
+# `at` is the true place, marked with a lit ring. The sign stands beside it, at `sign_at`.
+# `way` is the road from the place before.
+[[places]]
+sign = "coffee"
+at = [44.2, 15.3]
+sign_at = [50.6, 17.0]
+
+[[places]]
+sign = "pyramids"
+at = [31.2, 30.1]
+sign_at = [24.0, 24.0]
+# Up the Red Sea, then over land to the Nile.
+way = [[41.6, 16.2], [39.2, 19.6], [37.2, 23.0], [35.0, 26.6], [33.0, 29.2]]
+
+[[places]]
+sign = "domes"
+at = [29.0, 41.0]
+sign_at = [29.0, 42.9]
+# Across the eastern Mediterranean.
+way = [[29.4, 32.4], [28.0, 34.6], [26.2, 36.4], [25.2, 38.4], [26.6, 40.2]]
+
+# Signs that are only there to look nice, in every picture.
+[[extras]]
+sign = "boat"
+sign_at = [18.6, 34.4]

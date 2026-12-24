@@ -236,10 +236,13 @@ def _planned_changes(timeline: Timeline) -> tuple[float, ...]:
 def moving_until(entry: TimelineEntry) -> float:
     """Where the timeline says the picture stops moving (README 92).
 
-    A clip plays for the whole scene. A still picture moves only while the camera zooms or slides.
+    A clip plays for the whole scene, and so do steam, rain and a lamp's glow. A still picture
+    moves only while the camera zooms or slides, or until its traveller reaches the last stop.
     """
-    if entry.clip_folder is not None:
+    if entry.clip_folder is not None or (entry.effects and entry.effects.never_rests):
         return entry.end
+    if entry.journey is not None:
+        return entry.start + min(entry.journey.stops[-1].arrives, entry.length)
     if entry.camera.is_still:
         return entry.start
     return entry.start + min(entry.camera.seconds, entry.length)

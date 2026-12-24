@@ -133,7 +133,7 @@ def shots_per_video(brief: Brief, settings: CheckSettings) -> list[Finding]:
 def labels_per_scene(brief: Brief, settings: CheckSettings) -> list[Finding]:
     findings: list[Finding] = []
     for scene in brief.scenes:
-        findings += _limit_finding(scene.number, len(scene.labels), "labels", settings)
+        findings += _limit_finding(scene.number, len(scene.names_on_screen), "labels", settings)
     return findings
 
 
@@ -158,6 +158,41 @@ def moving_scenes_per_video(brief: Brief, settings: CheckSettings) -> list[Findi
     """A moving clip costs time and money, so the profile caps them (L15)."""
     count = sum(1 for scene in brief.scenes if scene.motion is not None)
     return _limit_finding(None, count, "moving scenes", settings)
+
+
+def _effect_kinds(scene: Scene) -> set[str]:
+    """The kinds of effect in the scene; a travelling picture is one too."""
+    kinds = {effect.kind.value for effect in scene.effects}
+    return kinds | {"traveller"} if scene.traveller else kinds
+
+
+def scenes_with_effects(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """Effects in every scene stop being special (README 132)."""
+    count = sum(1 for scene in brief.scenes if _effect_kinds(scene))
+    return _limit_finding(None, count, "scenes with an effect", settings)
+
+
+def effect_kinds_per_scene(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """One thing happens in a scene, so the eye knows where to look (README 132)."""
+    findings: list[Finding] = []
+    for scene in brief.scenes:
+        count = len(_effect_kinds(scene))
+        findings += _limit_finding(scene.number, count, "kinds of effect", settings)
+    return findings
+
+
+def effects_without_places(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A planned effect is not drawn until the brief says where it goes (README 133)."""
+    return [
+        (
+            scene.number,
+            f"the effect '{effect.text}' has no places yet, so it is not drawn: "
+            "look at the painting and add them",
+        )
+        for scene in brief.scenes
+        for effect in scene.effects
+        if not effect.places
+    ]
 
 
 def _special_move_scenes(brief: Brief, move_names: list[str]) -> list[int]:
@@ -451,10 +486,10 @@ def picture_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -
 
 
 def still_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
-    """Something must change every few seconds: a camera move or a moving clip, not labels."""
+    """Something must change every few seconds: a camera, a clip or a traveller, not labels."""
     findings: list[Finding] = []
     for entry in timeline.entries:
-        if _scene_is_moving(entry) or entry.clip_folder is not None:
+        if _scene_is_moving(entry) or entry.clip_folder or entry.journey or entry.effects:
             continue
         what = "nothing changes for"
         findings += _measure_finding(entry.scene_number, what, entry.length, settings, " s")
@@ -534,6 +569,13 @@ CHECKS: dict[str, KnownCheck] = {
     "labels_per_scene": KnownCheck(on_brief=labels_per_scene, takes_limits=True),
     "must_show_per_picture": KnownCheck(on_brief=must_show_per_picture, takes_limits=True),
     "moving_scenes_per_video": KnownCheck(on_brief=moving_scenes_per_video, takes_limits=True),
+    "scenes_with_effects": KnownCheck(
+        on_brief=scenes_with_effects, takes_limits=True, takes_only_a_max=True
+    ),
+    "effect_kinds_per_scene": KnownCheck(
+        on_brief=effect_kinds_per_scene, takes_limits=True, takes_only_a_max=True
+    ),
+    "effects_without_places": KnownCheck(on_brief=effects_without_places),
     "special_moves_per_video": KnownCheck(
         on_brief=special_moves_per_video,
         takes_limits=True,

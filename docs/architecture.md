@@ -176,6 +176,8 @@ It composes, and draws no illustrations:
 
 - one full-screen picture per scene
 - slow camera moves that zoom and slide, named in the profile (decision 128), and motion clips where there are any
+- a traveller: a small supplied picture that moves from stop to stop, with a dotted trail behind it, drawn by the engine (decision 131)
+- effects on a painting: light that spreads from its lamps, steam, rain, and a supplied picture that lands; the painting is never bent (decision 132)
 - text: title, labels, year, stamp, end card
 - transitions, voice and sound effects
 

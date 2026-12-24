@@ -9,6 +9,7 @@ from pathlib import Path
 
 from PIL import Image, ImageDraw, ImageFont
 
+from reelfactory.domain.route import Place
 from reelfactory.domain.timeline import TextStyle
 
 
@@ -102,6 +103,15 @@ def label_sprites(texts: tuple[str, ...], style: TextStyle, frame_width: int) ->
         sprites.append(Sprite(pill, (frame_width - pill.width) // 2, top))
         next_top = top + pill.height + style.label_gap
     return tuple(sprites)
+
+
+def name_sprite(text: str, under: Place, style: TextStyle, frame_width: int) -> Sprite:
+    """The name of a stop on a pill, centred just below its place, moved in from the side edges."""
+    font = load_font(style, style.label_size)
+    pill = _pill(wrap(text, font, style.widest_line), font, style)
+    furthest_left = frame_width - pill.width - style.label_gap
+    left = max(min(round(under.x) - pill.width // 2, furthest_left), style.label_gap)
+    return Sprite(pill, left, round(under.y) + style.label_gap)
 
 
 def _pill(wrapped: str, font: ImageFont.FreeTypeFont, style: TextStyle) -> Image.Image:

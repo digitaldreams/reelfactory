@@ -73,6 +73,28 @@ zoom_from = 1.0
 zoom_to = 1.0
 seconds = 1
 
+# A scene with a Traveller: a small picture (a cup) that travels from stop to stop as the voice names them, and
+# leaves a dotted trail (README 131). Sizes are in pixels of the finished frame.
+[journey]
+traveller_width = 260
+trail_colour = "#8A3420"
+dot_size = 16
+dot_spacing = 40
+# How far the way between two stops bows out, as a share of its length: 0 is a straight line.
+bend = 0.1
+
+# Effects: something small that happens inside a painting as the voice says its word (README 132).
+[effects]
+# A scene whose light wakes is first seen through the night colour; then its lamps light it over `light_seconds`.
+night_colour = "#725C4E"
+glow_colour = "#FFC861"
+light_seconds = 1.4
+steam_colour = "#FFF3DC"
+rain_colour = "#F4F7F2"
+# A thing that arrives falls this many pixels in this many seconds, then hops once.
+landing_height = 170
+landing_seconds = 0.28
+
 [timing]
 # Seconds a dissolve into a scene lasts ("Transition: dissolve"); every other scene comes in with a cut.
 dissolve_seconds = 0.5
@@ -112,6 +134,8 @@ label_gap = 20
 [sound]
 # How loud the sound effects are, 0 to 1. There is no music.
 effects_level = 0.3
+# A sound still playing when its scene ends fades out over its last seconds.
+fade_out_seconds = 0.4
 
 [sheets]
 # The preview (before the render) shows a still at these moments of every scene: 0 is the start of
@@ -201,6 +225,19 @@ max = 22
 [checks.words_in_title]
 on = true
 max = 5
+
+# At most this many scenes with an effect or a Traveller, and one kind of effect in a scene (README 132).
+[checks.scenes_with_effects]
+on = true
+max = 5
+
+# An effect planned in the brief, whose places in the painting are still to be written (README 133).
+[checks.effects_without_places]
+on = true
+
+[checks.effect_kinds_per_scene]
+on = true
+max = 1
 
 # Coffee's 10 to 12 shots in one video (L66).
 [checks.shots_per_video]

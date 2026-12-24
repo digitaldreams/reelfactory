@@ -66,6 +66,22 @@ TRIGGERS = [
         None,
     ),
     (
+        "scenes_with_effects",
+        brief_of(lines=("One.", "Two."), extra=PICTURE + "- Effect: steam (5, 5, 5)\n"),
+        {"max": 1},
+        None,
+    ),
+    (
+        "effect_kinds_per_scene",
+        brief_of(
+            extra=PICTURE
+            + "- Effect: steam (5, 5, 5)\n- Effect: light (5, 5) @ 1s\n- Effect: steam (9, 9, 9)\n"
+        ),
+        {"max": 1},
+        1,
+    ),
+    ("effects_without_places", brief_of(extra=PICTURE + "- Effect: steam\n"), {}, 1),
+    (
         "special_moves_per_video",
         cameras_of("pan left", "crane"),
         {"max": 1, "words": ["pan left", "crane"]},

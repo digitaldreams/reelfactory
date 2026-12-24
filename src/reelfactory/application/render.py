@@ -155,6 +155,24 @@ class RenderStation:
         }
         if clip is not None:
             made_from[f"depends.motion.{number}"] = digest_of_made_from(clip.made_from)
+        if scene.traveller is not None:
+            look = self._profile.settings.journey
+            made_from[f"scene.{number}.stops"] = ", ".join(
+                stop.model_dump_json() for stop in scene.stops
+            )
+            made_from["journey"] = "none" if look is None else look.model_dump_json()
+            made_from[f"file.{scene.traveller}"] = self._fingerprint_of(scene.traveller)
+        if scene.effects:
+            look = self._profile.settings.effects
+            made_from[f"scene.{number}.effects"] = ", ".join(
+                effect.model_dump_json() for effect in scene.effects
+            )
+            made_from["effects"] = "none" if look is None else look.model_dump_json()
+        for effect in scene.effects:
+            if effect.file is not None:
+                made_from[f"file.{effect.file}"] = self._fingerprint_of(effect.file)
+        if scene.sounds:
+            made_from["sound.fade_out"] = str(self._profile.settings.sound.fade_out_seconds)
         for sound in scene.sounds:
             file_name = sound_file_name(sound.text)
             made_from[f"file.{file_name}"] = self._fingerprint_of(file_name)

@@ -61,6 +61,12 @@ Never fail a reel for something in row 3 when rows 1 and 2 are good. Twice the a
 - **As few people as possible.** "There is one golden rules as little as possible to show human faces and humans." A person "When needed only". (strong)
 - **Styles:** chose lantern for this page ("go with Lantern"). Liked the clay that is "almost like a photo" ("I like the real one") and the photo style ("It
   works"). Refused paper-cut for video. Has twice asked for a new look after a while, so a look can wear out. (strong)
+- **No real-geography maps.** Of a route map from Yemen to Istanbul in place of a painted scene: "The map is terribly failed", "It does not add any value",
+  "Its not a geography lession", "its just a short". Asked instead for "some kind of other drawing like on the very fast coffee house"; the
+  first coffeehouse reel (`archive/coffee-reels/coffeehouse`) had a little cup travelling a dotted line. The same idea in lantern, a cup going from
+  stop to stop over old paper: "That moving cup is much better". (once)
+- **Small effects tied to the line, with a few quiet sounds.** Of the whole test reel (cup, steam, landing cups, lanterns, rain): "I liked the improvement". Of a real reel made the same way (`16-effects-test`): "I liked it."
+  Of sounds: "just few common one", only where the scene needs it. (strong)
 - **Diagrams stay plain.** For a key-and-lock mechanism: "flat looks better than this" painted version. (once)
 
 ## Camera and movement

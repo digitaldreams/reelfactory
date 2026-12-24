@@ -1046,3 +1046,24 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
     pull back is for a big number or a lonely thing; a reel may keep 2 special moves when no third has a reason in its line. Batch b now: 1 pan at most per reel; 2 special moves in 14, 24, 27, 29, 30, 31, 34, 36, and 1 in 32. **Question for the
     owner:** the guide says "3 or 4"; the reviewer recommends "2 to 4", so no move is invented.
 - **Done when:** every changed brief passes `reel check` with no camera warning, and a `diff` shows only `Camera`, `Picture` and `Backup` lines changed (a `Backup` changes with its `Picture`, so the simpler picture suits the move too).
+
+## Step 14: A travelling picture (README 131)
+
+### T14.1 A Traveller and its Stops
+- **Status:** done (24 Dec). The owner, of `videos/coffeehouse-map-test` (scene 2): "That moving cup is much better". Verdict added to `guide.md` and `taste.md`.
+- **Needs:** the owner's yes: "yes, add the travelling cup and rebuild scene 2" (24 Dec). It replaces the real-geography map the owner refused (README 130).
+- **Do:** the brief's `Traveller` and `Stop` fields, the profile's `[journey]` table, the path in the domain, the drawing in the Pillow renderer, the errors in Validate.
+- **Done when:** `make check` passes and the owner has judged scene 2. **If yes:** take "on trial" out of the guide. **If no:** take the fields, the table and the code out again.
+
+### T14.2 Effects and a few sounds (README 132)
+- **Status:** built (24 Dec). The owner of `videos/coffeehouse-effects-test`: "I liked the improvement"; the effects stay (T14.3). In it: cup travels (2), steam and pouring (3), page (4), cups land (7),
+  lamps light the hall (8), rain (9).
+- **Needs:** the owner's "Yes exactly" (24 Dec) to three effects and one test video, and "just few common" sounds.
+- **Done when:** `make check` passes and the owner has judged each effect. Keep the ones liked, take "on trial" out of the guide for them, and take the others out again.
+
+### T14.3 Effects in the normal way of working (README 133)
+- **Status:** built and tested (24 Dec) on `videos/16-effects-test`, a copy of `16-coffee-without-machine`: `coffee-director` planned and placed two effects (steam in 5, a cup in 11),
+  the first build took 10 min, the second 3 min and painted nothing. Its notes are in the guide. The owner of build 2: "I liked it."
+- **Needs:** the owner's "Sure" (24 Dec).
+- **Do:** an effect may be planned without places; the skill and `coffee-director` place it after the first build.
+- **Done when:** `make check` passes, and one real reel went through it: planned, painted, placed by `coffee-director`, built again, its frames looked at, and judged by the owner.

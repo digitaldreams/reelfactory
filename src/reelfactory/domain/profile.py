@@ -10,9 +10,11 @@ from typing import Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
+from reelfactory.domain.colour import Colour
+from reelfactory.domain.effects import EffectsLook
 from reelfactory.domain.media import FinishTargets
 from reelfactory.domain.picture_questions import PictureQuestion
-from reelfactory.domain.timeline import CameraMove, Colour, SheetLook, TextLook
+from reelfactory.domain.timeline import CameraMove, JourneyLook, SheetLook, TextLook
 
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
 SETTINGS_FILE = "settings.toml"
@@ -126,9 +128,14 @@ class TextSettings(TextLook):
 
 
 class SoundSettings(_Setting):
-    """How loud the sound effects are, from 0 (silent) to 1 (full). There is no music."""
+    """The sound effects. There is no music.
+
+    - `effects_level`: how loud they are, from 0 (silent) to 1 (full)
+    - `fade_out_seconds`: a sound still playing when its scene ends fades out this long before it
+    """
 
     effects_level: float = Field(ge=0, le=1, strict=True)
+    fade_out_seconds: float = Field(default=0.3, ge=0, strict=True)
 
 
 class VoiceScriptSettings(_Setting):
@@ -278,6 +285,8 @@ class ProfileSettings(_Setting):
     language: str = Field(min_length=1)
     video: VideoSettings
     camera: CameraSettings
+    journey: JourneyLook | None = None  # left out: a brief of this page may not have a Traveller
+    effects: EffectsLook | None = None  # left out: a brief of this page may not have an Effect
     timing: TimingSettings
     text: TextSettings
     sound: SoundSettings

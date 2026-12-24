@@ -50,6 +50,10 @@ def write_mix(timeline: Timeline, seconds: float, audio_path: Path) -> None:
         _add(mix, mix_format, _read_mono(entry.voice_path, mix_format), entry.start, 1.0)
         for sound in entry.sounds:
             effect = _read_mono(sound.file_path, mix_format)
+            until_the_scene_ends = max(entry.length - sound.start, 0)
+            effect = _cut_with_a_fade(
+                effect, mix_format.rate, until_the_scene_ends, sound.fade_out_seconds
+            )
             _add(mix, mix_format, effect, entry.start + sound.start, sound.level)
     audio_path.parent.mkdir(parents=True, exist_ok=True)
     _save(audio_path, mix_format, mix)
@@ -127,6 +131,23 @@ def _resample(samples: array[float], from_rate: int, to_rate: int) -> array[floa
         share = position - before
         resampled.append(samples[before] * (1 - share) + samples[after] * share)
     return resampled
+
+
+def _cut_with_a_fade(
+    samples: array[float], rate: int, longest_seconds: float, fade_out_seconds: float
+) -> array[float]:
+    """A sound that would play past its scene's end, cut there and faded out before the cut.
+
+    So the rain of one scene never falls in the next. A shorter sound is left as it is.
+    """
+    kept = round(longest_seconds * rate)
+    if len(samples) <= kept:
+        return samples
+    cut = samples[:kept]
+    fade = min(round(fade_out_seconds * rate), kept)
+    for place in range(fade):
+        cut[kept - 1 - place] *= place / fade
+    return cut
 
 
 def _add(

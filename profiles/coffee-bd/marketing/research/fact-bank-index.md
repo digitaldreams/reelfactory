@@ -1732,7 +1732,7 @@ fact you pick in `fact-bank.md` (search for its ID). Possible duplicates are mar
 - F1703 ⚠️ Edward Lloyd's coffeehouse in London is first mentioned in the London Gazette in 1688 or 1689, depending on the source. (1688 or 1689)
 - F1704 ⚠️ Mecca's governor Khair Beg banned coffee in 1511 after men drank it outside the mosque; punishments are described as lashes. (1511)
 - F1705 ⚠️ Sweden issued a 1760 edict against "misuse and excesses" of tea and coffee drinking. (1760)
-- F1706 ⚠️ Dalgona coffee's origin is disputed; a Macau café owner (Hon Kee Café) says he learned it in 1997. (1997)
+- F1706 ⚠️ Dalgona coffee's origin is disputed; a Macau café owner (Hon Kee Café) says he learned it from a foreign couple; sources give 1997 or the early 2000s. (1997 or early 2000s)
 - F1707 ⚠️ India and Pakistan claim "phenti hui coffee" (beaten coffee) as a long-standing local drink, close to dalgona. (none)
 - F1708 ⚠️ Coffee is not the world's second most traded commodity after oil; that claim is a 1970s myth (PolitiFact, 8 May 2017). (none)
 - F1709 ⚠️ Coffee was once the second most valuable commodity exported by developing countries. (none)
@@ -1855,3 +1855,5 @@ fact you pick in `fact-bank.md` (search for its ID). Possible duplicates are mar
 - F1826 ✅ Coffee-leaf tea is called kuti in Ethiopia; in some regions such as Sumatra only the leaves are picked
 - F1827 ✅ Around 2005 Salvadoran farmer Aida Batlle noticed the floral smell of coffee husks and brewed them; cascara has about as much caffeine as black tea (2005)
 - F1828 ✅ Growers keep roughly a tenth of the retail price of a UK café coffee (1/10)
+- F1829 ✅ Leong Kam Hon, owner of Hon Kee Café in Macau, was a shipbuilder who nearly lost his arm in a work accident before he opened the café
+- F1830 ✅ One-pot cowboy method: boil the water, take the pot off the heat, add the coffee, stir, stand about 4 minutes; no filter; about 2 tablespoons for an 8 oz (240 ml) cup (4 min; 2 tbsp per 240 ml)

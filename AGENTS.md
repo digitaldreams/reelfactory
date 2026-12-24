@@ -41,7 +41,9 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Develop in English with Ollama phonon. A Bangla voice adapter is required before going live, so never assume English in code. OpenAI TTS is a planned later adapter.
 - Prompts are `.md` files in a profile, never strings in code.
 - The engine makes no creative decisions: the brief is the full script.
-- Pictures are generated or supplied as files. No illustrations drawn in code.
+- Pictures are generated or supplied as files. The engine draws no illustrations in code, only text, a traveller's dotted trail (README 131), and light, steam and rain over a painting (README 132). An agent may supply an exact picture
+  (an inside view, an exact count) made from a trusted source, in the page's look (README 130).
+- The kind of picture for each line: the owner chooses the menu (the guide's "Which kind of picture"), the brief's writer picks from it, the engine never chooses.
 - Keep it simple: no queue, event bus or dependency injection container.
 
 ## Checking pictures

@@ -8,6 +8,8 @@ from typing import Self
 
 from pydantic import BaseModel, ConfigDict, Field, model_validator
 
+from reelfactory.domain.route import Place
+
 
 class Fact(BaseModel):
     """One factual claim. Whether a source is required is a profile rule checked in validation."""
@@ -47,8 +49,44 @@ class TimedItem(BaseModel):
         return self
 
 
+class Stop(TimedItem):
+    """A place on the picture that a traveller reaches when the voice says its cue (README 131).
+
+    `text` is the stop's name, shown just below it. `x` and `y` are pixels of the finished frame,
+    from its left and its top edge: the traveller stands on that point.
+    """
+
+    x: int = Field(ge=0)
+    y: int = Field(ge=0)
+
+
+class EffectKind(StrEnum):
+    """What may happen inside a picture (README 132)."""
+
+    LIGHT = "light"  # the picture is dark, then its lamps light it: one place for each lamp
+    STEAM = "steam"  # steam rises: one place and a width
+    RAIN = "rain"  # rain falls inside an area: its corners, in order
+    ARRIVES = "arrives"  # a small picture file lands: one place and a width
+
+
+class Effect(TimedItem):
+    """One effect. `text` is what the brief says before the cue; the other fields are its parts.
+
+    Without `places` it is only planned: nobody can know them before the picture is painted.
+    """
+
+    kind: EffectKind
+    file: str | None = None
+    places: tuple[Place, ...] = ()
+    width: int | None = Field(default=None, gt=0)
+
+
 class Scene(BaseModel):
-    """One scene. It has a picture description or an image file, never both and never neither."""
+    """One scene. It has a picture description or an image file, never both and never neither.
+
+    A journey scene also has a `traveller`, a small see-through picture file, and the `stops` it
+    travels between.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
@@ -63,6 +101,9 @@ class Scene(BaseModel):
     motion: str | None = Field(default=None, min_length=1)
     labels: tuple[TimedItem, ...] = ()
     sounds: tuple[TimedItem, ...] = ()
+    traveller: str | None = Field(default=None, min_length=1)
+    stops: tuple[Stop, ...] = ()
+    effects: tuple[Effect, ...] = ()
     transition: Transition = Transition.CUT
 
     @model_validator(mode="after")
@@ -70,6 +111,19 @@ class Scene(BaseModel):
         if (self.picture is None) == (self.image is None):
             raise ValueError("a scene needs exactly one of picture or image")
         return self
+
+    @model_validator(mode="after")
+    def _a_traveller_has_two_stops_or_more(self) -> Self:
+        if self.traveller is not None and len(self.stops) < 2:
+            raise ValueError("a traveller needs at least two stops")
+        if self.traveller is None and self.stops:
+            raise ValueError("a stop needs a traveller")
+        return self
+
+    @property
+    def names_on_screen(self) -> tuple[str, ...]:
+        """Every label the scene shows: its own labels, then the names of its stops."""
+        return tuple(item.text for item in (*self.labels, *self.stops))
 
 
 class Brief(BaseModel):

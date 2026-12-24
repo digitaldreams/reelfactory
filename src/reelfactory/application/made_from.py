@@ -18,6 +18,10 @@ The keys are plain and readable:
 - `brief.title`: the title shown at the start
 - `scene.<n>.camera`, `scene.<n>.camera_move`, `scene.<n>.transition`, `scene.<n>.labels`,
   `scene.<n>.sounds`: what the brief and the profile say about one scene's look and sound
+- `scene.<n>.stops`, `journey`: a traveller's stops and the profile's journey look, only when a
+  scene has a traveller
+- `scene.<n>.effects`, `effects`, `sound.fade_out`: a scene's effects, the profile's look for them
+  and its sound fade, only when a scene has effects or sounds
 - `depends.motion.<n>`: a scene's clip, when it has one (the clip, not the picture, is drawn)
 - `depends.<station>`: a short digest of another result's `made_from` (used from T1.9b)
 """

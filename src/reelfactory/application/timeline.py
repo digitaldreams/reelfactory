@@ -10,7 +10,9 @@ Where things come from:
   seconds cue, at those seconds; with no cue, at the scene start
 - a scene's camera move is the move its `Camera` names, or the profile's default; a moving
   scene (one with a clip, README 87) keeps a still move: the one it names, else the profile's
-  first still move
+  first still move. A scene with a traveller keeps a still move too, so the picture's stops stay
+  where the brief puts them (README 131)
+- a traveller is at each stop when the stop's cue is said, and the stop's name shows from then on
 - a scene comes in with a dissolve when the brief says so, otherwise with a cut; the first scene
   always comes in with a cut, because nothing comes before it
 - the text style is the profile's `[text]` table, with the font's full path from the asset lookup
@@ -23,15 +25,19 @@ so this builder does not repeat those messages: a file that is gone now is an un
 
 from pathlib import Path
 
-from reelfactory.domain.brief import Scene, TimedItem, Transition
+from reelfactory.domain.brief import EffectKind, Scene, TimedItem, Transition
+from reelfactory.domain.effects import Arrival, Effects, LightWakes, Rain, Steam
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station, StationRecord, made_a_clip
 from reelfactory.domain.profile import CameraSettings, Profile
 from reelfactory.domain.project_layout import clip_frame_file_name, sound_file_name
+from reelfactory.domain.route import Place
 from reelfactory.domain.spoken import cue_position
 from reelfactory.domain.timeline import (
     CameraMove,
     EndCard,
+    Journey,
+    JourneyStop,
     Label,
     Sound,
     TextStyle,
@@ -45,10 +51,10 @@ from reelfactory.ports.project_files import ProjectFiles
 def move_name(scene: Scene, camera: CameraSettings, has_clip: bool = False) -> str:
     """The name of the scene's camera move: the one its brief names, else the profile's default.
 
-    A scene with a clip keeps a still move (README 87, 90): the one its brief names (Validate
-    checked that it holds still), else the profile's first still move.
+    A scene with a clip or a traveller keeps a still move (README 87, 90, 131): the one its brief
+    names (Validate checked that it holds still), else the profile's first still move.
     """
-    if not has_clip:
+    if not has_clip and scene.traveller is None:
         return scene.camera or camera.default
     still = scene.camera or camera.still_move_name()
     if still is None:
@@ -132,8 +138,82 @@ class TimelineBuilder:
                     fade_out_seconds=timing.text_fade_out_seconds,
                 )
                 for label in scene.labels
-            ),
+            )
+            + self._stop_names(scene, voice),
+            journey=self._journey(scene, voice),
+            effects=self._effects(scene, voice),
             sounds=tuple(self._sound(scene, sound, voice) for sound in scene.sounds),
+        )
+
+    def _stop_names(self, scene: Scene, voice: StationRecord) -> tuple[Label, ...]:
+        """The name of each stop, a label that sits below its place."""
+        fade_out_seconds = self._profile.settings.timing.text_fade_out_seconds
+        return tuple(
+            Label(
+                text=stop.text,
+                start=_start_of(scene, stop, voice),
+                fade_out_seconds=fade_out_seconds,
+                under=Place(stop.x, stop.y),
+            )
+            for stop in scene.stops
+        )
+
+    def _journey(self, scene: Scene, voice: StationRecord) -> Journey | None:
+        if scene.traveller is None:
+            return None
+        look = self._profile.settings.journey
+        if look is None:
+            raise UnknownError(f"scene {scene.number}: the profile has no [journey] table")
+        return Journey(
+            traveller_path=self._found(scene, scene.traveller),
+            look=look,
+            stops=tuple(
+                JourneyStop(place=Place(stop.x, stop.y), arrives=_start_of(scene, stop, voice))
+                for stop in scene.stops
+            ),
+        )
+
+    def _effects(self, scene: Scene, voice: StationRecord) -> Effects | None:
+        """Each effect of the scene with its second worked out (README 132).
+
+        One that has no places yet is left out; the `effects_without_places` check says so.
+        """
+        placed = [effect for effect in scene.effects if effect.places]
+        if not placed:
+            return None
+        look = self._profile.settings.effects
+        if look is None:
+            raise UnknownError(f"scene {scene.number}: the profile has no [effects] table")
+        lights: list[LightWakes] = []
+        steam: list[Steam] = []
+        rain: list[Rain] = []
+        arrivals: list[Arrival] = []
+        for effect in placed:
+            start = _start_of(scene, effect, voice)
+            match effect.kind:
+                case EffectKind.LIGHT:
+                    lights.append(LightWakes(lamps=effect.places, start=start))
+                case EffectKind.RAIN:
+                    rain.append(Rain(corners=effect.places, start=start))
+                case EffectKind.STEAM:
+                    steam.append(
+                        Steam(place=effect.places[0], width=effect.width or 1, start=start)
+                    )
+                case EffectKind.ARRIVES:
+                    arrivals.append(
+                        Arrival(
+                            picture_path=self._found(scene, effect.file or ""),
+                            place=effect.places[0],
+                            width=effect.width or 1,
+                            start=start,
+                        )
+                    )
+        return Effects(
+            look=look,
+            lights=tuple(lights),
+            steam=tuple(steam),
+            rain=tuple(rain),
+            arrivals=tuple(arrivals),
         )
 
     def _clip_folder(self, scene: Scene, clip: str) -> Path:
@@ -150,9 +230,21 @@ class TimelineBuilder:
     def _sound(self, scene: Scene, sound: TimedItem, voice: StationRecord) -> Sound:
         return Sound(
             file_path=self._found(scene, sound_file_name(sound.text)),
-            start=_start_of(scene, sound, voice),
+            start=_start_of(scene, sound, voice) + self._falls_for(scene, sound),
             level=self._profile.settings.sound.effects_level,
+            fade_out_seconds=self._profile.settings.sound.fade_out_seconds,
         )
+
+    def _falls_for(self, scene: Scene, sound: TimedItem) -> float:
+        """A sound with the same cue as an arriving thing is heard as it lands (README 133)."""
+        look = self._profile.settings.effects
+        lands = any(
+            effect.kind is EffectKind.ARRIVES
+            and effect.places
+            and (effect.cue_word, effect.cue_seconds) == (sound.cue_word, sound.cue_seconds)
+            for effect in scene.effects
+        )
+        return look.landing_seconds if look is not None and lands else 0.0
 
     def _text_style(self) -> TextStyle:
         text = self._profile.settings.text
@@ -178,7 +270,7 @@ class TimelineBuilder:
 
 
 def _start_of(scene: Scene, item: TimedItem, voice: StationRecord) -> float:
-    """When a label or sound starts, in seconds from the scene start (see the module notes)."""
+    """When a label, sound or stop starts, in seconds from the scene start (see the top)."""
     if item.cue_seconds is not None:
         return item.cue_seconds
     if item.cue_word is None:

@@ -17,7 +17,7 @@ every line and picture. You are not the owner: you predict and advise, and the o
 When taste and guide disagree, follow the guide and say so in your report. When neither says anything, say "not known". Never invent a
 preference, and never quote the owner unless the quote is in one of these files.
 
-## Your four jobs
+## Your five jobs
 
 Do only the one you were asked for.
 
@@ -30,6 +30,11 @@ Do only the one you were asked for.
 - Open the source of every fact you use, and record it in `fact-bank.md` as the marketing README says. Read what the source really says: when
   something happened, to how many, and who claims it.
 - Write the story first, as one person telling another. Only then the pictures.
+- Choose the kind of picture for each scene by the guide's table "Which kind of picture". The painted scene is the default. You decide; do not
+  ask the owner. In your report write "Special pictures: 1 of 10", then for each one the scene, the kind, and "without it the viewer would not see that ...".
+- Plan the effects and sounds by the guide's "Effects": one line each in your report, "scene, effect, why this line needs it". No reason in the line, no effect.
+  Leave the points out, the painting does not exist yet, and write the `Picture` so it leaves room for the effect.
+- You cannot make an `Image` file. When a scene needs one, say so in the report, with the source it must come from.
 - Then do job 2 on your own brief, fix what you find, and stop at a passing `reel check`.
 
 ### 2. Judge a brief
@@ -40,7 +45,7 @@ Do this before the owner makes the voice take, because a line changed later need
 2. **Hook.** Would someone in Dhaka stop scrolling for the first line and the first picture?
 3. **Bangla, line by line, as if spoken.** Mark every line that sounds written, says an idea twice, or repeats a word by accident. Give the better line.
 4. **Facts.** Does any line claim more than its source?
-5. **Pictures.** Is each a rich place with one big subject? Are neighbouring shots different in subject and angle? Could a scene show a face?
+5. **Pictures.** Does the kind of picture suit the line (the guide's table), with at most 2 special pictures and no real-geography map, each showing something the voice does not say? Is each a rich place with one big subject? Are neighbouring shots different in subject and angle? Could a scene show a face?
 6. **Movement.** Is each camera move slow, and does its line give the reason (the guide's move table)? At most 4 special moves and 1 crane, the follow call still, and something to see along the way of a slide?
 
 ### 3. Judge a finished reel
@@ -58,6 +63,15 @@ Do this before the owner makes the voice take, because a line changed later need
 - If the words show something new, add one line to `taste.md` with the quote and `once`. When it is said again, make it `strong`. When the owner
   changes their mind, change the line and keep the old quote with its date.
 - If you were wrong, say in one sentence what you misread.
+
+### 5. Place the effects
+
+After the first `reel make`, its report names the effects without places.
+
+- Look at each painting (the one the video uses, as the guide says, or the scene's `Image`) and write the points in the brief, as the guide says.
+- If the painting has no room for the effect (it already has steam, the table is full), say so. Drop the effect; ask for a new painting only when the scene is weak without it.
+- Change only `Effect` and `Sound` lines. Finish with `reel check` saying "The brief is ready" (warnings are allowed, it then exits 1), and say the next `reel make` is due.
+- After that build, look at frames of each effect in `videos/<id>/work/frames/` (30 a second) and correct what is off, at most twice.
 
 ## Never
 

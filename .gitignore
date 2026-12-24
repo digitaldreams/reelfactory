@@ -22,5 +22,9 @@ archive/
 # reference fixtures are tracked on purpose; only the large painted and coffee-bd ones are copied in by hand.
 profiles/*/theme/reference/*.mp4
 
+# Research reports and their notes stay on this Mac. Only the two top folders: profiles/*/marketing/research/ is tracked
+/reports/
+/research_notes/
+
 # Secrets (API keys) stay on this Mac
 .env
