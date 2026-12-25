@@ -124,7 +124,7 @@ class CheckStation:
             ),
             fps=timeline.fps,
             scenes=_scene_spans(timeline),
-            planned_changes=_planned_changes(timeline),
+            planned_changes=planned_changes(timeline),
             sound=self._inspector.sound_samples(video, SOUND_RATE) if wants_sound else None,
         )
 
@@ -219,10 +219,11 @@ def _scene_spans(timeline: Timeline) -> tuple[SceneSpan, ...]:
     )
 
 
-def _planned_changes(timeline: Timeline) -> tuple[float, ...]:
+def planned_changes(timeline: Timeline) -> tuple[float, ...]:
     """The seconds where the picture is meant to change at once (README 92).
 
-    That is each cut, the end card, and each label's start: a label pops in, it does not fade in.
+    That is each cut, also to the next picture of a scene that changes in steps (134), the end
+    card, and each label's start: a label pops in, it does not fade in.
     A label with no cue starts with its scene, so that second is planned as well.
     """
     planned = [entry.start for entry in timeline.entries if entry.comes_in is Transition.CUT]
@@ -230,6 +231,7 @@ def _planned_changes(timeline: Timeline) -> tuple[float, ...]:
         planned.append(timeline.end_card.start)
     for entry in timeline.entries:
         planned.extend(entry.start + label.start for label in entry.labels)
+        planned.extend(entry.start + change.start for change in entry.changes)
     return tuple(planned)
 
 

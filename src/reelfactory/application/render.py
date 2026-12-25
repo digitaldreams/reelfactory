@@ -15,6 +15,7 @@ from reelfactory.application.checks import run_timing_checks
 from reelfactory.application.made_from import adapter_text, digest_of_made_from, is_up_to_date
 from reelfactory.application.timeline import (
     TimelineBuilder,
+    changes_record,
     clip_of,
     move_name,
     scene_records,
@@ -155,6 +156,13 @@ class RenderStation:
         }
         if clip is not None:
             made_from[f"depends.motion.{number}"] = digest_of_made_from(clip.made_from)
+        if scene.changes:
+            made_from[f"scene.{number}.changes"] = ", ".join(
+                change.model_dump_json() for change in scene.changes
+            )
+            made_from[f"depends.changes.{number}"] = digest_of_made_from(
+                changes_record(job, scene).made_from
+            )
         if scene.traveller is not None:
             look = self._profile.settings.journey
             made_from[f"scene.{number}.stops"] = ", ".join(

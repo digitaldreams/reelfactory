@@ -2,7 +2,7 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: built, all gates passed. The owner said start on 8 Dec 2026; steps 1 to 5 are done (gate 5 passed on 17 Dec); step 6 (Bangla) is done (gate 6 passed on 19 Dec); step 7 (proof) is done (gate 7 passed on 19 Dec). Step 13 (camera moves) started on 23 Dec.**
+**Status: built, all gates passed. The owner said start on 8 Dec 2026; steps 1 to 5 are done (gate 5 passed on 17 Dec); step 6 (Bangla) is done (gate 6 passed on 19 Dec); step 7 (proof) is done (gate 7 passed on 19 Dec). Step 13 (camera moves) started on 23 Dec. Step 15 (a scene that changes in steps) is done (gate 15 passed on 25 Dec).**
 Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
@@ -43,6 +43,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - The engine makes no creative decisions: the brief is the full script.
 - Pictures are generated or supplied as files. The engine draws no illustrations in code, only text, a traveller's dotted trail (README 131), and light, steam and rain over a painting (README 132). An agent may supply an exact picture
   (an inside view, an exact count) made from a trusted source, in the page's look (README 130).
+- A scene may change in steps (`Change`, README 134). The owner's rules: do not overuse it, and no camera movement in it.
 - The kind of picture for each line: the owner chooses the menu (the guide's "Which kind of picture"), the brief's writer picks from it, the engine never chooses.
 - Keep it simple: no queue, event bus or dependency injection container.
 
@@ -78,7 +79,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Readable first: simple, plain code a Python learner can follow, never at the cost of the layers and ports.
 - Python 3.14 with uv, as an installable package with one `reel` command.
-- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters (README 39, 51, 72, 77). Pillow also reads pictures for the picture inspector (README 116).
+- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters (README 39, 51, 72, 77). Pillow also reads pictures for the picture inspector (README 116) and the picture changer (README 134).
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
   The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.

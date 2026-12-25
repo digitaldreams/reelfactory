@@ -195,6 +195,30 @@ def effects_without_places(brief: Brief, settings: CheckSettings) -> list[Findin
     ]
 
 
+def scenes_with_changes(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A picture that changes is only special when most scenes hold one picture (README 134)."""
+    count = sum(1 for scene in brief.scenes if scene.changes)
+    return _limit_finding(None, count, "scenes with a change", settings)
+
+
+def changing_scenes_in_a_row(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """Changing scenes one after another make a reel restless (README 134)."""
+    runs = [
+        len(list(run))
+        for changes, run in groupby(brief.scenes, lambda s: bool(s.changes))
+        if changes
+    ]
+    return _limit_finding(None, max(runs, default=0), "changing scenes in a row", settings)
+
+
+def changes_per_scene(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """Each change is one more picture to take in while the voice goes on (README 134)."""
+    findings: list[Finding] = []
+    for scene in brief.scenes:
+        findings += _limit_finding(scene.number, len(scene.changes), "changes", settings)
+    return findings
+
+
 def _special_move_scenes(brief: Brief, move_names: list[str]) -> list[int]:
     """The numbers of the scenes whose `Camera` names one of the moves."""
     return [scene.number for scene in brief.scenes if scene.camera in move_names]
@@ -257,11 +281,12 @@ def _comparable(text: str) -> str:
 
 
 def descriptions_of(scene: Scene) -> str:
-    """The scene's picture and backup descriptions as one comparable text.
+    """The scene's picture, backup and change descriptions as one comparable text.
 
     Public because Validate's people-word check reads the same text as the warnings here.
     """
     descriptions = [text for text in (scene.picture, scene.backup) if text is not None]
+    descriptions += [change.text for change in scene.changes]
     return _comparable(" ".join(descriptions))
 
 
@@ -470,29 +495,57 @@ def _label_after_line_end(
 
 
 def _runs_of_one_picture(timeline: Timeline) -> Iterator[list[TimelineEntry]]:
-    """The scenes in a row that use the same picture file."""
-    for _, run in groupby(timeline.entries, key=lambda entry: entry.picture_path):
+    """The scenes in a row that use the same picture file.
+
+    A scene that changes in steps is a run of its own: its pictures are not the first one only.
+    """
+    runs = groupby(
+        timeline.entries,
+        key=lambda entry: (entry.picture_path, entry.scene_number if entry.changes else None),
+    )
+    for _, run in runs:
         yield list(run)
 
 
 def picture_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
-    """One picture held for long is dull; a label change is not a picture change (L82)."""
+    """One picture held for long is dull; a label change is not a picture change (L82).
+
+    In a scene that changes in steps each picture counts by itself (README 134).
+    """
     findings: list[Finding] = []
     for run in _runs_of_one_picture(timeline):
         what = "the same picture is held for"
         held = sum(entry.length for entry in run)
+        if run[0].changes:
+            held = max(run[0].held_seconds)
         findings += _measure_finding(run[0].scene_number, what, held, settings, " s")
     return findings
 
 
 def still_seconds(timeline: Timeline, brief: Brief, settings: CheckSettings) -> list[Finding]:
-    """Something must change every few seconds: a camera, a clip or a traveller, not labels."""
+    """Something must change every few seconds: a camera, a clip, a traveller or the picture itself
+    (README 134), not labels."""
     findings: list[Finding] = []
     for entry in timeline.entries:
         if _scene_is_moving(entry) or entry.clip_folder or entry.journey or entry.effects:
             continue
         what = "nothing changes for"
-        findings += _measure_finding(entry.scene_number, what, entry.length, settings, " s")
+        longest = max(entry.held_seconds)
+        findings += _measure_finding(entry.scene_number, what, longest, settings, " s")
+    return findings
+
+
+def change_picture_seconds(
+    timeline: Timeline, brief: Brief, settings: CheckSettings
+) -> list[Finding]:
+    """A picture that is gone at once is a flicker, not a step of the change (README 134)."""
+    findings: list[Finding] = []
+    for entry in timeline.entries:
+        if not entry.changes:
+            continue
+        for number, seconds in enumerate(entry.held_seconds, start=1):
+            what = f"picture {number} of the change shows for"
+            findings += _measure_finding(entry.scene_number, what, seconds, settings, " s")
     return findings
 
 
@@ -576,6 +629,15 @@ CHECKS: dict[str, KnownCheck] = {
         on_brief=effect_kinds_per_scene, takes_limits=True, takes_only_a_max=True
     ),
     "effects_without_places": KnownCheck(on_brief=effects_without_places),
+    "scenes_with_changes": KnownCheck(
+        on_brief=scenes_with_changes, takes_limits=True, takes_only_a_max=True
+    ),
+    "changing_scenes_in_a_row": KnownCheck(
+        on_brief=changing_scenes_in_a_row, takes_limits=True, takes_only_a_max=True
+    ),
+    "changes_per_scene": KnownCheck(
+        on_brief=changes_per_scene, takes_limits=True, takes_only_a_max=True
+    ),
     "special_moves_per_video": KnownCheck(
         on_brief=special_moves_per_video,
         takes_limits=True,
@@ -611,6 +673,9 @@ CHECKS: dict[str, KnownCheck] = {
     ),
     "picture_seconds": KnownCheck(on_timeline=picture_seconds, takes_limits=True),
     "still_seconds": KnownCheck(on_timeline=still_seconds, takes_limits=True),
+    "change_picture_seconds": KnownCheck(
+        on_timeline=change_picture_seconds, takes_limits=True, takes_only_a_min=True
+    ),
     "same_picture_per_video": KnownCheck(on_timeline=same_picture_per_video, takes_limits=True),
     "same_picture_in_a_row": KnownCheck(on_timeline=same_picture_in_a_row, takes_limits=True),
     "camera_moves_per_video": KnownCheck(on_timeline=camera_moves_per_video, takes_limits=True),

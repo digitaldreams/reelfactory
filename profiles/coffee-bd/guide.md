@@ -170,6 +170,20 @@ In a few scenes one small thing happens inside the picture, just as the voice sa
 - **Then look at the frames** (`videos/<id>/work/frames/`, 30 a second): is each effect on its thing, clear of the labels?
 - The painting itself is never bent or stretched: "Current video effect is useless" (6 Dec).
 
+### A scene that changes in steps (README 134)
+A scene may hold two or three pictures one after another: the place stays the same and one thing in it changes, as the voice tells it.
+
+- **The owner's rule: do not overuse it** ("Do not overuse", "this is the rule", 25 Dec). Most scenes are one picture. A reel with none is normal: never add one to fill a
+  number. At most 2 in a reel, never two in a row.
+- Only when the line itself tells of the change: beans darken, grounds sink, a pot fills and boils, leaves fall.
+- **The camera holds still** ("no camera movement", 25 Dec): leave `Camera` out, or write `still`. No Effect or Traveller in it.
+- `Picture` is the **first** state, and its `Must show` questions are about that state. Each `Change` is one plain English sentence of what is seen when it is done,
+  measured from the first picture: `- Change: The glass mug is full of brown coffee @ ঢালুন`. Once or twice in a scene.
+- The change must be big enough to see on a phone: a colour, an amount, something there or gone. Tiny things (buds that open) fail, clear water in a steel pot cannot be seen, and a vague word fails too: write
+  "a black layer of grounds in the lowest quarter of the bowl", not "the grounds sink" (and "a thick layer" filled most of the bowl).
+- Do not move a thing to another place: the painter gets its size and place wrong.
+- Each picture shows for at least 1 second. Cue a change early enough: not on the last word of the line.
+
 ### Picture questions (Must show)
 - A question is short, about one thing, and says exactly what it means (L68): "Is it a shrub with several slender
   stems?" (L69). The checker reads a long question badly: two things need two questions.
@@ -201,7 +215,7 @@ In a few scenes one small thing happens inside the picture, just as the voice sa
 
 ### Sound
 - No music, ever (L31). Sound effects are quiet.
-- The page has six: `pour`, `rain`, `cup`, `page`, `fire`, `birds` (`theme/sounds/SOURCES.md`). Use one only when the picture shows that thing and the scene needs it;
+- The page has six common ones: `pour`, `rain`, `cup`, `page`, `fire`, `birds`, and for roasting beans the cracks `ogl-pop8` and `ogl-fire-crackle` (`theme/sounds/SOURCES.md`). Use one only when the picture shows that thing and the scene needs it;
   most scenes have none. The owner: "We does not need a lot of sound effect just few common one" (24 Dec).
 - A sound ends with its scene. Cue it on the word, or on the moment the thing is seen: give a landing cup's sound the same word as the cup,
   and it is heard as the cup lands.
@@ -256,6 +270,7 @@ Write inside these first time. They come from `settings.toml`.
 | Scenes with a special move (pull back, pan, tilt, crane) | at most 4 |
 | Scenes with a crane | at most 1 |
 | A pan or tilt straight after its opposite (pan left, pan right; tilt up, tilt down) | warned |
+| Scenes with a `Change` / in a row / changes in one scene | at most 2 / 1 / 2 (none is normal) |
 | Library pictures (`Image` from theme or shared) | at most 3, never scene 1 |
 | Every painted picture | needs a Backup |
 | Label text colour against its pill | already good: do not worry |
@@ -272,6 +287,7 @@ Write inside these first time. They come from `settings.toml`.
 | A scene under 3 seconds | comes in with a cut, not a dissolve | Lines of 8 words or more are longer than that |
 | Sound effects in one scene / loudest | at most 3 / level 0.6 | Few, and quiet |
 | Scenes with an effect or a Traveller / kinds in one scene | at most 5 / 1 | See Effects |
+| Each picture of a scene with a `Change` | at least 1 second | Leave 3 words or more between two cues, and after the last one |
 | The video's length | at most 80 seconds | 100 to 110 voice words |
 
 Words the engine flags. Each word list is English, and each is searched only in the fields named here:
@@ -303,10 +319,11 @@ misspelled field is an error), and fill in the values. Every scene needs a Line,
 | `Camera` | `slow push in`, `still`, `pull back`, `pan left`, `pan right`, `tilt up`, `tilt down` or `crane`. Left out, the scene pushes in. See Camera moves |
 | `Motion` | Leave it out: there is no motion tool (README 125) |
 | `Text` | a Bangla label, with an optional cue (`@ word` or `@ 0.2s`). Repeat the line for more |
-| `Sound` | `pour`, `rain`, `cup`, `page`, `fire` or `birds`, with an optional cue. Only when the scene needs it |
+| `Sound` | `pour`, `rain`, `cup`, `page`, `fire`, `birds`, or for roasting beans `ogl-pop8` or `ogl-fire-crackle`, with an optional cue. Only when the scene needs it |
 | `Effect` | `light (x, y) (x, y) @ word`, `arrives travellers/small-cup.png (x, y, width) @ word`, `steam (x, y, width)` or `rain (x, y) (x, y) (x, y)`. Repeat the line for more of the same kind |
 | `Traveller` | a small see-through picture that travels over the scene's picture: `travellers/cup.png` is in the page theme. The camera then holds still. Optional |
 | `Stop` | with a Traveller, 2 or 3 of these: a Bangla name, the point it stands on in pixels of the 1080x1920 frame, and the word that brings it there: `মিশর (420, 1000) @ মিশর`. The name shows just below the point; it counts as a label. Look at the painted picture first, then set the points on its empty paper |
+| `Change` | rarely: what is different in the scene's next picture, in English, and the word where it appears. See A scene that changes in steps |
 | `Transition` | `dissolve`. Left out, a hard cut |
 
 The Facts table lists each claim, its link and how sure it is. The `Sure?` column is words such as `yes`,
@@ -386,3 +403,5 @@ engine never reads it.
 | 2026-12-24 | coffeehouse-map-test (build 4, a cup travels over old paper in scene 2) | "That moving cup is much better" | keep: for a journey, one thing to follow, a big picture for each stop with its name under it, no real map |
 | 2026-12-24 | coffeehouse-effects-test (build 3: a travelling cup, pouring with steam, landing cups, lanterns that light, rain, quiet sounds) | "I liked the improvement" | the direction is right: small effects tied to the line. No single effect or sound judged yet, so they stay on trial |
 | 2026-12-24 | 16-effects-test (build 2, beside 16-coffee-without-machine: fire, steam on "boil", pouring, one cup landing; planned and placed by `coffee-director`) | "I liked it." | keep: 2 to 5 scenes with an effect or a sound, each asked for by its line. Effects are no longer on trial |
+| 2026-12-25 | 16-changes-test (build 2, beside 16-coffee-without-machine: grounds sink in 3 held pictures, a pot boils in 2, the camera still) | "yes" (asked if it stays); of the idea: "That much better and realistic to produce" | a scene may change in steps, but "Do not overuse": at most 2 in a reel, none is normal, no camera movement in it |
+| 2026-12-25 | 14-dark-roast-caffeine (build 2, scene 2 only: a pan of beans turns green, brown, black in 3 held pictures; built by the owner) | "Looks good for me. A simple improvement is better." | keep: one changing scene in a reel is enough, one plain thing that changes, everything else as it was |

@@ -11,14 +11,21 @@ from collections.abc import Mapping
 from pydantic import ValidationError
 
 from reelfactory.application.checks import camera_move_problems, check_settings_problems
-from reelfactory.application.picture_check_file import PictureCheckFile, read_picture_check_file
+from reelfactory.application.picture_check_file import (
+    CHECK_HEADING,
+    PictureCheckFile,
+    read_picture_check_file,
+)
+from reelfactory.application.question_file import read_question_file
 from reelfactory.application.style_file import read_style, with_style
 from reelfactory.application.validation_messages import plain_problems
 from reelfactory.application.video_check_file import read_video_check_file
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.profile import (
+    CHANGE_PLACE,
     GUIDE_FILE,
+    PICTURE_CHANGE_FILE,
     PICTURE_CHECK_FILE,
     PICTURE_RANK_FILE,
     PICTURE_STYLE_FILE,
@@ -26,6 +33,7 @@ from reelfactory.domain.profile import (
     REVIEW_FILE,
     SETTINGS_FILE,
     VIDEO_CHECK_FILE,
+    PictureChangePrompt,
     Profile,
     ProfileSettings,
     ToolPort,
@@ -54,6 +62,8 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
     problems += check_problems
     video_check, video_problems = read_video_check_file(files.get(VIDEO_CHECK_FILE, ""))
     problems += video_problems
+    picture_change, change_problems = _read_picture_change(files)
+    problems += change_problems
     if settings is None or problems:
         # `settings is None` always comes with a problem; it is here so the type checker knows
         # that `settings` is a real ProfileSettings below.
@@ -66,6 +76,7 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
         check_questions=picture_check.check_questions,
         fact_questions=picture_check.fact_questions,
         picture_rank=files[PICTURE_RANK_FILE],
+        picture_change=picture_change,
         video_check=video_check,
         review=files[REVIEW_FILE],
         guide=files[GUIDE_FILE],
@@ -75,6 +86,21 @@ def load_profile(name: str, files: Mapping[str, str]) -> Profile:
 def _read_picture_check(files: Mapping[str, str]) -> tuple[PictureCheckFile, list[str]]:
     """Split the picture-check prompt; a missing file is reported by `_missing_file_problems`."""
     return read_picture_check_file(files.get(PICTURE_CHECK_FILE, ""))
+
+
+def _read_picture_change(files: Mapping[str, str]) -> tuple[PictureChangePrompt, list[str]]:
+    """What the picture changer is asked, and the questions about its picture (README 134).
+
+    A missing file is reported by `_missing_file_problems`.
+    """
+    text = files.get(PICTURE_CHANGE_FILE, CHANGE_PLACE)
+    parsed, problems = read_question_file(text, PICTURE_CHANGE_FILE, (CHECK_HEADING,))
+    if CHANGE_PLACE not in parsed.judging_prompt:
+        problems.append(
+            f"{PICTURE_CHANGE_FILE}: write {CHANGE_PLACE} where the text of the Change goes"
+        )
+    questions = parsed.questions[CHECK_HEADING]
+    return PictureChangePrompt(request=parsed.judging_prompt, questions=questions), problems
 
 
 def _read_settings(files: Mapping[str, str]) -> tuple[ProfileSettings | None, list[str]]:

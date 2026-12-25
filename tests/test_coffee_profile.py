@@ -83,6 +83,9 @@ def test_b07_the_coffee_profile_has_every_check_on_with_coffees_limits() -> None
         "loudest_sound_effect": 0.6,
         "must_show_per_picture": 3,
         "library_pictures": 3,
+        "scenes_with_changes": 2,
+        "changing_scenes_in_a_row": 1,
+        "changes_per_scene": 2,
     }
     for name, limit in expected_max.items():
         assert checks[name].on, name
@@ -90,6 +93,7 @@ def test_b07_the_coffee_profile_has_every_check_on_with_coffees_limits() -> None
     assert (checks["words_per_voice_line"].min, checks["shots_per_video"].min) == (8, 10)
     assert (checks["label_seconds"].min, checks["label_before_line_end"].min) == (2, 0.5)
     assert checks["short_scene_dissolve"].min == 3
+    assert checks["change_picture_seconds"].min == 1
     assert checks["flagged_words"].words == ["coffee tree"]
     assert {name for name in CHECKS if not checks[name].on} == set()
 

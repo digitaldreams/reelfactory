@@ -298,6 +298,10 @@ use = "fake"
 # timeout_seconds = 1200                   # one picture
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
 
+# Without this table a brief of the page may not have a Change (README 134).
+[adapters.picture_changer]
+use = "fake"
+
 [adapters.vision_model]
 use = "fake"
 # The real vision model is the Strata app (`use = "strata"`: open it and load the model).

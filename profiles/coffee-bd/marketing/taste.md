@@ -67,6 +67,7 @@ Never fail a reel for something in row 3 when rows 1 and 2 are good. Twice the a
   stop to stop over old paper: "That moving cup is much better". (once)
 - **Small effects tied to the line, with a few quiet sounds.** Of the whole test reel (cup, steam, landing cups, lanterns, rain): "I liked the improvement". Of a real reel made the same way (`16-effects-test`): "I liked it."
   Of sounds: "just few common one", only where the scene needs it. (strong)
+- **A picture that changes in steps, used rarely.** Two or three held pictures of one place, one thing different in each: "That much better and realistic to produce"; kept after `16-changes-test` ("yes", 25 Dec). With two rules: "Do not overuse" and "no camera movement". A pouch floating without a reason: "Unnecessary movement." Of one such scene in a finished reel (`14-dark-roast-caffeine`): "Looks good for me. A simple improvement is better."
 - **Diagrams stay plain.** For a key-and-lock mechanism: "flat looks better than this" painted version. (once)
 
 ## Camera and movement

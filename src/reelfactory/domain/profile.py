@@ -21,6 +21,7 @@ SETTINGS_FILE = "settings.toml"
 PICTURE_STYLE_FILE = "prompts/picture-style.md"
 PICTURE_CHECK_FILE = "prompts/picture-check.md"
 PICTURE_RANK_FILE = "prompts/picture-rank.md"
+PICTURE_CHANGE_FILE = "prompts/picture-change.md"
 VIDEO_CHECK_FILE = "prompts/video-check.md"
 REVIEW_FILE = "prompts/review.md"
 GUIDE_FILE = "guide.md"
@@ -28,11 +29,13 @@ TEXT_FILES = (
     PICTURE_STYLE_FILE,
     PICTURE_CHECK_FILE,
     PICTURE_RANK_FILE,
+    PICTURE_CHANGE_FILE,
     VIDEO_CHECK_FILE,
     REVIEW_FILE,
     GUIDE_FILE,
 )
 PROFILE_FILES = (SETTINGS_FILE, *TEXT_FILES)
+CHANGE_PLACE = "{change}"  # where `picture-change.md` wants the text of the brief's Change
 
 type OptionValue = str | int | float | bool | list[str | int | float | bool]
 
@@ -44,6 +47,7 @@ class ToolPort(StrEnum):
     """
 
     IMAGE_GENERATOR = "image_generator"
+    PICTURE_CHANGER = "picture_changer"
     VISION_MODEL = "vision_model"
     ART_REVIEWER = "art_reviewer"
     TEXT_NORMALIZER = "text_normalizer"
@@ -53,6 +57,10 @@ class ToolPort(StrEnum):
     RENDERER = "renderer"
     VIDEO_FINISHER = "video_finisher"
     NOTIFIER = "notifier"
+
+
+# A page may leave these out. Without a picture changer its briefs may not have a Change (134).
+OPTIONAL_PORTS = frozenset({ToolPort.PICTURE_CHANGER})
 
 
 def _is_plain_value(value: object) -> bool:
@@ -305,7 +313,11 @@ class ProfileSettings(_Setting):
 
     @model_validator(mode="after")
     def _every_tool_port_has_an_adapter(self) -> Self:
-        missing = [port.value for port in ToolPort if port not in self.adapters]
+        missing = [
+            port.value
+            for port in ToolPort
+            if port not in self.adapters and port not in OPTIONAL_PORTS
+        ]
         if missing:
             raise ValueError(f"no adapter chosen for: {', '.join(missing)}")
         return self
@@ -347,6 +359,25 @@ class VideoCheckPrompt(BaseModel):
     whole_video_questions: tuple[PictureQuestion, ...]
 
 
+class PictureChangePrompt(BaseModel):
+    """What `prompts/picture-change.md` says (README 134): what the picture changer is asked, and
+    the questions about the result. `{change}` stands for the text of the brief's `Change`."""
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    request: str
+    questions: tuple[PictureQuestion, ...]
+
+    def request_for(self, change: str) -> str:
+        return self.request.replace(CHANGE_PLACE, change)
+
+    def questions_for(self, change: str) -> tuple[PictureQuestion, ...]:
+        return tuple(
+            question.model_copy(update={"text": question.text.replace(CHANGE_PLACE, change)})
+            for question in self.questions
+        )
+
+
 class Profile(BaseModel):
     """A loaded profile. The theme folder is always `theme/` inside the profile folder."""
 
@@ -361,6 +392,7 @@ class Profile(BaseModel):
     check_questions: tuple[PictureQuestion, ...]
     fact_questions: tuple[PictureQuestion, ...]
     picture_rank: str
+    picture_change: PictureChangePrompt
     video_check: VideoCheckPrompt
     review: str
     guide: str

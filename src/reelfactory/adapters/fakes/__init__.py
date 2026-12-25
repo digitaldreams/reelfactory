@@ -7,6 +7,7 @@ from reelfactory.adapters.fakes.image_generator import FakeImageGenerator
 from reelfactory.adapters.fakes.job_store import FakeJobStore
 from reelfactory.adapters.fakes.motion_generator import FakeMotionGenerator
 from reelfactory.adapters.fakes.notifier import FakeNotifier
+from reelfactory.adapters.fakes.picture_changer import FakePictureChanger
 from reelfactory.adapters.fakes.picture_inspector import FakePictureInspector
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.adapters.fakes.renderer import FakeRenderer
@@ -25,6 +26,7 @@ __all__ = [
     "FakeJobStore",
     "FakeMotionGenerator",
     "FakeNotifier",
+    "FakePictureChanger",
     "FakePictureInspector",
     "FakeProjectFiles",
     "FakeRenderer",

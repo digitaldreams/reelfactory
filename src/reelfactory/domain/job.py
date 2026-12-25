@@ -16,11 +16,12 @@ from reelfactory.domain.validation import ValidationWarning
 
 
 class Station(StrEnum):
-    """The nine stations of the factory line, in running order."""
+    """The ten stations of the factory line, in running order."""
 
     INTAKE = "intake"
     VALIDATE = "validate"
     PICTURES = "pictures"
+    CHANGES = "changes"
     VOICE = "voice"
     MOTION = "motion"
     RENDER = "render"
@@ -58,10 +59,11 @@ class PictureAnswer(BaseModel):
 
 
 class PictureDescription(StrEnum):
-    """Which description of a scene an option was painted from (README 80)."""
+    """Which description of a scene an option was painted from (README 80, 134)."""
 
     MAIN = "main"
     BACKUP = "backup"
+    CHANGE = "change"  # one of the scene's changes, painted into its first picture
 
 
 class PictureOption(BaseModel):
@@ -99,6 +101,10 @@ class StationRecord(BaseModel):
     `picture_options` is filled by the Pictures station for a generated picture: every option
     painted or skipped, with its answers. The chosen one is `result`.
 
+    `changed_pictures` is filled by the Changes station only: the picture for each of the scene's
+    changes, in order. One that could not be made repeats the picture before it. `result` is the
+    last of them, and `picture_options` holds every option painted for them (README 134).
+
     `word_timings` and `spoken_line` are filled by the Voice station only; the job is saved as
     JSON, so they live here. `spoken_line` is the line as the voice received it (numbers in
     words), kept in pieces so a cue on a number can find its spoken words. `spoken_text` is the
@@ -119,6 +125,7 @@ class StationRecord(BaseModel):
     made_from: dict[str, str] = Field(default_factory=dict)
     flags: tuple[WeakResultFlag, ...] = ()
     picture_options: tuple[PictureOption, ...] = ()
+    changed_pictures: tuple[str, ...] = ()
     word_timings: tuple[WordTiming, ...] = ()
     spoken_line: SpokenLine | None = None
     art_review: ArtReview | None = None

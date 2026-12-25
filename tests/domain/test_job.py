@@ -97,8 +97,8 @@ def test_scene_number_must_be_at_least_one_when_given() -> None:
         WeakResultFlag(scene_number=0, station=Station.VOICE, what="x")
 
 
-def test_there_are_nine_stations() -> None:
-    assert len(Station) == 9
+def test_there_are_ten_stations() -> None:
+    assert len(Station) == 10
 
 
 def test_b91_flags_of_a_scene_no_longer_in_the_brief_are_ignored() -> None:

@@ -22,7 +22,7 @@ A profile holds:
 | Part | Content |
 |---|---|
 | Settings (`settings.toml`) | language, video size and frame rate, camera moves (zoom and slide, named in the profile, decision 128), text and sound timing and levels, the end card (decision 50), the text style: font, sizes, colours, where the text sits and its outline and background (decisions 52, 56), which checks are on and their limits (and the flagged words), how many options a picture description gets (`[pictures]`, decision 80), the words that keep people out of moving scenes (`[motion]`, decision 90), the art review's reference video, parts, bar and frame spacing (`[review]`, decisions 100, 101), how long the manager waits on a temporary error, which adapter fills each tool port (one per port), that adapter's options |
-| Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md` (the judging prompt plus the check and fact questions, decision 79), `prompts/picture-rank.md` (decision 76), `prompts/video-check.md` (scene, hook and whole-video questions for Check, decision 94), `prompts/review.md` |
+| Prompts (`.md`) | `prompts/picture-style.md`, `prompts/picture-check.md` (the judging prompt plus the check and fact questions, decision 79), `prompts/picture-rank.md` (decision 76), `prompts/picture-change.md` (what the picture changer is asked, decision 134), `prompts/video-check.md` (scene, hook and whole-video questions for Check, decision 94), `prompts/review.md` |
 | Studio guide (`guide.md`) | how to write for this page: voice, tone, house rules, lessons learned |
 | Theme | fonts, colours, logo, end card, sound effects, the picture library, the art review's reference video (`theme/reference/`, decision 100) |
 | Videos | one folder per video (see section 3) |
@@ -91,6 +91,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Port | One job | First adapter | Possible later |
 |---|---|---|---|
 | Image generator | description → picture at the profile's size, blank edges trimmed (decisions 71, 72, 73) | Draw Things; OpenAI images over its web API (decision 113; its key comes from `.env`, handed in by the wiring) | |
+| Picture changer | picture + one change in words → the same picture with only that changed (decision 134). A page may leave it out | Draw Things | |
 | Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when the tool lists the model (decisions 75, 76, 77, 85) | Molmo through Ollama, which cannot rank (decision 117); Strata | Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English, Bangla (decision 106) | |
 | Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English); ElevenLabs over its web API (Bangla, decisions 104, 107; its key comes from `.env`, handed in by the wiring) | OpenAI TTS (planned), Piper |
@@ -100,7 +101,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Renderer | timeline + media → frames and mixed audio (the mix in plain Python, decision 57); preview, look and contact sheets (decisions 50, 51, 93); which characters a font cannot draw (decision 54); which words are wider than a line (decision 96) | new small renderer, drawing with Pillow (decision 39) | |
 | Video finisher | frames + audio → video file at the profile's `[finish]` targets (decisions 63, 64, 68, 69) | ffmpeg | |
 | Art reviewer | the video's sheet + the reference sheet + the review prompt → the raw answer text, or nothing (decision 99) | Claude headless (`claude -p`) | Strata |
-| Picture inspector | painted picture → its colours as a small grid, so plain code finds bare paper at the edges (decision 116) | Pillow, fixed in the wiring (the fake beside the fake image generator); not a tool | |
+| Picture inspector | painted picture → its colours as a small grid, so plain code finds bare paper at the edges (decision 116) and sees how much a change altered (decision 134) | Pillow, fixed in the wiring (the fake beside the fake image generator); not a tool | |
 | Video inspector | finished video → its length, small grey frames, the sound as samples, a frame at a moment saved as a picture (decision 91) | ffmpeg, fixed in the wiring (the fake beside the fake finisher) | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal, macOS notification | email |
@@ -119,12 +120,13 @@ Adapters reach a local server with Python's built-in web client (decision 47). A
 | 1 | Intake | `brief.md` → brief object |
 | 2 | Validate | brief + profile → errors and warnings (the font and label width warnings ask the renderer, decisions 54, 96) |
 | 3 | Pictures | descriptions or files → checked pictures |
-| 4 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decisions 123, 127) |
-| 5 | Motion | the words of a moving scene → a filmed clip; nothing to do until there is a motion tool (decision 125) |
-| 6 | Render | all media → video; the timing checks run on its timeline (decision 55) |
-| 7 | Check | video → faults by time and scene, a contact sheet, vision answers; flags only, never stops the build (decisions 91 to 95) |
-| 8 | Review | video → score and advice |
-| 9 | Report | job → report for the human |
+| 4 | Changes | a scene's first picture + its `Change` lines → its next held pictures, checked; not there on a page without a picture changer (decision 134) |
+| 5 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decisions 123, 127) |
+| 6 | Motion | the words of a moving scene → a filmed clip; nothing to do until there is a motion tool (decision 125) |
+| 7 | Render | all media → video; the timing checks run on its timeline (decision 55) |
+| 8 | Check | video → faults by time and scene, a contact sheet, vision answers; flags only, never stops the build (decisions 91 to 95) |
+| 9 | Review | video → score and advice |
+| 10 | Report | job → report for the human |
 
 Rules:
 
@@ -135,7 +137,7 @@ Rules:
 - The job records, per scene and per station, what each result was made from: the scene's fields, the
   profile settings and prompts used, the adapter and its options, and the files read. A rerun redoes only
   the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
-- The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35). The one exception is a painted picture: the Pictures station keeps each one at once, with a small note beside it, and a rerun paints only the missing ones (decision 114).
+- The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35). The one exception is a painted picture: the Pictures and Changes stations keep each one at once, with a small note beside it, and a rerun paints only the missing ones (decision 114).
 - One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
 - Pictures are made in rounds over all scenes: paint one option for every scene still without a pass,
   then check them all; repeat up to the profile's option count, then the same with the backup description
@@ -174,7 +176,7 @@ The review only advises. To act on it, edit the brief in the studio and run agai
 
 It composes, and draws no illustrations:
 
-- one full-screen picture per scene
+- one full-screen picture per scene, or two or three held ones that cut on their words while the camera holds still (decision 134)
 - slow camera moves that zoom and slide, named in the profile (decision 128), and motion clips where there are any
 - a traveller: a small supplied picture that moves from stop to stop, with a dotted trail behind it, drawn by the engine (decision 131)
 - effects on a painting: light that spreads from its lamps, steam, rain, and a supplied picture that lands; the painting is never bent (decision 132)

@@ -15,11 +15,11 @@ from typing import Literal
 
 from reelfactory.application.checks import descriptions_of, run_checks, starts_a_word
 from reelfactory.application.outcome import RunOutcome
-from reelfactory.domain.brief import Brief, Fact, Scene, Stop
+from reelfactory.domain.brief import Brief, Fact, Scene, TimedItem
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
-from reelfactory.domain.profile import CameraSettings, Profile
+from reelfactory.domain.profile import CameraSettings, Profile, ToolPort
 from reelfactory.domain.project_layout import (
     asset_not_found_message,
     sound_file_name,
@@ -81,6 +81,7 @@ def run_validate(
         problems += _moving_scene_problems(scene, profile)
         problems += _journey_problems(scene, video_folder, profile, files)
         problems += _effect_problems(scene, video_folder, profile, files)
+        problems += _change_problems(scene, profile)
     if profile.settings.facts.required:
         problems += _fact_problems(brief.facts)
     if problems:
@@ -373,39 +374,68 @@ def _effect_problems(
 
 
 def _stop_order_problems(scene: Scene) -> list[str]:
-    """Each stop is reached after the one before; only the first may have no cue (scene start).
-
-    Words and seconds cannot be compared before the voice exists, so one scene uses one kind.
-    """
+    """Each stop is reached after the one before; only the first may have no cue (scene start)."""
     where = f"scene {scene.number}"
-    first, *later = scene.stops
+    _, *later = scene.stops
     without_cue = [s.text for s in later if s.cue_word is None and s.cue_seconds is None]
     if without_cue:
         return [
             f"{where}: the stop '{name}' needs a cue, only the first may have none"
             for name in without_cue
         ]
-    cued = scene.stops if first.cue_word or first.cue_seconds is not None else tuple(later)
-    if len({stop.cue_word is None for stop in cued}) > 1:
-        return [f"{where}: its stops must all be cued by words or all by seconds"]
-    when = [_cue_order(scene.line, stop) for stop in scene.stops]
+    return _cue_order_problems(scene, scene.stops, "stop")
+
+
+def _change_problems(scene: Scene, profile: Profile) -> list[str]:
+    """README 134: a scene that changes needs a page that can change a picture, a camera that
+    holds still, nothing else that moves, and a cue for each change, one after another."""
+    if not scene.changes:
+        return []
+    where = f"scene {scene.number}"
+    problems = _moving_camera_problems(scene, profile.settings.camera, "a scene with a Change")
+    if ToolPort.PICTURE_CHANGER not in profile.settings.adapters:
+        problems.append(
+            f"{where}: this page has no [adapters.picture_changer], so it cannot have a Change"
+        )
+    others = {"Traveller": scene.traveller, "Motion": scene.motion, "Effect": scene.effects}
+    problems += [
+        f"{where}: a scene has a Change or a line with {name}, not both"
+        for name, value in others.items()
+        if value
+    ]
+    without_cue = [c.text for c in scene.changes if c.cue_word is None and c.cue_seconds is None]
+    if without_cue:
+        return problems + [f"{where}: the change '{text}' needs a cue" for text in without_cue]
+    return problems + _cue_order_problems(scene, scene.changes, "change")
+
+
+def _cue_order_problems(scene: Scene, items: Sequence[TimedItem], kind: str) -> list[str]:
+    """Each stop or change must be cued later than the one before.
+
+    Words and seconds cannot be compared before the voice exists, so one scene uses one kind.
+    """
+    where = f"scene {scene.number}"
+    cued = [item for item in items if item.cue_word is not None or item.cue_seconds is not None]
+    if len({item.cue_word is None for item in cued}) > 1:
+        return [f"{where}: its {kind}s must all be cued by words or all by seconds"]
+    when = [_cue_order(scene.line, item) for item in items]
     return [
-        f"{where}: the stop '{stop.text}' must be cued later than the stop '{before.text}'"
-        for (before, at_before), (stop, at) in pairwise(zip(scene.stops, when, strict=True))
+        f"{where}: the {kind} '{item.text}' must be cued later than the {kind} '{before.text}'"
+        for (before, at_before), (item, at) in pairwise(zip(items, when, strict=True))
         if at <= at_before
     ]
 
 
-def _cue_order(line: str, stop: Stop) -> float:
+def _cue_order(line: str, item: TimedItem) -> float:
     """Something that grows with the time of the cue: its seconds, or its word's place in the line.
 
     No cue is the scene start, which comes before both.
     """
-    if stop.cue_seconds is not None:
-        return stop.cue_seconds
-    if stop.cue_word is None:
+    if item.cue_seconds is not None:
+        return item.cue_seconds
+    if item.cue_word is None:
         return -1
-    words, cue = written_words(line), written_words(stop.cue_word)
+    words, cue = written_words(line), written_words(item.cue_word)
     return next(i for i in range(len(words)) if words[i : i + len(cue)] == cue)
 
 

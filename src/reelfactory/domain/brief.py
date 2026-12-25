@@ -86,6 +86,9 @@ class Scene(BaseModel):
 
     A journey scene also has a `traveller`, a small see-through picture file, and the `stops` it
     travels between.
+
+    A scene that changes in steps also has `changes` (README 134): each says what is different
+    from the scene's first picture, and the word where the new picture appears.
     """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
@@ -104,6 +107,7 @@ class Scene(BaseModel):
     traveller: str | None = Field(default=None, min_length=1)
     stops: tuple[Stop, ...] = ()
     effects: tuple[Effect, ...] = ()
+    changes: tuple[TimedItem, ...] = ()
     transition: Transition = Transition.CUT
 
     @model_validator(mode="after")

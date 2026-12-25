@@ -24,7 +24,14 @@ from reelfactory.domain.exit_codes import ExitCode, exit_code_of
 from reelfactory.domain.job import Job, Station
 from reelfactory.domain.media import WordTiming
 from reelfactory.domain.profile import PROFILE_FILES, CheckSettings
-from reelfactory.domain.timeline import CameraMove, Label, Sound, Timeline, TimelineEntry
+from reelfactory.domain.timeline import (
+    CameraMove,
+    HeldPicture,
+    Label,
+    Sound,
+    Timeline,
+    TimelineEntry,
+)
 from reelfactory.domain.validation import ValidationWarning
 
 FOLDER = Path("pictures")
@@ -55,6 +62,14 @@ def label(start: float) -> Label:
 
 def same_picture(number: int, length: float = 4.0) -> TimelineEntry:
     return entry(number, length, picture_path=FOLDER / "shared.png")
+
+
+def changing(number: int, length: float, *starts: float) -> TimelineEntry:
+    """A scene that cuts to a new picture at each of these seconds."""
+    changes = tuple(
+        HeldPicture(picture_path=FOLDER / f"{number}-{start}.png", start=start) for start in starts
+    )
+    return entry(number, length, changes=changes)
 
 
 def words_ending_at(end: float) -> tuple[WordTiming, ...]:
@@ -99,6 +114,14 @@ TRIGGERS = [
         1,
         {"max": 6},
         id="still_seconds",
+    ),
+    pytest.param(
+        "change_picture_seconds",
+        (changing(1, 4.0, 2.0, 2.8), entry(2, 0.5)),
+        {"min": 1},
+        1,
+        {"min": 0.8},
+        id="change_picture_seconds",
     ),
     pytest.param(
         "same_picture_per_video",
@@ -179,6 +202,24 @@ def test_b07_still_seconds_ignores_a_scene_with_a_camera_move_or_a_clip() -> Non
     warnings = timing_warnings("still_seconds", timeline, brief, max=4.5)
 
     assert [warning.scene_number for warning in warnings] == [3]  # only the plain still scene
+
+
+@pytest.mark.parametrize("name", ["picture_seconds", "still_seconds"])
+def test_134_each_picture_of_a_changing_scene_counts_by_itself(name: str) -> None:
+    timeline, brief = timeline_and_brief(changing(1, 9.0, 3.0, 6.0), changing(2, 9.0, 1.0))
+
+    (warning,) = timing_warnings(name, timeline, brief, max=4.5)
+
+    assert warning.scene_number == 2
+    assert "8.0 s" in warning.message
+
+
+def test_134_a_change_cued_after_the_scene_ends_is_never_seen() -> None:
+    timeline, brief = timeline_and_brief(changing(1, 4.0, 5.0))
+
+    (warning,) = timing_warnings("change_picture_seconds", timeline, brief, min=1)
+
+    assert warning.message == "picture 2 of the change shows for 0.0 s, the least is 1.0 s"
 
 
 def test_b07_a_pan_is_a_camera_move_so_its_scene_is_not_nothing_changes() -> None:

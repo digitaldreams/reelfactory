@@ -138,6 +138,7 @@ def test_stations_come_in_running_order_with_the_profiles_adapters(tmp_path: Pat
     assert names == [
         "ValidateStation",
         "PicturesStation",
+        "ChangesStation",
         "VoiceStation",
         "MotionStation",
         "RenderStation",
@@ -191,6 +192,17 @@ def test_check_choices_builds_nothing_and_names_the_wrong_port(port: ToolPort) -
 
     with pytest.raises(ProfileWrongError, match=rf"adapters\.{port}"):
         check_choices(profile_with(settings))
+
+
+def test_134_a_page_without_a_picture_changer_has_no_changes_station(tmp_path: Path) -> None:
+    table = '[adapters.picture_changer]\nuse = "fake"\n'
+    settings = all_fake_settings()
+    assert table in settings
+
+    prepared = prepare_run(build_project(tmp_path, settings=settings.replace(table, "")))
+
+    assert "ChangesStation" not in [type(station).__name__ for station in prepared.stations]
+    assert "picture_changer" not in prepared.tools
 
 
 def english_settings(options: str = "") -> str:

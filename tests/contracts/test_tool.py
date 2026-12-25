@@ -5,7 +5,7 @@ from elevenlabs_real import real_elevenlabs_voice
 from elevenlabs_server import PlayedElevenLabs
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
-from reelfactory.adapters.drawthings import DrawThingsImageGenerator
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
@@ -14,6 +14,7 @@ from reelfactory.adapters.fakes import (
     FakeImageGenerator,
     FakeMotionGenerator,
     FakeNotifier,
+    FakePictureChanger,
     FakeRenderer,
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
@@ -38,6 +39,7 @@ from reelfactory.ports.tool import Tool
         FakeNotifier,
         FakeArtReviewer,
         FakeImageGenerator,
+        FakePictureChanger,
         FakeVisionModel,
         FakeMotionGenerator,
         FakeRenderer,
@@ -50,6 +52,7 @@ from reelfactory.ports.tool import Tool
         pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
         pytest.param(real_elevenlabs_voice, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
+        pytest.param(DrawThingsPictureChanger, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
         pytest.param(MolmoVisionModel, marks=pytest.mark.real),
         pytest.param(ClaudeArtReviewer, marks=pytest.mark.real),

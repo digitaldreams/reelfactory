@@ -146,8 +146,7 @@ source_modules = ["reelfactory"]
 forbidden_modules = ["PIL"]
 ignore_imports = [
   "reelfactory.adapters.pillow.** -> PIL",
-  "reelfactory.adapters.drawthings.image_generator -> PIL",
-  "reelfactory.adapters.drawthings.trim -> PIL",
+  "reelfactory.adapters.drawthings.** -> PIL",
   "reelfactory.adapters.strata.** -> PIL",
   "reelfactory.adapters.ollama.vision_model -> PIL",
 ]

@@ -34,6 +34,8 @@ Do only the one you were asked for.
   ask the owner. In your report write "Special pictures: 1 of 10", then for each one the scene, the kind, and "without it the viewer would not see that ...".
 - Plan the effects and sounds by the guide's "Effects": one line each in your report, "scene, effect, why this line needs it". No reason in the line, no effect.
   Leave the points out, the painting does not exist yet, and write the `Picture` so it leaves room for the effect.
+- A scene that changes in steps (`Change`) is rare: the owner said "Do not overuse". Use one only when the line itself tells of the change, keep the camera still, and give its reason in
+  your report. None is the normal answer.
 - You cannot make an `Image` file. When a scene needs one, say so in the report, with the source it must come from.
 - Then do job 2 on your own brief, fix what you find, and stop at a passing `reel check`.
 
@@ -46,7 +48,7 @@ Do this before the owner makes the voice take, because a line changed later need
 3. **Bangla, line by line, as if spoken.** Mark every line that sounds written, says an idea twice, or repeats a word by accident. Give the better line.
 4. **Facts.** Does any line claim more than its source?
 5. **Pictures.** Does the kind of picture suit the line (the guide's table), with at most 2 special pictures and no real-geography map, each showing something the voice does not say? Is each a rich place with one big subject? Are neighbouring shots different in subject and angle? Could a scene show a face?
-6. **Movement.** Is each camera move slow, and does its line give the reason (the guide's move table)? At most 4 special moves and 1 crane, the follow call still, and something to see along the way of a slide?
+6. **Movement.** Is each camera move slow, and does its line give the reason (the guide's move table)? At most 4 special moves and 1 crane, the follow call still, and something to see along the way of a slide? Is each `Change` told by its line, big enough to see, and are there at most 2 such scenes, never two in a row?
 
 ### 3. Judge a finished reel
 

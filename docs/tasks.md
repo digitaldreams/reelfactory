@@ -1067,3 +1067,41 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 - **Needs:** the owner's "Sure" (24 Dec).
 - **Do:** an effect may be planned without places; the skill and `coffee-director` place it after the first build.
 - **Done when:** `make check` passes, and one real reel went through it: planned, painted, placed by `coffee-director`, built again, its frames looked at, and judged by the owner.
+
+## Step 15: A scene that changes in steps (README 134)
+
+The owner, 25 Dec, of a test outside the repo (three or four held pictures of one scene, one thing changed in each): "That much better and realistic to produce."
+His rules: "Do not overuse. this is the rule", and "If its a changing rule. Then no camera movement". A pouch that floated all the time was refused: "Unnecessary movement."
+
+### T15.1 Two unknowns, tried first
+- **Status:** done (25 Dec).
+- **Needs:** the owner's "Sure go ahead" to the plan (25 Dec).
+- **Do:** paint changes forward from a scene's first picture with short descriptions; see if Molmo tells good changes from failed ones; find the numbers of the plain code check.
+- **Done when:** this task says what works, with the numbers.
+- **Result:** eight changes painted forward. A filling mug (2), falling leaves (2) and grounds in a thick layer (1) came out right; a "thin layer" (1) and opening buds (2) came out almost
+  unchanged. Share of the picture that changed: failed ones 0 to 0.006 (5 pictures), good ones 0.015 to 0.234 (8 pictures), so the limit is 0.01. Nothing went over 0.24, so the upper limit of 0.6 is
+  a guess. Molmo, asked `Is this true of the picture: "..."?` of 7 changes, each before and after: 13 of 14 right; its one mistake was an unchanged picture, which the code check refuses. Both checks stay.
+
+### T15.2 The `Change` line
+- **Status:** done (25 Dec).
+- **Do:** the field in the brief, its errors in Validate, the checks `scenes_with_changes` (at most 2), `changing_scenes_in_a_row` (1), `changes_per_scene` (2) and `change_picture_seconds` (at least 1).
+- **Done when:** `reel check` says what is wrong with a bad `Change`, and `make check` passes.
+
+### T15.3 The picture changer
+- **Status:** done (25 Dec).
+- **Do:** the port, the Draw Things adapter (it keeps everything but the changed part from the first picture), the fake, every page's `prompts/picture-change.md`, contract tests. The painter and the changer
+  share one request (`painting.py`).
+- **Done when:** the contract tests pass on the fake, and with `--real` on Draw Things.
+
+### T15.4 The Changes station, the timeline and the renderer
+- **Status:** done (25 Dec).
+- **Do:** a station of its own after Pictures, so Pictures keeps its one job: paint every change, check them all, keep the first that passes, else the closest, flagged. The scene cuts to each picture on its word and
+  the camera holds still. The notes that keep a finished picture moved to `kept_pictures.py`, for both stations.
+- **Done when:** `make check` passes.
+
+### T15.5 The documents, the guide, the skill and `coffee-director`
+- **Status:** done (25 Dec).
+
+### Owner gate 15
+- **Status:** passed (25 Dec). The owner, asked if it stays: "yes". Then the owner built `14-dark-roast-caffeine` with one changing scene: "Looks good for me. A simple improvement is better." Verdicts added to `guide.md` and `taste.md`.
+- `videos/16-changes-test`, a copy of reel 16 with its own voice take and 2 changing scenes: 3 (the grounds sink, 3 pictures) and 5 (the pot boils, 2 pictures). Build 1 (11 min) had "the pot is full of clear water", refused three times by both checks because it could not be seen; the brief dropped it. Build 2 (4.5 min) painted only the reworded pictures and has no flag on a change. **If yes:** the feature stays; take "on trial" out of the guide. **If no:** take it out again.

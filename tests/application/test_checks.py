@@ -80,6 +80,24 @@ TRIGGERS = [
         {"max": 1},
         1,
     ),
+    (
+        "scenes_with_changes",
+        brief_of(lines=("One.", "Two."), extra=PICTURE + "- Change: the cup is full @ 1s\n"),
+        {"max": 1},
+        None,
+    ),
+    (
+        "changing_scenes_in_a_row",
+        brief_of(lines=("One.", "Two."), extra=PICTURE + "- Change: the cup is full @ 1s\n"),
+        {"max": 1},
+        None,
+    ),
+    (
+        "changes_per_scene",
+        brief_of(extra=PICTURE + "- Change: the cup is full @ 1s\n- Change: it is empty @ 2s\n"),
+        {"max": 1},
+        1,
+    ),
     ("effects_without_places", brief_of(extra=PICTURE + "- Effect: steam\n"), {}, 1),
     (
         "special_moves_per_video",

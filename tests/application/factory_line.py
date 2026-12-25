@@ -14,6 +14,7 @@ from reelfactory.adapters.fakes import (
     FakeImageGenerator,
     FakeJobStore,
     FakeMotionGenerator,
+    FakePictureChanger,
     FakePictureInspector,
     FakeRenderer,
     FakeSpeechSynthesizer,
@@ -25,6 +26,7 @@ from reelfactory.adapters.fakes import (
 from reelfactory.adapters.fakes.fake_tool import Call, FakeTool
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.changes import ChangesStation
 from reelfactory.application.check import CheckStation
 from reelfactory.application.motion import MotionStation
 from reelfactory.application.pictures import PicturesStation
@@ -93,6 +95,8 @@ class FactoryLine:
         folder = root / "videos" / "demo"
         self.video_folder = folder
         self.painter = FakeImageGenerator()
+        self.changer = FakePictureChanger()
+        self.picture_inspector = FakePictureInspector()
         self.synthesizer = FakeSpeechSynthesizer()
         self.animator = FakeMotionGenerator()
         self.renderer = FakeRenderer()
@@ -104,6 +108,7 @@ class FactoryLine:
         self.reviewer = FakeArtReviewer()
         self.tool_fakes: tuple[FakeTool, ...] = (
             self.painter,
+            self.changer,
             self.vision,
             self.reviewer,
             self.normalizer,
@@ -115,7 +120,10 @@ class FactoryLine:
             self.inspector,
         )
         self.pictures = PicturesStation(
-            self.painter, self.vision, FakePictureInspector(), profile, folder, files
+            self.painter, self.vision, self.picture_inspector, profile, folder, files
+        )
+        self.changes = ChangesStation(
+            self.changer, self.vision, self.picture_inspector, profile, folder, files
         )
         self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
         self.motion = MotionStation(self.animator, profile, folder)
@@ -141,6 +149,7 @@ class FactoryLine:
         return [
             self.validate,
             self.pictures,
+            self.changes,
             self.voice,
             self.motion,
             self.render,
@@ -164,5 +173,5 @@ class FactoryLine:
         )
 
     def made_before_motion(self, job: Job) -> Job:
-        """Run Pictures and Voice, as the pipeline does before Motion."""
-        return self.voice.run(self.pictures.run(job))
+        """Run Pictures, Changes and Voice, as the pipeline does before Motion."""
+        return self.voice.run(self.changes.run(self.pictures.run(job)))

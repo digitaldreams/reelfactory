@@ -186,7 +186,7 @@ def test_the_job_gets_this_runs_start_time_from_the_clock(factory: FactoryLine) 
 
 def test_the_job_is_saved_after_each_station(factory: FactoryLine) -> None:
     factory.write_brief(SCENE_ONE)
-    stations = factory.stations()[:3]  # Validate, Pictures, Voice
+    stations = factory.stations()[:4]  # Validate, Pictures, Changes, Voice
     stations.append(Spy(fail))
 
     with pytest.raises(UnknownError):

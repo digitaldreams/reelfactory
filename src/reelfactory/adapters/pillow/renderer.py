@@ -258,8 +258,11 @@ class _Drawing:
         return self._clip_frame(entry.clip_folder, frame_in_clip, view)
 
     def _painting(self, entry: TimelineEntry, into_scene: float) -> Image.Image:
-        """The scene's painting, with its effects drawn on it when it has any (README 132)."""
-        painting = self._picture(entry.picture_path)
+        """The painting the scene holds now, with its effects drawn on it when it has any.
+
+        Only a scene that changes in steps holds more than one (README 132, 134).
+        """
+        painting = self._picture(entry.picture_at(into_scene))
         if entry.effects is None:
             return painting
         number = entry.scene_number

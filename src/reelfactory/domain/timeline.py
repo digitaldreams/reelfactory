@@ -175,6 +175,16 @@ class Sound(_TimelinePart):
     fade_out_seconds: float = Field(default=0, ge=0)
 
 
+class HeldPicture(_TimelinePart):
+    """The next picture of a scene that changes in steps, and the second of the scene it cuts in.
+
+    It is held until the next one, or until the scene ends (README 134).
+    """
+
+    picture_path: Path
+    start: float = Field(ge=0)
+
+
 class TimelineEntry(_TimelinePart):
     """One scene placed on the timeline, with the files the renderer needs and its word timings.
 
@@ -183,6 +193,9 @@ class TimelineEntry(_TimelinePart):
 
     A moving scene has a `clip_folder`: numbered frames. Its camera is the still move, and the
     renderer plays the frames forward, again and again (B42).
+
+    A scene that changes in steps opens on `picture_path` and cuts to each of its `changes` in
+    turn (README 134). Its camera is the still move too.
 
     A dissolve starts at this entry's start and blends from the previous entry's last frame over
     `dissolve_seconds`; entries never overlap, so the voice stays where `start` puts it.
@@ -198,6 +211,7 @@ class TimelineEntry(_TimelinePart):
     word_timings: tuple[WordTiming, ...] = ()
     journey: Journey | None = None
     effects: Effects | None = None
+    changes: tuple[HeldPicture, ...] = ()
     comes_in: Transition = Transition.CUT
     dissolve_seconds: float = Field(default=0, ge=0)
     labels: tuple[Label, ...] = ()
@@ -206,6 +220,27 @@ class TimelineEntry(_TimelinePart):
     @property
     def end(self) -> float:
         return self.start + self.length
+
+    @property
+    def held_seconds(self) -> tuple[float, ...]:
+        """How long each picture of the scene shows, the first one first. A change cued after the
+        scene's end is never seen, so its picture shows for 0 seconds."""
+        starts = [min(moment, self.length) for moment in (0, *(c.start for c in self.changes))]
+        return tuple(end - start for start, end in pairwise((*starts, self.length)))
+
+    def picture_at(self, seconds_into_scene: float) -> Path:
+        """The picture the scene holds at a moment: the last change that has started."""
+        shown = self.picture_path
+        for change in self.changes:
+            if change.start <= seconds_into_scene:
+                shown = change.picture_path
+        return shown
+
+    @model_validator(mode="after")
+    def _each_change_is_later_than_the_one_before(self) -> Self:
+        if any(later.start <= earlier.start for earlier, later in pairwise(self.changes)):
+            raise ValueError("each change of a scene comes later than the one before")
+        return self
 
     @model_validator(mode="after")
     def _only_a_dissolve_has_a_length(self) -> Self:

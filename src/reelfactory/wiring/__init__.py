@@ -12,6 +12,7 @@ from pathlib import Path
 from reelfactory.adapters.local_disk import LocalDiskJobStore, LocalDiskProjectFiles
 from reelfactory.adapters.system import SystemClock
 from reelfactory.application.brief_reader import read_brief
+from reelfactory.application.changes import ChangesStation
 from reelfactory.application.check import CheckStation
 from reelfactory.application.clean import clean_videos
 from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
@@ -214,6 +215,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
             folder,
             files,
         ),
+        *_changes_of(profile, tools, folder, files),
         voice_station,
         MotionStation(tools.motion_generator, profile, folder),
         RenderStation(tools.renderer, tools.video_finisher, profile, folder, files),
@@ -226,6 +228,18 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         ReportStation(folder, files, clock),
     ]
     return PreparedRun(project, LocalDiskJobStore(), clock, tools.notifier, stations, tools_by_port)
+
+
+def _changes_of(
+    profile: Profile, tools: Tools, folder: Path, files: ProjectFiles
+) -> list[StationRunner]:
+    """The Changes station, or none: Validate refuses a Change on a page without a changer (134)."""
+    if tools.picture_changer is None:
+        return []
+    inspector = build_picture_inspector(profile)
+    return [
+        ChangesStation(tools.picture_changer, tools.vision_model, inspector, profile, folder, files)
+    ]
 
 
 def _voice_of(

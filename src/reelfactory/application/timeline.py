@@ -11,7 +11,9 @@ Where things come from:
 - a scene's camera move is the move its `Camera` names, or the profile's default; a moving
   scene (one with a clip, README 87) keeps a still move: the one it names, else the profile's
   first still move. A scene with a traveller keeps a still move too, so the picture's stops stay
-  where the brief puts them (README 131)
+  where the brief puts them (README 131), and so does a scene that changes, so only the change
+  is seen (README 134)
+- each changed picture shows from when the cue of its `Change` is said
 - a traveller is at each stop when the stop's cue is said, and the stop's name shows from then on
 - a scene comes in with a dissolve when the brief says so, otherwise with a cut; the first scene
   always comes in with a cut, because nothing comes before it
@@ -36,6 +38,7 @@ from reelfactory.domain.spoken import cue_position
 from reelfactory.domain.timeline import (
     CameraMove,
     EndCard,
+    HeldPicture,
     Journey,
     JourneyStop,
     Label,
@@ -51,10 +54,10 @@ from reelfactory.ports.project_files import ProjectFiles
 def move_name(scene: Scene, camera: CameraSettings, has_clip: bool = False) -> str:
     """The name of the scene's camera move: the one its brief names, else the profile's default.
 
-    A scene with a clip or a traveller keeps a still move (README 87, 90, 131): the one its brief
+    A scene with a clip, a traveller or a change keeps a still move (87, 90, 131, 134): the one it
     names (Validate checked that it holds still), else the profile's first still move.
     """
-    if not has_clip and scene.traveller is None:
+    if not has_clip and scene.traveller is None and not scene.changes:
         return scene.camera or camera.default
     still = scene.camera or camera.still_move_name()
     if still is None:
@@ -82,6 +85,14 @@ def scene_records(job: Job, scene: Scene) -> tuple[StationRecord, StationRecord]
     if picture is None or voice is None or not voice.word_timings:
         raise UnknownError(f"scene {scene.number}: render ran before its picture and voice")
     return picture, voice
+
+
+def changes_record(job: Job, scene: Scene) -> StationRecord:
+    """The record of the scene's changed pictures. A missing one is a bug in the run order."""
+    record = job.record_for(scene.number, Station.CHANGES)
+    if record is None:
+        raise UnknownError(f"scene {scene.number}: render ran before its changes were painted")
+    return record
 
 
 class TimelineBuilder:
@@ -142,7 +153,20 @@ class TimelineBuilder:
             + self._stop_names(scene, voice),
             journey=self._journey(scene, voice),
             effects=self._effects(scene, voice),
+            changes=self._changes(job, scene, voice),
             sounds=tuple(self._sound(scene, sound, voice) for sound in scene.sounds),
+        )
+
+    def _changes(self, job: Job, scene: Scene, voice: StationRecord) -> tuple[HeldPicture, ...]:
+        """The changed pictures of the scene, each with the second its word is said."""
+        if not scene.changes:
+            return ()
+        names = changes_record(job, scene).changed_pictures
+        return tuple(
+            HeldPicture(
+                picture_path=self._found(scene, name), start=_start_of(scene, change, voice)
+            )
+            for change, name in zip(scene.changes, names, strict=True)
         )
 
     def _stop_names(self, scene: Scene, voice: StationRecord) -> tuple[Label, ...]:

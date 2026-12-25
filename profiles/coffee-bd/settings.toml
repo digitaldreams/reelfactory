@@ -239,6 +239,24 @@ on = true
 on = true
 max = 1
 
+# A scene that changes in steps (README 134). The owner's rule, 25 Dec: "Do not overuse". So at most this many in a
+# reel, never two in a row, at most two changes in a scene, and each picture shows long enough to be seen.
+[checks.scenes_with_changes]
+on = true
+max = 2
+
+[checks.changing_scenes_in_a_row]
+on = true
+max = 1
+
+[checks.changes_per_scene]
+on = true
+max = 2
+
+[checks.change_picture_seconds]
+on = true
+min = 1.0
+
 # Coffee's 10 to 12 shots in one video (L66).
 [checks.shots_per_video]
 on = true
@@ -453,6 +471,15 @@ use = "drawthings"
 # largest_blank_strip = 0.08               # a blank edge strip up to this share of a side is cut off
 # timeout_seconds = 1200                   # one picture
 # ready_timeout_seconds = 10               # each answer in `reel doctor`
+
+# Paints one change into a finished picture, for a scene with a `Change` (README 134). It is the same app, and it
+# takes the picture's own size. Without this table a brief may not have a Change. The options are the painter's,
+# without a size and a blank strip; the values shown are the defaults:
+[adapters.picture_changer]
+use = "drawthings"
+# [adapters.picture_changer.options]
+# model = "flux_3_klein_i4x.ckpt"
+# steps = 4                                # few steps are enough to change a picture
 
 # Checks the pictures with Molmo, through Ollama (`ollama pull molmo3`, 4.5 GB). It uses about 5 to 7 GB while
 # it checks, and unloads itself. Every option below is optional; the values shown are the defaults:

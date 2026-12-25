@@ -11,10 +11,8 @@ its backup description gets the same rounds; after that it takes the closest opt
 A near pass is flagged with what it missed (B14). A paint that makes nothing skips that one
 option (B19, B94). Every option and its answers go in the job (B22). Nothing waits for a human.
 
-A painted picture is kept as soon as it is painted (README 114, which changes 35 for pictures):
-a small note beside the file says what it was painted from and the file's fingerprint. A later
-run keeps a picture whose note and file still match, so a stop never loses paintings and a paid
-picture is never paid for twice. The job's records are still saved only when the station is done.
+A painted picture is kept as soon as it is painted (README 114): see `kept_pictures.py`. The job's
+records are still saved only when the station is done.
 
 A scene's record also holds the fingerprint of its chosen picture (`file.<name>`). A finished scene
 is skipped only while that file is still there and unchanged, so deleting a picture paints it again,
@@ -24,10 +22,9 @@ and Motion and Render, which depend on the record, follow. Other options' files 
 from dataclasses import dataclass, field
 from pathlib import Path
 
-from pydantic import BaseModel, ConfigDict, ValidationError
-
 from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.bare_edges import HEIGHT, WIDTH, has_bare_edge
+from reelfactory.application.kept_pictures import KeptPictures
 from reelfactory.application.made_from import adapter_text, is_up_to_date, short_digest
 from reelfactory.application.scene_questions import PictureQuestions, questions_for_scene
 from reelfactory.domain.brief import Scene
@@ -52,26 +49,6 @@ from reelfactory.ports.vision_model import VisionModel
 
 HOOK_SCENE = 1  # the first scene gets every option and a ranking (B12)
 EDGE_QUESTION = "Is the painting free of bare paper at its edges?"  # answered by code (README 116)
-NOTE_ENDING = ".json"  # `scene-1-1.png` is noted in `scene-1-1.png.json`
-
-
-class _PaintedFrom(BaseModel):
-    """What one painting was made from: change any of it and the picture is painted again."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    description: str
-    picture_style: str  # a digest, so the note does not hold the whole prompt
-    image_generator: str  # the adapter and its options
-
-
-class _PictureNote(BaseModel):
-    """The note beside a painted picture (README 114): what it was painted from, and its file."""
-
-    model_config = ConfigDict(frozen=True, extra="forbid")
-
-    painted_from: _PaintedFrom
-    fingerprint: str
 
 
 @dataclass
@@ -121,6 +98,7 @@ class PicturesStation:
         self._profile = profile
         self._video_folder = video_folder
         self._files = files
+        self._kept = KeptPictures(video_folder, files)
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:
@@ -270,39 +248,17 @@ class PicturesStation:
         file = _file_for(work.scene.number, which, option_number)
         path = self._video_folder / file
         description = work.description_for(which)
-        painted_from = _PaintedFrom(
-            description=description,
-            picture_style=short_digest(self._profile.picture_style),
-            image_generator=adapter_text(self._profile, ToolPort.IMAGE_GENERATOR),
-        )
-        if self._is_kept(path, painted_from):
+        painted_from = {
+            "description": description,
+            "picture_style": short_digest(self._profile.picture_style),
+            "image_generator": adapter_text(self._profile, ToolPort.IMAGE_GENERATOR),
+        }
+        if self._kept.has(path, painted_from):
             return PictureOption(file=file, from_description=which, painted=True)
         painted = self._image_generator.generate(description, self._profile.picture_style, path)
         if painted:
-            # The note comes only after the file is complete: a stop before this line leaves
-            # no note, or an old note whose fingerprint no longer matches the file.
-            self._write_note(path, painted_from)
+            self._kept.keep(path, painted_from)
         return PictureOption(file=file, from_description=which, painted=painted)
-
-    def _is_kept(self, path: Path, painted_from: _PaintedFrom) -> bool:
-        """True when the picture's note is readable, says the same, and the file is unchanged.
-
-        A missing, unreadable or differently shaped note, or a missing file, means paint.
-        """
-        text = self._files.read_text(self._video_folder, _note_path(path))
-        if text is None or not self._files.file_exists(path):
-            return False
-        try:
-            note = _PictureNote.model_validate_json(text)
-        except ValidationError:
-            return False
-        return note.painted_from == painted_from and note.fingerprint == self._files.fingerprint(
-            path
-        )
-
-    def _write_note(self, path: Path, painted_from: _PaintedFrom) -> None:
-        note = _PictureNote(painted_from=painted_from, fingerprint=self._files.fingerprint(path))
-        self._files.write_text(self._video_folder, _note_path(path), note.model_dump_json())
 
     def _check(
         self, work: _SceneWork, option: PictureOption, which: PictureDescription
@@ -365,10 +321,6 @@ class PicturesStation:
             flags=_flags_of(work, chosen),
             picture_options=tuple(work.options),
         )
-
-
-def _note_path(picture: Path) -> Path:
-    return picture.with_name(picture.name + NOTE_ENDING)
 
 
 def _file_for(scene_number: int, which: PictureDescription, option_number: int) -> str:

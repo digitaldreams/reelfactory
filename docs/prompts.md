@@ -17,6 +17,7 @@ A change to a prompt makes the work made from it out of date. The next `reel mak
 | `picture-style.md` | Pictures station, sent to the painter | none | none |
 | `picture-check.md` | Pictures station, sent to the vision model | `## Check questions`, `## Fact questions` | none |
 | `picture-rank.md` | Pictures station, sent to the vision model | none | none |
+| `picture-change.md` | Changes station: the text goes to the picture changer, the questions to the vision model | `## Check questions` | `{change}`, in both |
 | `video-check.md` | Check station, sent to the vision model | `## Scene questions`, `## Hook questions`, `## Whole video questions` | none |
 | `review.md` | Review station, sent to the art reviewer | none | `{parts}`, `{scenes}`, `{sheet_seconds}`, and `{style}` if wanted |
 
@@ -107,6 +108,16 @@ needs that, because it cannot rank.
 
 What the engine adds: a line saying the pictures follow, numbered from 0 ("picture 0", "picture 1", ...), the
 pictures themselves, and the format line `Reply with ONLY one JSON object: {"order": [best_index, ...]}`.
+
+## picture-change.md
+
+What the picture changer is asked, for a scene with a `Change` line (decision 134). `{change}` stands for the text of that line and must be in the
+file. The rest says that nothing else may differ.
+
+Under `## Check questions` come the questions about the changed picture. `Is this true of the picture: "{change}"?` answered 13 of 14 right in the
+test (T15.1); `Does the picture show this: ...` answered 12. The questions go to the vision model with the judging prompt of `picture-check.md`.
+
+A page without a picture changer still needs the file; it is not used.
 
 ## video-check.md
 

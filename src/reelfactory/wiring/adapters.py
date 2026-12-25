@@ -10,7 +10,7 @@ from pathlib import Path
 
 from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.claude import ClaudeArtReviewer
-from reelfactory.adapters.drawthings import DrawThingsImageGenerator
+from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import (
@@ -19,6 +19,7 @@ from reelfactory.adapters.fakes import (
     FakeImageGenerator,
     FakeMotionGenerator,
     FakeNotifier,
+    FakePictureChanger,
     FakePictureInspector,
     FakeRenderer,
     FakeSpeechSynthesizer,
@@ -42,6 +43,7 @@ from reelfactory.ports.art_reviewer import ArtReviewer
 from reelfactory.ports.image_generator import ImageGenerator
 from reelfactory.ports.motion_generator import MotionGenerator
 from reelfactory.ports.notifier import Notifier
+from reelfactory.ports.picture_changer import PictureChanger
 from reelfactory.ports.picture_inspector import PictureInspector
 from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
@@ -102,6 +104,23 @@ IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
             "ready_timeout_seconds",
         ),
         secret_name="OPENAI_API_KEY",
+    ),
+}
+PICTURE_CHANGERS: dict[str, AdapterRecipe[PictureChanger]] = {
+    "fake": AdapterRecipe(FakePictureChanger, MAKER_OPTIONS),
+    "drawthings": AdapterRecipe(
+        DrawThingsPictureChanger,
+        (
+            "url",
+            "model",
+            "steps",
+            "guidance",
+            "sampler",
+            "tries",
+            "wait_seconds",
+            "timeout_seconds",
+            "ready_timeout_seconds",
+        ),
     ),
 }
 VISION_MODELS: dict[str, AdapterRecipe[VisionModel]] = {
@@ -215,6 +234,7 @@ SECRET_NAMES = tuple(
         recipe.secret_name
         for table in (
             IMAGE_GENERATORS,
+            PICTURE_CHANGERS,
             VISION_MODELS,
             ART_REVIEWERS,
             TEXT_NORMALIZERS,
@@ -241,6 +261,7 @@ class Tools:
 
     The video inspector is the exception: the profile does not choose it (README 91). It is
     ffmpeg, except beside the fake finisher, whose placeholder file is no video ffmpeg can read.
+    The picture changer is None on a page that has none (README 134).
     """
 
     image_generator: ImageGenerator
@@ -254,11 +275,18 @@ class Tools:
     video_finisher: VideoFinisher
     notifier: Notifier
     video_inspector: VideoInspector
+    picture_changer: PictureChanger | None = None
 
     def by_port(self) -> dict[str, Tool]:
         """Every tool by the name of its port: the profile's ports in order, then the inspector."""
+        changer: dict[str, Tool] = (
+            {}
+            if self.picture_changer is None
+            else {ToolPort.PICTURE_CHANGER.value: self.picture_changer}
+        )
         return {
             ToolPort.IMAGE_GENERATOR.value: self.image_generator,
+            **changer,
             ToolPort.VISION_MODEL.value: self.vision_model,
             ToolPort.ART_REVIEWER.value: self.art_reviewer,
             ToolPort.TEXT_NORMALIZER.value: self.text_normalizer,
@@ -294,6 +322,9 @@ def build_tools(profile: Profile, secrets: Mapping[str, str] | None = None) -> T
         video_finisher=_build(profile, ToolPort.VIDEO_FINISHER, VIDEO_FINISHERS, secrets),
         notifier=_build(profile, ToolPort.NOTIFIER, NOTIFIERS, secrets),
         video_inspector=_build_video_inspector(profile),
+        picture_changer=_build(profile, ToolPort.PICTURE_CHANGER, PICTURE_CHANGERS, secrets)
+        if ToolPort.PICTURE_CHANGER in profile.settings.adapters
+        else None,
     )
 
 
@@ -346,6 +377,8 @@ def check_choices(profile: Profile) -> None:
     Raises ProfileWrongError for the first port that is wrong.
     """
     _find_recipe(profile, ToolPort.IMAGE_GENERATOR, IMAGE_GENERATORS)
+    if ToolPort.PICTURE_CHANGER in profile.settings.adapters:
+        _find_recipe(profile, ToolPort.PICTURE_CHANGER, PICTURE_CHANGERS)
     _find_recipe(profile, ToolPort.VISION_MODEL, VISION_MODELS)
     _find_recipe(profile, ToolPort.ART_REVIEWER, ART_REVIEWERS)
     _find_recipe(profile, ToolPort.TEXT_NORMALIZER, TEXT_NORMALIZERS)

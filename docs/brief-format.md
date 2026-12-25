@@ -34,6 +34,7 @@ Text values are in quotes. Everything below it is Markdown, read by a small stri
 | Traveller | no | a small see-through picture file that travels over the scene's picture, for example: travellers/cup.png, found like an Image. The camera holds still, and the scene has no Motion (decision 131) |
 | Stop | with a Traveller, two or more | a place it travels to: a name, a point in pixels of the finished frame, and a cue. See below |
 | Effect | no | something small that happens in the picture: light, steam, rain or an arriving object; repeat the line for more (decision 132). See below |
+| Change | no | the scene's next held picture: what is different from the scene's first picture, and the cue where it appears; repeat the line for one more. The camera holds still, and the scene has no Traveller, Effect or Motion (decision 134). See below |
 | Transition | no | `dissolve` for a soft dissolve into this scene; left out, the scene comes in with a hard cut |
 
 Anything left out comes from the profile's defaults.
@@ -64,6 +65,12 @@ An Effect line is one of these four. Points are pixels of the finished frame whe
 
 The brackets may be left out while the painting does not exist yet: `- Effect: steam`, `- Effect: light @ word`,
 `- Effect: arrives travellers/cup.png @ word`. The engine then paints and builds without the effect, and the check `effects_without_places` names it (decision 133).
+
+A Change line says how the next picture differs from the scene's first one (`Picture` or `Image`):
+
+- `- Change: The glass mug is half full of brown coffee @ pour`: on "pour" the scene cuts to the same picture with a half full mug
+- write what is seen when it is done, in one plain sentence; it is always about the first picture, never about the change before it
+- every change needs a cue; the cues of one scene are all words or all seconds, each later than the one before
 
 A cue word must be in the scene's line, or the brief is rejected. A cue on a number is written as the line
 writes it (`@ 350`); the engine matches it to the spoken words after numbers become words (decision 41).
@@ -120,6 +127,7 @@ title = "Coffee in our own hills"
 - a Transition other than `dissolve`
 - a Traveller with fewer than two stops, a stop outside the frame or out of order, or a page with no `[journey]` table
 - an Effect that is not one of the four, lacks a part, or has a point outside the frame, or a page with no `[effects]` table
+- a Change without a cue or out of order, with a camera move, or beside a Traveller, Effect or Motion, or a page with no `[adapters.picture_changer]`
 - an image, traveller or effect file that is not in the video's folder, the page theme or `shared/`
 - a profile that does not exist
 - no facts, when the profile requires them

@@ -37,10 +37,11 @@ SCENE_FIELDS = {
     "Traveller": "traveller",
     "Stop": "stops",
     "Effect": "effects",
+    "Change": "changes",
     "Transition": "transition",
 }
-REPEATABLE_FIELDS = frozenset({"Must show", "Text", "Sound", "Stop", "Effect"})
-CUED_FIELDS = frozenset({"Text", "Sound"})
+REPEATABLE_FIELDS = frozenset({"Must show", "Text", "Sound", "Stop", "Effect", "Change"})
+CUED_FIELDS = frozenset({"Text", "Sound", "Change"})
 FACTS_HEADING = "Facts and sources"
 FACTS_HEADER = ("Claim", "Source", "Sure?")
 

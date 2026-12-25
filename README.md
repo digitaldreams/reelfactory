@@ -746,3 +746,16 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     the brief, and the second `reel make` only draws the video again. An agent places them, not the owner, so README 115 stands. A `Sound` with the same cue as an arriving
     thing is heard as it lands, so nobody has to count the fall. Not taken yet: Molmo
     finding the places itself, untested.
+134. (25 Dec 2026. The owner said "yes" to keeping it after `videos/16-changes-test`. The owner, of held pictures of one scene with one thing changed in each:
+    "That much better and realistic to produce", then "Sure go ahead" to the plan) A scene may show two or three held pictures instead of one. The brief
+    names each next picture with a `Change`: what is different from the scene's first picture, and the word where it appears. The owner's two rules:
+    "Do not overuse. this is the rule", so most scenes keep one picture and a reel with none is normal (coffee-bd allows 2 such scenes, never two in a
+    row, and nothing ever asks for more); and "If its a changing rule. Then no camera movement", so the camera holds still. A scene with a Change has no
+    Traveller, Effect or Motion.
+    A new port, the picture changer, makes them: a picture and a request in, a picture out where only the asked thing differs. It is the one port a page may
+    leave out; its briefs may then not have a Change. Its adapter is Draw Things, which paints the whole picture again from the first one; the adapter gives
+    that painting the old colours and takes only the changed part from it. So Pillow is now allowed in the whole Draw Things package (this widens 51 and 72). Its words are the page's `prompts/picture-change.md`.
+    A tenth station, Changes, runs after Pictures. Every change is painted into the first picture, never into another change. Plain code refuses a change
+    that is too small to see (under 1% of the picture) or that is another picture (over 60%), then the vision model answers whether the change is true. Tested on real
+    paintings (T15.1): filling, sinking, colouring and falling leaves work; tiny things (buds that open) do not. Not taken: moving a thing to an exact
+    place (it needed positions made by hand) and movement that never stops, which the owner refused: "Unnecessary movement."

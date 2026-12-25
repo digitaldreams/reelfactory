@@ -30,7 +30,7 @@ def stations_done(job: Job) -> list[Station]:
     Read from the job's brief copy and its saved records, as saved: a rerun may redo results
     that are out of date. A station is done when it has a whole-video record, or when every
     scene that asks for its work has a record of it. Every scene asks for every station,
-    except Motion: only scenes with a motion field ask for it (see the Motion station).
+    except Motion and Changes: only scenes with those fields ask for them.
     Intake and Validate leave no record, so they are never listed.
     """
     return [station for station in Station if _is_done(job, station)]
@@ -40,12 +40,16 @@ def _is_done(job: Job, station: Station) -> bool:
     if job.record_for(None, station) is not None:
         return True
     scenes_asking = [scene for scene in job.brief.scenes if _asks_for(scene, station)]
+    if station is Station.CHANGES and not scenes_asking:
+        return False  # few reels have a changing scene, so naming it in the others is only noise
     return all(job.record_for(scene.number, station) is not None for scene in scenes_asking)
 
 
 def _asks_for(scene: Scene, station: Station) -> bool:
     if station is Station.MOTION:
         return scene.motion is not None
+    if station is Station.CHANGES:
+        return bool(scene.changes)
     return True
 
 

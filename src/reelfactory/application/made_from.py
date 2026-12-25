@@ -22,6 +22,8 @@ The keys are plain and readable:
   scene has a traveller
 - `scene.<n>.effects`, `effects`, `sound.fade_out`: a scene's effects, the profile's look for them
   and its sound fade, only when a scene has effects or sounds
+- `scene.changes`, `prompt.picture-change`, and at Render `scene.<n>.changes` and
+  `depends.changes.<n>`: a scene that changes in steps, only when it has a `Change`
 - `depends.motion.<n>`: a scene's clip, when it has one (the clip, not the picture, is drawn)
 - `depends.<station>`: a short digest of another result's `made_from` (used from T1.9b)
 """
