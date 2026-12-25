@@ -43,6 +43,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | special moves in a video, cranes in a video | 4, 1 (README 128) | L14 |
 | a pan or tilt straight after its opposite | warn (README 128) | L14 |
 | sound effects in one scene, loudest effect | 3, 0.6 | L31 |
+| no effect, change or sound in the whole reel | a reminder (README 135) | owner, 25 Dec |
 | a short scene comes in with a hard cut | under 3 s | L33 |
 | must-show questions per picture | at most 3 | planner.md |
 | a picture question asks for a count, a camera effect (blur), a fine shape (oval), or empty space | warn | L69, L61, L73, L83 |
@@ -101,6 +102,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | B103 | An effect happens inside a painting at its cue: light spreads from the lamps, steam rises, rain falls, an object lands; the painting is never bent | README 132 | brief (`Effect`) + profile `[effects]` + Renderer | drawn frames: dark before the cue and lit after it, steam and rain only at their place, the object from above onto its point; the camera moves them with the painting |
 | B105 | An effect may be planned without places; it is not drawn, and a check names it until the places are written | README 133 | brief (`Effect`) + `effects_without_places` | a brief with a planned effect builds without it and warns |
 | B106 | A scene that changes in steps cuts to its next held picture on its word; only the changed thing differs and the camera holds still | README 134 | brief (`Change`) + picture changer + Changes station + Renderer | the timeline has each picture at its cue; a drawn frame changes at that second; outside the changed part the new picture equals the old one |
+| B108 | A reel with no effect, traveller, change, motion or sound gets one reminder; it asks for nothing and stops nothing | README 135 | `no_effect_change_or_sound` + profile | a calm brief warns once; one scene with any of them is enough |
 | B107 | A change nobody can see, or one that is another picture, is painted again; after the last try the closest is used and flagged | README 134 | Changes station (`seen_change.py`) | an unchanged picture is refused without asking the vision model; a change that cannot be made keeps the picture before it, flagged |
 | B104 | A sound effect ends with its scene, faded out | README 132 | Renderer (mix), `[sound] fade_out_seconds` | the mix is silent after the scene and quieter just before its end |
 | B54 | The hook: a full first frame, the title readable on a calm area of contrasting colour, motion within the first second, voice at once | L16, L20 | Renderer + Check | Check reports an empty or popping first frame |

@@ -1105,3 +1105,11 @@ His rules: "Do not overuse. this is the rule", and "If its a changing rule. Then
 ### Owner gate 15
 - **Status:** passed (25 Dec). The owner, asked if it stays: "yes". Then the owner built `14-dark-roast-caffeine` with one changing scene: "Looks good for me. A simple improvement is better." Verdicts added to `guide.md` and `taste.md`.
 - `videos/16-changes-test`, a copy of reel 16 with its own voice take and 2 changing scenes: 3 (the grounds sink, 3 pictures) and 5 (the pot boils, 2 pictures). Build 1 (11 min) had "the pot is full of clear water", refused three times by both checks because it could not be seen; the brief dropped it. Build 2 (4.5 min) painted only the reworded pictures and has no flag on a change. **If yes:** the feature stays; take "on trial" out of the guide. **If no:** take it out again.
+
+## Step 16: A reminder for a calm reel (README 135)
+
+### T16.1 The check `no_effect_change_or_sound`
+- **Status:** done (25 Dec).
+- **Needs:** the owner's "one gentle reminder is fine, go ahead" (25 Dec).
+- **Do:** one warning for the whole reel when it has no effect, traveller, change, motion or sound; on for coffee-bd; the guide, the skill and `coffee-director` say that "no" is a fine answer.
+- **Done when:** `make check` passes, and `reel check` reminds on a calm brief and is silent on one with a sound.

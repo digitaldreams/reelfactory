@@ -150,8 +150,8 @@ def test_the_guide_template_reads_with_the_real_brief_reader() -> None:
     assert len(brief.scenes) >= 3
 
 
-def test_the_guide_template_passes_the_real_validator_with_only_the_shot_count_warning() -> None:
-    """The template has no error, and its only warning is that it has fewer than 10 shots."""
+def test_the_guide_template_passes_the_real_validator_with_two_known_warnings() -> None:
+    """The template has no error. It has fewer than 10 shots, and it is a calm reel."""
     root = Path("/project")
     project = {
         root / "profiles" / "coffee-bd" / name: (COFFEE / name).read_bytes()
@@ -166,7 +166,10 @@ def test_the_guide_template_passes_the_real_validator_with_only_the_shot_count_w
         read_brief(template_text()), profile, video_folder, files, FakeRenderer()
     )
 
-    assert [warning.check for warning in warnings] == ["shots_per_video"]
+    assert {warning.check for warning in warnings} == {
+        "shots_per_video",
+        "no_effect_change_or_sound",
+    }
 
 
 def test_the_limits_in_the_guide_match_the_profile() -> None:

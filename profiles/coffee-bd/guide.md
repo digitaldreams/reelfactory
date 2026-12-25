@@ -7,7 +7,7 @@ Read all of this before you write. It holds every rule. What to make next, and t
 
 Coffee Beans Bangladesh: short vertical videos (1080 x 1920) about coffee for people in Bangladesh. The viewer
 watches on a phone, in Bangla, for about a minute. The look is one picture style per
-video (below), in warm, cosy Bangladeshi places (a home kitchen, a tea stall, a hillside farm, a courtyard). There is no music,
+video (below), in warm light, set wherever and whenever its story happens (a Dhaka kitchen, an Istanbul coffeehouse, a forest before there were people). There is no music,
 no captions, and no host on screen. A lively voice speaks to the buyer and still tells one small story, and short labels help it.
 
 You write the whole script. The engine makes no creative choices: what you write is what the viewer gets.
@@ -64,7 +64,12 @@ Each rule has its lesson number (the table of where each came from is in `lesson
   top (L03).
 - Keep one look in the whole video, and never ask the painter for a "simple drawing", an icon, a diagram or a flat page (L81).
   Lantern's shapes are flat, its scenes are not: every shot is a full place with depth and light.
-- Lived-in sets: a table sits in a real room, with a few small things around it (spice jars, a plant, a cloth,
+- **First decide where and when each line happens: the place, the era, the culture. Then write it in the `Picture` line** (README 136). The page's prompt
+  adds no place, country or culture of its own: what you do not write, the painter guesses. The viewers are in Bangladesh, but not every reel is set there
+  (the owner, 25 Dec): the story decides. When a scene is in Bangladesh, say so: "a Bangladeshi home kitchen". Name what fills the background too: "giant tree ferns and mossy old trees behind,
+  to the very top" for a forest 6 lakh years ago, "a Dhaka kitchen with a steel sink and a gas stove behind" for today. Things from another time or
+  place never appear. Say it in the picture, do not add a `Must show` question for it.
+- Lived-in sets (only where people live): a table sits in a real room, with a few small things around it (spice jars, a plant, a cloth,
   a kettle far behind, a window) that never compete with the subject (L09).
 - Say that the picture fills the frame to every edge. Never ask for a "blank" or "empty" top; write "the wall
   and ceiling continue to the very top" (L06).
@@ -283,6 +288,7 @@ Write inside these first time. They come from `settings.toml`.
 | Scenes with a crane | at most 1 |
 | A pan or tilt straight after its opposite (pan left, pan right; tilt up, tilt down) | warned |
 | Scenes with a `Change` / in a row / changes in one scene | at most 2 / 1 / 2 (none is normal) |
+| A reel with no `Effect`, `Traveller`, `Change` or `Sound` at all | a reminder: does any line ask for one? If none does, keep the reel calm and say so. Never add one to silence it |
 | Library pictures (`Image` from theme or shared) | at most 3, never scene 1 |
 | Every painted picture | needs a Backup |
 | Label text colour against its pill | already good: do not worry |
@@ -417,3 +423,5 @@ engine never reads it.
 | 2026-12-24 | 16-effects-test (build 2, beside 16-coffee-without-machine: fire, steam on "boil", pouring, one cup landing; planned and placed by `coffee-director`) | "I liked it." | keep: 2 to 5 scenes with an effect or a sound, each asked for by its line. Effects are no longer on trial |
 | 2026-12-25 | 16-changes-test (build 2, beside 16-coffee-without-machine: grounds sink in 3 held pictures, a pot boils in 2, the camera still) | "yes" (asked if it stays); of the idea: "That much better and realistic to produce" | a scene may change in steps, but "Do not overuse": at most 2 in a reel, none is normal, no camera movement in it |
 | 2026-12-25 | 14-dark-roast-caffeine (build 2, scene 2 only: a pan of beans turns green, brown, black in 3 held pictures; built by the owner) | "Looks good for me. A simple improvement is better." | keep: one changing scene in a reel is enough, one plain thing that changes, everything else as it was |
+| 2026-12-25 | 18-arabica-parents (build 1; then the new pictures of build 2, seen before the video was finished) | Build 1: "6 lac years ago where no human there so how come scenes has coffee house or house at all". The new pictures: "much more better and on topic" | decide the place, era and culture of each line first and write them in `Picture`, the background too; the page's prompt no longer names a kitchen, stall or courtyard (README 136) |
+| 2026-12-25 | 18-arabica-parents (build 2, the finished video: every picture repainted, no effect, sound or changing scene) | "Looks great" | keep: the right place and era in every picture; a calm reel can be a good one, so the reminder of README 135 may be left unanswered |

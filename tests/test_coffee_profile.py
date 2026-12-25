@@ -122,10 +122,11 @@ def test_b05_a_bangla_brief_on_the_coffee_profile_passes_check_with_no_font_warn
     assert result.exit_code == ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT, result.output
     assert result.output.startswith("The brief is ready")
     assert "font_cannot_draw" not in result.output
-    # The one-scene brief only misses coffee's 10 to 12 shots.
+    # The one-scene brief misses coffee's 10 to 12 shots, and is calm (README 135).
     assert "shots_per_video" in result.output
+    assert "no_effect_change_or_sound" in result.output
     warning_lines = [line for line in result.output.splitlines() if line.startswith("- ")]
-    assert len(warning_lines) == 1, result.output
+    assert len(warning_lines) == 2, result.output
 
 
 def test_coffee_has_the_slides_and_keeps_its_push_in_and_still() -> None:

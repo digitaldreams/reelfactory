@@ -98,6 +98,7 @@ TRIGGERS = [
         {"max": 1},
         1,
     ),
+    ("no_effect_change_or_sound", brief_of(extra=PICTURE + "- Camera: crane\n"), {}, None),
     ("effects_without_places", brief_of(extra=PICTURE + "- Effect: steam\n"), {}, 1),
     (
         "special_moves_per_video",
@@ -188,6 +189,31 @@ def test_b07_the_message_names_what_was_found_and_the_limit() -> None:
     assert warning.message == "6 words, the most is 5"
     (warning,) = warnings_of(brief_of(lines=("a b",)), "words_per_voice_line", min=3)
     assert warning.message == "2 words, the least is 3"
+
+
+@pytest.mark.parametrize(
+    "extra",
+    [
+        "- Sound: pour\n",
+        "- Effect: steam\n",
+        "- Change: the cup is full @ 1s\n",
+        "- Motion: mist\n",
+        "- Traveller: cup.png\n- Stop: A (5, 5) @ 0s\n- Stop: B (9, 9) @ 1s\n",
+    ],
+)
+def test_b108_one_scene_where_something_happens_is_enough(extra: str) -> None:
+    scenes = SCENE.format(n=1, line="One.", extra=PICTURE)
+    scenes += "\n" + SCENE.format(n=2, line="Two.", extra=PICTURE + extra)
+    brief = read_brief(FRONT.format(title="Coffee") + "\n" + scenes + "\n" + FACT)
+
+    assert warnings_of(brief, "no_effect_change_or_sound") == ()
+
+
+def test_b108_a_calm_reel_gets_one_reminder_for_the_whole_video() -> None:
+    brief = brief_of(lines=("One.", "Two.", "Three."))
+    (warning,) = warnings_of(brief, "no_effect_change_or_sound")
+    assert warning.scene_number is None
+    assert "leave it so" in warning.message
 
 
 def test_b07_each_scene_is_judged_on_its_own() -> None:

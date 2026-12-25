@@ -219,6 +219,26 @@ def changes_per_scene(brief: Brief, settings: CheckSettings) -> list[Finding]:
     return findings
 
 
+def _something_happens(scene: Scene) -> bool:
+    """Something moves or changes inside the scene's picture, or a sound effect is heard.
+
+    A camera move does not count: nearly every scene has one.
+    """
+    in_the_picture = _effect_kinds(scene) or scene.changes or scene.motion
+    return bool(in_the_picture or scene.sounds)
+
+
+def no_effect_change_or_sound(brief: Brief, settings: CheckSettings) -> list[Finding]:
+    """A reminder, not a quota: the lines decide, and a calm reel is fine (README 135)."""
+    if any(_something_happens(scene) for scene in brief.scenes):
+        return []
+    message = (
+        "nothing happens inside a picture and no sound effect is heard: "
+        "does any line ask for one? If none does, leave it so"
+    )
+    return [(None, message)]
+
+
 def _special_move_scenes(brief: Brief, move_names: list[str]) -> list[int]:
     """The numbers of the scenes whose `Camera` names one of the moves."""
     return [scene.number for scene in brief.scenes if scene.camera in move_names]
@@ -638,6 +658,7 @@ CHECKS: dict[str, KnownCheck] = {
     "changes_per_scene": KnownCheck(
         on_brief=changes_per_scene, takes_limits=True, takes_only_a_max=True
     ),
+    "no_effect_change_or_sound": KnownCheck(on_brief=no_effect_change_or_sound),
     "special_moves_per_video": KnownCheck(
         on_brief=special_moves_per_video,
         takes_limits=True,

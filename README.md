@@ -759,3 +759,13 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     that is too small to see (under 1% of the picture) or that is another picture (over 60%), then the vision model answers whether the change is true. Tested on real
     paintings (T15.1): filling, sinking, colouring and falling leaves work; tiny things (buds that open) do not. Not taken: moving a thing to an exact
     place (it needed positions made by hand) and movement that never stops, which the owner refused: "Unnecessary movement."
+135. (25 Dec 2026. The owner asked for at least one sound effect and one moving scene in `reel check`, then, after talking it over: "one gentle reminder is
+    fine, go ahead") When a reel has no effect, traveller, change, motion or sound at all, `reel check` says so once and asks if any line wants one: the check
+    `no_effect_change_or_sound`, on for coffee-bd. A camera move does not count, nearly every scene has one. "No" is a fine answer, so 132 and 134 stand: the
+    line decides, never a number. Not taken: a least number of sounds or moving scenes, because a quota invites decoration.
+136. (25 Dec 2026. The owner, of `18-arabica-parents`: "6 lac years ago where no human there so how come scenes has coffee house or house at all", then "let
+    checking minimal as possible. properly write the picture prompt") A page's `picture-style.md` names no kinds of place. coffee-bd's said "a home kitchen, a tea
+    stall, a hillside farm, a village courtyard", which went with every picture and put huts into a prehistoric forest, even when the brief said "nothing built
+    anywhere". The brief's writer decides the place, the era and the culture of each line and writes them in `Picture`; the prompt
+    names no country either ("Not every reel should be related to Bangladeshi culture and environment"). Not taken: a check question about the era, because a good description is cheaper than a repaint. Not taken: a negative
+    prompt. Draw Things accepts one, but our model ignores it at guidance 1 (73).

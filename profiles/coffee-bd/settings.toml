@@ -257,6 +257,11 @@ max = 2
 on = true
 min = 1.0
 
+# A reminder when a reel has no effect, traveller, change or sound at all. "No, no line asks for one" is a fine
+# answer (README 135).
+[checks.no_effect_change_or_sound]
+on = true
+
 # Coffee's 10 to 12 shots in one video (L66).
 [checks.shots_per_video]
 on = true

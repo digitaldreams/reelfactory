@@ -35,6 +35,8 @@ scene's picture description. It is the same for every scene, so the pictures bel
 - Write the look, not the subject: the technique, the palette, the light, the framing.
 - Say what must not happen in the same words, for example "no letters, words or logos". The painter gets no
   separate "avoid" text, because the model ignores it at the guidance the page uses (decision 73).
+- Name no kinds of place here (a kitchen, a village): this text goes with every picture, so they turn up in every picture, also in a wild
+  forest. The place and the time belong in the brief's `Picture` line (decision 136).
 - Used only for scenes with a `Picture` line. A scene with an `Image` line never uses it.
 
 The engine adds nothing.

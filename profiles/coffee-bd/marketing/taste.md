@@ -58,6 +58,8 @@ Never fail a reel for something in row 3 when rows 1 and 2 are good. Twice the a
   angle, icons on an empty page. (strong)
 - **A lived-in place.** "It can be a Kitchen environment so some probs tiny and a few will be there just for decoration." Of a roaster room: "mimic how a
   real world roaster room looks like", "need more details". (strong)
+- **The right time and place.** Of huts in a forest 6 lakh years ago (`18-arabica-parents`): "how come scenes has coffee house or house at all", "It should mimic that age scenary". Repainted
+  with the era written in each picture: "much more better and on topic"; of the finished video: "Looks great". So a lived-in place is only for scenes where people live. (once)
 - **As few people as possible.** "There is one golden rules as little as possible to show human faces and humans." A person "When needed only". (strong)
 - **Styles:** chose lantern for this page ("go with Lantern"). Liked the clay that is "almost like a photo" ("I like the real one") and the photo style ("It
   works"). Refused paper-cut for video. Has twice asked for a new look after a while, so a look can wear out. (strong)

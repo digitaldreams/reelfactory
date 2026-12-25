@@ -36,6 +36,8 @@ Do only the one you were asked for.
   Leave the points out, the painting does not exist yet, and write the `Picture` so it leaves room for the effect.
 - A scene that changes in steps (`Change`) is rare: the owner said "Do not overuse" and "A simple improvement is better." Use one only when the line itself tells of the change, write it by the
   guide's "A scene that changes in steps", keep the camera still, and give its reason in your report. None is the normal answer, one is enough.
+- `reel check` reminds you when a reel has no effect, change or sound at all (`no_effect_change_or_sound`). Read the lines once more. If none asks for one, keep the reel calm and
+  say so in your report. Never add one only to silence the reminder.
 - You cannot make an `Image` file. When a scene needs one, say so in the report, with the source it must come from.
 - Then do job 2 on your own brief, fix what you find, and stop at a passing `reel check`.
 

@@ -13,6 +13,7 @@ template and the verdict table. Do not rely on memory of another page.
 2. Write `videos/<id>/brief.md` from the template in the guide. Facts need real source links.
 3. Run `uv run reel check videos/<id>/brief.md`. Fix every error and every warning you sensibly can, and run it
    again until it passes. Tell the user about any warning you keep, and why.
+   `no_effect_change_or_sound` is only a reminder: read the lines once more, and if none asks for an effect, a change or a sound, keep it and say so.
 4. Stop and show the user the brief, with one line for each special picture and why its line needs it (the guide's "Which kind of picture"). When the page has a `[voice_take]` table (coffee-bd), tell them the next step is the
    voice: `uv run reel script videos/<id>/brief.md | pbcopy`, one take on the website, saved as `videos/<id>/input/voice.mp3`. Run `uv run reel make` only when the user asks for it.
 5. Effects and sounds (only a page with an `[effects]` table; the guide's "Effects" and "Sound"): plan them in step 2, without points. After the user's first
