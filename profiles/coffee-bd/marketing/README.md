@@ -6,7 +6,7 @@ Copied from the old coffee project on 22 Dec 2026 (README decision 126). This is
 |---|---|
 | `reels-100-plan.md` | the plan. §0 is the line-up and the posting order; 71 reels planned, 29 slots open on purpose |
 | `campaigns/` | the briefs written for positions 1 to 12, and the practice reels |
-| `research/fact-bank.md` | every fact, with its number (F001 to F1828), source and status |
+| `research/fact-bank.md` | every fact, with its number (F001 to F1835), source and status |
 | `research/fact-bank-index.md` | the same facts in short form, to choose from |
 | `research/facts-to-check.md` | the open questions of each planned reel |
 | `taste.md` | what the owner likes, in the owner's own words, and how well the coffee-director guesses it |
@@ -17,7 +17,9 @@ Copied from the old coffee project on 22 Dec 2026 (README decision 126). This is
 
 Pilot: position 11, hill coffee (its harvest line is true only until January). Then positions 1 to 10, then 12.
 Positions 3 (caffeine myth) and 10 (three enemies) are done: the owner counts the old videos in `archive/coffee-reels/` (23 Dec 2026). Do not make them again.
-Briefs for 8, 9, 12 to 21 and 23 to 50 are written in `videos/` (23 Dec 2026) and wait for their voice takes. Position 22 is open: the owner picks the topic.
+Briefs for 17 to 21, 23 to 29, 31 to 34, 36 and 38 to 50 are written in `videos/` and wait for their voice takes. Positions 22, 30, 35 and 37 are open: the owner picks the topics.
+On 25 Dec 2026 the owner agreed to cut 10 briefs down to one idea each: 35 and 37 were dropped, 30 was joined into 31, and 23, 40, 41, 42, 43 and 49 were rewritten.
+The old briefs are in `archive/briefs-before-rewrite/`. Left free for a reel of their own: the coffee-fuel pickup (old 40), Germany's fake coffee (old 43), cherry-husk tea (old 49), Vietnam's farming story (old 42).
 Position 28 leaves out Charles II (plan ID 101), to keep one idea in the reel; he is free for a reel of his own.
 Plan ID 28 (Ramadan headache) goes out just before Ramadan, about 8 February 2027. Two reels a week.
 After 12 posts, compare the series on 3-second views, shares and follows, then fill 5 open slots.

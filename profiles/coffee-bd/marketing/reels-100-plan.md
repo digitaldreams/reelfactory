@@ -52,33 +52,33 @@ float: if the window doesn't match when the position comes up, swap with the nex
 | 20 | 14 | একটা বিনের যাত্রা · পর্ব ৪ | খোসার ভেতরে সবুজ বিন | — | ready for brief |
 | 21 | 22 (+82) | অদ্ভুত কিন্তু সত্যি | কফি গাছের গোপন অস্ত্র | + 82: "…and one bug beat the weapon" | ready for brief |
 | 22 | — | — | **open** | N1 «গ্রাইন্ডার নেই?» folded into N3 (position 70) on 5 Dec (owner): its spice-grinder tip is now taught in position 5 | filled at the first monthly review, like 72–100 (keep the order checks below) |
-| 23 | 36 | বাংলাদেশের কফি | লামার গাছ থেকে নিজের জাত | — | ready for brief |
+| 23 | 36 | বাংলাদেশের কফি | দশ বছরের এক পরীক্ষা | 25 Dec: only the ten-year trial, no list of dates | **brief written** (`videos/23-bari-coffee/`) |
 | 24 | 43 | মিথ না সত্যি? | তেতো কেন ভালো লাগে? | answers the "too bitter" objection | ready for brief |
 | 25 | 49 | কফির বিজ্ঞান | চুমুক দিয়ে নম্বর | before 71 | ready for brief |
 | 26 | 71 | অদ্ভুত কিন্তু সত্যি | কেজি ৩০ হাজার ডলার! | moved up | ready for brief |
 | 27 | N2 | ঘরেই ভালো কফি | কোন রোস্ট আপনার জন্য? | new: light, medium, dark by taste and brew method; no product claims | new topic check |
 | 28 | 37 (+101) | অদ্ভুত কিন্তু সত্যি | কফির গন্ধ শুঁকে পুলিশ | + 101 as a second beat: "kings against coffee" | ready for brief |
 | 29 | 27 | বাংলাদেশের কফি | খেজুর গুড়ের কফি | — | winter float; owner tests recipe |
-| 30 | 23 | একটা বিনের যাত্রা · পর্ব ৬ | রোস্টের পর একটু বিশ্রাম | — | ready for brief |
-| 31 | 88 | মিথ না সত্যি? | ফ্রিজে রাখলেই টাটকা? | takes the freezer tip from 4 | ready for brief |
+| 30 | — | — | **open** | 25 Dec: ID 23 joined into position 31 | the owner picks |
+| 31 | 88 | মিথ না সত্যি? | ফ্রিজে রাখলেই টাটকা? | 25 Dec: + 23 (whole beans keep, ground coffee does not); the freezer tip is out | **brief written** (`videos/31-coffee-in-fridge/`) |
 | 32 | 15 | অদ্ভুত কিন্তু সত্যি | মৌমাছিও ক্যাফেইন খায়! | — | ready for brief |
 | 33 | 86 | কাপের পেছনে | দিনে ১০০ কেজি ফল তোলা | — | ready for brief |
 | 34 | N4 | ঘরেই ভালো কফি | কতটুকু কফি, কতটুকু পানি? | new: one simple ratio with a spoon | new topic check |
-| 35 | 81 (+91) | বাংলাদেশের কফি | চায়ের বাজার ৫৩ গুণ বড় | + 91: "tea countries are turning to coffee: Asia, then us" | ready for brief |
+| 35 | — | — | **open** | 25 Dec: ID 81 (+91) dropped, a list of percentages and years | the owner picks |
 | 36 | 66 | অদ্ভুত কিন্তু সত্যি | হাঁটলেই কফি ছলকায় কেন? | — | ready for brief |
-| 37 | 45 | একটা বিনের যাত্রা · শেষ পর্ব | গাছ থেকে কাপ | pin to the top of the page as "start here" | ready for brief |
+| 37 | — | — | **open** | 25 Dec: ID 45 dropped, it repeats position 20 | the owner picks |
 | 38 | 28 | মিথ না সত্যি? | রোজায় মাথা ধরে কেন? | hook in third person: «রোজায় অনেকের মাথা ধরে কেন?» | float: just before Ramadan |
 | 39 | 44 | অদ্ভুত কিন্তু সত্যি | কাপ ঝাঁকালেই "আর না" | — | ready for brief |
-| 40 | 39 (+54) | কাপের পেছনে | কফির তেলে চলল বাস | + 54: the record coffee-fuel pickup | ready for brief |
-| 41 | 31 | ঘরেই ভালো কফি | ঘরে ক্যাফের মতো কফি | moka tip → a no-gear tip (moka pots ~৳2,000) | fix first (facts ⚠️) |
-| 42 | 35 | কফির বিজ্ঞান | ভিয়েতনাম: রোবাস্টার দেশ | keep apart from 102 | ready for brief |
-| 43 | 34 (+89) | অদ্ভুত কিন্তু সত্যি | যুদ্ধের দিনে কফি | + 89: fake coffee, then instant "vital to the war effort". No weapons | ready for brief |
+| 40 | 39 (+54) | কাপের পেছনে | কফির তেলে চলল বাস | 25 Dec: the student behind the bus; 54 (the pickup) is out | **brief written** (`videos/40-bus-on-coffee-oil/`) |
+| 41 | 31 | ঘরেই ভালো কফি | বয়াম ঝাঁকিয়ে ক্যাফের ফেনা | 25 Dec: only the milk foam in a jar | **brief written** (`videos/41-cafe-coffee-at-home/`) |
+| 42 | 35 | কফির বিজ্ঞান | কফিতে কনডেন্সড মিল্ক কেন? | 25 Dec: only why Vietnam uses condensed milk; keep apart from 102 | **brief written** (`videos/42-vietnam-robusta/`) |
+| 43 | 34 (+89) | অদ্ভুত কিন্তু সত্যি | যুদ্ধের কাদায় এক কাপ | 25 Dec: only the soldier's letter; 89 (fake coffee) is out. No weapons | **brief written** (`videos/43-wartime-coffee/`) |
 | 44 | 46 | মিথ না সত্যি? | পরীক্ষার রাতে কফি? | — | float: exam season |
 | 45 | 42 | বাংলাদেশের কফি | চট্টগ্রামে দুশো বছর আগের কফি | — | fix first (🟡/⚠️) |
 | 46 | 75 | অদ্ভুত কিন্তু সত্যি | কর্মীরাই বাঁচাল কফি হাউস | follow-on to 20 | ready for brief |
 | 47 | 90 | কফির বিজ্ঞান | রোস্টে বিন ফোলে, ওজন কমে | — | ready for brief |
 | 48 | 63 | ঘরেই ভালো কফি | দুধ-কফির তিন কৌশল | reframe as "milk coffee at home, 3 tips" unless curdling is a real local problem | fix first (facts ⚠️) |
-| 49 | 79 (+74) | অদ্ভুত কিন্তু সত্যি | কফি গাছের অন্য পানীয় | + 74: leaf tea and cherry-husk tea | ready for brief |
+| 49 | 79 (+74) | অদ্ভুত কিন্তু সত্যি | কফি পাতার চা | 25 Dec: only the leaf tea; 74 (husk tea) is out | **brief written** (`videos/49-coffee-leaf-tea/`) |
 | 50 | 30 (+97) | কাপের পেছনে | কাপের দামে কৃষকের ভাগ | + 97: paid once a year. Respect, no guilt | ready for brief |
 | 51 | 25 | মিথ না সত্যি? | গরমে কফি খাওয়া মানা? | no source yet for the "garam" part | fix first; summer float |
 | 52 | 17 | অদ্ভুত কিন্তু সত্যি | ব্রাজিল কফি পোড়াল কেন? | — | ready for brief |

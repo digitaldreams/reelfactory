@@ -133,8 +133,8 @@ fact you pick in `fact-bank.md` (search for its ID). Possible duplicates are mar
 - F125 ⚠️ AeroPress: steep about 10 minutes, stir at the start, swirl at 5 minutes, start pressing at 9 minutes or later, then press gently for about 1 minute. (10 min; 5 min; 9 min; 1 min) ≈F123
 - F126 ⚠️ Pot method without equipment: heat water to just off the boil, add coffee at about 1:15 to 1:17, steep 4 minutes, then let grounds sink or strain. (4 min; 1:15 to 1:17)
 - F127 ⚠️ Milk foam in a jar: pour about 150 to 200 ml of milk into a jar no more than half full, with a tight lid. (150 to 200 ml)
-- F128 ⚠️ Shake the jar hard for 20 to 60 seconds until the milk foams. (20 to 60 s)
-- F129 ⚠️ Remove the lid and microwave the foamed milk for about 30 seconds; cold milk foams but its foam collapses faster. (30 s)
+- F128 ✅ Shake the jar hard for 30 to 60 seconds until the milk foams. (30 to 60 s)
+- F129 ✅ Remove the lid and microwave the foamed milk for about 30 seconds; cold milk foams but its foam collapses faster. (30 s)
 - F130 ⚠️ Burr grinders give more uniform particles, so extraction is more even and dose or temperature changes are more predictable.
 - F131 ⚠️ Blade grinders chop rather than grind, so the grind mixes dust with large pieces; they are cheap and easy to clean.
 - F132 ⚠️ NCA advises grinding just before brewing, with a burr or mill grinder, and matching the grind to the brewer.
@@ -1752,7 +1752,7 @@ fact you pick in `fact-bank.md` (search for its ID). Possible duplicates are mar
 - F1723 ⚠️ The king promoted beer as the healthier drink
 - F1724 ⚠️ The original UNESCO listing of Arabic coffee was in 2015 (2015)
 - F1725 ⚠️ Brazil asked Nestlé to find a use for its huge coffee surplus (1929–1930 (date unclear))
-- F1726 ⚠️ Coffee-leaf tea was shown at the Great Exhibition in 1851 (1851)
+- F1726 ✅ Coffee-leaf tea was shown at the Great Exhibition in 1851 (1851)
 - F1727 ⚠️ Lloyd's moved to Lombard Street in 1691 (1691 (1692 per Britannica))
 - F1728 ⚠️ London had more than 80 coffee houses at that time (80+)
 - F1729 ⚠️ Lloyd's List shipping news began in 1734 (1734)
@@ -1857,3 +1857,8 @@ fact you pick in `fact-bank.md` (search for its ID). Possible duplicates are mar
 - F1828 ✅ Growers keep roughly a tenth of the retail price of a UK café coffee (1/10)
 - F1829 ✅ Leong Kam Hon, owner of Hon Kee Café in Macau, was a shipbuilder who nearly lost his arm in a work accident before he opened the café
 - F1830 ✅ One-pot cowboy method: boil the water, take the pot off the heat, add the coffee, stir, stand about 4 minutes; no filter; about 2 tablespoons for an 8 oz (240 ml) cup (4 min; 2 tbsp per 240 ml)
+- F1831 ✅ Arthur Kay was an architecture student in London; designing a coffee shop and roastery he noticed coffee wasted everywhere, and founded bio-bean in 2013; it collected grounds from hundreds of coffee shops (2013)
+- F1832 ✅ Heat relaxes the milk proteins, which wrap around the air bubbles and keep the froth stable; hot milk must not be shaken in a closed jar, it can shatter
+- F1833 ✅ Vietnam's milk coffee is believed to come from café au lait: fresh milk was scarce and spoiled in the heat, so imported condensed milk was used, and bitter robusta balanced its sweetness
+- F1834 ✅ The soldier of F1823 also wrote that every night he offered up a petition for the health of Mr. Washington, whose instant coffee he drank
+- F1835 ✅ George Washington, a Belgian-born inventor and not the president, sold instant coffee from 1909; soldiers of World War I nicknamed it a "cup of George" (1909)
