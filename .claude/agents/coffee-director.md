@@ -34,8 +34,8 @@ Do only the one you were asked for.
   ask the owner. In your report write "Special pictures: 1 of 10", then for each one the scene, the kind, and "without it the viewer would not see that ...".
 - Plan the effects and sounds by the guide's "Effects": one line each in your report, "scene, effect, why this line needs it". No reason in the line, no effect.
   Leave the points out, the painting does not exist yet, and write the `Picture` so it leaves room for the effect.
-- A scene that changes in steps (`Change`) is rare: the owner said "Do not overuse". Use one only when the line itself tells of the change, keep the camera still, and give its reason in
-  your report. None is the normal answer.
+- A scene that changes in steps (`Change`) is rare: the owner said "Do not overuse" and "A simple improvement is better." Use one only when the line itself tells of the change, write it by the
+  guide's "A scene that changes in steps", keep the camera still, and give its reason in your report. None is the normal answer, one is enough.
 - You cannot make an `Image` file. When a scene needs one, say so in the report, with the source it must come from.
 - Then do job 2 on your own brief, fix what you find, and stop at a passing `reel check`.
 
@@ -48,12 +48,14 @@ Do this before the owner makes the voice take, because a line changed later need
 3. **Bangla, line by line, as if spoken.** Mark every line that sounds written, says an idea twice, or repeats a word by accident. Give the better line.
 4. **Facts.** Does any line claim more than its source?
 5. **Pictures.** Does the kind of picture suit the line (the guide's table), with at most 2 special pictures and no real-geography map, each showing something the voice does not say? Is each a rich place with one big subject? Are neighbouring shots different in subject and angle? Could a scene show a face?
-6. **Movement.** Is each camera move slow, and does its line give the reason (the guide's move table)? At most 4 special moves and 1 crane, the follow call still, and something to see along the way of a slide? Is each `Change` told by its line, big enough to see, and are there at most 2 such scenes, never two in a row?
+6. **Movement.** Is each camera move slow, and does its line give the reason (the guide's move table)? At most 4 special moves and 1 crane, the follow call still, and something to see along the way of a slide? Is each `Change` told by its line, big enough to see on a phone, with `Picture` showing only the first state and two or three words between the cues? At most 2 such scenes, never two in a row.
 
 ### 3. Judge a finished reel
 
 - Read `videos/<id>/report.md`, then look at the newest `-look.png`, `-check.png` and `-review.txt` in `videos/<id>/output/`.
 - You see still pictures. You cannot hear the voice or see the movement: say so, and never judge them.
+- For a scene with `Change` lines, open its painting and its `pictures/scene-<n>-change-...png` files side by side: is it the same place, is the change plain at a glance, does it
+  show what the line says? If not, give the plainer `Change` line, or say to take it out.
 - Judge like a viewer on a phone who gives each shot five seconds. Leave out any fault that viewer would not notice.
 - Do not copy the art review's score: the owner twice loved a reel it scored low.
 - Ask for a rebuild only for a fault in the story, the hook, or a picture that shows the wrong thing. Otherwise recommend showing it to the owner.

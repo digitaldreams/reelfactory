@@ -18,8 +18,10 @@ template and the verdict table. Do not rely on memory of another page.
 5. Effects and sounds (only a page with an `[effects]` table; the guide's "Effects" and "Sound"): plan them in step 2, without points. After the user's first
    `reel make`, the report names each effect that has no places yet. Look at that scene's painting, write the points in the brief, run `reel check`, and `reel make`
    again: nothing is painted or spoken again. Then look at a few frames of each effect and correct a point that is off.
-6. A scene that changes in steps (`Change`, only a page with `[adapters.picture_changer]`; the guide has the rules): do not overuse it. Most reels need none. Use it
-   only when the line itself tells of the change, and tell the user which scene and why.
+6. A scene that changes in steps (`Change`, only a page with `[adapters.picture_changer]`; the guide has the rules): do not overuse it. Most reels need none, one is enough. Use it
+   only when the line itself tells of the change, and tell the user which scene and why. Write it like the guide's worked example: `Picture` is the first state, the camera is still.
+   To add one to a brief that exists, change only that scene and keep its `Line`: a voice take stays good. If the video was built before, copy the old `brief.md` and the
+   scene's painting to `videos/<id>/before-change/` first. After `reel make`, a scene the report names under "changes" needs plainer words or loses that `Change`.
 
 Never change engine code, a profile or a prompt for one reel (README decision 103). Work through our commands
 only; call no tool by hand. The one profile file you may change is the verdict table at the end of the guide:

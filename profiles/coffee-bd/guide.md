@@ -174,7 +174,7 @@ In a few scenes one small thing happens inside the picture, just as the voice sa
 A scene may hold two or three pictures one after another: the place stays the same and one thing in it changes, as the voice tells it.
 
 - **The owner's rule: do not overuse it** ("Do not overuse", "this is the rule", 25 Dec). Most scenes are one picture. A reel with none is normal: never add one to fill a
-  number. At most 2 in a reel, never two in a row.
+  number. One is enough ("A simple improvement is better.", 25 Dec); at most 2 in a reel, never two in a row.
 - Only when the line itself tells of the change: beans darken, grounds sink, a pot fills and boils, leaves fall.
 - **The camera holds still** ("no camera movement", 25 Dec): leave `Camera` out, or write `still`. No Effect or Traveller in it.
 - `Picture` is the **first** state, and its `Must show` questions are about that state. Each `Change` is one plain English sentence of what is seen when it is done,
@@ -182,7 +182,19 @@ A scene may hold two or three pictures one after another: the place stays the sa
 - The change must be big enough to see on a phone: a colour, an amount, something there or gone. Tiny things (buds that open) fail, clear water in a steel pot cannot be seen, and a vague word fails too: write
   "a black layer of grounds in the lowest quarter of the bowl", not "the grounds sink" (and "a thick layer" filled most of the bowl).
 - Do not move a thing to another place: the painter gets its size and place wrong.
-- Each picture shows for at least 1 second. Cue a change early enough: not on the last word of the line.
+- Each picture shows for at least 1 second. The voice says about two words a second: leave two or three words before the first cue, between two cues and after the last one.
+- A worked example, from `14-dark-roast-caffeine` (every change passed at the first try). The first picture is simple and close, seen a little from above, and shows nothing of what comes later:
+
+  ```markdown
+  - Line: বিন শুরুতে থাকে সবুজ, রোস্টের আগুনে হয় বাদামি, তারপর কালো।
+  - Picture: A wide round black iron pan full to the rim with pale green raw coffee beans, seen a little from above, very big in the lower half of the frame, ... no steam, no smoke, no people
+  - Must show: Are there green beans in a pan?
+  - Change: All the coffee beans in the pan are light brown, not green @ আগুনে
+  - Change: All the coffee beans in the pan are nearly black and shiny, and a little thin smoke rises from them @ তারপর
+  ```
+
+- In a brief that exists already: rewrite `Picture`, `Backup` and `Must show` to the first state, and take `Camera`, `Effect` and `Traveller` out of the scene. The `Line` stays, so a voice take stays good.
+- When the report names a scene under "changes", no try passed and the closest one is in the video. Say the change bigger and plainer, or take that `Change` out. Do not run the same words again.
 
 ### Picture questions (Must show)
 - A question is short, about one thing, and says exactly what it means (L68): "Is it a shrub with several slender
