@@ -9,7 +9,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 17, every task. Step 17 (engine fixes) is on the branch `step-17-engine-fixes`, not merged and not pushed: that waits for the owner.
+- **Built:** steps 1 to 17, every task. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
 - **Gates:** 1 to 7, 10, 12, 13 and 15 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
