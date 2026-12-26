@@ -379,6 +379,19 @@ def test_a_wrong_option_names_the_node_and_the_value_first_and_is_shortened(
     assert "model, sampler, scheduler" in raised.value.fix_hint
 
 
+def test_a_node_that_is_not_installed_names_the_node_and_the_hint_names_the_add_on(
+    tmp_path: Path, make_program: Callable[..., ComfyUiProgram]
+) -> None:
+    played = played_comfyui(tmp_path, rejects="missing_node")
+
+    with pytest.raises(ToolNotReadyError) as raised:
+        make_program(played).run(WORKFLOW, 5)
+
+    assert "UnetLoaderGGUF" in str(raised.value)
+    assert "ComfyUI-GGUF" in raised.value.fix_hint
+    assert "docs/setup.md section 4.1b" in raised.value.fix_hint
+
+
 @pytest.mark.parametrize(
     ("kind", "words"),
     [

@@ -19,7 +19,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
   `reel clean` (shows only; ask the owner before `--delete`). Never drive
-  Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
+  Draw Things, ComfyUI, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
 - A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`, or with `when_missing = "speak"` and no take) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
   ask the owner before running it. `reel make --pictures-only` spends money only on a page with paid pictures (it paints them); a paid voice is not touched by it. Ask before that too.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.

@@ -80,14 +80,15 @@ def _require_a_running_program(still_running: Callable[[], bool], cause: Excepti
 
 
 def _raise_refused(error: urllib.error.HTTPError) -> NoReturn:
-    """A wrong option: ComfyUI names the node and the value in its words."""
+    """A wrong option, or an add-on that did not load: ComfyUI names the node and the value."""
     try:
         raw = error.read().decode("utf-8", errors="replace")
     except (TimeoutError, ConnectionError, http.client.HTTPException) as lost:
         raise NoAnswerError("the words of the refusal were cut off") from lost
     raise ToolNotReadyError(
         f"ComfyUI refused the workflow: {_refusal_words(raw)[:LONGEST_SERVER_TEXT]}",
-        "check the options in the profile (model, sampler, scheduler)",
+        "check the options in the profile (model, sampler, scheduler), "
+        "or the add-on ComfyUI-GGUF (docs/setup.md section 4.1b)",
     ) from error
 
 

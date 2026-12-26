@@ -164,6 +164,16 @@ class Handler(http.server.BaseHTTPRequestHandler):
                 "node_errors": {"sample": {"errors": [error], "class_type": "KSampler"}},
             },
             "error_only": {"error": error},
+            "missing_node": {  # the add-on did not load: ComfyUI knows no such node
+                "error": {
+                    "type": "missing_node_type",
+                    "message": (
+                        "Node 'UnetLoaderGGUF' not found. The custom node may not be installed."
+                    ),
+                    "details": "Node ID '#model'",
+                },
+                "node_errors": {},
+            },
             "error_string": {"error": "just words"},
             "raw": b"plain words, not json",
         }

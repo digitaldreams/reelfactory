@@ -1,6 +1,6 @@
 ---
 name: reelfactory-setup
-description: Set up or repair a reelfactory install and prove it works. Use on a new Mac, after a fresh clone, when `make check` or `uv sync` fails, when `reel doctor` reports a tool that is not ready (fribidi, ffmpeg, Ollama phonon, Draw Things, Strata, Claude Code), or before the first `painted` build.
+description: Set up or repair a reelfactory install and prove it works. Use on a new Mac, after a fresh clone, when `make check` or `uv sync` fails, when `reel doctor` reports a tool that is not ready (fribidi, ffmpeg, Ollama phonon, Draw Things, ComfyUI, Strata, Claude Code), or before the first `painted` build.
 ---
 
 # Setting up reelfactory
@@ -14,14 +14,15 @@ the first failure: read the message (the tools name their own fix) and fix that,
 ## The rule: everything goes through our commands
 
 - Check, build and prove only with our commands: `make check`, `uv run reel doctor`, `uv run reel check`,
-  `uv run reel make`, `uv run reel status`. Never talk to a tool directly (no `curl` to Draw Things, Strata or
+  `uv run reel make`, `uv run reel status`. Never talk to a tool directly (no `curl` to Draw Things, ComfyUI, Strata or
   Ollama, no hand-run `ffmpeg`, no one-off Python scripts): if a command does not say what you need, say so.
 - Customize only when the human asks to change an existing reel (README decision 103). Then change only that
   video's files in `videos/<id>/` (its `brief.md`, a supplied picture), and finish with `uv run reel check` and
   `uv run reel make` on it. Never change engine code, a profile or a prompt for one reel (the one exception is the verdict table in a page's `guide.md`, README decision 105).
 - Besides those commands you may only look: `uname -m`, `which`, `ls`, `brew list`.
 - During setup only, after the human says yes, you may run the install commands `docs/setup.md` lists
-  (`brew install`, `brew services start ollama`, `ollama pull phonon`, `ollama pull molmo3`, the reference video `cp`).
+  (`brew install`, `brew services start ollama`, `ollama pull phonon`, `ollama pull molmo3`, the reference video `cp`, and for
+  ComfyUI the `git clone`, `git checkout`, `pip install -r` and, after a yes to the 9.4 GB download, the `curl` lines of 4.1b).
 - You may not run `sudo`, `brew install`, or app installs without the human saying so. Never write into `shared/`.
 
 ## Step 1: find out what is already there
@@ -96,9 +97,15 @@ uv run reel doctor videos/painted/brief.md
 
 Tell the human, in these words, for each tool that is not ready:
 
+- Painter. Read the page's `settings.toml` (`[adapters.image_generator] use`): `painted` uses Draw Things, `coffee-bd` uses ComfyUI.
 - Draw Things: "Please install Draw Things from the Mac App Store. Open it, turn on its API server (protocol HTTP,
   port 7860), then download the model `flux_3_klein_i4x.ckpt` (and select it) inside
   the app. I cannot check the models from here."
+- ComfyUI (`coffee-bd`; `docs/setup.md` 4.1b): only a human can install the app: "Please install Comfy Desktop from comfy.org and open it
+  once, then tell me." It need not stay open. After that, ask "May I install the add-on ComfyUI-GGUF and its Python packages into
+  ComfyUI's own Python?" and, after a yes, run the lines of 4.1b (`cd ~/ComfyUI-Installs/ComfyUI/ComfyUI`, `git clone`, `git checkout 6ea2651`,
+  `.venv/bin/python -m pip install -r custom_nodes/ComfyUI-GGUF/requirements.txt`). The three model files (9.4 GB) are a download: ask
+  first, and after a yes run the three `curl -L --fail -C - -o <folder>/<file> <address>` lines of 4.1b, then the one `shasum -a 256` line and compare the sums. Never start ComfyUI yourself: the engine does.
 - Molmo, the picture checker: ask "May I run `ollama pull molmo3`? It downloads 4.5 GB." and run it after a yes.
 - Strata, only when the page's `settings.toml` says `use = "strata"`: "Please install the Strata app from
   github.com/Niko1221/Strata, open it and load the model `inkling-2-mini-sq-10`. Run only this one Strata, no
@@ -111,7 +118,8 @@ Tell the human, in these words, for each tool that is not ready:
   yes. The `coffee-bd` page needs the same file at `profiles/coffee-bd/theme/reference/coffee-reference.mp4`
   (docs/setup.md 4.4). Check with `ls -l profiles/painted/theme/reference/ profiles/coffee-bd/theme/reference/`.
 
-Draw Things and Strata cannot be installed or have their models downloaded by you.
+Draw Things and Strata cannot be installed or have their models downloaded by you. The ComfyUI app cannot be installed by you either;
+its add-on and model files can, as above, after a yes.
 
 For the `coffee-bd` page the voice is a file the human makes on the ElevenLabs website, so it needs no key (docs/setup.md 4b).
 While that file is missing, the local IndicF5 voice in `~/Sites/coffee/tts` speaks a draft (README 143).
@@ -121,11 +129,12 @@ Only when the page's settings choose `elevenlabs` again does the API speak; then
 human to paste it into the chat. Doctor only looks up the voices (no credits). Do not run `reel make` or the
 `--paid` ElevenLabs tests unless the human asks: every spoken line spends credits.
 
-Check: `reel doctor videos/painted/brief.md` exits 0. Doctor cannot see the Draw Things models, the Claude login,
+Check: `reel doctor videos/painted/brief.md` exits 0 (for `coffee-bd`, `reel doctor` on one of its briefs). Doctor does see ComfyUI's
+files (the program, the add-on and the three models) and names the first missing one with its path. It cannot see the Draw Things models, the Claude login,
 or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2b has Strata's idle unload and
 `release_wait_seconds` settings. Do not change `profiles/painted/settings.toml` unless the human agrees.
 
-Do not run `reel make videos/painted/brief.md` unless the human asks. It takes about 40 minutes, uses Draw Things,
+Do not run `reel make videos/painted/brief.md` unless the human asks. It takes about 40 minutes, uses Draw Things (ComfyUI on coffee-bd),
 Molmo and the human's Claude usage.
 
 ## Step 6: the real tests (only when asked)

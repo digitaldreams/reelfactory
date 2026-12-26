@@ -60,7 +60,7 @@ The last column names the home. A row may have several, separated by `;` (so a r
 | L68 | Check questions say exactly what is meant | guide: Picture questions (Must show); prompt: picture-check.md |
 | L69 | Fact questions name the wrong look and never rely on counts | check: question_words; guide: Picture questions (Must show); engine: B17 |
 | L70 | No ambient pollen or dust on paintings | not taken: the engine has no ambient effect |
-| L71 | Draw Things is asked 3 times, then that option is skipped | engine: B19 |
+| L71 | The painter is asked 3 times, then that option is skipped | engine: B19 |
 | L72 | The first option that passes is taken; the hook gets all options | engine: B11; engine: B12 |
 | L73 | Fact questions never ask for a fine shape | check: question_words; guide: Picture questions (Must show) |
 | L74 | A "not ready" art review does not start a repaint round | engine: B72 |

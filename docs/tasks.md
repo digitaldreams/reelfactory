@@ -22,7 +22,7 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 18, ComfyUI as a second painter, on branch `step-18-comfyui-painter` (the end of this file).
+**Now:** Step 18, ComfyUI as a second painter: all seven tasks are done on branch `step-18-comfyui-painter`, not merged and not pushed. It waits for owner gate 18 (the end of this file).
 
 **Next:** owner gate 17 (under Step 17) and owner gate 18. Everything below is optional, and the owner decides:
 
@@ -1212,7 +1212,7 @@ From the same review; the owner decides after using the above for a few reels.
 
 ## Step 18: ComfyUI as a second painter
 
-- **Status:** started 26 Dec 2026 on branch `step-18-comfyui-painter`. The owner said yes, with builder and reviewer agents, one commit per task.
+- **Status:** built 26 Dec 2026 on branch `step-18-comfyui-painter`; owner gate 18 is open. The owner said yes, with builder and reviewer agents, one commit per task.
 
 **Goal:** a page chooses its painter in `settings.toml`: Draw Things or ComfyUI. Both stay in the engine, and nothing else in it knows which one is used.
 
@@ -1355,7 +1355,7 @@ requests that work; do not copy their style.
 - **Done when**, each with a test: a finished job, run again with the other painter and "keep", makes nothing in any station, Render included, in both directions; the same for one changed option, and for the changer alone; a run stopped before its records were saved keeps its pictures by their notes; with "keep", changed words, a changed style and a deleted file paint again, with the new painter; with "repaint" everything is as before (`test_114_a_changed_image_generator_option_paints_again` stays unchanged); a job saved before this task, run again, makes nothing; `make check` passes.
 
 ### T18.7 coffee-bd uses ComfyUI, and the documents say how
-- **Status:** doing
+- **Status:** done (26 Dec). One review: the switch was right, the guide got exact download lines and names a broken add-on. On this Mac `reel doctor` is green with Draw Things closed, and `reel status` is the same before and after. The `painted` page never had a picture changer, so its test checks Draw Things for the painter and no changer.
 - **Needs:** T18.6
 - **Do:**
   - `profiles/coffee-bd/settings.toml`: `when_painter_changes = "keep"`, both `use = "comfyui"`, the options as comments with their defaults (as for the other tools), and how to go back to Draw Things: the same two lines. No other page changes.
@@ -1369,7 +1369,8 @@ requests that work; do not copy their style.
 - **Done when:** `make check` passes; the main session sees `reel doctor` green on a coffee-bd brief with Draw Things closed, and `reel status` the same before and after for every finished reel.
 
 ### Owner gate 18
-- The owner paints one waiting reel with ComfyUI (`33-hundred-kilo-pickers`, `--pictures-only`) and judges all its pictures. Only then the other waiting reels.
+- **Status:** open.
+- The owner paints one waiting reel with ComfyUI and judges all its pictures: `uv run reel make videos/33-hundred-kilo-pickers/brief.md --pictures-only` (12 pictures and one change). Only then the other waiting reels, and the merge into `main`.
 
 ### Known risks
 - **Slower:** about 26 minutes of painting for 12 pictures instead of 15, before checks and second tries. Each round starts ComfyUI again, which costs its start and one loading of the model.

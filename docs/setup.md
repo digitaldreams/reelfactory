@@ -18,7 +18,7 @@ Prompts are explained in [prompts.md](prompts.md). The brief is explained in [br
 - [Homebrew](https://brew.sh).
 - Free disk space for the models. Known sizes: Ollama's `phonon` voice is 112 MB; `molmo3`, the picture
   checker, is 4.5 GB on disk and 5 to 7 GB of memory while it checks. The size of the
-  Draw Things model was not measured.
+  Draw Things model was not measured. ComfyUI's three model files are 9.4 GB together (step 4.1b).
 - Time. `make check` takes about 20 seconds. The demo video takes about half a minute. A painted video takes about
   15 minutes (on an M6 with 16 GB).
 
@@ -125,7 +125,24 @@ uv run reel status
 The `painted` page makes pictures from descriptions. It needs two more apps, one more Ollama model and one large file. Do each step,
 then run `reel doctor` (step 4.5).
 
-### 4.1 Draw Things (the painter)
+### 4.1 The painter: choose one
+
+A page paints with Draw Things or with ComfyUI. The page's `settings.toml` says which, with two lines (decision 146):
+
+```toml
+[adapters.image_generator]
+use = "comfyui"        # or "drawthings"
+
+[adapters.picture_changer]
+use = "comfyui"        # or "drawthings": chosen apart from the painter
+```
+
+- The `painted` page uses Draw Things: do 4.1a. It is the simpler install.
+- The `coffee-bd` page uses ComfyUI: do 4.1b. It needs no Draw Things.
+- ComfyUI paints a picture in about 131 s, Draw Things in about 76 s (896x1600, on the M6 with 16 GB). The owner liked the ComfyUI pictures better.
+- Both stay in the engine. The other steps of this guide are the same for either.
+
+### 4.1a Draw Things
 
 1. Install Draw Things from the Mac App Store. It is free.
 2. Open it and turn on its API server: protocol HTTP, port 7860.
@@ -136,7 +153,62 @@ shows when the first picture is painted.
 
 Draw Things must stay open for the whole build.
 
-**Changing the painter later** (decision 147). Changing `use` or an option of `[adapters.image_generator]` or
+### 4.1b ComfyUI
+
+The engine starts ComfyUI itself, on a port of its own and only for this Mac, and stops it when the pictures are done. Comfy Desktop
+need not be open. It may be open, but on 16 GB close it for a long run, because it can hold memory of its own.
+
+Tested with ComfyUI 0.48.0, torch 2.15.0 and the add-on at commit `6ea2651`.
+
+1. Install Comfy Desktop (`/Applications/Comfy Desktop.app`) from comfy.org and open it once, so that it makes its folders. It puts ComfyUI in
+   `~/ComfyUI-Installs/ComfyUI/ComfyUI` (with `main.py`, `.venv` and `custom_nodes/`) and its models in `~/ComfyUI-Shared/models`. These
+   are the adapter's defaults. If yours are elsewhere, set the options `folder` and `models_folder`.
+2. Install the add-on ComfyUI-GGUF, which reads the `.gguf` model, and its Python packages (`gguf`, `sentencepiece`, `protobuf`) into
+   ComfyUI's own Python, with that Python:
+
+   ```sh
+   cd ~/ComfyUI-Installs/ComfyUI/ComfyUI
+   git clone https://github.com/city96/ComfyUI-GGUF custom_nodes/ComfyUI-GGUF
+   git -C custom_nodes/ComfyUI-GGUF checkout 6ea2651
+   .venv/bin/python -m pip install -r custom_nodes/ComfyUI-GGUF/requirements.txt
+   ```
+
+3. Download the three model files into the folders below. None of them needs a login. `-C -` goes on where an
+   interrupted download stopped, so run a line again if it stops:
+
+   ```sh
+   cd ~/ComfyUI-Shared/models
+   curl -L --fail -C - -o diffusion_models/flux-3-image-klein-UD-Q4_K_XL.gguf https://huggingface.co/unsloth/flux-3-image-klein-GGUF/resolve/main/flux-3-image-klein-UD-Q4_K_XL.gguf
+   curl -L --fail -C - -o text_encoders/qwen3vl_4b_fp8_scaled.safetensors https://huggingface.co/Comfy-Org/Qwen3-VL/resolve/main/text_encoders/qwen3vl_4b_fp8_scaled.safetensors
+   curl -L --fail -C - -o vae/flux2-vae.safetensors https://huggingface.co/Comfy-Org/flux2-klein/resolve/main/split_files/vae/flux2-vae.safetensors
+   shasum -a 256 diffusion_models/flux-3-image-klein-UD-Q4_K_XL.gguf text_encoders/qwen3vl_4b_fp8_scaled.safetensors vae/flux2-vae.safetensors
+   ```
+
+   The sums must be these:
+
+   | Folder in `~/ComfyUI-Shared/models` | File | Size | From | SHA-256 |
+   |---|---|---|---|---|
+   | `diffusion_models/` | `flux-3-image-klein-UD-Q4_K_XL.gguf` | 3.9 GB | huggingface.co/unsloth/flux-3-image-klein-GGUF | `0a057e07550a5b2169e344d686171a7dd3c7d82c7d8d1d1605d8d881c16e9fa7` |
+   | `text_encoders/` | `qwen3vl_4b_fp8_scaled.safetensors` | 5.2 GB | huggingface.co/Comfy-Org/Qwen3-VL | `54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094` |
+   | `vae/` | `flux2-vae.safetensors` | 0.3 GB | huggingface.co/Comfy-Org/flux2-klein | `868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3` |
+
+4. Set `use = "comfyui"` for both ports, as in 4.1. `reel doctor` then checks ComfyUI's files: the program, the add-on and the three models.
+   It names the first one that is missing, with its full path, and starts nothing.
+
+Each round of pictures starts ComfyUI, which takes a moment, and loads the model. The engine stops ComfyUI before the checker
+starts, because the two together may not fit in 16 GB (decision 145). A build that is killed from outside (`kill` or `kill -9`) can leave ComfyUI
+running. Ctrl+C, closing the Terminal window, an error and a normal end stop it.
+
+**Updates.** Comfy Desktop updates ComfyUI by itself when it is opened, and an update may break the add-on. If pictures fail after an update,
+the way back is the two `use` lines set to `"drawthings"`, with `when_painter_changes = "keep"` left in.
+
+**The model's licence.** The model has the same licence as the one in Draw Things. It allows selling the pictures below US$5 million
+revenue a year. It asks for a review before publishing, and for saying that AI made them where the law requires it.
+
+**Mistakes in pictures.** In a test of four pictures, a bee came out without wings. The picture checks and the owner's look at the first
+reel will show if ComfyUI makes more of them.
+
+**What "keep" does** (decision 147). Changing `use` or an option of `[adapters.image_generator]` or
 `[adapters.picture_changer]` paints every finished picture again, unless the page has `[pictures] when_painter_changes = "keep"`.
 Then finished pictures stay, at their old size too (the size is one of the painter's options), and only new or changed work uses the new
 painter. **Trap:** records keep the name of the painter that made them, so once a page has changed its painter under "keep", the line must
@@ -212,8 +284,8 @@ mkdir -p profiles/painted/theme/reference
 cp ~/Sites/coffee/assets/reference/painted-reference.mp4 profiles/painted/theme/reference/painted-reference.mp4
 ```
 
-The `coffee-bd` page (the Bangla coffee page) has its own copy of the same file. Its tools are the painted page's, so
-steps 4.1 to 4.3 cover it too:
+The `coffee-bd` page (the Bangla coffee page) has its own copy of the same file. Its painter is ComfyUI (step 4.1b); the
+rest of its tools are the painted page's, so steps 4.2 and 4.3 cover them:
 
 ```sh
 mkdir -p profiles/coffee-bd/theme/reference
@@ -229,7 +301,8 @@ uv run reel doctor videos/painted/brief.md
 uv run reel make videos/painted/brief.md
 ```
 
-Open Draw Things before `make`. Expect 15 minutes. The report lists
+For a page that paints with Draw Things (`painted`), open Draw Things before `make`. A page that paints with ComfyUI (`coffee-bd`) needs no
+app open. Expect 15 minutes with Draw Things, and about 26 minutes of painting for 12 pictures with ComfyUI. The report lists
 every picture that only nearly passed, with the question it missed, and every flag from the video check and the
 review.
 
@@ -358,7 +431,7 @@ This (and `make test-real`) spends nothing: the tests that spend ElevenLabs cred
 skipped unless you also pass `--paid`. Run `uv run pytest --real --paid -k elevenlabs --no-cov` only when you
 decide to; it speaks 2 one-word lines.
 
-Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things and the checker (Molmo in Ollama) for the painted ones,
+Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things (for the painted page) or the ComfyUI install of step 4.1b (its tests start the program themselves) and the checker (Molmo in Ollama) for the painted ones,
 and `claude` for the review (that test uses your usage). The paid tests need their key in `.env` (`ELEVENLABS_API_KEY` or `OPENAI_API_KEY`). A test of a tool that is down fails.
 
 To run the tests of some tools only, pick them by name (this also takes their contract tests in `tests/contracts/`):
@@ -366,6 +439,9 @@ To run the tests of some tools only, pick them by name (this also takes their co
 ```sh
 uv run pytest --real -m real --no-cov -k "ffmpeg or phonon"
 ```
+
+Each painter has its own real tests, so run those of the painter you use: `-k drawthings` needs Draw Things open, `-k comfyui` needs the
+install of step 4.1b and no app open (the tests start the program themselves).
 
 The two end to end tests, `tests/test_demo_real.py` and `tests/test_painted_real.py`, make a whole video in a
 temporary folder. The painted one takes about as long as a real build.
@@ -440,13 +516,16 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | The report says `option 1 could not be painted` (the run still ends, exit 1) | OpenAI blocked that description, or sent no usable PNG; the backup was used | Change that scene's `Picture` to something OpenAI accepts, then run again |
 | `the image generator made nothing in any of the 2 options tried` (the run stops, exit 3, no report) | OpenAI blocked or gave nothing for the main description and the backup | Change that scene's `Picture` and `Backup`. The other scenes' pictures are kept, so a rerun pays only for the pictures not yet saved |
 | `option 'width' ...` or `option 'quality' ...` | The size or quality is not one OpenAI takes | Fix the image generator options: sides multiples of 16, at most 3840, ratio at most 3:1, 655,360 to 8,294,400 pixels |
+| `ComfyUI is not ready: ... is missing: <path>` | Comfy Desktop, the add-on or a model file is not in place, or the `folder` or `models_folder` option points elsewhere | Step 4.1b: install what the message names, or fix the option |
+| `ComfyUI ended before it answered`, with the last lines of its log | ComfyUI or its Python no longer starts, for example after an app update | Read the log lines in the message. Reinstall or repair Comfy Desktop, or go back to Draw Things (both `use` lines, "keep" left in) until it starts |
+| `ComfyUI refused the workflow: ...` | An option is wrong (the model, the sampler or the scheduler), or, when the words name `UnetLoaderGGUF` ("Node ... not found"), the add-on ComfyUI-GGUF did not load | A wrong option: check the options in the profile. The add-on: run the `pip install -r` line of step 4.1b again. If an app update broke it, go back to Draw Things (both `use` lines, "keep" left in). Tested with ComfyUI 0.48.0 and the add-on at `6ea2651` |
 | `Draw Things does not answer at http://127.0.0.1:7860` | The app is closed or its API server is off | Open it and turn on the API server: HTTP, port 7860 |
-| The first picture fails, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |
-| The picture size is refused | Draw Things needs sides in multiples of 64, from 128 to 8192 | Set `width` and `height` of the image generator in the profile to such a size (default 896 by 1600) |
+| The first picture fails with Draw Things, `reel doctor` was green | The picture model is not downloaded or selected | In Draw Things, download and select `flux_3_klein_i4x.ckpt` |
+| The picture size is refused | Draw Things needs sides in multiples of 64, from 128 to 8192; ComfyUI in multiples of 16, from 256 to 4096 | Set `width` and `height` of the image generator in the profile to such a size (default 896 by 1600) |
 | `the model 'molmo3' is not installed in Ollama` | The checker was not downloaded | `ollama pull molmo3` |
 | `Strata does not answer` | The app is closed | Open Strata and load `inkling-2-mini-sq-10` |
 | `Strata does not list the model` | The model is not in the app | In Strata, get `inkling-2-mini-sq-10` and load it |
-| Strata or Draw Things crashes | Memory: Strata keeps 11 GB | Close other big apps. Check that only one Strata runs (step 4.2b). Then set the idle unload and `release_wait_seconds` as in step 4.2b, or use Molmo |
+| Strata, Draw Things or ComfyUI crashes or runs out of memory | Memory: Strata keeps 11 GB | Close other big apps. For a run with ComfyUI, close Comfy Desktop and Draw Things. Check that only one Strata runs (step 4.2b). Then set the idle unload and `release_wait_seconds` as in step 4.2b, or use Molmo |
 | Many good pictures fail one question | The question is vague or asks for what a painting cannot show | Rewrite it in `prompts/picture-check.md` or the brief's `Must show` ([prompts.md](prompts.md)) |
 | The report says "no answer" from the checker | The checker gave no readable reply | Look at Ollama (or Strata). The pictures are kept and flagged, not failed |
 | `claude is not installed` | Claude Code is missing | Install it, run `claude` once and sign in |

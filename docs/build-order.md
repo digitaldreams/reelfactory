@@ -41,7 +41,7 @@ Set up before the first feature. The `pyproject.toml` of `teachvid` is the start
 - **layers enforced by import-linter:** the domain imports nothing from the project; the application imports only
   the domain and the ports; adapters never import each other; only the wiring imports adapters
 - **pyright** as the type checker, strict for the domain and the ports
-- **pytest**, with strict markers. Tests that call a real tool (Draw Things, Strata, a voice) are marked `real`
+- **pytest**, with strict markers. Tests that call a real tool (Draw Things, ComfyUI, Strata, a voice) are marked `real`
   and run only when asked
 - a contract test per port, run against the fake and the real adapter
 - **coverage** with pytest-cov: a high bar for the domain and the application; adapters are covered by contract tests
