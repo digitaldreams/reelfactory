@@ -1,4 +1,4 @@
-"""The ComfyUI workflow of the painter: the nodes, and the options that fill them.
+"""The ComfyUI workflows of the painter and the changer: the nodes, and the options that fill them.
 
 It fits FLUX 3 Klein as a `.gguf` file (decision 146). Another family of models needs its own
 workflow, so that is a later decision. The numbers are options of the profile; only the shape
@@ -6,6 +6,7 @@ of the graph is code. A node is `{"class_type": ..., "inputs": {...}}` and `[nam
 the first output of the node of that name.
 """
 
+from collections.abc import Mapping
 from dataclasses import dataclass
 
 from reelfactory.adapters.comfyui.options import is_number
@@ -17,7 +18,7 @@ SIDE_STEP = 16  # the latent picture of FLUX 3 needs a side that is a multiple o
 
 @dataclass(frozen=True)
 class SamplingOptions:
-    """The options that say how a picture is painted. The changer shares them (T18.5)."""
+    """The options that say how a picture is painted. The changer shares them."""
 
     model: str
     text_encoder: str
@@ -64,22 +65,32 @@ def _node(class_type: str, **inputs: object) -> dict[str, object]:
     return {"class_type": class_type, "inputs": inputs}
 
 
-def painter_workflow(
-    options: SamplingOptions, prompt: str, size: tuple[int, int], seed: int
+def _graph(
+    options: SamplingOptions,
+    prompt: str,
+    size: tuple[int, int],
+    seed: int,
+    conditioning: str,
+    extra_nodes: Mapping[str, object],
 ) -> dict[str, object]:
-    """The workflow for one try; the seed is new every time, so a try is never a repeat."""
+    """The nodes the painter and the changer share.
+
+    `conditioning` names the node whose output steers the sampling (and is zeroed for the
+    negative side); `extra_nodes` are the nodes only one of them has. `size` is the latent size.
+    """
     width, height = size
     return {
         "model": _node("UnetLoaderGGUF", unet_name=options.model),
         "clip": _node("CLIPLoader", clip_name=options.text_encoder, type="flux3"),
         "vae": _node("VAELoader", vae_name=options.vae),
         "words": _node("CLIPTextEncode", clip=["clip", 0], text=prompt),
-        "nothing": _node("ConditioningZeroOut", conditioning=["words", 0]),
+        **extra_nodes,
+        "nothing": _node("ConditioningZeroOut", conditioning=[conditioning, 0]),
         "latent": _node("EmptyFlux2LatentImage", width=width, height=height, batch_size=1),
         "sample": _node(
             "KSampler",
             model=["model", 0],
-            positive=["words", 0],
+            positive=[conditioning, 0],
             negative=["nothing", 0],
             latent_image=["latent", 0],
             seed=seed,
@@ -92,3 +103,27 @@ def painter_workflow(
         "decode": _node("VAEDecode", samples=["sample", 0], vae=["vae", 0]),
         "save": _node("SaveImage", images=["decode", 0], filename_prefix="reel"),
     }
+
+
+def painter_workflow(
+    options: SamplingOptions, prompt: str, size: tuple[int, int], seed: int
+) -> dict[str, object]:
+    """The workflow for one try; the seed is new every time, so a try is never a repeat."""
+    return _graph(options, prompt, size, seed, conditioning="words", extra_nodes={})
+
+
+def changer_workflow(
+    options: SamplingOptions, request: str, old_picture: str, size: tuple[int, int], seed: int
+) -> dict[str, object]:
+    """The painter's workflow with the old picture added as a reference.
+
+    `old_picture` is the name `put_picture` gave; `size` is the size of the picture that is put in
+    (the old one's sides at the nearest multiple of 16), which the latent must have. The old
+    picture is encoded, and the words are given together with it.
+    """
+    old_nodes = {
+        "old": _node("LoadImage", image=old_picture),
+        "old_latent": _node("VAEEncode", pixels=["old", 0], vae=["vae", 0]),
+        "with_old": _node("ReferenceLatent", conditioning=["words", 0], latent=["old_latent", 0]),
+    }
+    return _graph(options, request, size, seed, conditioning="with_old", extra_nodes=old_nodes)

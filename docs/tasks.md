@@ -1330,7 +1330,7 @@ requests that work; do not copy their style.
 - **Done when:** the port's contract passes on the played program; a test proves each point above, among them a new seed on each try, a crash on the first try followed by a good second one, and a wrong option name or value as a profile error; `make check` passes. Then the main session runs the `real` test once.
 
 ### T18.5 The ComfyUI picture changer
-- **Status:** doing
+- **Status:** done (26 Dec). One review: no fault in the changer, tests made to prove their names. The first `real` test passed with no change to see, because its old picture was one flat colour; it now needs a visible change, and passes on the real ComfyUI (270x480 in about 25 s, the start included). A real coffee scene at 896x1600 took 86 s, and 85% of its dots stayed exactly the old ones.
 - **Needs:** T18.4
 - **Do:** `adapters/comfyui/picture_changer.py` (`ComfyUiPictureChanger`) and a recipe `"comfyui"` in `PICTURE_CHANGERS`. The options are the painter's without `width`, `height` and `largest_blank_strip`, and `steps = 4`.
   - The workflow is the painter's with four differences: `old: LoadImage image=<name>`; `old_latent: VAEEncode pixels=[old, 0], vae=[vae, 0]`; `with_old: ReferenceLatent conditioning=[words, 0], latent=[old_latent, 0]`; and `positive` and `nothing` take `[with_old, 0]` instead of `[words, 0]`.
@@ -1343,7 +1343,7 @@ requests that work; do not copy their style.
 - **Done when:** the port's contract passes on the played program; a picture of 270x480 comes back as 270x480; what did not change is the old picture, dot for dot; the old file is not touched; a page may have `drawthings` for one port and `comfyui` for the other; `make check` passes. Then the main session runs the `real` test once.
 
 ### T18.6 Changing the painter keeps finished pictures
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T18.5
 - **Problem:** a picture notes which painter made it, with its options (`adapter_text`). So changing `use`, or one option, paints every finished picture again, and then draws every reel again. On coffee-bd that would be every reel made so far.
 - **Do:** `[pictures] when_painter_changes: Literal["repaint", "keep"] = "repaint"` in `PicturesSettings` (`domain/profile.py`), as `when_missing` was added for the voice take.

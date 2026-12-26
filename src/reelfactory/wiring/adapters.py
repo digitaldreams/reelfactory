@@ -10,7 +10,7 @@ from pathlib import Path
 
 from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.claude import ClaudeArtReviewer
-from reelfactory.adapters.comfyui import ComfyUiImageGenerator
+from reelfactory.adapters.comfyui import ComfyUiImageGenerator, ComfyUiPictureChanger
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
@@ -143,6 +143,24 @@ PICTURE_CHANGERS: dict[str, AdapterRecipe[PictureChanger]] = {
             "wait_seconds",
             "timeout_seconds",
             "ready_timeout_seconds",
+        ),
+    ),
+    "comfyui": AdapterRecipe(
+        ComfyUiPictureChanger,
+        (
+            "folder",
+            "models_folder",
+            "model",
+            "text_encoder",
+            "vae",
+            "steps",
+            "guidance",
+            "sampler",
+            "scheduler",
+            "tries",
+            "wait_seconds",
+            "timeout_seconds",
+            "start_timeout_seconds",
         ),
     ),
 }

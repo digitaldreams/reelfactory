@@ -10,7 +10,7 @@ from elevenlabs_server import PlayedElevenLabs
 from indicf5_folder import played_indicf5
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
-from reelfactory.adapters.comfyui import ComfyUiImageGenerator
+from reelfactory.adapters.comfyui import ComfyUiImageGenerator, ComfyUiPictureChanger
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
@@ -61,6 +61,7 @@ from reelfactory.ports.tool import Tool
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(DrawThingsPictureChanger, marks=pytest.mark.real),
         pytest.param(ComfyUiImageGenerator, marks=pytest.mark.real),
+        pytest.param(ComfyUiPictureChanger, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
         pytest.param(MolmoVisionModel, marks=pytest.mark.real),
         pytest.param(ClaudeArtReviewer, marks=pytest.mark.real),
@@ -123,3 +124,19 @@ def test_a_played_comfyui_is_ready_and_releases_safely(tmp_path: Path) -> None:
     painter.release()
     painter.release()
     painter.check_ready()
+
+
+def test_a_played_comfyui_changer_is_ready_and_releases_safely(tmp_path: Path) -> None:
+    played = played_comfyui(tmp_path)
+    changer: Tool = ComfyUiPictureChanger(
+        folder=str(played.folder),
+        models_folder=str(played.models_folder),
+        model=MODEL,
+        text_encoder=TEXT_ENCODER,
+        vae=VAE,
+    )
+
+    changer.check_ready()
+    changer.release()
+    changer.release()
+    changer.check_ready()

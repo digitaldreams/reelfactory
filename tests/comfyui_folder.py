@@ -84,6 +84,22 @@ if BEHAVIOUR.get("never_starts"):
     time.sleep(600)
 
 
+def note_the_old_picture():
+    # For a changer: the picture its LoadImage node names, as it is in the input folder now.
+    node = NOTES["workflow"]["prompt"].get("old")
+    if node is None:
+        return
+    found = Path(option("--input-directory")) / node["inputs"]["image"]
+    if not found.is_file():
+        NOTES["old_picture"] = None
+        write_notes()
+        return
+    data = found.read_bytes()
+    width, height = struct.unpack(">II", data[16:24])  # the IHDR chunk of a PNG
+    NOTES["old_picture"] = {"bytes": len(data), "size": [width, height]}
+    write_notes()
+
+
 class Handler(http.server.BaseHTTPRequestHandler):
     def log_message(self, *_):
         pass
@@ -162,10 +178,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
             os._exit(1)
         if BEHAVIOUR.get("rejects"):
             return self.refuse(BEHAVIOUR["rejects"])
+        note_the_old_picture()
         if BEHAVIOUR.get("painting", "picture") == "picture":
             picture = Path(option("--output-directory")) / "sub" / "reel_1.png"
             picture.parent.mkdir(exist_ok=True)
-            if BEHAVIOUR.get("real_picture"):
+            if BEHAVIOUR.get("answer_with"):
+                picture.write_bytes(Path(BEHAVIOUR["answer_with"]).read_bytes())
+            elif BEHAVIOUR.get("real_picture"):
                 latent = NOTES["workflow"]["prompt"]["latent"]["inputs"]
                 picture.write_bytes(
                     small_png(latent["width"], latent["height"], BEHAVIOUR.get("blank_rows", 0))
@@ -216,6 +235,12 @@ class PlayedComfyUi:
         settings = {"environment_keys": ENVIRONMENT_KEYS}
         (self.root / "played.json").write_text(json.dumps({**settings, **behaviour}))
 
+    def old_picture_found(self) -> dict[str, object] | None:
+        """What the last workflow's old picture looked like in the input folder, or None."""
+        found = self.notes()["old_picture"]
+        assert found is None or isinstance(found, dict)
+        return found
+
     def has_started(self) -> bool:
         return (self.root / "notes.json").is_file()
 
@@ -235,7 +260,9 @@ def played_comfyui(root: Path, **behaviour: object) -> PlayedComfyUi:
     dies_at_start, never_starts, log_lines, silent, slow_first_answer (seconds), drops, not_json,
     empty_answers (how many history answers are empty first), ignores_terminate,
     real_picture (a real PNG of the size the workflow asks for) with blank_rows (white rows
-    along its top edge).
+    along its top edge), answer_with (the path of a ready PNG to give as the painting). A
+    workflow with an `old` node (a changer) is noted as `old_picture`: its size and byte count as
+    found in the program's input folder when the workflow came, or None when it was not there.
     """
     folder = root / "ComfyUI"
     models_folder = root / "models"

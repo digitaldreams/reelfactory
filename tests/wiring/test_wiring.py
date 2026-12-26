@@ -13,7 +13,7 @@ from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
-from reelfactory.adapters.comfyui import ComfyUiImageGenerator
+from reelfactory.adapters.comfyui import ComfyUiImageGenerator, ComfyUiPictureChanger
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
@@ -438,6 +438,35 @@ def test_b114_seed_is_no_comfyui_option_so_a_profile_cannot_set_it() -> None:
     """`made_from` is built from the profile's options: this keeps the seed out of it."""
     with pytest.raises(ProfileWrongError, match="no option 'seed'"):
         build_tools(profile_with(comfyui_settings("\noptions.seed = 1")))
+
+
+def comfyui_changer_settings(options: str = "") -> str:
+    return all_fake_settings().replace(
+        '[adapters.picture_changer]\nuse = "fake"',
+        '[adapters.picture_changer]\nuse = "comfyui"' + options,
+    )
+
+
+def test_a_page_may_have_drawthings_for_the_painter_and_comfyui_for_the_changer() -> None:
+    settings = comfyui_changer_settings("\noptions.steps = 6").replace(
+        '[adapters.image_generator]\nuse = "fake"',
+        '[adapters.image_generator]\nuse = "drawthings"\noptions.width = 256\noptions.height = 448',
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.image_generator, DrawThingsImageGenerator)
+    assert isinstance(tools.picture_changer, ComfyUiPictureChanger)
+
+
+def test_the_comfyui_changer_has_no_size_option() -> None:
+    with pytest.raises(ProfileWrongError, match="no option 'width'"):
+        build_tools(profile_with(comfyui_changer_settings("\noptions.width = 256")))
+
+
+def test_a_wrong_comfyui_changer_option_value_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="option 'steps'"):
+        build_tools(profile_with(comfyui_changer_settings("\noptions.steps = 0")))
 
 
 def strata_settings(options: str = "") -> str:

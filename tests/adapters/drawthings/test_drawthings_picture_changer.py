@@ -9,12 +9,9 @@ from pathlib import Path
 import pytest
 from PIL import Image
 from played_drawthings import EMPTY_REPLY, PlayedDrawThings
+from table_pictures import SIZE, striped_table, with_cup
 
 from reelfactory.adapters.drawthings import DrawThingsPictureChanger
-
-SIZE = (270, 480)  # not a multiple of 64
-TABLE, CUP = (150, 90, 50), (240, 240, 235)
-CUP_BOX = (90, 200, 180, 300)
 
 
 @pytest.fixture
@@ -22,19 +19,6 @@ def drawthings() -> Iterator[PlayedDrawThings]:
     server = PlayedDrawThings()
     yield server
     server.stop()
-
-
-def striped_table(size: tuple[int, int] = SIZE, lighter: int = 0) -> Image.Image:
-    """A table with a darker stripe, so the colours have something to be measured by."""
-    red, green, blue = (level + lighter for level in TABLE)
-    table = Image.new("RGB", size, (red, green, blue))
-    table.paste((red - 60, green - 50, blue - 30), (0, 0, size[0], size[1] // 4))
-    return table
-
-
-def with_cup(table: Image.Image) -> Image.Image:
-    table.paste(CUP, CUP_BOX)
-    return table
 
 
 def a_reply_with(picture: Image.Image) -> bytes:
