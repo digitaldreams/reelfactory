@@ -180,7 +180,7 @@ These are writing and design rules a script cannot judge. They go into the coffe
 |---|---|
 | The planner inside the engine, and fix rounds when a picture cannot pass (plan_reel.py) | the studio writes the full brief; a picture that cannot pass becomes a flagged near pass (B13) |
 | Code drawings, the flat look, the other looks, the 3D look | pictures are files (README decision 5). Mechanism topics that were flat (L11) use supplied images |
-| The local Bangla voice in `tts/` | poor sound; a new Bangla voice adapter comes before going live (build order step 6) |
+| The local Bangla voice in `tts/` | poor sound; a new Bangla voice adapter was built instead (README 104, 107) |
 | Recording lines one by one with ElevenLabs (`--record`) | replaced by one take for the whole reel, cut into lines (README 123) |
 | Captions | house style has none; short labels instead |
 | `best/` and putting the best build back | only needed because of fix rounds, which are not taken; B98 covers a liked build |
@@ -189,8 +189,8 @@ These are writing and design rules a script cannot judge. They go into the coffe
 | Every picked picture going into the library automatically | the library grows only by your choice |
 | A cheaper model for the per-picture checks and the strong one for the planner (L57) | each tool's model is its adapter's option, and the engine has no planner |
 | Queueing at most 3 videos a night (L58) | one brief per run, and the owner decides what runs |
-| Ambient pollen and dust on paintings (L70) | the engine has no ambient effect; life comes from a Motion line and the camera |
-| The painting itself moving: bent by optical flow, fixed at its ground, the background moving less (B41 and the old B40, move.py) | bending a still cannot make steam rise or water fall; a moving scene is filmed instead (README 124) |
+| Ambient pollen and dust on paintings (L70) | an effect happens because its line tells of it (light, steam, rain, an arriving picture: README 132); life comes from the camera, and movement that never stops was refused (README 134) |
+| The painting itself moving: bent by optical flow, fixed at its ground, the background moving less (B41 and the old B40, move.py) | bending a still cannot make steam rise or water fall; steam and rain are drawn over the painting (README 132), or the scene changes in steps (README 134) |
 | A moving scene is real video, filmed by Wan and repaired where the app swaps pixels, its end blended into its start (B40 and part of B42) | Wan was removed (README 125): slow and weak on a 16 GB Mac. The motion port waits for a better tool |
 
 ## Open decisions this list depends on

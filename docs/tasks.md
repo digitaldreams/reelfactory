@@ -5,47 +5,40 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Where the last session stopped (19 Dec 2026): every task is done, every gate is passed
+## Status (26 Dec 2026)
 
-- **Branch:** all step branches up to `step-7-proof` were merged into `main` on 19 Dec at the owner's word; the gate 6 pass is recorded on `gate-6-passed`. Nothing is pushed (no remote exists). Commits after each finished task: the owner said yes on 19 Dec.
-- **The overnight video was not made.** `reel make` of `gate5-fresh-beans` started at 19:46 on 18 Dec, painted one picture for each of the 11
-  scenes (the last at 20:01:33), then the Mac froze and restarted at 20:04 (kernel panic, "watchdog timeout"). No voice file was written, so it
-  should have used no ElevenLabs credits. Number 1 (George's) is safe.
-- **Second crash at the same point** (the first: 18 Dec, 10:33): right after the last picture, when the picture check should begin. Likely Draw
-  Things and Strata together fill the 16 GB; not proven, and the 15:22 run got past this point.
+This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-**Done on 19 Dec:** T7.1a and T7.1b, committed on `step-7-proof`. Every build task is done; gates 6 and 7 are passed.
-
-**The crash, what is known:** both crash reports show 14.95 of 16 GB wired (locked), with Strata's engine and Draw Things running. Draw Things' adapter
-releases nothing (no unload call is known). Strata's docs (docs/DETAILS.md, "Sharing the GPU with other programs") describe an option, `before_load`: a command run
-before its model loads again, meant for freeing another program's model. Whether the desktop app honours it, and whether Draw Things can be closed and
-reopened with its API server on, is not tested.
-
-**Tested on 19 Dec (the owner said yes):** Draw Things closes in about 2 s when asked, but after reopening its API server did NOT come back, in the background (60 s) or in front (25 s): it has to be switched on by hand in the app.
-The test did not measure how much memory closing frees, because Draw Things held no model then. At the 20:04 crash one Strata engine was running
-(and one at 10:33), so a second Strata is not needed for the crash; at 07:56 on 19 Dec one was started again from a terminal (`strata launch`, port 8080, 10.9 GB).
-
-**Next:**
-
-0. Step 10 (one voice take from the website, cut into lines) was added on 21 Dec 2026. T10.1 and T10.2 are built; owner gate 10 waits for one reel made from a website take.
-0. Step 13 (camera moves: pull back, pan, tilt, crane) was added on 23 Dec 2026 and built the same day (branch `step-13-camera-moves`): every task done, gate 13 passed. Waits for the owner: whether the guide's "3 or 4" special moves becomes "1 to 4, only with a reason in the line" (half the briefs have fewer than 3, because no move was invented); and merging the branch.
-1. T6.6 is done (README 114): a painted picture is kept as soon as it is painted. Between a crash and the rerun, do not edit the page's `[adapters.image_generator]` options, or everything is painted again.
-2. The Liam video passed gate 6 (below). What is left is optional: the notes and follow-ups at the top of Step 7.
+- **Built:** steps 1 to 16, every task.
+- **Gates:** every owner gate is passed (1 to 7, 10, 12, 13 and 15). None is open.
+- **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
+  which reels are built. A written brief that is "not started" waits for the owner's voice take.
+- **Git:** every step branch is merged into `main`, and `main` is on GitHub (`origin`). Push only when the owner says so.
 
 **Waits for the owner:**
 
-- Any further OpenAI call that costs money (the one gate 7 video is made). Never print `OPENAI_API_KEY`.
-- Before any Bangla reel is posted: a paid ElevenLabs plan, and a voice that outlives 31 Dec 2026 (see "Good to know").
+- The voice takes of the waiting briefs, and the topics of the open positions (`profiles/coffee-bd/marketing/README.md`).
+- Before any reel is posted: a paid ElevenLabs plan. Sound from the free plan may not be posted, from the website either. Whether upgrading covers
+  sound already made is not known.
+- Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
+
+**Next:** no task is started. Everything below is optional, and the owner decides:
+
+- [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
+- The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, code the two text normalizers share, and three weak
+  spots in the ElevenLabs adapter's errors.
+- A `reel check` warning for a mood the page has no tag for (T6.5 review).
 
 **Good to know:**
 
-- The owner is on ElevenLabs' free plan. Its sound may not be posted, and its API refuses library voices such as Rahat, the voice he wants. All
-  built-in voices, Liam too, expire on 31 Dec 2026. Upgrading and switching to Rahat (one line, respeaks every line) solves all three.
-- The crash of 18 Dec, 10:33: kernel panic with about 15 of 16 GB locked in memory, Strata's model loaded, Draw Things open; likely out of memory, not
-  proven. The run at 15:22 went well with one Strata (82 min 51 s).
-- The first video's report also named a click at 32.5 s, no steam in scenes 3 and 11, and an art review of 6 overall, 4 for life.
-- Open ideas for later, all optional: the notes at the top of Step 7, and a `reel check` warning for a mood the page has no tag for (T6.5 review).
-- Every voice choice is a profile option. Tried and not taken: OpenAI's voices (README 104).
+- **The two crashes of 18 Dec** (10:33 and 20:04) were kernel panics right after the last picture, when the picture check began. About 15 of 16 GB
+  was locked in memory, with Strata's model loaded and Draw Things open: likely out of memory, not proven. Molmo has checked the pictures since
+  19 Dec (Step 8), and its test builds had no crash.
+- **After a crash,** run `reel make` again: painted pictures are kept (README 114). Do not edit the page's `[adapters.image_generator]` options before
+  that rerun, or everything is painted again.
+- **Draw Things** does not switch its API server on again after it is closed and reopened: do it by hand in the app (tested 19 Dec).
+- **ElevenLabs' built-in voices,** Liam too, expire on 31 Dec 2026. coffee-bd does not need them while its voice is a website take (README 123).
+- OpenAI's voices were tried and not taken (README 104).
 
 ## How this file is used
 
@@ -894,7 +887,7 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
 - **Docs with it:** a README decision, `docs/architecture.md`, `docs/setup.md`, `docs/behaviour.md` (the "Recording lines by hand" row leaves "Not taken"), and the commands list in `AGENTS.md`.
 
 ### Owner gate 10
-- **Status:** todo; next: `reel make videos/01-bitter-coffee/brief.md`
+- **Status:** passed (26 Dec, the owner said yes). `01-bitter-coffee` was built from its take on 21 Dec with nothing flagged, and later reels are made the same way.
 - One reel made from a single website take: every line is whole, nothing is cut off, and the labels follow the voice.
 
 ## Step 11: Real video for one or two scenes (README 124)
@@ -911,8 +904,8 @@ Built inline on the owner's request of 21 Dec 2026, without the three agents.
 Built inline on the owner's request of 22 Dec 2026, without the three agents.
 
 - **T12.1 The move:** done (22 Dec). `flat-lantern` is the page's default; plan, briefs and research are in `profiles/coffee-bd/marketing/`; the old finished reels are in `archive/coffee-reels/`.
-- **T12.2 Pilot `11-hill-coffee`:** the brief passes `reel check`, its sources were opened. Next: the owner's voice take, then `reel make`.
-- **Owner gate 12:** todo. The owner approves the pilot; then the next three briefs (positions 1 to 3) are written.
+- **T12.2 Pilot `11-hill-coffee`:** done (22 Dec). Built from the owner's voice take, `11-hill-coffee-1.mp4`.
+- **Owner gate 12:** passed (26 Dec, the owner said yes). The verdict on the pilot, 22 Dec: "Great liked it." The next briefs were written after it.
 
 ## Step 13: Camera moves with a meaning
 
@@ -922,7 +915,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
 
 **Why:** the engine knows one move, a slow zoom towards the middle of the picture. Every scene without a `Camera: still` gets the same one.
 
-**Agreed with the owner:** 3 or 4 special moves in a reel, at most one of them a crane. Every other scene pushes in or is still.
+**Agreed with the owner:** 3 or 4 special moves in a reel, at most one of them a crane. Every other scene pushes in or is still. (Changed on 26 Dec to 1 to 4, README 137.)
 
 **Limits, known before building:**
 
@@ -1044,7 +1037,7 @@ Discussed with the owner on 23 Dec 2026, who asked for the tasks to be written d
   - **T13.6b review (23 Dec):** most pans compared two things side by side, with the Picture rewritten into a small pair only to feed the pan;
     they were dropped. Added lessons: at most 1 pan per reel, never for a side-by-side comparison; never rewrite a Picture only to feed a move; a
     pull back is for a big number or a lonely thing; a reel may keep 2 special moves when no third has a reason in its line. Batch b now: 1 pan at most per reel; 2 special moves in 14, 24, 27, 29, 30, 31, 34, 36, and 1 in 32. **Question for the
-    owner:** the guide says "3 or 4"; the reviewer recommends "2 to 4", so no move is invented.
+    owner:** the guide says "3 or 4"; the reviewer recommends "2 to 4", so no move is invented. **Answered (26 Dec):** 1 to 4, only with a reason in the line (README 137).
 - **Done when:** every changed brief passes `reel check` with no camera warning, and a `diff` shows only `Camera`, `Picture` and `Backup` lines changed (a `Backup` changes with its `Picture`, so the simpler picture suits the move too).
 
 ## Step 14: A travelling picture (README 131)

@@ -17,7 +17,7 @@ Copied from the old coffee project on 22 Dec 2026 (README decision 126). This is
 
 Pilot: position 11, hill coffee (its harvest line is true only until January). Then positions 1 to 10, then 12.
 Positions 3 (caffeine myth) and 10 (three enemies) are done: the owner counts the old videos in `archive/coffee-reels/` (23 Dec 2026). Do not make them again.
-Briefs for 17 to 21, 23 to 29, 31 to 34, 36 and 38 to 50 are written in `videos/` and wait for their voice takes. Positions 22, 30, 35 and 37 are open: the owner picks the topics.
+The other written briefs are in `videos/`. `uv run reel status` shows which reels are built; a "not started" one waits for its voice take (not 03, see above). Positions 22, 30, 35 and 37 are open: the owner picks the topics.
 On 25 Dec 2026 the owner agreed to cut 10 briefs down to one idea each: 35 and 37 were dropped, 30 was joined into 31, and 23, 40, 41, 42, 43 and 49 were rewritten.
 The old briefs are in `archive/briefs-before-rewrite/`. Left free for a reel of their own: the coffee-fuel pickup (old 40), Germany's fake coffee (old 43), cherry-husk tea (old 49), Vietnam's farming story (old 42).
 Position 28 leaves out Charles II (plan ID 101), to keep one idea in the reel; he is free for a reel of his own.

@@ -101,7 +101,6 @@ title = "Coffee in our own hills"
 - Picture: A coffee branch heavy with red cherries, a misty valley behind
 - Backup: Red coffee cherries on one branch, plain green background
 - Must show: Is there a branch with red cherries?
-- Motion: mist drifts
 - Sound: leaves
 
 ## Scene 2
@@ -117,6 +116,9 @@ title = "Coffee in our own hills"
 | Most coffee is imported | https://example.org/report | yes |
 ```
 
+`leaves` and `input/ship.jpg` stand for files you supply: `sounds/leaves.wav` in the video's folder, the page theme or `shared/`, and
+`input/ship.jpg` in the video's folder. Without them `reel check` refuses the example.
+
 ## What validation rejects
 
 - a missing required field, or an unknown field (so typos are caught)
@@ -125,6 +127,7 @@ title = "Coffee in our own hills"
 - a cue word that is not in the scene's line, or a cue that is neither a word nor seconds
 - a cue that could be read both as seconds and as a word of the line
 - a Transition other than `dissolve`
+- a Motion line in a picture style whose file does not say `filmed = true`; no style says it now, because there is no motion tool (decision 125)
 - a Traveller with fewer than two stops, a stop outside the frame or out of order, or a page with no `[journey]` table
 - an Effect that is not one of the four, lacks a part, or has a point outside the frame, or a page with no `[effects]` table
 - a Change without a cue or out of order, with a camera move, or beside a Traveller, Effect or Motion, or a page with no `[adapters.picture_changer]`

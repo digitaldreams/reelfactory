@@ -125,7 +125,7 @@ table and take the first row that fits (README 130).
 
 ### Camera moves
 - The line decides the move. If you cannot say why the camera goes that way, leave `Camera` out (L14).
-- A reel has 3 or 4 special moves, at most 1 of them a `crane`. Every other scene pushes in or is still.
+- A reel has 1 to 4 special moves, each only with a reason in its line, at most 1 of them a `crane`. Every other scene pushes in or is still.
 - One move in a scene. The important thing stays in view the whole time, away from the title and the labels.
 - The Picture text must suit the move: for `tilt up`, something worth seeing at the bottom and at the top; for a
   pan, at the left and at the right.

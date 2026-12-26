@@ -43,7 +43,7 @@ class TestExampleBrief:
         assert first.picture == "A coffee branch heavy with red cherries, a misty valley behind"
         assert first.backup == "Red coffee cherries on one branch, plain green background"
         assert first.camera is None
-        assert first.motion == "mist drifts"
+        assert first.motion is None
         assert first.must_show == ("Is there a branch with red cherries?",)
         assert first.sounds[0].text == "leaves"
         assert first.transition is Transition.CUT
@@ -100,6 +100,9 @@ class TestReading:
     def test_a_cue_on_another_field_is_part_of_its_value(self) -> None:
         scene = read_brief(scene_with("- Camera: push @ nothing")).scenes[0]
         assert scene.camera == "push @ nothing"
+
+    def test_a_motion_line_is_read(self) -> None:
+        assert read_brief(scene_with("- Motion: mist drifts")).scenes[0].motion == "mist drifts"
 
     def test_a_missing_facts_section_is_allowed(self) -> None:
         assert read_brief(scene_with()).facts == ()

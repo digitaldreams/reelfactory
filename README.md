@@ -3,12 +3,8 @@
 A local, command line video factory. A `brief.md` goes in, a vertical video and a report come out.
 The same engine serves any business or story page: coffee, products or tales, in any language.
 
-**Status:** built, every gate passed (19 Dec 2026). Step 1 (walking skeleton) done on 8 Dec 2026 (gate 1 passed); step 2 (first real video) done on
-11 Dec (gate 2 passed by the manager on the owner's instruction); step 3 (generated pictures) done on 11 Dec
-(gate 3 passed the same way); step 4 (motion, check, review) done on 12 Dec (gate 4 passed by the owner); step 5 (studio) done on
-17 Dec (gate 5 passed by the manager); step 6 (Bangla) is done on 19 Dec (gate 6 passed by the owner: Liam with moods, 110, 111);
-step 7 (proof) is done on 19 Dec (gate 7 passed by the owner: a real video with OpenAI pictures, 113).
-Step 13 (camera moves with a meaning) started on 23 Dec 2026 at the owner's word, on branch `step-13-camera-moves`.
+**Status:** built and in use. What is done, which gates are open and what comes next is written in one place:
+the top of [docs/tasks.md](docs/tasks.md).
 
 | Document | What it answers |
 |---|---|
@@ -19,6 +15,7 @@ Step 13 (camera moves with a meaning) started on 23 Dec 2026 at the owner's word
 | [docs/tasks.md](docs/tasks.md) | The work list, task by task, with status and open points |
 | [docs/setup.md](docs/setup.md) | How to set the project up from scratch on a Mac, with the known traps |
 | [docs/prompts.md](docs/prompts.md) | The prompt files of a profile: who reads each, its headings and placeholders, how to write them |
+| [docs/posting-plan.md](docs/posting-plan.md) | A plan, not built: posting finished videos to Facebook and YouTube on a schedule |
 
 ## Getting started
 
@@ -103,17 +100,19 @@ files of a profile are explained in [docs/prompts.md](docs/prompts.md). A coding
 the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, an agent follows
 `.claude/skills/reelfactory-write-brief/SKILL.md` and the page's studio guide (`profiles/coffee-bd/guide.md`).
 
-## Decisions so far (7 Dec 2026)
+## Decisions so far
 
 1. Local and command line only. Posting the video stays manual.
 2. Two modules: **Studio** (chat with any coding agent) and **Engine** (the factory). `brief.md` is the only contract.
 3. The brief is the **full script**. The engine produces it and makes no creative decisions.
 4. Ports and adapters (hexagonal), following SOLID.
-5. Pictures are generated or supplied as files. The engine draws no illustrations in code.
+5. Pictures are generated or supplied as files. The engine draws no illustrations in code. (Narrowed by 131 and 132: it draws a
+    traveller's dotted trail, and light, steam and rain. 130: an agent may supply an exact picture too.)
 6. A fresh repo. The old coffee scripts keep producing until this engine matches them.
 7. Python with uv, Typer for the CLI, Pydantic for the data.
 8. One video, one folder for its own files. Global assets are in `shared/` in the project.
-9. Development uses English, spoken by Ollama phonon. Before going live, a Bangla voice adapter is added. OpenAI TTS is planned as a later adapter.
+9. Development uses English, spoken by Ollama phonon. Before going live, a Bangla voice adapter is added
+   (done: 104, 107). OpenAI TTS is planned as a later adapter.
 10. Checks are tools, not promises: import-linter enforces the layers, pyright checks types, and `make check`
     runs every check before each commit. The `pyproject.toml` of `teachvid` is the starting point.
 11. Pictures are made in rounds over all scenes (paint all, then check all, then repaint the failures),
@@ -145,13 +144,13 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
 27. (8 Dec 2026) A clock port tells the time and waits until a time, so waiting out a usage limit is testable with a fake clock.
 28. (8 Dec 2026) A cue that looks like seconds but is also a word of the line (`@ 1990s` in "the 1990s") is rejected as
     ambiguous; the message says to cue a neighbouring word or write a time such as `@ 2s`.
-29. (8 Dec 2026) The profile chooses the adapter for the nine tool ports (99 adds a tenth, the art reviewer): image generator, vision model, text
+29. (8 Dec 2026) The profile chooses the adapter for the nine tool ports (99 adds a tenth, the art reviewer; 134 the picture changer, which a page may leave out): image generator, vision model, text
     normalizer, speech synthesizer, aligner, motion generator, renderer, video finisher, notifier. Project files,
     job store and clock have one adapter each, fixed in the wiring; tests replace them with fakes. (The video
     inspector, 91, is fixed in the wiring too.)
 30. (8 Dec 2026) A profile's prompts and guide have fixed names: `prompts/picture-style.md`,
     `prompts/picture-check.md`, `prompts/review.md` and `guide.md`. A missing one is an error naming its path.
-    (76 adds `prompts/picture-rank.md`, 94 adds `prompts/video-check.md`.)
+    (76 adds `prompts/picture-rank.md`, 94 adds `prompts/video-check.md`, 134 adds `prompts/picture-change.md`.)
 31. (8 Dec 2026) Readable code first: simple, plain code that a Python learner can follow, never at the cost of
     the layers and ports.
 32. (8 Dec 2026) A tool that makes nothing, even after its own retries, says so as its answer, not as an error.
@@ -219,7 +218,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
 51. (8 Dec 2026) Pillow is installed with the package but imported only by the renderer adapter; a layer rule keeps
     it out of the domain, the ports and the application (this replaces the "adapter only" wording of 39). The
     renderer port also makes the preview sheet (a still at 30% and 85% of each scene, B57) and the look sheet
-    (4×3 frames, B58), so the Render station never draws. (Extended by 72 and 77: the image generator and vision model adapters too.)
+    (4×3 frames, B58), so the Render station never draws. (Extended by 72, 77, 116, 117 and 134: the image generator, vision model, picture inspector and picture changer adapters too.)
 52. (8 Dec 2026) The text style lives in a `[text]` table of the profile's settings: the font file (an asset name,
     found like any asset: video, theme, `shared/`), and the sizes and colours of the title and the labels. The
     renderer and the font warning (B05) both read it; it is not an option of the renderer adapter.
@@ -312,7 +311,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     Pictures station always receives a clean picture and no port is added (P6).
 72. (11 Dec 2026) The image generator adapter may import Pillow too, for the blank-edge trim of its own picture
     (71, B18): the layer rule keeps Pillow out of the domain, the ports and the application, and names the two
-    adapters that handle pixels (the Pillow renderer and the Draw Things image generator). This extends 51.
+    adapters that handle pixels (the Pillow renderer and the Draw Things image generator). This extends 51. (Widened by 134.)
 73. (11 Dec 2026) The Draw Things adapter sends every setting with each request, so settings left over in the app
     never apply (as the coffee project's `ai_art.py` did): the picture size (B10), model, steps, guidance and
     sampler are adapter options in the profile, with coffee's values as defaults (864×1536, `flux_3_klein_i4x.ckpt`,
@@ -327,10 +326,10 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     questions, checks or facts, asked in separate calls. The adapter sets the thinking level per kind from its options
     (checks `low`, facts `medium`, B21) and gives the description with fact questions (B17). This settles the open
     point from the T1.6 review.
-76. (11 Dec 2026) The hook's options are ranked (B12) by the same vision model, one adapter per port, at the facts
+76. (Since 115 a page may turn the ranking off, and Molmo, 117, cannot rank. 11 Dec 2026) The hook's options are ranked (B12) by the same vision model, one adapter per port, at the facts
     thinking level, with a fourth fixed prompt file, `prompts/picture-rank.md` (extending 30). The coffee project
     ranked with Claude Sonnet; a second ranking model is not taken now, and could come later as its own adapter.
-77. (11 Dec 2026) The Strata adapter sends each picture as a 768-px JPEG, as the coffee project did, so it may import
+77. (What it says of Strata's unloading is corrected by 102. 11 Dec 2026) The Strata adapter sends each picture as a 768-px JPEG, as the coffee project did, so it may import
     Pillow too (extending 51 and 72: the three adapters that handle pixels). Measured on the real app: a first look at
     an 896×1600 PNG took 20–27 s, the same picture as a 768-px JPEG 5–8 s, with the same answers. Strata has no public
     unload call (its window's button uses a private, token-guarded one, which we do not use because it is
@@ -353,7 +352,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     option; the vision model then ranks the ones that pass (76, B12). How many options a description gets is set in
     a new `[pictures]` table, `options` (coffee: 4). Scenes with nothing after the main description go through the
     same rounds with their `Backup` description.
-81. (11 Dec 2026) Near pass (B13, B14). After the main description's options, a scene with no passing option takes
+81. (The tie is changed by 118. 11 Dec 2026) Near pass (B13, B14). After the main description's options, a scene with no passing option takes
     the first option that missed exactly one of the brief's `Must show` questions (answered no, not unanswered) and
     passed every profile check and every fact; such an option is always among the closest, and looking for it
     first stops a tie from hiding it. Otherwise the scene goes on to its backup. After the backup (or with no backup), it takes the closest
@@ -371,7 +370,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     backup description has one (coffee: "text", "logo", "letters", "newspaper", "book", "sign"). `library_pictures`
     counts the scenes whose `Image` is found in the page theme or `shared/` rather than the video's folder: more
     than its `max` (coffee: 3) warns, and one used for scene 1, the hook, always warns.
-84. (11 Dec 2026) The descriptions-only demo is its own page and video: `profiles/painted` and
+84. (Since 117 the page uses Molmo, not Strata, and since 115 the hook stops at its first pass. 11 Dec 2026) The descriptions-only demo is its own page and video: `profiles/painted` and
     `videos/painted/brief.md`, the same three-scene coffee story as the demo (67) but every scene a `Picture` with a
     `Backup` and `Must show` questions. The profile is the demo's with Draw Things and Strata in place of the fakes,
     `[pictures] options = 3` (the hook paints all 3), and coffee's prompts: the picture-book painting style, the
@@ -383,11 +382,11 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     `reel make` whenever the idle unload had already happened. A model Strata does not list is still not ready.
 86. (11 Dec 2026) The motion port says whether it made a clip, like the image generator and the voice (32): a motion
     tool that makes nothing leaves the scene as its still picture, flagged for the report, and the run goes on (B94).
-87. (11 Dec 2026) A clip is a folder of numbered frames at the video's size, `clips/scene-N/0000.jpg` onward, whose
+87. (Changed by 124: a clip no longer opens on the still picture, and it plays forward only. 11 Dec 2026) A clip is a folder of numbered frames at the video's size, `clips/scene-N/0000.jpg` onward, whose
     frame 0 is the still picture itself, so a scene opens (and dissolves in) on the painting. The renderer shows one
     clip frame per video frame and plays the clip forward then backward for as long as the scene lasts (B42). A
     moving scene has no camera move: the timeline gives it the still camera whatever the profile's default.
-88. (11 Dec 2026) Motion is made by Wan 2.2 in the Draw Things app (`use = "drawthings"` for the motion port, in
+88. (Ended by 125: Wan, OpenCV and NumPy are removed. 11 Dec 2026) Motion is made by Wan 2.2 in the Draw Things app (`use = "drawthings"` for the motion port, in
     `adapters/drawthings/`, beside the painter), then optical flow bends the sharp original, as coffee's `move.py`
     did (B40). Optical flow needs OpenCV and NumPy: two new dependencies (`opencv-python-headless`, `numpy`),
     imported only by this adapter, which an import-linter contract enforces as it does for Pillow (51). The Wan
@@ -395,18 +394,18 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     Wan's own `style` and `avoid` words are adapter options too, set in the profile, because they are Wan's alone like
     its model name; the brief's `Motion` line stays the content. A Wan call that times out is a temporary error, not
     "made nothing": a clip takes minutes, so the manager decides whether to wait and try again.
-89. (11 Dec 2026) A painted picture is one layer, so the motion weights are a vertical ramp: nothing moves at or below
+89. (Replaced by 124, then ended by 125. 11 Dec 2026) A painted picture is one layer, so the motion weights are a vertical ramp: nothing moves at or below
     the profile's ground line, and motion grows to full towards the top (B41, options of the motion adapter). Coffee
     also made the background move less, but that needed its props drawn on separate layers; with one painted
     picture there is no background layer, so that part moves to "Not taken".
-90. (11 Dec 2026) A moving scene (B43) is a wrong brief when it names a camera move other than the profile's still
+90. (The rule still holds; its reason "Wan draws people badly" is old, Wan is gone since 125. 11 Dec 2026) A moving scene (B43) is a wrong brief when it names a camera move other than the profile's still
     move, when a Text or Sound line has a timing cue, or when its picture description has a word from the profile's
     `[motion] people_words` (words are language content, 34; coffee: "person", "people", "man", "woman", "hand",
     "face", "child"). Wan draws people badly, and a cue cannot land on a looping clip. Because this refuses a brief, a
     people word matches only at the start of a word ("hands", «মানুষের» match; "surface", "Germany" do not), unlike
     the warning checks, which match inside words. A short word still catches longer ones that start with it
     ("man" catches "many"); such a moving scene is reworded.
-91. (11 Dec 2026) The Check station reads the finished video through a new port, the video inspector: the video's
+91. (Its last line is old: NumPy is gone since 125. 11 Dec 2026) The Check station reads the finished video through a new port, the video inspector: the video's
     length, small grey frames at the frame rate, the sound as samples, and the frame at a moment saved
     as a picture. Its one adapter is ffmpeg, fixed in the wiring like project files (29) (the fake one beside the fake
     finisher, whose "video" is a placeholder), and `reel doctor` checks it like any tool. The fault rules (B54, B60)
@@ -446,7 +445,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     `[text] widest_line` (a warning that is always on, like 54; the title is measured too, at its size), and
     `[checks.label_contrast] min` (4.5, the usual contrast ratio) is compared with the label colour against its pill
     colour. A label shown too briefly is `[checks.label_seconds]`.
-97. (11 Dec 2026) Strata's vision model (about 11 GB) and Wan cannot be in memory together on a 16 GB Mac: Strata
+97. (Corrected by 102, and there is no Wan since 125. 11 Dec 2026) Strata's vision model (about 11 GB) and Wan cannot be in memory together on a 16 GB Mac: Strata
     crashed while Wan made a clip. So Strata's release, called by the pipeline when the Pictures station is done
     (B97), now waits until Strata says its model is unloaded, which its own "Unload after idle seconds" (120) does;
     it checks every few seconds, up to `release_wait_seconds` (an adapter option, 180 by default). It waits only when
@@ -479,7 +478,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     what each means), `{scenes}` (each scene with its start and end time) and `{sheet_seconds}`. Other braces, such as
     the JSON shape the answer must follow, are left as written. The reference video is an asset name in `[review]`
     (`reference/painted-reference.mp4`), looked up like any asset.
-102. (12 Dec 2026) Corrects 77 and 97 after reading Strata's own docs (github.com/Niko1221/Strata, docs/DETAILS.md,
+102. (Its lines on Wan are history since 125. 12 Dec 2026) Corrects 77 and 97 after reading Strata's own docs (github.com/Niko1221/Strata, docs/DETAILS.md,
     "Sharing the GPU with other programs"): Strata keeps its model loaded until the app closes; its "Unload after idle
     seconds" (`idle_unload_s`) is off by default and set in the app under Models → Expert mode → Expert settings. It
     also has a documented unload call (`POST /unload`), but only on the engine's own address, which needs its API key;
@@ -489,7 +488,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     Later on 12 Dec the owner set Strata's "Unload after idle seconds" to 180 (it applies once the model is loaded
     again). The painted page still does not wait: Strata now frees its memory about 3 minutes into a 5-minute Wan clip.
     If a moving build fails, set `release_wait_seconds = 240` so Wan starts only after Strata has let go.
-103. (12 Dec 2026) An agent works reelfactory only through its commands: `make check`, `reel doctor`, `reel check`,
+103. (121 adds `reel clean`, 122 adds `reel script`. 12 Dec 2026) An agent works reelfactory only through its commands: `make check`, `reel doctor`, `reel check`,
     `reel make` and `reel status`. It never drives a tool by hand (no direct calls to Draw Things, Strata or Ollama,
     no hand-run ffmpeg, no one-off scripts). It customizes only when the user asks to change an existing reel, and
     then only that video's own files in `videos/<id>/`, ending with `reel check` and `reel make`; engine code, a
@@ -513,7 +512,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     engine behaviour, or "not taken") is `profiles/coffee-bd/lessons.md`, for humans; `tests/test_lessons_map.py`
     keeps it complete (B100). A project skill, `.claude/skills/reelfactory-write-brief/`, tells an agent how to
     write a brief from the guide and stop at a passing `reel check`. The guide's verdict table is the one profile file an agent may change: when the user gives a verdict on a video, the agent adds the row. The guide also tells which limits `reel check` shows and which only `reel make` tests, so the agent counts those itself.
-106. (17 Dec 2026) The Bangla text normalizer is a new adapter, `adapters/bangla/`, chosen with `use = "bangla"` and
+106. (Amended by 109: how a case suffix is said. 17 Dec 2026) The Bangla text normalizer is a new adapter, `adapters/bangla/`, chosen with `use = "bangla"` and
     the same `pronounce` option as English (B32). Own rules, no number library (40), driven by the example table
     `tests/adapters/bangla/examples.toml`, which the owner checks at gate 6. Numbers are said as people in Bangladesh
     say them: every number to 99 has its own word (a table); hundreds join «শো» («দুশো», «তিনশো বিশ»); above a
@@ -571,7 +570,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     still a year. A cue on the written word still finds its spoken words. Kept as built: money from 1100 to 1999 said
     in thousands (`৳১২০০` «এক হাজার দুশো টাকা», clear in a price); a count suffix makes an amount (`১৯৭১টা`); the
     «উন» spellings (উনত্রিশ ...), which only the voice receives and which sound the same as «ঊন».
-110. (18 Dec 2026) Gate 6, the voice and the look of coffee-bd. The owner heard the first Bangla video with George: "perfect
+110. (The voice is changed by 112, then 123. 18 Dec 2026) Gate 6, the voice and the look of coffee-bd. The owner heard the first Bangla video with George: "perfect
     for BBC podcast or some kind of story telling not marketing". So the page's voice is Rahat (the owner's choice; it
     needs a paid ElevenLabs plan, and so does posting), every mood the page uses has an ElevenLabs tag (until now the page
     set none, so every `Mood` was ignored), and the voice is set to its most expressive (`stability = 0.0`; if it
@@ -584,7 +583,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     the settings `stability` and `similarity_boost` only, not `style` or `speed`. The free plan's API allows
     it with a built-in voice (the two-word paid test passed with Liam on 18 Dec). Also found there: every built-in voice (George, Liam ...) expires on 31 Dec
     2026, and their replacements are library voices, which the free plan's API refuses.
-112. (18 Dec 2026) Until the owner has a paid ElevenLabs plan, coffee-bd speaks with Liam (`TX3LPaxmHKxFdv7VOQHJ`), a built-in
+112. (Since 123 coffee-bd's voice is one take from the website, so Liam no longer speaks its reels. 18 Dec 2026) Until the owner has a paid ElevenLabs plan, coffee-bd speaks with Liam (`TX3LPaxmHKxFdv7VOQHJ`), a built-in
     voice ElevenLabs describes as energetic and suitable for reels, with the mood tags of 110 (the owner's choice: "Use
     liam with mood"). It is a trial voice: the free plan's sound may not be posted, and Liam expires on 31 Dec 2026. Rahat
     stays the voice the owner wants; after the upgrade it is a one-line change in the profile that respeaks every line.
@@ -662,7 +661,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     `[voice_script] line_break` (a blank line when left out), not a voice option: those count in "made from" (B31), so changing one would respeak every
     line. Cutting the one download into lines is 123.
     The free plan's sound stays non-commercial, from the website too.
-123. (21 Dec 2026, the owner: "sure", after the first real take) A page with a `[voice_take]` table gets its voice from one supplied sound file per video,
+123. (127 adds a second way to cut, for a fast take. 21 Dec 2026, the owner: "sure", after the first real take) A page with a `[voice_take]` table gets its voice from one supplied sound file per video,
     `videos/<id>/input/voice.mp3`, cut into lines; its voice adapter then only writes the text of `reel script` and is never asked to speak
     or to be ready. The first take (Rahat, 11 lines) has 0.85 to 1.52 s between lines and at most 0.46 s inside one, so the breaks are clear.
     ffmpeg finds the pauses and cuts, behind a small port, the take cutter; plain code (`application/take_cuts.py`) chooses where: every line must get a
@@ -703,7 +702,7 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     The match may miss the script by `most_misfit`, 0.12 of the talk. Measured on 8 real takes: the fast one misses by 0.08, the closest wrong
     script by 0.149; with one line left out of or doubled in the script, all 186 tries were refused. Only one fast take was there to measure on,
     so the limit may need another look. The page's `shortest_break_seconds` stays 0.6.
-128. (23 Dec 2026, agreed with the owner: camera moves with a meaning) The camera can also pull back, pan, tilt and crane, not only push in. This adds to 50.
+128. (Changed by 137: 1 to 4 special moves, not 3 or 4; 129 adds to it. 23 Dec 2026, agreed with the owner: camera moves with a meaning) The camera can also pull back, pan, tilt and crane, not only push in. This adds to 50.
     A move says where the camera looks at its start and its end, across and down, each as a share of the spare picture (0 is the left or top edge,
     1 the right or bottom, left out the middle), so no move shows an empty edge. Every move starts and stops softly, the push in too. The move
     names, which of them are special, which is the crane and which pairs are opposites are all in the page's settings: the engine knows no move
@@ -769,3 +768,6 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     anywhere". The brief's writer decides the place, the era and the culture of each line and writes them in `Picture`; the prompt
     names no country either ("Not every reel should be related to Bangladeshi culture and environment"). Not taken: a check question about the era, because a good description is cheaper than a repaint. Not taken: a negative
     prompt. Draw Things accepts one, but our model ignores it at guidance 1 (73).
+137. (26 Dec 2026, the owner's choice) A coffee-bd reel has 1 to 4 special camera moves, each only with a reason in its line. This changes the "3 or 4"
+    of 128; at most 1 crane stays. Why: more than half of the briefs have fewer than 3, because no move was invented to reach a number.
+    `reel check` already warns only above 4, so no setting changes.

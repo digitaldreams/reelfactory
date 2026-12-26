@@ -58,7 +58,7 @@ Inside `videos/<id>/`:
 | `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
 | `clips/`: motion clips, one folder of frames per scene (decision 87) | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete (`reel clean`) |
-| `output/`: final video, its look sheet (decision 59) and thumbnail; each build is a new numbered file, never overwritten (decision 38) | engine |
+| `output/`: final video and its look sheet (decision 59); each build is a new numbered file, never overwritten (decision 38) | engine |
 | `preview.png` (decision 59), `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
 
 Rules:
@@ -104,7 +104,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Picture inspector | painted picture → its colours as a small grid, so plain code finds bare paper at the edges (decision 116) and sees how much a change altered (decision 134) | Pillow, fixed in the wiring (the fake beside the fake image generator); not a tool | |
 | Video inspector | finished video → its length, small grey frames, the sound as samples, a frame at a moment saved as a picture (decision 91) | ffmpeg, fixed in the wiring (the fake beside the fake finisher) | |
 | Job store | save and load job state | the video's folder, JSON files | |
-| Notifier | tell the human | terminal, macOS notification | email |
+| Notifier | tell the human | terminal | macOS notification, email |
 | Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65), read the text of a file in the video's folder or nothing (decision 114), the size of a video's `work/` folder and deleting it (decision 121) | the local disk | |
 | Clock | tell the time, wait until a time | the system clock | |
 
@@ -187,7 +187,7 @@ Things image models do badly (maps, charts, logos, real products) are supplied a
 
 ## 9. Language independence
 
-Development uses English, and the live coffee page will use Bangla. The engine assumes neither: the profile provides the voice adapter, the fonts,
+Development uses English, and the live coffee page uses Bangla. The engine assumes neither: the profile provides the voice adapter, the fonts,
 the sentence punctuation used for word timing, and the writing rules.
 Validation warns when a font cannot draw a character in the text (decision 54). Fonts are assets in `shared/fonts/` (decision 53).
 

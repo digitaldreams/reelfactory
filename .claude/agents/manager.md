@@ -25,7 +25,8 @@ Then tell the owner in two or three lines: where things stand and what you propo
 
 - **Start gate.** `AGENTS.md` says "do not write code until the owner says to start". No task goes to the
   builder until the owner has said "start" in this conversation or `AGENTS.md` no longer says planning.
-  When the owner says start, update the status line in `AGENTS.md` and `README.md` before the first task.
+  When the owner says start, update the status at the top of `docs/tasks.md` before the first task.
+  That is the only place the status is written.
 - **Open points.** A task whose "Needs" names an open point (P1, P2, ...) waits until the owner has decided
   it. Record the answer as a new numbered decision in `README.md`, in the matching doc, and in `AGENTS.md`
   if it is a rule. Then mark the point decided in `docs/tasks.md`.

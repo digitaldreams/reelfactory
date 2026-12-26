@@ -2,7 +2,7 @@
 
 reelfactory is a local, command line video factory: `brief.md` in, video and report out.
 
-**Status: built, all gates passed. The owner said start on 8 Dec 2026; steps 1 to 5 are done (gate 5 passed on 17 Dec); step 6 (Bangla) is done (gate 6 passed on 19 Dec); step 7 (proof) is done (gate 7 passed on 19 Dec). Step 13 (camera moves) started on 23 Dec. Step 15 (a scene that changes in steps) is done (gate 15 passed on 25 Dec).**
+**Status: built and in use.** The current state (what is done, open gates, what waits for the owner) is only at the top of `docs/tasks.md`.
 Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
@@ -38,7 +38,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - A weak result (a picture that misses its check) is handled by its station and flagged. Only the manager decides what happens on an error.
 - One adapter per port, no fallbacks: a tool that is down stops the run with a clear message. One brief per run.
 - The engine does not know the business, the language or the tools. Those belong to a profile or an adapter.
-- Develop in English with Ollama phonon. A Bangla voice adapter is required before going live, so never assume English in code. OpenAI TTS is a planned later adapter.
+- Develop in English with Ollama phonon. The live page, coffee-bd, is Bangla, so never assume English in code. OpenAI TTS is a planned later adapter.
 - Prompts are `.md` files in a profile, never strings in code.
 - The engine makes no creative decisions: the brief is the full script.
 - Pictures are generated or supplied as files. The engine draws no illustrations in code, only text, a traveller's dotted trail (README 131), and light, steam and rain over a painting (README 132). An agent may supply an exact picture
