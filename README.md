@@ -96,6 +96,21 @@ On an Apple silicon Mac with Homebrew. Run each block in a terminal, in the proj
    (docs/setup.md 4.4).
    The pictures can be painted before the voice take exists: `uv run reel make videos/<id>/brief.md --pictures-only` paints, saves the job and stops (141); the normal `reel make` then paints nothing again.
 
+9. To run `reel make` for several briefs, one after another, use a shell loop. Name the videos by their folder:
+
+   ```sh
+   caffeinate -i sh -c 'for id in 20-green-bean 21-caffeine-weapon 23-bari-coffee; do
+     echo "== $id"; uv run reel make "videos/$id/brief.md" --pictures-only; echo "exit code $?"
+   done' 2>&1 | tee videos/overnight.log
+   ```
+
+   `caffeinate -i` keeps the Mac awake while the loop runs. A brief that fails does not stop the next one. The output is also kept in `videos/overnight.log`,
+   which git ignores. You can start the loop again safely: finished pictures are kept. For whole videos, take `--pictures-only` out; each brief then needs its voice take.
+
+   - **Never loop over `videos/*/brief.md`.** That includes `openai-demo`, which can cost money, and old videos that could be painted again.
+   - **Whole videos fill the disk:** each keeps about 8 GB of frames in `work/`. `reel make` stops before drawing when there is too little space (139), and `reel clean`
+     frees only videos whose last run was before today (121). `--pictures-only` makes no frames.
+
 The full setup, with what each step checks and the known traps, is in [docs/setup.md](docs/setup.md). The prompt
 files of a profile are explained in [docs/prompts.md](docs/prompts.md). A coding agent can set the project up with
 the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, an agent follows
