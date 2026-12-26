@@ -4,7 +4,7 @@ from datetime import UTC, datetime
 
 import pytest
 
-from reelfactory.adapters.fakes import FakeNotifier
+from reelfactory.adapters.fakes import FakeNotifier, FakeVisionModel
 from reelfactory.adapters.fakes.fake_tool import Call
 from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
 
@@ -59,3 +59,14 @@ def test_b97_groundwork_releases_are_counted() -> None:
     notifier.release()
     notifier.release()
     assert notifier.release_count == 2
+
+
+def test_a_release_is_noted_in_the_shared_list_with_the_fakes_name_and_not_in_calls() -> None:
+    shared: list[Call] = []
+    checker = FakeVisionModel(shared_calls=shared)
+
+    checker.release()
+
+    assert shared == [Call("release", ("FakeVisionModel",))]
+    assert checker.calls == []
+    assert checker.release_count == 1

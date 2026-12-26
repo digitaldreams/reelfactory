@@ -23,7 +23,8 @@ class FakeTool:
 
     `calls` holds the work calls in order (not `check_ready` or `release`).
     `shared_calls`, when given, is one list several fakes append to, so a test sees the order of
-    calls across tools (B24).
+    calls across tools (B24). A `release` is noted there too, as a call named `release` whose one
+    argument is the fake's class name, so a test sees which tool let go and when (README 145).
     `release_count` counts how many times `release()` was called.
     `not_ready` (a profile option) is a fix hint: the fake then starts out not ready, so a
     profile can show `reel doctor` a stopped tool.
@@ -54,6 +55,8 @@ class FakeTool:
 
     def release(self) -> None:
         self.release_count += 1
+        if self._shared_calls is not None:
+            self._shared_calls.append(Call("release", (type(self).__name__,)))
 
     def _start_work(self, method: str, *arguments: object) -> None:
         """Record the call, then raise the next queued error if there is one."""

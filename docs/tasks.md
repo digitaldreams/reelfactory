@@ -1264,7 +1264,7 @@ requests that work; do not copy their style.
 - **Done when:** the moved tests pass with only their import lines changed; `git diff -M` shows the two files as moves; a deliberate import of `reelfactory.domain` in `pixels/` makes `make layers` fail (try it, then take it out, and say so in the report); `make check` passes.
 
 ### T18.2 The painter lets go before the checker starts
-- **Status:** doing
+- **Status:** done (26 Dec). One review: a test for the order in later rounds was missing in the Changes station, added and shown to catch a wrong order.
 - **Needs:** T18.1
 - **Problem:** B24 says the painter and the checker are never loaded together. That holds only for a tool that unloads itself: the Pictures and Changes stations release nothing between painting and checking. A ComfyUI that stays open would hold its model while Molmo loads.
 - **Do:**
@@ -1277,7 +1277,7 @@ requests that work; do not copy their style.
 - **Done when:** with fakes, in both stations: the order is paints, release, checks, in every round (B24); nothing to check means no release by the station; a second round paints after the release; Draw Things and OpenAI behave as before, because their `release` does nothing; `make check` passes.
 
 ### T18.3 The ComfyUI program: start it, use it, stop it
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T18.2
 - **Do:** `src/reelfactory/adapters/comfyui/program.py`, one class that owns the running program. It is not in the wiring yet.
   - **Given:** `folder` (holds `main.py`, `.venv/bin/python` and `custom_nodes/`), `models_folder`, the three file names (`model`, `text_encoder`, `vae`), `start_timeout_seconds`, and `sleep` for tests. `~` works in both folders.
@@ -1290,8 +1290,10 @@ requests that work; do not copy their style.
     - HTTP 400 from `/prompt` means a wrong option (ComfyUI names the node and the value): `ToolNotReadyError` with its words, shortened to 200 characters, and "check the options in the profile (model, sampler, scheduler)".
     - `status_str` other than `success`, no picture, or a file that is not there: None.
     - The program ended, a lost connection, or an answer that is not JSON: stop it and return None. The next call starts it again. README 142 decides what a lost connection is; look at `drawthings/painting.py` and its test `test_drawthings_lost_connection.py`.
+    - One slow answer is not a dead program: ComfyUI can be silent for a while as it loads the model. While the program runs, a request that only timed out is asked again, until `timeout_seconds`.
     - Longer than `timeout_seconds`: stop it (the only sure way to end a painting) and return None.
   - **`put_picture(picture) -> name`** saves a picture into `<temp>/input`, for the `LoadImage` node.
+  - **Ctrl+C or an error at any moment,** also while it is starting, must leave nothing behind once `stop()` is called: note the temporary folder and the process in the object as soon as each exists. The pipeline calls `release`, and so `stop`, in its `finally`.
   - **`stop()`** ends the program (terminate, wait 10 seconds, then kill), deletes the temporary folder, raises nothing, and is safe to call twice or before a start. A later `run` starts it again.
   - Tests: `tests/comfyui_folder.py` plays the folder, as `tests/indicf5_folder.py` does for the voice: a real small program at `.venv/bin/python` that notes its arguments, environment and requests in a file, serves the three addresses on the given port, and does what the test asked for (gives a picture; says 400; fails a painting; dies; never answers; answers slowly). It copies the written workflow into its notes, so tests can read it.
 - **Out of scope:** the workflow itself, options and defaults of a page, the wiring.

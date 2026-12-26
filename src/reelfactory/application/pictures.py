@@ -217,8 +217,8 @@ class PicturesStation:
     ) -> None:
         """README 80. Round k: paint option k for every scene still wanting one, then check them.
 
-        All painting comes before all checking, so the image model and the vision model are
-        never loaded together (B24).
+        All painting comes before all checking, and the painter is released in between, so the
+        image model and the vision model are never loaded together (B24, README 145).
         """
         for option_number in range(1, self._profile.settings.pictures.options + 1):
             waiting = [work for work in all_work if work.wants_another_option]
@@ -227,6 +227,7 @@ class PicturesStation:
                 work.options.append(self._paint(work, which, option_number, place))
             to_check = [work for work in waiting if work.options[-1].painted]
             if to_check:
+                self._image_generator.release()
                 self._progress.say(f"checking {pictures_text(len(to_check))}")
             for work in to_check:
                 work.options[-1] = self._check(work, work.options[-1], which)

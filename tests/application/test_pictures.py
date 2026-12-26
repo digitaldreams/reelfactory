@@ -168,12 +168,13 @@ def test_a_supplied_image_that_is_nowhere_is_a_wrong_brief_like_validate_says(
         setup.station().run(run_intake(scenes("- Image: gone.jpg")))
 
 
-def test_the_station_names_the_tools_it_used_and_releases_none(setup: Setup) -> None:
+def test_the_station_names_the_tools_it_used_and_releases_only_its_painter(setup: Setup) -> None:
     station: StationRunner = setup.station()
     station.run(run_intake(after_the_hook("- Picture: A ship")))
 
     assert station.tools_used == (setup.painter, setup.checker)
-    assert setup.painter.release_count == setup.checker.release_count == 0
+    assert setup.painter.release_count == 1  # before the one round of checks (B24)
+    assert setup.checker.release_count == 0  # the pipeline releases it (B97)
 
 
 def picture(setup: Setup, scene: int, option: int) -> Path:
@@ -209,11 +210,37 @@ def test_b11_a_failed_option_is_followed_by_the_next_until_one_passes(setup: Set
     assert record.flags == ()
 
 
-def test_b24_all_paints_come_before_all_checks_in_a_round(setup: Setup) -> None:
+def test_b24_all_paints_come_before_the_release_and_all_checks_in_a_round(setup: Setup) -> None:
     setup.station().run(run_intake(after_the_hook("- Picture: A ship", "- Picture: A boat")))
 
     methods = [call.method for call in setup.shared_calls]
-    assert methods == ["generate", "generate", *["answer_yes_no"] * 4]  # 2 scenes x checks, facts
+    assert methods == [
+        "generate",
+        "generate",
+        "release",
+        *["answer_yes_no"] * 4,  # 2 scenes x checks, facts
+    ]
+    assert setup.shared_calls[2].arguments == ("FakeImageGenerator",)
+
+
+def test_b24_the_painter_is_released_once_per_round_and_never_the_checker(setup: Setup) -> None:
+    check = setup.profile.check_questions[0].text
+    setup.checker.say_no_to(picture(setup, 2, 1), check)
+
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert setup.painter.release_count == 2  # round 1 and round 2, each before its checks
+    assert setup.checker.release_count == 0
+
+
+def test_b24_a_round_with_nothing_to_check_does_not_release_the_painter(setup: Setup) -> None:
+    setup.painter.make_nothing_next(setup.profile.settings.pictures.options)
+
+    with pytest.raises(NothingUsableError):
+        setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert setup.painter.release_count == 0
+    assert "release" not in [call.method for call in setup.shared_calls]
 
 
 def test_b24_only_the_scenes_without_a_pass_are_painted_in_the_next_round(setup: Setup) -> None:
@@ -224,14 +251,19 @@ def test_b24_only_the_scenes_without_a_pass_are_painted_in_the_next_round(setup:
 
     painted = [call.arguments[2] for call in setup.painter.calls]
     assert painted == [picture(setup, 2, 1), picture(setup, 3, 1), picture(setup, 3, 2)]
-    # Round 1: two paints, four checks. Round 2: one paint (scene 3 only), two checks.
+    # Round 1: two paints, release, four checks.
+    # Round 2: one paint (scene 3 only), release, two checks.
     methods = [call.method for call in setup.shared_calls]
     assert methods == [
         *["generate"] * 2,
+        "release",
         *["answer_yes_no"] * 4,
         "generate",
+        "release",
         *["answer_yes_no"] * 2,
     ]
+    released = [call.arguments for call in setup.shared_calls if call.method == "release"]
+    assert released == [("FakeImageGenerator",)] * 2
 
 
 def test_b17_station_side_checks_and_facts_are_asked_in_separate_calls_with_the_description(

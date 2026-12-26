@@ -112,6 +112,8 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 
 There is no text model port: the studio does all the writing.
 
+Every tool can be released (`release`, safe to call twice) and used again afterwards; it then loads again. The pipeline releases each tool after its station, and the Pictures and Changes stations also release their painter between the painting and the checks of a round (decision 145).
+
 A voice model with heavy libraries runs as a separate program, so they do not become engine dependencies.
 Adapters reach a local server with Python's built-in web client (decision 47). Asking a tool whether it is ready never loads its model (decision 48). The renderer is ready only when Pillow can shape text, so Bangla is never drawn broken (decision 58).
 
@@ -140,7 +142,7 @@ Rules:
   profile settings and prompts used, the adapter and its options, and the files read. A rerun redoes only
   the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
 - The job is saved after each station. A station that stops with an error keeps nothing it made in that run, so a rerun makes it again (decision 35). The one exception is a painted picture: the Pictures and Changes stations keep each one at once, with a small note beside it, and a rerun paints only the missing ones (decision 114).
-- One brief per run. Local models cannot all stay in 16 GB, so each adapter releases its model when done.
+- One brief per run. Local models cannot all stay in 16 GB, so each tool is released when its station is done (the pipeline does it, also when the station raised). A station that paints and checks also releases its painter before each round of checks (decision 145).
 - Pictures are made in rounds over all scenes: paint one option for every scene still without a pass,
   then check them all; repeat up to the profile's option count, then the same with the backup description
   (decisions 80, 81). The hook (scene 1) gets every option and its passes are ranked (B12). Only one big

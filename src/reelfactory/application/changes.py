@@ -173,6 +173,8 @@ class ChangesStation:
         }
 
     def _paint_and_check_in_rounds(self, all_work: list[_SceneWork]) -> None:
+        """Round k: paint option k of each waiting change; when there is something to check,
+        release the changer, then check."""
         for option_number in range(1, self._profile.settings.pictures.options + 1):
             waiting = [
                 (work.scene.number, change)
@@ -185,6 +187,7 @@ class ChangesStation:
                 change.options.append(self._paint(scene_number, change, option_number, place))
             to_check = [change for _, change in waiting if change.options[-1].painted]
             if to_check:
+                self._picture_changer.release()  # before the checker loads (B24, README 145)
                 self._progress.say(f"checking {pictures_text(len(to_check))}")
             for change in to_check:
                 change.options[-1] = self._check(change, change.options[-1])

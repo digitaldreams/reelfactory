@@ -41,12 +41,17 @@ class Spy:
 
 
 class Probe:
-    """Wraps a real station and notes how often each fake was released when the station started."""
+    """Wraps a real station and notes how often each fake was released when it started and ended.
+
+    The count at the end is taken inside the run, before the pipeline's own release, so the
+    difference is what the station released itself (README 145).
+    """
 
     def __init__(self, station: StationRunner, fakes: tuple[FakeTool, ...]) -> None:
         self._station = station
         self._fakes = fakes
         self.release_counts_at_start: list[int] = []
+        self.release_counts_at_end: list[int] = []
 
     @property
     def name(self) -> Station:
@@ -58,7 +63,9 @@ class Probe:
 
     def run(self, job: Job) -> Job:
         self.release_counts_at_start = [fake.release_count for fake in self._fakes]
-        return self._station.run(job)
+        result = self._station.run(job)
+        self.release_counts_at_end = [fake.release_count for fake in self._fakes]
+        return result
 
 
 def fail() -> None:
@@ -154,21 +161,32 @@ def test_b92_the_run_uses_the_brief_copy_taken_at_the_start(factory: FactoryLine
 def test_b97_each_tool_is_released_right_after_its_station_and_not_before(
     factory: FactoryLine,
 ) -> None:
+    """The pipeline releases after a station; a station lets go only of its own painter (B24)."""
     factory.write_brief(SCENE_ONE)
     probes = [Probe(station, factory.tool_fakes) for station in factory.stations()]
+    painters = (factory.painter, factory.changer)
 
     factory.run(list(probes))
 
     # The renderer serves two stations (Validate and Render), so it is released after each.
-    released_so_far: list[Tool] = []
+    released_by_pipeline: list[Tool] = []
+    released_by_stations: list[int] = [0] * len(factory.tool_fakes)
     for probe in probes:
-        expected = [released_so_far.count(fake) for fake in factory.tool_fakes]
+        expected = [
+            released_by_pipeline.count(fake) + released_by_stations[index]
+            for index, fake in enumerate(factory.tool_fakes)
+        ]
         assert probe.release_counts_at_start == expected
-        released_so_far.extend(probe.tools_used)
+        for index, fake in enumerate(factory.tool_fakes):
+            own = probe.release_counts_at_end[index] - probe.release_counts_at_start[index]
+            assert own == 0 or fake in painters  # nothing else is released in the middle
+            released_by_stations[index] += own
+        released_by_pipeline.extend(probe.tools_used)
     assert [fake.release_count for fake in factory.tool_fakes] == [
-        released_so_far.count(fake) for fake in factory.tool_fakes
+        released_by_pipeline.count(fake) + released_by_stations[index]
+        for index, fake in enumerate(factory.tool_fakes)
     ]
-    assert all(fake in released_so_far for fake in factory.tool_fakes)  # each has a station
+    assert all(fake in released_by_pipeline for fake in factory.tool_fakes)  # each has a station
 
 
 def test_b97_tools_are_released_when_their_station_raises(factory: FactoryLine) -> None:

@@ -191,7 +191,9 @@ def test_a_checker_without_an_answer_is_told_apart_from_a_no(factory: FactoryLin
     assert reason.startswith("could not answer: ")
 
 
-def test_all_painting_comes_before_all_checking_in_a_round(factory: FactoryLine) -> None:
+def test_b24_all_painting_comes_before_the_release_and_all_checking_in_a_round(
+    factory: FactoryLine,
+) -> None:
     show_change(factory, name_of(1, 1), name_of(2, 1))
     job = factory.pictures.run(job_of(SINK + CLEAR))
     calls: list[Call] = []
@@ -207,7 +209,59 @@ def test_all_painting_comes_before_all_checking_in_a_round(factory: FactoryLine)
 
     station.run(job)
 
-    assert [call.method for call in calls] == ["change", "change", *["answer_yes_no"] * 2]
+    assert [call.method for call in calls] == [
+        "change",
+        "change",
+        "release",
+        *["answer_yes_no"] * 2,
+    ]
+
+
+def test_b24_a_round_with_nothing_to_check_does_not_release_the_changer(
+    factory: FactoryLine,
+) -> None:
+    job = factory.pictures.run(job_of(SINK))
+    for option in range(1, factory.profile.settings.pictures.options + 1):
+        factory.changer.make_nothing_for(factory.video_folder / name_of(1, option))
+
+    factory.changes.run(job)
+
+    assert factory.changer.release_count == 0
+
+
+def test_b24_the_changer_is_released_before_the_checks_of_each_round(
+    factory: FactoryLine,
+) -> None:
+    """Every round: change, release of the changer, then the checks; the checker is not released."""
+    rounds = factory.profile.settings.pictures.options
+    question = 'Is this true of the picture: "The grounds lie at the bottom"?'
+    options = range(1, rounds + 1)
+    for option in options:
+        show_change(factory, name_of(1, option))  # every round reaches the vision model
+    job = factory.pictures.run(job_of(SINK))
+    calls: list[Call] = []
+    changer = FakePictureChanger(shared_calls=calls)
+    checker = FakeVisionModel(shared_calls=calls)
+    for option in options:
+        checker.say_no_to(factory.video_folder / name_of(1, option), question)
+    station = ChangesStation(
+        changer,
+        checker,
+        factory.picture_inspector,
+        factory.profile,
+        factory.video_folder,
+        factory.files,
+        factory.progress,
+    )
+
+    station.run(job)
+
+    assert [call.method for call in calls] == ["change", "release", "answer_yes_no"] * rounds
+    assert [call.arguments for call in calls if call.method == "release"] == [
+        ("FakePictureChanger",)
+    ] * rounds
+    assert changer.release_count == rounds
+    assert checker.release_count == 0
 
 
 def test_a_second_run_paints_nothing_and_keeps_the_record(factory: FactoryLine) -> None:

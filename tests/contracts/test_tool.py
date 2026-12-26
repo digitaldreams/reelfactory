@@ -78,6 +78,12 @@ def test_release_is_safe_to_call_twice(tool: Tool) -> None:
     tool.release()
 
 
+def test_a_tool_is_still_ready_after_release(tool: Tool) -> None:
+    """A station that paints and checks releases its painter between rounds, then uses it again."""
+    tool.release()
+    tool.check_ready()
+
+
 def test_a_played_elevenlabs_is_ready_and_releases_safely(elevenlabs: PlayedElevenLabs) -> None:
     """The ElevenLabs voice against a played server: the same promises, no credits spent."""
     voice: Tool = ElevenLabsSpeechSynthesizer(voice="a-voice", api_key="a-key", url=elevenlabs.url)

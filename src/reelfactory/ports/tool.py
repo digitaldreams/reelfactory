@@ -38,6 +38,8 @@ class Tool(Protocol):
     def release(self) -> None:
         """Free the model or connection, because the station using it is done (B97).
 
+        A station that paints and checks also calls it on its painter between painting and
+        checking (B24). The tool may then be used again; it loads again.
         Safe to call when nothing is loaded, and safe to call twice. Raises nothing.
         """
         ...
