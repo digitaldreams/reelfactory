@@ -22,7 +22,9 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Next:** owner gate 17 (the end of this file). No task is started. Everything below is optional, and the owner decides:
+**Now:** Step 18, ComfyUI as a second painter, on branch `step-18-comfyui-painter` (the end of this file).
+
+**Next:** owner gate 17 (under Step 17) and owner gate 18. Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
@@ -1205,3 +1207,170 @@ From the same review; the owner decides after using the above for a few reels.
 - Two runs on one video: the second deletes the first one's frames. A lock on a file in the video's folder.
 - Small helps: a "next" line in `reel status`, `videos/<id>` as the argument, the review's reference video asked for before any work.
 - Engine changes old jobs do not notice: a renderer version, and a test that a default model never changes in code.
+
+---
+
+## Step 18: ComfyUI as a second painter
+
+- **Status:** started 26 Dec 2026 on branch `step-18-comfyui-painter`. The owner said yes, with builder and reviewer agents, one commit per task.
+
+**Goal:** a page chooses its painter in `settings.toml`: Draw Things or ComfyUI. Both stay in the engine, and nothing else in it knows which one is used.
+
+The owner, 26 Dec, of the same scenes painted by both, side by side: "The right one is winner" (ComfyUI). Then: "It should be a configuration change", and "someone may use DT and Someone may use ComfyUI".
+
+What a page writes. With Comfy Desktop installed in its usual place, the two `use` lines are enough:
+
+```toml
+[pictures]
+when_painter_changes = "keep"        # finished pictures stay; "repaint" (the default) is as today
+
+[adapters.image_generator]
+use = "comfyui"                      # or "drawthings"
+
+[adapters.picture_changer]
+use = "comfyui"                      # or "drawthings": chosen apart from the painter
+```
+
+**Measured on this Mac (M6, 16 GB), 896x1600, FLUX 3 Klein, 16 steps:** a picture 131 s (Draw Things about 76 s), a change 72 to 73 s with 4 steps. Highest locked memory 9.6 GB for a picture and
+12.4 GB for a change, with Draw Things open. The working test scripts are in `~/ComfyUI-Shared/output/flux-klein-test/`: `paint.py`, `change.py`, `make_clip.py` (the HTTP helpers). Read them for the
+requests that work; do not copy their style.
+
+**Decided in this plan:**
+1. **The engine starts and stops ComfyUI itself,** on a free port, only for this Mac (127.0.0.1), offline and without its paid nodes. Nobody opens an app, and an open Comfy Desktop is not disturbed.
+2. **It stops before the checker starts.** ComfyUI and Molmo together may not fit in 16 GB. Today a tool is released only when its whole station is done, and the Pictures station paints and checks inside one run.
+3. **No fallback:** when ComfyUI is not ready, the run stops with a clear message (README 13). It never paints with the other tool in secret.
+4. **The workflow is code in the adapter, its numbers are options.** It fits FLUX 3 Klein as a `.gguf` file. Another family of models needs its own workflow, so that is a later decision.
+5. **No new Python dependency in the engine:** ComfyUI runs in its own Python, as IndicF5 does (README 143).
+
+**Rules for every task here:** those of Step 17 ("Rules for every task here"), and:
+- The builder and the reviewer never start the real ComfyUI, never paint, and never run `reel make` on a real page. The played program (T18.3) stands in for it. The main session runs the one small `real` test at the end of T18.4 and T18.5, only when no `reel make` is running.
+- Tests use no real waiting: `sleep` is given to the adapter, as in Draw Things.
+- One review per task, and a second only for a blocking or should-fix finding.
+- The next free numbers: README decision 144, behaviour B114. A task says which ones it writes.
+
+**Order:** T18.1 → T18.2 → T18.3 → T18.4 → T18.5 → T18.6 → T18.7 → owner gate 18.
+
+### T18.1 The two picture helpers move to a shared place
+- **Status:** todo
+- **Needs:** none
+- **Problem:** cutting a blank edge (`trim_blank_edges`) and keeping only the changed part (`only_the_changed_part`) live in `adapters/drawthings/`. ComfyUI needs both, and adapters may not import each other. A copy would drift: the numbers in them were tuned on real paintings.
+- **Do:**
+  - New package `src/reelfactory/pixels/` with `__init__.py` (one docstring: small picture helpers that more than one adapter needs; it knows nothing of the project), `trim.py` and `changed_part.py`. Move them with `git mv`: no number and no behaviour changes.
+  - `adapters/drawthings/image_generator.py` and `picture_changer.py` import them from there.
+  - Tests: move `test_drawthings_trim.py` to `tests/pixels/test_trim.py`. Take the two tests of `only_the_changed_part` out of `test_drawthings_picture_changer.py` into `tests/pixels/test_changed_part.py`, with the drawing helpers they need. The other tests of that file stay.
+  - `pyproject.toml`, only these changes: a new contract "The picture helpers import nothing else from the project" (source `reelfactory.pixels`; forbidden: domain, ports, application, adapters, wiring, cli); a new contract "Only adapters use the picture helpers" (source: domain, ports, application, wiring, cli; forbidden `reelfactory.pixels`; if the indirect path wiring → adapters → pixels makes it fail, use `allow_indirect_imports = true`); and `"reelfactory.pixels.** -> PIL"` in the list of "Only the pixel adapters import Pillow". No existing contract is weakened.
+  - Docs: README decision 144 (what moved and why; it adds to 71, 72 and 134), a short "adds to" note at 72, the Pillow line in `AGENTS.md` ("Code"), and the layers in `docs/architecture.md` section 4.
+- **Out of scope:** anything of ComfyUI; the HTTP code of Draw Things.
+- **Done when:** the moved tests pass with only their import lines changed; `git diff -M` shows the two files as moves; a deliberate import of `reelfactory.domain` in `pixels/` makes `make layers` fail (try it, then take it out, and say so in the report); `make check` passes.
+
+### T18.2 The painter lets go before the checker starts
+- **Status:** todo
+- **Needs:** T18.1
+- **Problem:** B24 says the painter and the checker are never loaded together. That holds only for a tool that unloads itself: the Pictures and Changes stations release nothing between painting and checking. A ComfyUI that stays open would hold its model while Molmo loads.
+- **Do:**
+  - In `application/pictures.py` (`_paint_and_check_in_rounds`) and `application/changes.py` (the method of the same name): after the painting of a round and before its first check, call `release()` of the painter (the changer). Only when there is something to check. A later round uses the same tool again, so `release` must allow that.
+  - Say so in the contract: the docstring of `Tool.release` in `ports/tool.py` ("the tool may be used again afterwards; it then loads again"), and `application/station.py` ("the pipeline releases each tool after its station; a station that paints and checks also releases its painter before each round of checks"). The pipeline's own release stays.
+  - `tests/contracts/test_tool.py`: a tool is still ready after `release`.
+  - Existing tests that count releases change only in their numbers and names: `test_pictures.py` ("...releases_none"), `test_pipeline.py` (`test_b97_each_tool_is_released_right_after_its_station_and_not_before`). Keep what they prove: no tool is released in the middle of its own work, and each is released after its station, also when it raised.
+  - Docs: README decision 145 (adds to B24 and B97), the rows B24 and B97 in `docs/behaviour.md`, and section 5 of `docs/architecture.md` where it says who releases.
+- **Out of scope:** releasing the vision model between rounds. Molmo unloads itself after 15 seconds, and Strata's release can wait for minutes (README 102).
+- **Done when:** with fakes, in both stations: the order is paints, release, checks, in every round (B24); nothing to check means no release by the station; a second round paints after the release; Draw Things and OpenAI behave as before, because their `release` does nothing; `make check` passes.
+
+### T18.3 The ComfyUI program: start it, use it, stop it
+- **Status:** todo
+- **Needs:** T18.2
+- **Do:** `src/reelfactory/adapters/comfyui/program.py`, one class that owns the running program. It is not in the wiring yet.
+  - **Given:** `folder` (holds `main.py`, `.venv/bin/python` and `custom_nodes/`), `models_folder`, the three file names (`model`, `text_encoder`, `vae`), `start_timeout_seconds`, and `sleep` for tests. `~` works in both folders.
+  - **`check_ready()`** starts nothing. It looks, in this order, for: the program (`main.py` and its Python), the add-on `custom_nodes/ComfyUI-GGUF`, `diffusion_models/<model>`, `text_encoders/<text_encoder>`, `vae/<vae>` in the models folder. The first missing one is a `ToolNotReadyError` that names its full path; the fix hint says to follow `docs/setup.md` section 4.1b, or to check the option (`folder`, `models_folder`, or the file's own).
+  - **Start** (only when a picture is asked for and it is not running): make a temporary folder with `input`, `output`, `temp` and `user`; write `models.yaml` in it with the three model folders (each path written with `json.dumps`, which is valid YAML, so spaces and quotes are safe); find a free port by binding port 0; run, in `folder`:
+    `.venv/bin/python main.py --listen 127.0.0.1 --port <port> --offline --disable-auto-launch --use-pytorch-cross-attention --extra-model-paths-config <temp>/models.yaml --input-directory <temp>/input --output-directory <temp>/output --temp-directory <temp>/temp --user-directory <temp>/user --database-url sqlite:///:memory:`
+    with `PYTORCH_MPS_HIGH_WATERMARK_RATIO=1.0` and `PYTORCH_MPS_LOW_WATERMARK_RATIO=0.8` added to the environment (too little memory is then an error of ComfyUI, not a crash of the Mac). Its output goes to `<temp>/comfyui.log`, never to a pipe nobody reads.
+    Then ask `GET /system_stats` until it answers. When the program ends first, or does not answer in `start_timeout_seconds`, stop it and raise `ToolNotReadyError` with the last 12 lines of the log.
+  - **`run(workflow, timeout_seconds)`** posts `{"prompt": workflow}` to `/prompt`, then asks `GET /history/<prompt_id>` about once a second until the id is in the answer. It returns the path of the first saved picture (`outputs` → a node → `images` → `filename`, `subfolder`, inside `<temp>/output`), or None for "gave nothing".
+    - HTTP 400 from `/prompt` means a wrong option (ComfyUI names the node and the value): `ToolNotReadyError` with its words, shortened to 200 characters, and "check the options in the profile (model, sampler, scheduler)".
+    - `status_str` other than `success`, no picture, or a file that is not there: None.
+    - The program ended, a lost connection, or an answer that is not JSON: stop it and return None. The next call starts it again. README 142 decides what a lost connection is; look at `drawthings/painting.py` and its test `test_drawthings_lost_connection.py`.
+    - Longer than `timeout_seconds`: stop it (the only sure way to end a painting) and return None.
+  - **`put_picture(picture) -> name`** saves a picture into `<temp>/input`, for the `LoadImage` node.
+  - **`stop()`** ends the program (terminate, wait 10 seconds, then kill), deletes the temporary folder, raises nothing, and is safe to call twice or before a start. A later `run` starts it again.
+  - Tests: `tests/comfyui_folder.py` plays the folder, as `tests/indicf5_folder.py` does for the voice: a real small program at `.venv/bin/python` that notes its arguments, environment and requests in a file, serves the three addresses on the given port, and does what the test asked for (gives a picture; says 400; fails a painting; dies; never answers; answers slowly). It copies the written workflow into its notes, so tests can read it.
+- **Out of scope:** the workflow itself, options and defaults of a page, the wiring.
+- **Done when:** one test for each bullet above, among them: no process and no temporary folder is left after `stop`, after a failed start and after a time out; the program listens on 127.0.0.1 only; two programs at once get two ports; a start after `stop` works; `make check` passes.
+
+### T18.4 The ComfyUI painter
+- **Status:** todo
+- **Needs:** T18.3
+- **Do:** `adapters/comfyui/painting.py` (one request, tried a few times, shared with the changer), `workflow.py` (builds the workflow) and `image_generator.py` (`ComfyUiImageGenerator`), and a recipe `"comfyui"` in `IMAGE_GENERATORS` of `wiring/adapters.py`.
+  - **Options and defaults:** `folder = "~/ComfyUI-Installs/ComfyUI/ComfyUI"`, `models_folder = "~/ComfyUI-Shared/models"` (where Comfy Desktop puts them), `model = "flux-3-image-klein-UD-Q4_K_XL.gguf"`, `text_encoder = "qwen3vl_4b_fp8_scaled.safetensors"`, `vae = "flux2-vae.safetensors"`,
+    `width = 896`, `height = 1600`, `steps = 16`, `guidance = 1`, `sampler = "euler"`, `scheduler = "simple"`, `tries = 3`, `wait_seconds = 30`, `largest_blank_strip = 0.08`, `timeout_seconds = 1200`, `start_timeout_seconds = 180`.
+    They are checked as in Draw Things, with the same kind of messages. A side is a multiple of 16, from 256 to 4096. `model` must end in `.gguf`.
+  - **The workflow,** exactly this one, which was tested (node name: type, inputs; `[x, 0]` is the first output of node x):
+
+    ```text
+    model:   UnetLoaderGGUF         unet_name=<model>
+    clip:    CLIPLoader             clip_name=<text_encoder>, type="flux3"
+    vae:     VAELoader              vae_name=<vae>
+    words:   CLIPTextEncode         clip=[clip, 0], text=<prompt>
+    nothing: ConditioningZeroOut    conditioning=[words, 0]
+    latent:  EmptyFlux2LatentImage  width, height, batch_size=1
+    sample:  KSampler               model=[model, 0], positive=[words, 0], negative=[nothing, 0], latent_image=[latent, 0],
+                                    seed, steps, cfg=<guidance>, sampler_name=<sampler>, scheduler, denoise=1.0
+    decode:  VAEDecode              samples=[sample, 0], vae=[vae, 0]
+    save:    SaveImage              images=[decode, 0], filename_prefix="reel"
+    ```
+  - The prompt is the style followed by the description, as in Draw Things. The seed is a new random number for every try, else a second option would be the same picture. ComfyUI also answers a repeated request from its memory without painting.
+  - `generate`: up to `tries` tries, `wait_seconds` apart, then False (B19). Then the blank edge is cut (B18) and the picture saved as PNG.
+  - `check_ready` and `release` are the program's `check_ready` and `stop`.
+  - `pyproject.toml`: only `"reelfactory.adapters.comfyui.** -> PIL"` in the Pillow list.
+  - Contract tests: `test_image_generator.py` and `test_tool.py` get a played ComfyUI that runs by default, and the real one marked `real` (256x448, 4 steps). The fixture must release the tool at its end.
+  - Docs: README decision 146 (what, why, the measured numbers, the five points above), the port table in `docs/architecture.md`, and new rows in `docs/behaviour.md`: B114 (the engine starts ComfyUI itself and leaves nothing running) and B115 (a missing part of ComfyUI is named before any work). B112 also names ComfyUI.
+- **Out of scope:** changing coffee-bd or any page; the setup guide (T18.7).
+- **Done when:** the port's contract passes on the played program; a test proves each point above, among them a new seed on each try, a crash on the first try followed by a good second one, and a wrong option name or value as a profile error; `make check` passes. Then the main session runs the `real` test once.
+
+### T18.5 The ComfyUI picture changer
+- **Status:** todo
+- **Needs:** T18.4
+- **Do:** `adapters/comfyui/picture_changer.py` (`ComfyUiPictureChanger`) and a recipe `"comfyui"` in `PICTURE_CHANGERS`. The options are the painter's without `width`, `height` and `largest_blank_strip`, and `steps = 4`.
+  - The workflow is the painter's with four differences: `old: LoadImage image=<name>`; `old_latent: VAEEncode pixels=[old, 0], vae=[vae, 0]`; `with_old: ReferenceLatent conditioning=[words, 0], latent=[old_latent, 0]`; and `positive` and `nothing` take `[with_old, 0]` instead of `[words, 0]`.
+  - The request goes in as it comes: the station already adds "Keep everything else ...".
+  - Size: each side of the old picture goes to the nearest multiple of 16 inside 256 to 4096, the picture is resized to that before it is put in, and the painting is resized back. Then `only_the_changed_part(before, painted)` and save as PNG. This is what `drawthings/picture_changer.py` does with 64.
+  - The painter and the changer each own their program. They never run at the same time: the pipeline releases the painter when the Pictures station is done.
+  - Contract tests: `test_picture_changer.py` and `test_tool.py`, played by default, real marked `real`.
+  - Docs: README 146 gets one line for the changer; the port table in `docs/architecture.md`.
+- **Done when:** the port's contract passes on the played program; a picture of 270x480 comes back as 270x480; what did not change is the old picture, dot for dot; the old file is not touched; a page may have `drawthings` for one port and `comfyui` for the other; `make check` passes. Then the main session runs the `real` test once.
+
+### T18.6 Changing the painter keeps finished pictures
+- **Status:** todo
+- **Needs:** T18.5
+- **Problem:** a picture notes which painter made it, with its options (`adapter_text`). So changing `use`, or one option, paints every finished picture again, and then draws every reel again. On coffee-bd that would be every reel made so far.
+- **Do:** `[pictures] when_painter_changes: Literal["repaint", "keep"] = "repaint"` in `PicturesSettings` (`domain/profile.py`), as `when_missing` was added for the voice take.
+  - With "keep", a difference only in the painter does not make a picture old. It is one key in each of four comparisons: `adapter.image_generator` in the Pictures record; `image_generator` in the note beside a picture (`kept_pictures.py`); `adapter.picture_changer` in the Changes record; `picture_changer` in the note beside a changed picture. Every other difference still paints again: words, style, questions, options per scene, a changed or deleted file.
+  - A kept record and note are not rewritten. The Render station takes a digest of the record, so a rewritten one would draw the whole reel again.
+  - Put the comparison in one place, used by both stations. The setting is in no "made from".
+  - `made_from.py` and `kept_pictures.py` explain it in their docstrings.
+  - Docs: README decision 147 (adds to 35 and 114: how to paint again with the new painter: delete one picture file, or the reel's `pictures/` folder), B116 in `docs/behaviour.md`, the `[pictures]` settings where `docs/` lists them, and a commented line in the `[pictures]` table of `profiles/sample` or `painted` only if the other settings are shown there too.
+- **Done when**, each with a test: a finished job, run again with the other painter and "keep", makes nothing in any station, Render included, in both directions; the same for one changed option, and for the changer alone; a run stopped before its records were saved keeps its pictures by their notes; with "keep", changed words, a changed style and a deleted file paint again, with the new painter; with "repaint" everything is as before (`test_114_a_changed_image_generator_option_paints_again` stays unchanged); a job saved before this task, run again, makes nothing; `make check` passes.
+
+### T18.7 coffee-bd uses ComfyUI, and the documents say how
+- **Status:** todo
+- **Needs:** T18.6
+- **Do:**
+  - `profiles/coffee-bd/settings.toml`: `when_painter_changes = "keep"`, both `use = "comfyui"`, the options as comments with their defaults (as for the other tools), and how to go back to Draw Things: the same two lines. No other page changes.
+  - `docs/setup.md`: section 4.1 says "choose one painter"; 4.1 stays Draw Things; a new 4.1b for ComfyUI: install Comfy Desktop, install the add-on ComfyUI-GGUF and its Python packages (`gguf`, `sentencepiece`, `protobuf`) into ComfyUI's own Python, the three model files with size, folder, web address and SHA-256 (below), and that the app need not be open.
+    Also: how to choose, what "keep" does, the rows for ComfyUI in the troubles table (a missing file, an app update that breaks the add-on; tested with ComfyUI 0.48.0 and the add-on at commit `6ea2651`), and the model's licence in two lines.
+  - The model files: `diffusion_models/flux-3-image-klein-UD-Q4_K_XL.gguf` (3.9 GB, huggingface.co/unsloth/flux-3-image-klein-GGUF, `0a057e07550a5b2169e344d686171a7dd3c7d82c7d8d1d1605d8d881c16e9fa7`);
+    `text_encoders/qwen3vl_4b_fp8_scaled.safetensors` (5.2 GB, huggingface.co/Comfy-Org/Qwen3-VL, `54bd5144df0bbc25dd6ccadfcb826b521445a1b06ae5a42570bdd2974ca87094`);
+    `vae/flux2-vae.safetensors` (0.3 GB, huggingface.co/Comfy-Org/flux2-klein, `868fe7b343cc8f3a19dbcfcafbc3d5f888802be3f89bd81b65b3621a066ce8f3`).
+  - `AGENTS.md`: "Never drive Draw Things, ComfyUI, ... by hand"; the setup skill `.claude/skills/reelfactory-setup/SKILL.md`; coffee-bd's `guide.md` and `lessons.md` only where they say pictures come from Draw Things today.
+  - A test that coffee-bd's settings build the ComfyUI painter and changer, and that the `painted` page still builds Draw Things.
+- **Done when:** `make check` passes; the main session sees `reel doctor` green on a coffee-bd brief with Draw Things closed, and `reel status` the same before and after for every finished reel.
+
+### Owner gate 18
+- The owner paints one waiting reel with ComfyUI (`33-hundred-kilo-pickers`, `--pictures-only`) and judges all its pictures. Only then the other waiting reels.
+
+### Known risks
+- **Slower:** about 26 minutes of painting for 12 pictures instead of 15, before checks and second tries. Each round starts ComfyUI again, which costs its start and one loading of the model.
+- **ComfyUI updates itself** when Comfy Desktop is opened, and an update may break the add-on. Going back to Draw Things is the same two `use` lines.
+- **A build that is killed hard** (`kill -9`) can leave ComfyUI running. Ctrl+C, an error and a normal end stop it.
+- **Mistakes in pictures:** in the test of four pictures, the bee came out without wings. The checks and gate 18 will show if ComfyUI makes more of them.
+- **The model's licence** (the same one as in Draw Things) allows selling the pictures below US$5 million revenue a year. It asks for a review before publishing, and for saying that AI made them where the law requires it.
