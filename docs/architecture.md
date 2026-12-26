@@ -145,6 +145,7 @@ Rules:
   (decisions 80, 81). The hook (scene 1) gets every option and its passes are ranked (B12). Only one big
   model is working at a time.
 - Pictures and Changes say each picture (painted, kept or not made, with its count in the round) and when a round of checking starts. A station says nothing else for itself (decision 140).
+- A run may stop after the first three stations: `reel make --pictures-only` keeps Validate, Pictures and Changes, so the pictures are painted before the voice take exists (decision 141). The wiring chooses the stations and the tools to ask; no station and no port changes, and the pipeline does not know the option.
 - No queue, event bus or dependency injection container.
 
 ## 7. Results and errors
@@ -167,7 +168,7 @@ Stations meet two kinds of problems.
 | Not enough free disk space (decision 139) | checked by Render before it draws anything: prints how much the frames can need and how much the disk has free (and the size of this video's own `work/` folder, which is counted as room), says the pictures and the voice are kept and names `uv run reel clean --delete`, notifies you, and exits with 3; not retried, no `error.log` |
 | Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits; when the log cannot be written (a full disk), the first error and its traceback are in the message instead; the log starts with a line holding the time (decision 140) |
 
-When the run finishes, the manager tells you the video is built and where the report is.
+When the run finishes, the manager tells you how it ended with the ending it is given: for the whole line, that the video is built and where the report is; for a pictures-only run (decision 141), that the pictures are painted, how many things are to look at and what comes next. Waiting, errors, the log and notifying are the same for both.
 
 Each port has exactly one adapter. The profile chooses it for the tool ports; project files, job store and clock
 have one fixed adapter, set in the wiring. There are no fallback adapters:
@@ -227,6 +228,7 @@ so each language has its own normalizer, built on our own rules and a table of e
 |---|---|
 | `reel check <brief>` | validate only, in seconds; exits 0 ready, 1 ready with things to look at, 2 wrong |
 | `reel make <brief>` | ask every tool whether it is ready, then run the whole line for one brief, saying on standard error what it does (decision 140); exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
+| `reel make <brief> --pictures-only` | ask only the tools of Validate, Pictures and Changes and the notifier, paint the pictures and the changed pictures, save the job and stop: no voice, report, preview or video, so it works before the voice take exists; the last lines say where the pictures are, what wants a look and what comes next (effects that need places, the take, `reel make`); exits 0 or 1 by this run's warnings and the flags of the stations that ran, 2 brief or profile wrong, 3 stopped by an error (decision 141) |
 | `reel script <brief>` | print the reel's whole spoken text, to paste into a voice website; speaks nothing, writes nothing; exits 0, or 2 brief or profile wrong (decision 122) |
 | `reel status [project folder]` | where each video's job is (stations done) and what was flagged; the folder defaults to the current one; exits 0 |
 | `reel clean [project folder]` | show how much `work/` space finished videos whose last run was before today can free; with `--delete`, delete it; exits 0 (decision 121) |

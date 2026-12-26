@@ -24,8 +24,8 @@ from pathlib import Path
 
 from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.bare_edges import HEIGHT, WIDTH, has_bare_edge
+from reelfactory.application.counts import pictures_text
 from reelfactory.application.kept_pictures import KeptPictures
-from reelfactory.application.local_time import pictures_text
 from reelfactory.application.made_from import adapter_text, is_up_to_date, short_digest
 from reelfactory.application.scene_questions import PictureQuestions, questions_for_scene
 from reelfactory.domain.brief import Scene

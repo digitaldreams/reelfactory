@@ -6,7 +6,7 @@ itself. What an error means is the manager's decision: the wiring only hands it 
 pipeline to run.
 """
 
-from dataclasses import dataclass
+from dataclasses import dataclass, replace
 from pathlib import Path
 
 from reelfactory.adapters.local_disk import LocalDiskJobStore, LocalDiskProjectFiles
@@ -18,8 +18,9 @@ from reelfactory.application.check import CheckStation
 from reelfactory.application.clean import clean_videos
 from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
 from reelfactory.application.motion import MotionStation
-from reelfactory.application.outcome import RunOutcome
+from reelfactory.application.outcome import Ending, RunOutcome, full_run_ending
 from reelfactory.application.pictures import PicturesStation
+from reelfactory.application.pictures_only import PICTURES_ONLY_STATIONS, pictures_only_ending
 from reelfactory.application.pipeline import run_pipeline
 from reelfactory.application.profile_loader import load_profile_named_by_brief
 from reelfactory.application.render import RenderStation
@@ -82,6 +83,22 @@ class PreparedRun:
     stations: list[StationRunner]
     tools: dict[str, Tool]
 
+    def only_pictures(self) -> PreparedRun:
+        """The same run with only Validate, Pictures and Changes, and only their tools asked.
+
+        The notifier is asked too: the run still tells the owner how it ended. A tool of a
+        station left out (the voice take, the finisher, the art reviewer) is not asked, so it
+        cannot stop a run that never uses it (B111).
+        """
+        kept = [station for station in self.stations if station.name in PICTURES_ONLY_STATIONS]
+        used = [tool for station in kept for tool in station.tools_used]
+        asked = {
+            name: tool
+            for name, tool in self.tools.items()
+            if tool is self.notifier or any(tool is user for user in used)
+        }
+        return replace(self, stations=kept, tools=asked)
+
     def run_once(self) -> Job:
         """One run of the pipeline; the manager may call it again after a temporary error.
 
@@ -97,11 +114,19 @@ class PreparedRun:
         )
 
 
-def make_video(brief_path: Path) -> RunOutcome:
-    """Build the video of this brief through the manager, and say how it ended (B83)."""
+def make_video(brief_path: Path, pictures_only: bool = False) -> RunOutcome:
+    """Build the video of this brief through the manager, and say how it ended (B83).
+
+    With `pictures_only` only the pictures are painted and the job is saved (B111): the same
+    manager, waiting and notifying, with fewer stations and another ending.
+    """
     prepared = run_setup(lambda: prepare_run(brief_path))
     if isinstance(prepared, RunOutcome):
         return prepared
+    ending = full_run_ending(prepared.project.place.video_folder)
+    if pictures_only:
+        prepared = prepared.only_pictures()
+        ending = _pictures_only_ending_of(prepared, brief_path)
     readiness = run_setup(lambda: check_tools_ready(prepared.tools))
     if readiness.exit_code is not ExitCode.BUILT_CLEAN:
         return readiness  # a tool is not ready: nothing is made, no job is saved
@@ -113,6 +138,18 @@ def make_video(brief_path: Path) -> RunOutcome:
         prepared.project.files,
         prepared.project.place.video_folder,
         prepared.progress,
+        ending,
+    )
+
+
+def _pictures_only_ending_of(prepared: PreparedRun, brief_path: Path) -> Ending:
+    folder = prepared.project.place.video_folder
+    take = prepared.project.profile.settings.voice_take
+    return pictures_only_ending(
+        brief_path,
+        folder,
+        None if take is None else folder / take.file,
+        prepared.project.files,
     )
 
 

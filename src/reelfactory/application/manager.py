@@ -12,7 +12,7 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from reelfactory.application.local_time import local_time_text, log_time_line
-from reelfactory.application.outcome import RunOutcome
+from reelfactory.application.outcome import Ending, RunOutcome
 from reelfactory.application.sizes import size_text
 from reelfactory.domain.errors import (
     BriefWrongError,
@@ -21,10 +21,10 @@ from reelfactory.domain.errors import (
     TemporaryError,
     ToolNotReadyError,
 )
-from reelfactory.domain.exit_codes import ExitCode, exit_code_of
+from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import WaitingSettings
-from reelfactory.domain.project_layout import ERROR_LOG_FILE, REPORT_FILE
+from reelfactory.domain.project_layout import ERROR_LOG_FILE
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.notifier import Notifier
 from reelfactory.ports.progress import Progress
@@ -91,6 +91,7 @@ def run_managed(
     files: ProjectFiles,
     video_folder: Path,
     progress: Progress,
+    ending: Ending,
 ) -> RunOutcome:
     """Run the pipeline, waiting out temporary errors, and turn every ending into an outcome.
 
@@ -98,7 +99,8 @@ def run_managed(
     If the log of an unknown error cannot be written (a full disk), the first error and its
     traceback go into the message instead, so it is never hidden.
     Before each wait it says why, until when and which retry it is (B110), so a long wait
-    does not look like a hang.
+    does not look like a hang. When the run finishes, `ending` turns the job into the outcome:
+    the whole line and a pictures-only run end in different words (B111).
     """
     started_at = clock.now()
     temporary_errors = 0
@@ -126,7 +128,7 @@ def run_managed(
         except Exception as error:  # one of the two catch-alls, by design: the run has a log folder
             return _unknown_error_outcome(error, notifier, files, video_folder, clock)
         else:
-            return _finished_outcome(job, notifier, video_folder)
+            return _finished_outcome(job, ending, notifier)
 
 
 def _moment_to_retry(error: TemporaryError, waiting: WaitingSettings, clock: Clock) -> datetime:
@@ -167,10 +169,10 @@ def _reason_to_give_up(
     return None
 
 
-def _finished_outcome(job: Job, notifier: Notifier, video_folder: Path) -> RunOutcome:
-    message = f"Done: '{job.brief.title}'. Read {video_folder / REPORT_FILE} before posting."
-    notifier.notify(message)
-    return RunOutcome(exit_code_of(job), message, job)
+def _finished_outcome(job: Job, ending: Ending, notifier: Notifier) -> RunOutcome:
+    ended = ending(job)
+    notifier.notify(ended.message)
+    return RunOutcome(ended.exit_code, ended.message, job)
 
 
 def _not_enough_space_message(error: NotEnoughSpaceError) -> str:

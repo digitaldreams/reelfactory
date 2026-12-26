@@ -16,8 +16,8 @@ from dataclasses import dataclass, field
 from pathlib import Path
 
 from reelfactory.application.asking import ask_about_picture
+from reelfactory.application.counts import pictures_text
 from reelfactory.application.kept_pictures import KeptPictures
-from reelfactory.application.local_time import pictures_text
 from reelfactory.application.made_from import adapter_text, digest_of_made_from, short_digest
 from reelfactory.application.seen_change import (
     HEIGHT,

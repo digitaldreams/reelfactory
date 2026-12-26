@@ -64,7 +64,7 @@ An Effect line is one of these four. Points are pixels of the finished frame whe
 `steam` and `rain` may have a cue too; without one they are there from the start of the scene.
 
 The brackets may be left out while the painting does not exist yet: `- Effect: steam`, `- Effect: light @ word`,
-`- Effect: arrives travellers/cup.png @ word`. The engine then paints and builds without the effect, and the check `effects_without_places` names it (decision 133).
+`- Effect: arrives travellers/cup.png @ word`. The engine then paints and builds without the effect, and the check `effects_without_places` names it (decision 133). `reel make <brief> --pictures-only` paints first and stops, and its last lines name each scene that needs places and the picture to look at, so the places can be written before the one build (decision 141).
 
 A Change line says how the next picture differs from the scene's first one (`Picture` or `Image`):
 

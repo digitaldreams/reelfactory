@@ -1162,7 +1162,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
 - **Done when:** a test reads the lines of a whole run on the fakes, and of a run that waits; the normal output is unchanged. README 140, `docs/architecture.md` (ports), a new row in `docs/behaviour.md`.
 
 ### T17.4 Paint before the voice take exists
-- **Status:** doing
+- **Status:** done (26 Dec). One review: the code approved; a test of the real workflow added (paint, write the places, add a sound, a camera move and the take, build).
 - **Needs:** T17.3
 - **Problem:** `reel make` stops at once when `input/voice.mp3` is missing (decision 123), so pictures cannot be painted overnight. On 26 Dec, 25 briefs waited for a take, and 20 of them need the finished
   painting before an effect can be placed (`effects_without_places`).
@@ -1178,7 +1178,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   a new row in `docs/behaviour.md`.
 
 ### T17.5 A lost connection does not stop a run
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T17.4
 - **Problem:** when a connection drops while a request is being sent, Python wraps the error, and the adapter says the tool "is not running", so the run stops instead of waiting. A stall while an error answer is
   read escapes as an unknown error. Only the OpenAI adapter handles both (`_send`, `_exchange`, `_is_a_dropped_connection`).

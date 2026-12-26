@@ -164,10 +164,10 @@ In a few scenes one small thing happens inside the picture, just as the voice sa
 - At most 5 scenes of a reel, and one kind in a scene. Never on the first or the last scene only to decorate.
 - **Before the painting exists, plan it without points**: `- Effect: steam`, `- Effect: light @ word`. Let the `Picture` line leave room for it: "no steam",
   "the tray completely bare", lamps that are big enough to see.
-- **After the first `reel make`, set the points.** Open the scene's painting in `videos/<id>/pictures/`. When a scene has several (`scene-N-1`, `scene-N-2`), the video uses
+- **After the pictures are painted, set the points.** The user paints first with `uv run reel make videos/<id>/brief.md --pictures-only` (README 141; an agent never runs it unasked): it needs no voice take, and its last lines name each scene whose effects need places and the picture file to look at. A full `reel make` that was run before names them too. Open the scene's painting in `videos/<id>/pictures/`. When a scene has several (`scene-N-1`, `scene-N-2`), the video uses
   the one that the scene's `pictures` record in `job.json` names as `result`. Find the lamp, cup or window, and multiply its x and y by 1.2
   (the painting is 896 wide, the frame 1080). Steam starts at the coffee's surface, never at a lid; an arriving cup's point is its foot; a cup is about as wide as the
-  painted cups near it, or a third of a pot; its width is the whole file's, handle included. Then `reel make` again: only the video is drawn again.
+  painted cups near it, or a third of a pot; its width is the whole file's, handle included. Then make the voice take, and run `reel make` once: after `--pictures-only` it paints nothing again; after an earlier full build only the video is drawn again.
 - **Steam:** as wide as a third of a pot or most of a cup; it rises about 2.6 times its width. It is pale cream, so put it where something darker is behind it.
 - **The camera zooms, the labels do not.** Points are on the frame before the zoom; on screen a thing sits up to 1.25 times further from the middle. Leave
   room for that below a label and at the edges.

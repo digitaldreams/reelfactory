@@ -239,6 +239,24 @@ ElevenLabs' servers, so there is nothing to install, only a key.
 A fast take with short breaks is matched to the script's punctuation (decision 127). If the take still does not fit the lines, the run stops and names them: make a new take. A line changed after the take needs a new one too.
 A file you delete in `voice/` is made again by the next `reel make` (cut from the take again), and a file swapped by hand is noticed too (decision 138). The free plan's sound may not be posted, from the website either.
 
+**Paint first, take later** (decision 141). The pictures do not need the take, so paint them first and make the take when the effects have their places:
+
+```sh
+uv run reel make videos/<id>/brief.md --pictures-only
+```
+
+It paints the pictures and the changed pictures, saves the job and stops. It writes no voice, report or video, and it works without `input/voice.mp3`, without ffmpeg and without Claude: it asks only the painter, the picture checker, the renderer (for the text checks) and the notifier. Its last lines say where the pictures are, how many things there are to look at (`uv run reel status` shows the flags, `uv run reel check videos/<id>/brief.md` the warnings), and what comes next: the scenes whose effects need places (with the picture file to look at), the voice take if it is missing, and the `reel make` command. Then write the places into the brief, make the take, and run `uv run reel make videos/<id>/brief.md` once: it paints nothing again. Building twice, without `--pictures-only`, still works as before. On a page with paid pictures, `--pictures-only` spends money like `reel make` does.
+
+**Several briefs in one night.** One brief is one run, so use a shell loop. `caffeinate -i` keeps the Mac awake while the loop runs. A brief that fails (a wrong brief, a stopped tool) does not stop the next one, because the loop does not look at the exit code; each run prints its own ending, so keep them in a file (in `videos/`, which git ignores):
+
+```sh
+caffeinate -i sh -c 'for brief in videos/coffee-41/brief.md videos/coffee-42/brief.md videos/coffee-43/brief.md; do
+  echo "== $brief"; uv run reel make "$brief" --pictures-only; echo "exit code $?"
+done' 2>&1 | tee videos/overnight.log
+```
+
+It can be started again safely: finished pictures are kept, so a brief that is done only says so and a stopped one carries on where it stopped.
+
 **To let the API speak instead,** take the `[voice_take]` table out of `profiles/coffee-bd/settings.toml`. The rest of this section is about that way:
 
 1. Make an ElevenLabs account and create an API key. `coffee-bd` speaks with Liam for now, a built-in voice that the

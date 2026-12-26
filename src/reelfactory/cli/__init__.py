@@ -56,9 +56,18 @@ def check(brief: BriefArgument) -> None:
 
 
 @app.command()
-def make(brief: BriefArgument) -> None:
+def make(
+    brief: BriefArgument,
+    pictures_only: Annotated[
+        bool,
+        typer.Option(
+            "--pictures-only",
+            help="Only paint the pictures and stop: no voice take, report or video yet.",
+        ),
+    ] = False,
+) -> None:
     """Build the video of the brief and write its report."""
-    _print_and_exit(make_video(brief))
+    _print_and_exit(make_video(brief, pictures_only))
 
 
 @app.command()

@@ -1,5 +1,6 @@
 """The job: the one thing stations share. It holds the brief copy and what each station made."""
 
+from collections.abc import Iterable
 from datetime import datetime
 from enum import StrEnum
 from typing import Self
@@ -182,10 +183,20 @@ class Job(BaseModel):
         Records of a scene no longer in the brief are kept on disk but ignored here (B91), so
         they never reach the report or the exit code.
         """
+        return self.flags_from(Station)  # the class `Station` itself stands for every station
+
+    def flags_from(self, stations: Iterable[Station]) -> tuple[WeakResultFlag, ...]:
+        """The same flags, only from the records of these stations (B111).
+
+        A run that did not run every station must not count what an older build's other
+        stations left in the job.
+        """
+        wanted = frozenset(stations)
         scene_numbers = {scene.number for scene in self.brief.scenes}
         return tuple(
             flag
             for record in self.records
+            if record.station in wanted
             if record.scene_number is None or record.scene_number in scene_numbers
             for flag in record.flags
         )

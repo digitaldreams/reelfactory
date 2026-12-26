@@ -465,3 +465,24 @@ def test_b110_make_says_its_progress_on_standard_error_and_standard_output_is_un
         "scene 2, option 1: painted (picture 1 of 1)",
     ]
     assert lines[-1].endswith("report: done")
+
+
+def test_b111_make_pictures_only_paints_and_stops_without_a_take(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], TAKE_SETTINGS)
+
+    result = runner.invoke(app, ["make", str(brief), "--pictures-only"])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN, result.output
+    assert "The pictures are painted" in result.output
+    assert "save it as" in result.output  # the take is missing, and the page uses one
+    assert (brief.parent / "pictures" / "scene-2-1.png").is_file()
+    assert not (brief.parent / "report.md").exists()
+
+
+def test_b111_make_without_the_option_still_stops_at_a_missing_take(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE], TAKE_SETTINGS)
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert result.exit_code == ExitCode.STOPPED_BY_ERROR
+    assert not (brief.parent / "pictures").exists()

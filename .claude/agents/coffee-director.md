@@ -72,12 +72,12 @@ Do this before the owner makes the voice take, because a line changed later need
 
 ### 5. Place the effects
 
-After the first `reel make`, its report names the effects without places.
+After `reel make --pictures-only`, its last lines name each scene whose effects have no places, with the picture file the video will use; the job (`videos/<id>/job.json`, the scene's `pictures` record, its `result`) says the same. After a full `reel make`, its report names them.
 
 - Look at each painting (the one the video uses, as the guide says, or the scene's `Image`) and write the points in the brief, as the guide says.
 - If the painting has no room for the effect (it already has steam, the table is full), say so. Drop the effect; ask for a new painting only when the scene is weak without it.
-- Change only `Effect` and `Sound` lines. Finish with `reel check` saying "The brief is ready" (warnings are allowed, it then exits 1), and say the next `reel make` is due.
-- After that build, look at frames of each effect in `videos/<id>/work/frames/` (30 a second) and correct what is off, at most twice.
+- Change only `Effect` and `Sound` lines. Finish with `reel check` saying "The brief is ready" (warnings are allowed, it then exits 1), and say the next `reel make` is due (after `--pictures-only` it is the one build, once the voice take is there).
+- After the full build, look at frames of each effect in `videos/<id>/work/frames/` (30 a second) and correct what is off, at most twice.
 
 ## Never
 

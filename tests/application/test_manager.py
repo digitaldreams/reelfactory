@@ -10,7 +10,7 @@ from reelfactory.adapters.fakes import FakeAligner, FakeClock, FakeProgress, Fak
 from reelfactory.adapters.fakes.notifier import FakeNotifier
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
-from reelfactory.application.outcome import RunOutcome
+from reelfactory.application.outcome import RunOutcome, full_run_ending
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import (
     BriefWrongError,
@@ -71,6 +71,7 @@ class Managed:
             self.files,
             VIDEO_FOLDER,
             self.progress,
+            full_run_ending(VIDEO_FOLDER),
         )
         return outcome, attempts
 
@@ -298,6 +299,7 @@ def test_the_manager_fits_around_the_real_pipeline(factory: FactoryLine) -> None
         factory.files,
         factory.video_folder,
         factory.progress,
+        full_run_ending(factory.video_folder),
     )
     assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
     assert (factory.video_folder / "report.md").exists()
@@ -319,6 +321,7 @@ def test_b93_a_limit_in_a_later_station_waits_once_and_the_rerun_skips_finished_
         factory.files,
         factory.video_folder,
         factory.progress,
+        full_run_ending(factory.video_folder),
     )
     assert factory.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]
     assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
@@ -381,6 +384,7 @@ def test_b110_a_wait_says_why_until_when_and_which_retry_before_it_starts() -> N
         managed.files,
         VIDEO_FOLDER,
         ordered,
+        full_run_ending(VIDEO_FOLDER),
     )
 
     retries = managed.waiting.retries

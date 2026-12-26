@@ -17,8 +17,3 @@ def local_time_text(moment: datetime, now: datetime) -> str:
 def log_time_line(moment: datetime) -> str:
     """The first line of `error.log`: the time, with this Mac's zone offset."""
     return f"Time: {moment.astimezone():%Y-%m-%d %H:%M:%S %z}"
-
-
-def pictures_text(count: int) -> str:
-    """ "1 picture" or "3 pictures", for the lines that say how many are checked."""
-    return "1 picture" if count == 1 else f"{count} pictures"
