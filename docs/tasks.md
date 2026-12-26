@@ -1343,7 +1343,7 @@ requests that work; do not copy their style.
 - **Done when:** the port's contract passes on the played program; a picture of 270x480 comes back as 270x480; what did not change is the old picture, dot for dot; the old file is not touched; a page may have `drawthings` for one port and `comfyui` for the other; `make check` passes. Then the main session runs the `real` test once.
 
 ### T18.6 Changing the painter keeps finished pictures
-- **Status:** doing
+- **Status:** done (26 Dec). One review: one of the four comparisons had no test, and the text on how to paint again was not exact; both corrected. A read-only check of the 39 coffee-bd reels with saved work: with "keep" and ComfyUI the answer is the same as today for every reel; without "keep" all 349 pictures would be painted again.
 - **Needs:** T18.5
 - **Problem:** a picture notes which painter made it, with its options (`adapter_text`). So changing `use`, or one option, paints every finished picture again, and then draws every reel again. On coffee-bd that would be every reel made so far.
 - **Do:** `[pictures] when_painter_changes: Literal["repaint", "keep"] = "repaint"` in `PicturesSettings` (`domain/profile.py`), as `when_missing` was added for the voice take.
@@ -1355,7 +1355,7 @@ requests that work; do not copy their style.
 - **Done when**, each with a test: a finished job, run again with the other painter and "keep", makes nothing in any station, Render included, in both directions; the same for one changed option, and for the changer alone; a run stopped before its records were saved keeps its pictures by their notes; with "keep", changed words, a changed style and a deleted file paint again, with the new painter; with "repaint" everything is as before (`test_114_a_changed_image_generator_option_paints_again` stays unchanged); a job saved before this task, run again, makes nothing; `make check` passes.
 
 ### T18.7 coffee-bd uses ComfyUI, and the documents say how
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T18.6
 - **Do:**
   - `profiles/coffee-bd/settings.toml`: `when_painter_changes = "keep"`, both `use = "comfyui"`, the options as comments with their defaults (as for the other tools), and how to go back to Draw Things: the same two lines. No other page changes.

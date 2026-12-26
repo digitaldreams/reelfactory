@@ -223,12 +223,19 @@ class PicturesSettings(_Setting):
       On a page with a `style`, the style's own paper colour is used instead
     - `style`: the picture style a brief gets when it names none (README 119). Left out: the
       page keeps its whole look in `prompts/picture-style.md`, and its briefs may not name one
+    - `when_painter_changes`: "repaint" (the default) paints a finished picture again when the
+      page's painter or its options change; "keep" leaves finished pictures as they are and
+      only new or changed work gets the new painter (README 147). The painter's `width` and
+      `height` are among its options, so with "keep" old pictures stay at their old size
+      Trap: records keep the name of the painter that made them, so once a page has changed its
+      painter under "keep", the line must stay; without it every earlier picture is painted again
     """
 
     options: int = Field(ge=1, strict=True)
     rank_hook: bool = Field(default=True, strict=True)
     paper_colour: Colour | None = None
     style: str | None = Field(default=None, min_length=1, strict=True)
+    when_painter_changes: Literal["repaint", "keep"] = "repaint"
 
 
 class MotionSettings(_Setting):

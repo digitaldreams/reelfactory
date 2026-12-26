@@ -41,6 +41,7 @@ from reelfactory.application.validate import ValidateStation
 from reelfactory.application.voice import VoiceStation
 from reelfactory.domain.job import Job
 from reelfactory.domain.profile import PROFILE_FILES, Profile
+from reelfactory.ports.job_store import JobStore
 
 RUN_START = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
 SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
@@ -92,19 +93,20 @@ class DiskWithRoom(LocalDiskProjectFiles):
 class FactoryLine:
     """The fakes and the stations built from them, all working in one video folder."""
 
-    def __init__(self, root: Path) -> None:
-        profile = sample_profile()
+    def __init__(self, root: Path, profile: Profile | None = None) -> None:
+        """`profile` is for a second line on the same root: new fakes, the same disk."""
+        profile = profile if profile is not None else sample_profile()
         font = root / "shared" / "fonts" / "InterDisplay-Bold.ttf"
-        font.parent.mkdir(parents=True)
+        font.parent.mkdir(parents=True, exist_ok=True)
         reference = root / "profiles" / "sample" / "theme" / "reference" / "sample-reference.mp4"
-        reference.parent.mkdir(parents=True)
+        reference.parent.mkdir(parents=True, exist_ok=True)
         reference.write_bytes(b"reference video")
         font.write_bytes(b"font")  # the station only finds and fingerprints it; nothing draws
         files = DiskWithRoom(root)
         self.files = files
         self.progress = FakeProgress()
         self.profile = profile
-        self.job_store = FakeJobStore()
+        self.job_store: JobStore = FakeJobStore()
         folder = root / "videos" / "demo"
         self.video_folder = folder
         self.painter = FakeImageGenerator()

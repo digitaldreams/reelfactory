@@ -26,7 +26,13 @@ from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.bare_edges import HEIGHT, WIDTH, has_bare_edge
 from reelfactory.application.counts import pictures_text
 from reelfactory.application.kept_pictures import KeptPictures
-from reelfactory.application.made_from import adapter_text, is_up_to_date, short_digest
+from reelfactory.application.made_from import (
+    adapter_text,
+    is_up_to_date,
+    painter_key_to_ignore,
+    same_apart_from,
+    short_digest,
+)
 from reelfactory.application.scene_questions import PictureQuestions, questions_for_scene
 from reelfactory.domain.brief import Scene
 from reelfactory.domain.errors import BriefWrongError, NothingUsableError
@@ -155,7 +161,11 @@ class PicturesStation:
         if not self._files.file_exists(chosen):
             return False
         expected = {**work.made_from, f"file.{record.result}": self._files.fingerprint(chosen)}
-        return record.made_from == expected
+        return same_apart_from(
+            record.made_from,
+            expected,
+            painter_key_to_ignore(self._profile, "adapter.image_generator"),
+        )
 
     def _use_supplied_image(self, job: Job, scene: Scene, image_name: str) -> Job:
         """B23: keep the brief's name, make nothing; only the file's fingerprint is read."""
@@ -266,7 +276,9 @@ class PicturesStation:
             "picture_style": short_digest(self._profile.picture_style),
             "image_generator": adapter_text(self._profile, ToolPort.IMAGE_GENERATOR),
         }
-        if self._kept.has(path, painted_from):
+        if self._kept.has(
+            path, painted_from, painter_key_to_ignore(self._profile, "image_generator")
+        ):
             self._progress.say(f"{label}: kept from an earlier run ({place})")
             return PictureOption(file=file, from_description=which, painted=True)
         painted = self._image_generator.generate(description, self._profile.picture_style, path)

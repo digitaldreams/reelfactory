@@ -136,6 +136,14 @@ shows when the first picture is painted.
 
 Draw Things must stay open for the whole build.
 
+**Changing the painter later** (decision 147). Changing `use` or an option of `[adapters.image_generator]` or
+`[adapters.picture_changer]` paints every finished picture again, unless the page has `[pictures] when_painter_changes = "keep"`.
+Then finished pictures stay, at their old size too (the size is one of the painter's options), and only new or changed work uses the new
+painter. **Trap:** records keep the name of the painter that made them, so once a page has changed its painter under "keep", the line must
+stay. Taking it out, or setting "repaint", paints every picture of the earlier painter again. Going back to the earlier painter is only the
+`use` line, with "keep" left in. To paint a scene again with the new painter, delete all its files, `pictures/scene-<n>-*` (a record knows only
+its chosen option, so deleting one other file makes nothing again), or the whole `pictures/` folder, and run `reel make`.
+
 ### 4.2 Molmo (the picture checker)
 
 Molmo runs in Ollama, which step 2 installed:

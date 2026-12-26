@@ -7,7 +7,9 @@ The keys are plain and readable:
 - `scene.line`, `scene.mood`, `scene.picture`, `scene.image`: the scene's fields that were used
 - `prompt.<name>`: a short digest of a profile prompt, for example `prompt.picture-style`
 - `adapter.<port>`: the adapter chosen for a port with its options, for example
-  `adapter.image_generator`
+  `adapter.image_generator`. With `[pictures] when_painter_changes = "keep"` the painter's two
+  keys, `adapter.image_generator` and `adapter.picture_changer`, are left out of the comparison
+  (README 147): see `same_apart_from`. The setting itself is in no `made_from`
 - `questions.checks`, `questions.facts`: digests of a scene's picture questions
 - `pictures.options`: how many options a description gets
 - `language`: the profile's language
@@ -64,6 +66,31 @@ def is_up_to_date(
     """True when the job already holds this station's result for the scene, made from the same."""
     record = job.record_for(scene_number, station)
     return record is not None and record.made_from == made_from
+
+
+def painter_key_to_ignore(profile: Profile, key: str) -> str | None:
+    """The painter's key to leave out of a comparison: only on a page that keeps its pictures.
+
+    Both picture stations ask here, so "keep" means one thing (README 147).
+    """
+    if profile.settings.pictures.when_painter_changes == "keep":
+        return key
+    return None
+
+
+def same_apart_from(first: dict[str, str], second: dict[str, str], ignored_key: str | None) -> bool:
+    """True when two records are the same, not counting one named key (README 147).
+
+    The key may be different, or missing on either side; every other key must match exactly.
+    `None` ignores nothing, which is how a page that repaints compares. Pictures, Changes and the
+    notes beside pictures all compare through this, so "the painter does not count" means one
+    thing everywhere.
+    """
+    return _without(first, ignored_key) == _without(second, ignored_key)
+
+
+def _without(record: dict[str, str], ignored_key: str | None) -> dict[str, str]:
+    return {key: value for key, value in record.items() if key != ignored_key}
 
 
 def file_key(result: str) -> str:

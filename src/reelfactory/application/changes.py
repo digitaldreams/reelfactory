@@ -18,7 +18,13 @@ from pathlib import Path
 from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.counts import pictures_text
 from reelfactory.application.kept_pictures import KeptPictures
-from reelfactory.application.made_from import adapter_text, digest_of_made_from, short_digest
+from reelfactory.application.made_from import (
+    adapter_text,
+    digest_of_made_from,
+    painter_key_to_ignore,
+    same_apart_from,
+    short_digest,
+)
 from reelfactory.application.seen_change import (
     HEIGHT,
     WIDTH,
@@ -159,10 +165,12 @@ class ChangesStation:
             return False
         if work.first_name in record.changed_pictures:
             return False
-        return record.made_from == {
-            **work.made_from,
-            **self._fingerprints_of(record.changed_pictures),
-        }
+        expected = {**work.made_from, **self._fingerprints_of(record.changed_pictures)}
+        return same_apart_from(
+            record.made_from,
+            expected,
+            painter_key_to_ignore(self._profile, "adapter.picture_changer"),
+        )
 
     def _fingerprints_of(self, names: tuple[str, ...]) -> dict[str, str]:
         paths = {name: self._video_folder / name for name in names}
@@ -205,7 +213,9 @@ class ChangesStation:
             "first_picture": self._files.fingerprint(change.first_picture),
             "picture_changer": adapter_text(self._profile, ToolPort.PICTURE_CHANGER),
         }
-        painted = self._kept.has(path, painted_from)
+        painted = self._kept.has(
+            path, painted_from, painter_key_to_ignore(self._profile, "picture_changer")
+        )
         if painted:
             self._progress.say(f"{label}: kept from an earlier run ({place})")
         else:
