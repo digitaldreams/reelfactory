@@ -1277,7 +1277,7 @@ requests that work; do not copy their style.
 - **Done when:** with fakes, in both stations: the order is paints, release, checks, in every round (B24); nothing to check means no release by the station; a second round paints after the release; Draw Things and OpenAI behave as before, because their `release` does nothing; `make check` passes.
 
 ### T18.3 The ComfyUI program: start it, use it, stop it
-- **Status:** doing
+- **Status:** done (26 Dec). One review, eight fixes. The program stays in the Terminal's own group, so closing the window ends it too; a refused workflow names the node and the value; tests that could fail by chance were made steady.
 - **Needs:** T18.2
 - **Do:** `src/reelfactory/adapters/comfyui/program.py`, one class that owns the running program. It is not in the wiring yet.
   - **Given:** `folder` (holds `main.py`, `.venv/bin/python` and `custom_nodes/`), `models_folder`, the three file names (`model`, `text_encoder`, `vae`), `start_timeout_seconds`, and `sleep` for tests. `~` works in both folders.
@@ -1300,7 +1300,7 @@ requests that work; do not copy their style.
 - **Done when:** one test for each bullet above, among them: no process and no temporary folder is left after `stop`, after a failed start and after a time out; the program listens on 127.0.0.1 only; two programs at once get two ports; a start after `stop` works; `make check` passes.
 
 ### T18.4 The ComfyUI painter
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T18.3
 - **Do:** `adapters/comfyui/painting.py` (one request, tried a few times, shared with the changer), `workflow.py` (builds the workflow) and `image_generator.py` (`ComfyUiImageGenerator`), and a recipe `"comfyui"` in `IMAGE_GENERATORS` of `wiring/adapters.py`.
   - **Options and defaults:** `folder = "~/ComfyUI-Installs/ComfyUI/ComfyUI"`, `models_folder = "~/ComfyUI-Shared/models"` (where Comfy Desktop puts them), `model = "flux-3-image-klein-UD-Q4_K_XL.gguf"`, `text_encoder = "qwen3vl_4b_fp8_scaled.safetensors"`, `vae = "flux2-vae.safetensors"`,
@@ -1334,6 +1334,7 @@ requests that work; do not copy their style.
 - **Needs:** T18.4
 - **Do:** `adapters/comfyui/picture_changer.py` (`ComfyUiPictureChanger`) and a recipe `"comfyui"` in `PICTURE_CHANGERS`. The options are the painter's without `width`, `height` and `largest_blank_strip`, and `steps = 4`.
   - The workflow is the painter's with four differences: `old: LoadImage image=<name>`; `old_latent: VAEEncode pixels=[old, 0], vae=[vae, 0]`; `with_old: ReferenceLatent conditioning=[words, 0], latent=[old_latent, 0]`; and `positive` and `nothing` take `[with_old, 0]` instead of `[words, 0]`.
+  - The old picture is put in again inside each try, right before `run`: a stop between two tries empties the input folder, and ComfyUI would then refuse the workflow as if an option were wrong. A test: the first try crashes, the second succeeds.
   - The request goes in as it comes: the station already adds "Keep everything else ...".
   - Size: each side of the old picture goes to the nearest multiple of 16 inside 256 to 4096, the picture is resized to that before it is put in, and the painting is resized back. Then `only_the_changed_part(before, painted)` and save as PNG. This is what `drawthings/picture_changer.py` does with 64.
   - The painter and the changer each own their program. They never run at the same time: the pipeline releases the painter when the Pictures station is done.
@@ -1373,6 +1374,6 @@ requests that work; do not copy their style.
 ### Known risks
 - **Slower:** about 26 minutes of painting for 12 pictures instead of 15, before checks and second tries. Each round starts ComfyUI again, which costs its start and one loading of the model.
 - **ComfyUI updates itself** when Comfy Desktop is opened, and an update may break the add-on. Going back to Draw Things is the same two `use` lines.
-- **A build that is killed hard** (`kill -9`) can leave ComfyUI running. Ctrl+C, an error and a normal end stop it.
+- **A build that is killed from outside** (`kill`, `kill -9`) can leave ComfyUI running. Ctrl+C, closing the Terminal window, an error and a normal end stop it.
 - **Mistakes in pictures:** in the test of four pictures, the bee came out without wings. The checks and gate 18 will show if ComfyUI makes more of them.
 - **The model's licence** (the same one as in Draw Things) allows selling the pictures below US$5 million revenue a year. It asks for a review before publishing, and for saying that AI made them where the law requires it.
