@@ -8,8 +8,9 @@ The order of things (architecture section 6):
    still up to date and redo only what changed (B90). Records of a scene that is no longer in
    the brief stay in the job, but no station reads them (B91).
 3. Note when this run started, for the report's run time.
-4. Run each station in order. When it is done, even when it raised, release the tools it used
-   (B97). After it finishes, save the job.
+4. Run each station in order. Say when it starts and when it is done (B110); a station that
+   raised gets no "done" line, the manager says why. When it is done, even when it raised,
+   release the tools it used (B97). After it finishes, save the job.
 
 The pipeline catches no error: the manager decides on them.
 """
@@ -21,6 +22,7 @@ from reelfactory.application.station import StationRunner
 from reelfactory.domain.job import Job
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.job_store import JobStore
+from reelfactory.ports.progress import Progress
 
 
 def run_pipeline(
@@ -29,11 +31,14 @@ def run_pipeline(
     job_store: JobStore,
     stations: list[StationRunner],
     clock: Clock,
+    progress: Progress,
 ) -> Job:
     """Run every station in order and return the final job."""
     job = _start_job(brief_text, video_folder, job_store, clock)
     for station in stations:
+        progress.say(f"{station.name}: started")
         job = _run_one(station, job)
+        progress.say(f"{station.name}: done")
         job_store.save(video_folder, job)
     return job
 

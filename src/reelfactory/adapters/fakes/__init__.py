@@ -9,6 +9,7 @@ from reelfactory.adapters.fakes.motion_generator import FakeMotionGenerator
 from reelfactory.adapters.fakes.notifier import FakeNotifier
 from reelfactory.adapters.fakes.picture_changer import FakePictureChanger
 from reelfactory.adapters.fakes.picture_inspector import FakePictureInspector
+from reelfactory.adapters.fakes.progress import FakeProgress
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.adapters.fakes.renderer import FakeRenderer
 from reelfactory.adapters.fakes.speech_synthesizer import FakeSpeechSynthesizer
@@ -28,6 +29,7 @@ __all__ = [
     "FakeNotifier",
     "FakePictureChanger",
     "FakePictureInspector",
+    "FakeProgress",
     "FakeProjectFiles",
     "FakeRenderer",
     "FakeSpeechSynthesizer",

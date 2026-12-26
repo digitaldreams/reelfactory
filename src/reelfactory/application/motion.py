@@ -37,6 +37,10 @@ class MotionStation:
         self._video_folder = video_folder
 
     @property
+    def name(self) -> Station:
+        return Station.MOTION
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return (self._motion_generator,)
 

@@ -88,6 +88,20 @@ The demo's pictures are files in `videos/demo/input/`, so it needs no AI app. Wh
 Run `reel make` again: with nothing changed it makes nothing new. After a change it builds `demo-2.mp4` and keeps
 `demo-1.mp4`.
 
+While it works, `reel make` says on standard error what it is doing, one short line at a time with this Mac's own time in front (decision 140). A build can take 20 to 45 minutes, so you can see it is not stuck:
+
+```text
+09:12:03  validate: started
+09:12:03  validate: done
+09:12:03  pictures: started
+09:12:41  scene 2, option 1: painted (picture 1 of 11)
+09:19:10  checking 11 pictures
+09:26:52  scene 1, option 2: kept from an earlier run (picture 1 of 1)
+09:41:07  waiting until 14:35 (retry 1 of 3): <the reason the tool gave>
+```
+
+A line like the last one means a usage limit or a busy server: the run waits and goes on by itself. A date shows in front of the time when it is not today. The finished video's message and the exit code are not changed.
+
 `reel make` ends with an exit code. 0: built, nothing to look at. 1: built, the report lists things to look at.
 2: the brief or profile is wrong, nothing built. 3: a tool or the run failed, no video.
 

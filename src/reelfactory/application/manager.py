@@ -11,6 +11,7 @@ from collections.abc import Callable, Mapping
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from reelfactory.application.local_time import local_time_text, log_time_line
 from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.sizes import size_text
 from reelfactory.domain.errors import (
@@ -26,6 +27,7 @@ from reelfactory.domain.profile import WaitingSettings
 from reelfactory.domain.project_layout import ERROR_LOG_FILE, REPORT_FILE
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.notifier import Notifier
+from reelfactory.ports.progress import Progress
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 
@@ -88,12 +90,15 @@ def run_managed(
     notifier: Notifier,
     files: ProjectFiles,
     video_folder: Path,
+    progress: Progress,
 ) -> RunOutcome:
     """Run the pipeline, waiting out temporary errors, and turn every ending into an outcome.
 
     `run_once` runs the pipeline once; calling it again reruns it, skipping finished work.
     If the log of an unknown error cannot be written (a full disk), the first error and its
     traceback go into the message instead, so it is never hidden.
+    Before each wait it says why, until when and which retry it is (B110), so a long wait
+    does not look like a hang.
     """
     started_at = clock.now()
     temporary_errors = 0
@@ -103,9 +108,10 @@ def run_managed(
         except TemporaryError as error:
             temporary_errors += 1
             moment = _moment_to_retry(error, waiting, clock)
-            reason = _reason_to_give_up(error, temporary_errors, moment, started_at, waiting)
+            reason = _reason_to_give_up(error, temporary_errors, moment, started_at, waiting, clock)
             if reason is not None:
                 return _notified(notifier, ExitCode.STOPPED_BY_ERROR, reason)
+            progress.say(_waiting_line(error, moment, temporary_errors, waiting, clock))
             clock.wait_until(moment)
         except ToolNotReadyError as error:
             message = f"A tool is not ready: {error}\nHow to fix it: {error.fix_hint}"
@@ -118,7 +124,7 @@ def run_managed(
         except NotEnoughSpaceError as error:
             return _notified(notifier, ExitCode.STOPPED_BY_ERROR, _not_enough_space_message(error))
         except Exception as error:  # one of the two catch-alls, by design: the run has a log folder
-            return _unknown_error_outcome(error, notifier, files, video_folder)
+            return _unknown_error_outcome(error, notifier, files, video_folder, clock)
         else:
             return _finished_outcome(job, notifier, video_folder)
 
@@ -130,19 +136,32 @@ def _moment_to_retry(error: TemporaryError, waiting: WaitingSettings, clock: Clo
     return clock.now() + timedelta(minutes=waiting.default_minutes)
 
 
+def _waiting_line(
+    error: TemporaryError,
+    moment: datetime,
+    temporary_errors: int,
+    waiting: WaitingSettings,
+    clock: Clock,
+) -> str:
+    """What the human reads before a wait: the error's own words, until when, which retry."""
+    until = local_time_text(moment, clock.now())
+    return f"waiting until {until} (retry {temporary_errors} of {waiting.retries}): {error}"
+
+
 def _reason_to_give_up(
     error: TemporaryError,
     temporary_errors: int,
     moment: datetime,
     started_at: datetime,
     waiting: WaitingSettings,
+    clock: Clock,
 ) -> str | None:
     """Why waiting is no longer sensible, or None when the manager should wait and retry."""
     if temporary_errors > waiting.retries:
         return f"Gave up after {waiting.retries} retries. Last error: {error}"
     if moment > started_at + timedelta(hours=waiting.give_up_after_hours):
         return (
-            f"Gave up: waiting until {moment:%Y-%m-%d %H:%M} would pass "
+            f"Gave up: waiting until {local_time_text(moment, clock.now())} would pass "
             f"{waiting.give_up_after_hours:g} hours after the start. Error: {error}"
         )
     return None
@@ -163,8 +182,8 @@ def _not_enough_space_message(error: NotEnoughSpaceError) -> str:
     ]
     if error.own_work_bytes > 0:
         lines.append(
-            f"This video's old work/ folder ({size_text(error.own_work_bytes)}) is deleted "
-            "before drawing and is counted already."
+            f"This video's old frames, about {size_text(error.own_work_bytes)} in work/, "
+            "are deleted before drawing and are counted already."
         )
     lines.append("The pictures and the voice are kept, so a rerun is quick once there is room.")
     lines.append(
@@ -175,14 +194,19 @@ def _not_enough_space_message(error: NotEnoughSpaceError) -> str:
 
 
 def _unknown_error_outcome(
-    error: Exception, notifier: Notifier, files: ProjectFiles, video_folder: Path
+    error: Exception,
+    notifier: Notifier,
+    files: ProjectFiles,
+    video_folder: Path,
+    clock: Clock,
 ) -> RunOutcome:
     """Keep the error and its traceback in the video's folder, then stop.
 
-    When the log cannot be written, the traceback has no other place: it goes into the message.
+    The log starts with the time, this Mac's own (B110). When the log cannot be written, the
+    time and the traceback have no other place: they go into the message.
     """
     log_path = video_folder / ERROR_LOG_FILE
-    trace = "".join(traceback.format_exception(error))
+    trace = log_time_line(clock.now()) + "\n" + "".join(traceback.format_exception(error))
     try:
         files.write_text(video_folder, log_path, trace)
     except OSError as log_problem:

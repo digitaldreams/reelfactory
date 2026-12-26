@@ -11,6 +11,7 @@ from pathlib import Path
 
 from reelfactory.adapters.local_disk import LocalDiskJobStore, LocalDiskProjectFiles
 from reelfactory.adapters.system import SystemClock
+from reelfactory.adapters.terminal import TerminalProgress
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.changes import ChangesStation
 from reelfactory.application.check import CheckStation
@@ -39,6 +40,7 @@ from reelfactory.domain.validation import ValidationWarning
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.job_store import JobStore
 from reelfactory.ports.notifier import Notifier
+from reelfactory.ports.progress import Progress
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.wiring.adapters import (
@@ -76,6 +78,7 @@ class PreparedRun:
     job_store: JobStore
     clock: Clock
     notifier: Notifier
+    progress: Progress
     stations: list[StationRunner]
     tools: dict[str, Tool]
 
@@ -90,6 +93,7 @@ class PreparedRun:
             self.job_store,
             self.stations,
             self.clock,
+            self.progress,
         )
 
 
@@ -108,6 +112,7 @@ def make_video(brief_path: Path) -> RunOutcome:
         prepared.notifier,
         prepared.project.files,
         prepared.project.place.video_folder,
+        prepared.progress,
     )
 
 
@@ -203,6 +208,7 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     files = project.files
     tools = build_tools(profile, read_secrets(project.place.root, SECRET_NAMES))
     clock = SystemClock()
+    progress = TerminalProgress(clock)  # fixed, not a profile choice, like the clock
     folder = project.place.video_folder
     voice_station, tools_by_port = _voice_of(profile, tools, folder, files)
     stations: list[StationRunner] = [
@@ -214,8 +220,9 @@ def prepare_run(brief_path: Path) -> PreparedRun:
             profile,
             folder,
             files,
+            progress,
         ),
-        *_changes_of(profile, tools, folder, files),
+        *_changes_of(profile, tools, folder, files, progress),
         voice_station,
         MotionStation(tools.motion_generator, profile, folder),
         RenderStation(tools.renderer, tools.video_finisher, profile, folder, files),
@@ -227,18 +234,22 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         ),
         ReportStation(folder, files, clock),
     ]
-    return PreparedRun(project, LocalDiskJobStore(), clock, tools.notifier, stations, tools_by_port)
+    return PreparedRun(
+        project, LocalDiskJobStore(), clock, tools.notifier, progress, stations, tools_by_port
+    )
 
 
 def _changes_of(
-    profile: Profile, tools: Tools, folder: Path, files: ProjectFiles
+    profile: Profile, tools: Tools, folder: Path, files: ProjectFiles, progress: Progress
 ) -> list[StationRunner]:
     """The Changes station, or none: Validate refuses a Change on a page without a changer (134)."""
     if tools.picture_changer is None:
         return []
     inspector = build_picture_inspector(profile)
     return [
-        ChangesStation(tools.picture_changer, tools.vision_model, inspector, profile, folder, files)
+        ChangesStation(
+            tools.picture_changer, tools.vision_model, inspector, profile, folder, files, progress
+        )
     ]
 
 

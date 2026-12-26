@@ -6,7 +6,12 @@ from pathlib import Path
 
 import pytest
 
-from reelfactory.adapters.fakes import FakeImageGenerator, FakePictureInspector, FakeVisionModel
+from reelfactory.adapters.fakes import (
+    FakeImageGenerator,
+    FakePictureInspector,
+    FakeProgress,
+    FakeVisionModel,
+)
 from reelfactory.adapters.fakes.fake_tool import Call
 from reelfactory.adapters.local_disk.project_files import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
@@ -56,6 +61,7 @@ class Setup:
         self.painter = FakeImageGenerator(shared_calls=self.shared_calls)
         self.checker = FakeVisionModel(shared_calls=self.shared_calls)
         self.inspector = FakePictureInspector()
+        self.progress = FakeProgress()
 
     def station(self, profile: Profile | None = None) -> PicturesStation:
         return PicturesStation(
@@ -65,6 +71,7 @@ class Setup:
             profile or self.profile,
             self.video_folder,
             self.files,
+            self.progress,
         )
 
 
@@ -1113,3 +1120,56 @@ def test_on_a_tie_the_closest_is_the_one_that_breaks_no_page_rule(setup: Setup) 
 
     assert record.result == "pictures/scene-2-backup-1.png"
     assert record.flags[0].what == "no option passed; the closest one was used"
+
+
+# --- B110: each picture says what happened to it ---
+
+
+def test_b110_a_picture_kept_from_an_earlier_stopped_run_says_kept(setup: Setup) -> None:
+    """A fresh job (no records) after a run whose pictures were kept: nothing is painted again."""
+    brief = run_intake(after_the_hook("- Picture: A ship"))
+    setup.station().run(brief)
+    setup.progress.lines.clear()
+
+    setup.station().run(brief)
+
+    assert setup.progress.lines == [
+        "scene 2, option 1: kept from an earlier run (picture 1 of 1)",
+        "checking 1 picture",
+    ]
+
+
+def test_b110_an_option_the_painter_could_not_make_says_so_and_is_not_checked(
+    setup: Setup,
+) -> None:
+    setup.painter.make_nothing_for(picture(setup, 2, 1))
+
+    setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+
+    assert setup.progress.lines[:3] == [
+        "scene 2, option 1: not made (picture 1 of 1)",
+        "scene 2, option 2: painted (picture 1 of 1)",
+        "checking 1 picture",
+    ]
+
+
+def test_b110_a_supplied_image_and_a_finished_scene_say_nothing(setup: Setup) -> None:
+    job = setup.station().run(run_intake(after_the_hook("- Picture: A ship")))
+    setup.progress.lines.clear()
+
+    setup.station().run(job)
+
+    assert setup.progress.lines == []
+
+
+def test_b110_a_backup_round_says_backup_option_and_its_checking(setup: Setup) -> None:
+    check = setup.profile.check_questions[0].text
+    for number in all_options(setup):
+        setup.checker.say_no_to(picture(setup, 2, number), check)
+    setup.progress.lines.clear()
+
+    setup.station().run(run_intake(after_the_hook(WITH_FLAG_AND_BACKUP)))
+
+    lines = setup.progress.lines
+    at = lines.index("scene 2, backup option 1: painted (picture 1 of 1)")
+    assert lines[at + 1] == "checking 1 picture"

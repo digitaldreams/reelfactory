@@ -202,6 +202,7 @@ def test_all_painting_comes_before_all_checking_in_a_round(factory: FactoryLine)
         factory.profile,
         factory.video_folder,
         factory.files,
+        factory.progress,
     )
 
     station.run(job)
@@ -320,3 +321,45 @@ def test_the_cut_to_a_changed_picture_is_planned(factory: FactoryLine) -> None:
     assert isinstance(timeline, Timeline)
 
     assert any(second == pytest.approx(0.8) for second in planned_changes(timeline))
+
+
+def test_b110_changes_say_each_picture_and_the_round_of_checking(factory: FactoryLine) -> None:
+    show_change(factory, name_of(1, 1), name_of(2, 1))
+    job = factory.pictures.run(job_of(SINK + CLEAR))
+    factory.progress.lines.clear()
+
+    factory.changes.run(job)
+
+    assert factory.progress.lines == [
+        "scene 1, change 1, option 1: painted (picture 1 of 2)",
+        "scene 1, change 2, option 1: painted (picture 2 of 2)",
+        "checking 2 pictures",
+    ]
+
+
+def test_b110_a_change_kept_from_an_earlier_run_says_kept(factory: FactoryLine) -> None:
+    show_change(factory, name_of(1, 1))
+    job = factory.pictures.run(job_of(SINK))
+    factory.changes.run(job)
+    factory.progress.lines.clear()
+
+    factory.changes.run(job)  # the job has no Changes record yet: the kept picture is reused
+
+    assert factory.progress.lines == [
+        "scene 1, change 1, option 1: kept from an earlier run (picture 1 of 1)",
+        "checking 1 picture",
+    ]
+
+
+def test_b110_a_change_the_tool_could_not_make_says_so(factory: FactoryLine) -> None:
+    factory.changer.make_nothing_for(factory.video_folder / name_of(1, 1))
+    show_change(factory, name_of(1, 2))
+    job = factory.pictures.run(job_of(SINK))
+    factory.progress.lines.clear()
+
+    factory.changes.run(job)
+
+    assert factory.progress.lines[:2] == [
+        "scene 1, change 1, option 1: not made (picture 1 of 1)",
+        "scene 1, change 1, option 2: painted (picture 1 of 1)",
+    ]

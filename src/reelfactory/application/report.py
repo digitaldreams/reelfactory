@@ -28,6 +28,10 @@ class ReportStation:
         self._clock = clock
 
     @property
+    def name(self) -> Station:
+        return Station.REPORT
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return ()
 

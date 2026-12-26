@@ -44,6 +44,10 @@ class VoiceStation:
         self._files = files
 
     @property
+    def name(self) -> Station:
+        return Station.VOICE
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return (self._text_normalizer, self._speech_synthesizer, self._aligner)
 

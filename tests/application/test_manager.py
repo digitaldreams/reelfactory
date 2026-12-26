@@ -6,7 +6,7 @@ from pathlib import Path
 import pytest
 from factory_line import HOOK_PAINTS, RUN_START, SAMPLE, FactoryLine, job_of
 
-from reelfactory.adapters.fakes import FakeAligner, FakeClock, FakeRenderer
+from reelfactory.adapters.fakes import FakeAligner, FakeClock, FakeProgress, FakeRenderer
 from reelfactory.adapters.fakes.notifier import FakeNotifier
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
 from reelfactory.application.manager import check_tools_ready, run_managed, run_setup
@@ -59,11 +59,18 @@ class Managed:
         self.clock = FakeClock(RUN_START)
         self.notifier = FakeNotifier()
         self.files = FakeProjectFiles(ROOT)
+        self.progress = FakeProgress()
 
     def run(self, *errors: Exception) -> tuple[RunOutcome, Attempts]:
         attempts = Attempts(*errors)
         outcome = run_managed(
-            attempts, self.waiting, self.clock, self.notifier, self.files, VIDEO_FOLDER
+            attempts,
+            self.waiting,
+            self.clock,
+            self.notifier,
+            self.files,
+            VIDEO_FOLDER,
+            self.progress,
         )
         return outcome, attempts
 
@@ -242,9 +249,10 @@ def test_b109_a_rebuild_says_the_disk_free_space_and_its_own_old_frames_apart() 
     outcome, _ = managed.run(NotEnoughSpaceError(9_000_000_000, 1_000_000_000, 8_500_000_000))
     assert "the disk has 1.0 GB free" in outcome.message
     assert "9.5 GB" not in outcome.message
-    assert "old work/ folder (8.5 GB) is deleted before drawing and is counted already" in (
-        outcome.message
-    )
+    assert (
+        "This video's old frames, about 8.5 GB in work/, "
+        "are deleted before drawing and are counted already."
+    ) in outcome.message
 
 
 class FullDiskProjectFiles(FakeProjectFiles):
@@ -283,7 +291,13 @@ def test_the_manager_fits_around_the_real_pipeline(factory: FactoryLine) -> None
     factory.write_brief("One two three.|A ship|Slow zoom", "Four five.|A sea")
     notifier = FakeNotifier()
     outcome = run_managed(
-        factory.run, sample_waiting(), factory.clock, notifier, factory.files, factory.video_folder
+        factory.run,
+        sample_waiting(),
+        factory.clock,
+        notifier,
+        factory.files,
+        factory.video_folder,
+        factory.progress,
     )
     assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
     assert (factory.video_folder / "report.md").exists()
@@ -298,7 +312,13 @@ def test_b93_a_limit_in_a_later_station_waits_once_and_the_rerun_skips_finished_
     factory.synthesizer.fail_next(TemporaryError("usage limit", retry_at=LIMIT_TIME))
     notifier = FakeNotifier()
     outcome = run_managed(
-        factory.run, sample_waiting(), factory.clock, notifier, factory.files, factory.video_folder
+        factory.run,
+        sample_waiting(),
+        factory.clock,
+        notifier,
+        factory.files,
+        factory.video_folder,
+        factory.progress,
     )
     assert factory.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]
     assert outcome.exit_code in (ExitCode.BUILT_CLEAN, ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT)
@@ -334,3 +354,84 @@ def test_b83_setup_with_any_other_error_stops_with_a_plain_message() -> None:
     assert "OSError: disk gone" in outcome.message
     assert "Traceback" in outcome.message
     assert "in setup" in outcome.message  # the trace names where the error came from
+
+
+class OrderedProgress:
+    """Notes how many waits the clock had made when each line was said."""
+
+    def __init__(self, clock: FakeClock) -> None:
+        self._clock = clock
+        self.said: list[tuple[str, int]] = []
+
+    def say(self, line: str) -> None:
+        self.said.append((line, len(self._clock.waits)))
+
+
+@pytest.mark.usefixtures("dhaka_time")
+def test_b110_a_wait_says_why_until_when_and_which_retry_before_it_starts() -> None:
+    managed = Managed()
+    ordered = OrderedProgress(managed.clock)
+    attempts = Attempts(TemporaryError("usage limit", retry_at=LIMIT_TIME))
+
+    outcome = run_managed(
+        attempts,
+        managed.waiting,
+        managed.clock,
+        managed.notifier,
+        managed.files,
+        VIDEO_FOLDER,
+        ordered,
+    )
+
+    retries = managed.waiting.retries
+    # 11:02 UTC is 17:02 in Dhaka, the same day as the start (15:00 there): no date
+    assert ordered.said == [(f"waiting until 17:02 (retry 1 of {retries}): usage limit", 0)]
+    assert managed.clock.waits == [LIMIT_TIME + timedelta(minutes=2)]  # waited after it spoke
+    assert attempts.count == 2  # and then the run went on
+    assert outcome.exit_code is ExitCode.BUILT_CLEAN
+
+
+def test_b110_each_wait_is_said_with_its_own_retry_number() -> None:
+    managed = Managed()
+    managed.run(TemporaryError("busy"), TemporaryError("still busy"))
+    retries = managed.waiting.retries
+    lines = managed.progress.lines
+    assert [line.split(": ", 1)[1] for line in lines] == ["busy", "still busy"]
+    assert f"(retry 1 of {retries})" in lines[0]
+    assert f"(retry 2 of {retries})" in lines[1]
+
+
+@pytest.mark.usefixtures("dhaka_time")
+def test_b110_giving_up_says_nothing_and_names_this_macs_time() -> None:
+    managed = Managed()
+    too_late = RUN_START + timedelta(hours=6, minutes=1)
+    outcome, _ = managed.run(TemporaryError("usage limit", retry_at=too_late))
+    assert managed.progress.lines == []
+    assert "Gave up: waiting until 21:03 would pass" in outcome.message  # 15:03 UTC
+
+
+@pytest.mark.usefixtures("dhaka_time")
+def test_b110_the_error_log_starts_with_this_macs_time() -> None:
+    managed = Managed()
+    managed.run(RuntimeError("odd"))
+    log = managed.files.files[VIDEO_FOLDER / "error.log"].decode("utf-8")
+    first_line = log.splitlines()[0]
+    assert first_line == "Time: 2026-12-08 15:00:00 +0600"
+
+
+@pytest.mark.usefixtures("dhaka_time")
+def test_b110_a_log_that_cannot_be_written_still_gives_the_time_in_the_message() -> None:
+    managed = Managed()
+    managed.files = FullDiskProjectFiles(ROOT)
+    outcome, _ = managed.run(RuntimeError("odd"))
+    assert "Time: 2026-12-08 15:00:00 +0600" in outcome.message
+
+
+@pytest.mark.usefixtures("dhaka_time")
+def test_b110_a_wait_past_midnight_shows_the_date() -> None:
+    managed = Managed()
+    managed.clock = FakeClock(datetime(2026, 12, 8, 17, 50, tzinfo=UTC))  # 23:50 in Dhaka
+    retry_at = datetime(2026, 12, 8, 18, 18, tzinfo=UTC)  # plus the extra 2 minutes: 00:20 there
+    managed.run(TemporaryError("usage limit", retry_at=retry_at))
+    (line,) = managed.progress.lines
+    assert line.startswith("waiting until 2026-12-09 00:20 (retry 1 of")

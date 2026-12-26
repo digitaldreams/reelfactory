@@ -55,6 +55,10 @@ class VoiceTakeStation:
         self._files = files
 
     @property
+    def name(self) -> Station:
+        return Station.VOICE
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return (self._text_normalizer, self._take_cutter, self._aligner)
 

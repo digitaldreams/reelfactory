@@ -17,6 +17,7 @@ from pathlib import Path
 
 from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.kept_pictures import KeptPictures
+from reelfactory.application.local_time import pictures_text
 from reelfactory.application.made_from import adapter_text, digest_of_made_from, short_digest
 from reelfactory.application.seen_change import (
     HEIGHT,
@@ -41,6 +42,7 @@ from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import PICTURES_FOLDER
 from reelfactory.ports.picture_changer import PictureChanger
 from reelfactory.ports.picture_inspector import PictureInspector
+from reelfactory.ports.progress import Progress
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.ports.vision_model import VisionModel
@@ -92,6 +94,7 @@ class ChangesStation:
         profile: Profile,
         video_folder: Path,
         files: ProjectFiles,
+        progress: Progress,
     ) -> None:
         self._picture_changer = picture_changer
         self._vision_model = vision_model
@@ -99,7 +102,12 @@ class ChangesStation:
         self._profile = profile
         self._video_folder = video_folder
         self._files = files
+        self._progress = progress
         self._kept = KeptPictures(video_folder, files)
+
+    @property
+    def name(self) -> Station:
+        return Station.CHANGES
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:
@@ -172,15 +180,20 @@ class ChangesStation:
                 for change in work.changes
                 if not change.has_pass
             ]
-            for scene_number, change in waiting:
-                change.options.append(self._paint(scene_number, change, option_number))
-            for _, change in waiting:
-                newest = change.options[-1]
-                if newest.painted:
-                    change.options[-1] = self._check(change, newest)
+            for position, (scene_number, change) in enumerate(waiting, start=1):
+                place = f"picture {position} of {len(waiting)}"
+                change.options.append(self._paint(scene_number, change, option_number, place))
+            to_check = [change for _, change in waiting if change.options[-1].painted]
+            if to_check:
+                self._progress.say(f"checking {pictures_text(len(to_check))}")
+            for change in to_check:
+                change.options[-1] = self._check(change, change.options[-1])
 
-    def _paint(self, scene_number: int, change: _ChangeWork, option_number: int) -> PictureOption:
-        """Paint one option, unless its kept picture still matches."""
+    def _paint(
+        self, scene_number: int, change: _ChangeWork, option_number: int, place: str
+    ) -> PictureOption:
+        """Paint one option, unless its kept picture still matches; say what happened (B110)."""
+        label = f"scene {scene_number}, change {change.number}, option {option_number}"
         file = f"{PICTURES_FOLDER}/scene-{scene_number}-change-{change.number}-{option_number}.png"
         path = self._video_folder / file
         request = self._profile.picture_change.request_for(change.text)
@@ -190,10 +203,13 @@ class ChangesStation:
             "picture_changer": adapter_text(self._profile, ToolPort.PICTURE_CHANGER),
         }
         painted = self._kept.has(path, painted_from)
-        if not painted:
+        if painted:
+            self._progress.say(f"{label}: kept from an earlier run ({place})")
+        else:
             painted = self._picture_changer.change(change.first_picture, request, path)
             if painted:
                 self._kept.keep(path, painted_from)
+            self._progress.say(f"{label}: {'painted' if painted else 'not made'} ({place})")
         return PictureOption(file=file, from_description=PictureDescription.CHANGE, painted=painted)
 
     def _check(self, change: _ChangeWork, option: PictureOption) -> PictureOption:

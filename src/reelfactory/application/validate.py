@@ -18,7 +18,7 @@ from reelfactory.application.outcome import RunOutcome
 from reelfactory.domain.brief import Brief, Fact, Scene, TimedItem
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.exit_codes import ExitCode
-from reelfactory.domain.job import Job
+from reelfactory.domain.job import Job, Station
 from reelfactory.domain.profile import CameraSettings, Profile, ToolPort
 from reelfactory.domain.project_layout import (
     asset_not_found_message,
@@ -53,6 +53,10 @@ class ValidateStation:
         self._video_folder = video_folder
         self._files = files
         self._renderer = renderer
+
+    @property
+    def name(self) -> Station:
+        return Station.VALIDATE
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:

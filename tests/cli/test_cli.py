@@ -1,6 +1,7 @@
 """The `reel` command through Typer: B83 (each ending its own exit code) and B06 (fast check)."""
 
 import json
+import re
 import time
 from datetime import UTC, datetime, timedelta
 from importlib.metadata import version
@@ -438,3 +439,29 @@ def test_a_take_outside_the_videos_folder_is_a_wrong_profile(tmp_path: Path) -> 
 
     assert result.exit_code == ExitCode.BRIEF_WRONG
     assert "inside the video's folder" in result.output
+
+
+def test_b110_make_says_its_progress_on_standard_error_and_standard_output_is_unchanged(
+    tmp_path: Path,
+) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE])
+
+    result = runner.invoke(app, ["make", str(brief)])
+
+    assert (
+        result.stdout
+        == "Done: 'Coffee hills'. Read "
+        + str(tmp_path / "videos" / "demo" / "report.md")
+        + " before posting.\n"
+    )
+    notification = result.stderr.index("[reelfactory notification]")  # the ending's own block
+    lines = result.stderr[:notification].splitlines()
+    assert lines
+    assert all(re.match(r"\d\d:\d\d:\d\d  \S", line) for line in lines)
+    assert [line[10:] for line in lines[:4]] == [
+        "validate: started",
+        "validate: done",
+        "pictures: started",
+        "scene 2, option 1: painted (picture 1 of 1)",
+    ]
+    assert lines[-1].endswith("report: done")

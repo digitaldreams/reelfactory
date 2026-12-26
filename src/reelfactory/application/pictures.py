@@ -25,6 +25,7 @@ from pathlib import Path
 from reelfactory.application.asking import ask_about_picture
 from reelfactory.application.bare_edges import HEIGHT, WIDTH, has_bare_edge
 from reelfactory.application.kept_pictures import KeptPictures
+from reelfactory.application.local_time import pictures_text
 from reelfactory.application.made_from import adapter_text, is_up_to_date, short_digest
 from reelfactory.application.scene_questions import PictureQuestions, questions_for_scene
 from reelfactory.domain.brief import Scene
@@ -43,6 +44,7 @@ from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import PICTURES_FOLDER, asset_not_found_message
 from reelfactory.ports.image_generator import ImageGenerator
 from reelfactory.ports.picture_inspector import PictureInspector
+from reelfactory.ports.progress import Progress
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.tool import Tool
 from reelfactory.ports.vision_model import VisionModel
@@ -91,6 +93,7 @@ class PicturesStation:
         profile: Profile,
         video_folder: Path,
         files: ProjectFiles,
+        progress: Progress,
     ) -> None:
         self._image_generator = image_generator
         self._vision_model = vision_model
@@ -98,7 +101,12 @@ class PicturesStation:
         self._profile = profile
         self._video_folder = video_folder
         self._files = files
+        self._progress = progress
         self._kept = KeptPictures(video_folder, files)
+
+    @property
+    def name(self) -> Station:
+        return Station.PICTURES
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:
@@ -214,12 +222,14 @@ class PicturesStation:
         """
         for option_number in range(1, self._profile.settings.pictures.options + 1):
             waiting = [work for work in all_work if work.wants_another_option]
-            for work in waiting:
-                work.options.append(self._paint(work, which, option_number))
-            for work in waiting:
-                newest = work.options[-1]
-                if newest.painted:
-                    work.options[-1] = self._check(work, newest, which)
+            for position, work in enumerate(waiting, start=1):
+                place = f"picture {position} of {len(waiting)}"
+                work.options.append(self._paint(work, which, option_number, place))
+            to_check = [work for work in waiting if work.options[-1].painted]
+            if to_check:
+                self._progress.say(f"checking {pictures_text(len(to_check))}")
+            for work in to_check:
+                work.options[-1] = self._check(work, work.options[-1], which)
 
     def _rank_the_hook(self, all_work: list[_SceneWork]) -> None:
         """B12: after all checking, the hook's passing options are ranked and the best is kept."""
@@ -239,12 +249,14 @@ class PicturesStation:
         return passing[ranking[0]]
 
     def _paint(
-        self, work: _SceneWork, which: PictureDescription, option_number: int
+        self, work: _SceneWork, which: PictureDescription, option_number: int, place: str
     ) -> PictureOption:
         """Paint one option, unless its kept picture still matches (README 114).
 
         When nothing is made the option says so, gets no note and is never checked.
+        It says what happened in one line (B110); `place` is "picture 4 of 12" in the round.
         """
+        label = _option_label(work.scene.number, which, option_number)
         file = _file_for(work.scene.number, which, option_number)
         path = self._video_folder / file
         description = work.description_for(which)
@@ -254,10 +266,12 @@ class PicturesStation:
             "image_generator": adapter_text(self._profile, ToolPort.IMAGE_GENERATOR),
         }
         if self._kept.has(path, painted_from):
+            self._progress.say(f"{label}: kept from an earlier run ({place})")
             return PictureOption(file=file, from_description=which, painted=True)
         painted = self._image_generator.generate(description, self._profile.picture_style, path)
         if painted:
             self._kept.keep(path, painted_from)
+        self._progress.say(f"{label}: {'painted' if painted else 'not made'} ({place})")
         return PictureOption(file=file, from_description=which, painted=painted)
 
     def _check(
@@ -321,6 +335,11 @@ class PicturesStation:
             flags=_flags_of(work, chosen),
             picture_options=tuple(work.options),
         )
+
+
+def _option_label(scene_number: int, which: PictureDescription, option_number: int) -> str:
+    backup_part = "backup " if which is PictureDescription.BACKUP else ""
+    return f"scene {scene_number}, {backup_part}option {option_number}"
 
 
 def _file_for(scene_number: int, which: PictureDescription, option_number: int) -> str:

@@ -60,6 +60,10 @@ class RenderStation:
         self._timeline_builder = TimelineBuilder(profile, video_folder, files)
 
     @property
+    def name(self) -> Station:
+        return Station.RENDER
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return (self._renderer, self._video_finisher)
 

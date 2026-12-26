@@ -29,6 +29,10 @@ class TimePasses:
         self._how_long = how_long
 
     @property
+    def name(self) -> Station:
+        return Station.REPORT
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return ()
 

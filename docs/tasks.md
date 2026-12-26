@@ -1150,7 +1150,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   does not hide the error. README 139, `docs/architecture.md` (ports, errors), `docs/setup.md`, a new row in `docs/behaviour.md`.
 
 ### T17.3 Say what is happening
-- **Status:** doing
+- **Status:** done (26 Dec). One review: the code approved, the tests for local time and backup pictures made firmer.
 - **Needs:** T17.2
 - **Problem:** `reel make` prints nothing until it ends, often 20 to 45 minutes later. Waiting for a usage limit, up to 6 hours, is silent too, so it looks like a hang.
 - **Do:**
@@ -1162,7 +1162,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
 - **Done when:** a test reads the lines of a whole run on the fakes, and of a run that waits; the normal output is unchanged. README 140, `docs/architecture.md` (ports), a new row in `docs/behaviour.md`.
 
 ### T17.4 Paint before the voice take exists
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T17.3
 - **Problem:** `reel make` stops at once when `input/voice.mp3` is missing (decision 123), so pictures cannot be painted overnight. On 26 Dec, 25 briefs waited for a take, and 20 of them need the finished
   painting before an effect can be placed (`effects_without_places`).

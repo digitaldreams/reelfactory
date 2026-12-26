@@ -1,5 +1,7 @@
 """Shared pytest setup: `real` tests need --real; `paid` ones (they spend credits) also --paid."""
 
+import os
+import time
 from collections.abc import Iterator
 
 import pytest
@@ -41,3 +43,19 @@ def openai() -> Iterator[PlayedOpenAi]:
     server = PlayedOpenAi()
     yield server
     server.stop()
+
+
+@pytest.fixture
+def dhaka_time() -> Iterator[None]:
+    """Pin this process's zone to Asia/Dhaka (UTC+6, no summer time), so a test can name literal
+    local times that differ from UTC. It puts the old zone back itself, after which `tzset` runs.
+    """
+    old_zone = os.environ.get("TZ")
+    os.environ["TZ"] = "Asia/Dhaka"
+    time.tzset()
+    yield
+    if old_zone is None:
+        del os.environ["TZ"]
+    else:
+        os.environ["TZ"] = old_zone
+    time.tzset()

@@ -16,6 +16,7 @@ from reelfactory.adapters.fakes import (
     FakeMotionGenerator,
     FakePictureChanger,
     FakePictureInspector,
+    FakeProgress,
     FakeRenderer,
     FakeSpeechSynthesizer,
     FakeTextNormalizer,
@@ -101,6 +102,7 @@ class FactoryLine:
         font.write_bytes(b"font")  # the station only finds and fingerprints it; nothing draws
         files = DiskWithRoom(root)
         self.files = files
+        self.progress = FakeProgress()
         self.profile = profile
         self.job_store = FakeJobStore()
         folder = root / "videos" / "demo"
@@ -131,10 +133,10 @@ class FactoryLine:
             self.inspector,
         )
         self.pictures = PicturesStation(
-            self.painter, self.vision, self.picture_inspector, profile, folder, files
+            self.painter, self.vision, self.picture_inspector, profile, folder, files, self.progress
         )
         self.changes = ChangesStation(
-            self.changer, self.vision, self.picture_inspector, profile, folder, files
+            self.changer, self.vision, self.picture_inspector, profile, folder, files, self.progress
         )
         self.voice = VoiceStation(
             self.normalizer, self.synthesizer, self.aligner, profile, folder, files
@@ -183,6 +185,7 @@ class FactoryLine:
             self.job_store,
             self.stations() if stations is None else stations,
             self.clock,
+            self.progress,
         )
 
     def made_before_motion(self, job: Job) -> Job:

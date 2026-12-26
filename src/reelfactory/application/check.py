@@ -71,6 +71,10 @@ class CheckStation:
         self._timeline_builder = TimelineBuilder(profile, video_folder, files)
 
     @property
+    def name(self) -> Station:
+        return Station.CHECK
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return (self._inspector, self._renderer, self._vision_model)
 

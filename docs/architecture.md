@@ -107,6 +107,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Notifier | tell the human | terminal | macOS notification, email |
 | Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65), read the text of a file in the video's folder or nothing (decision 114), the size of a video's `work/` folder and deleting it (decision 121), the free space of the disk (decision 139) | the local disk | |
 | Clock | tell the time, wait until a time | the system clock | |
+| Progress | say one short line about what the run is doing now (decision 140) | the terminal: standard error, with this Mac's own time in front; not a tool, fixed in the wiring | |
 
 There is no text model port: the studio does all the writing.
 
@@ -133,7 +134,7 @@ Rules:
 - Each station does one job and never calls another. They share only the job.
 - Intake copies the brief into the job when the run starts. Every station reads that copy, never `brief.md`,
   so editing the brief during a run changes only the next run.
-- The pipeline does the handover: when one station finishes, it starts the next.
+- The pipeline does the handover: when one station finishes, it starts the next. It says when each starts and when it is done, so every station has a name (decision 140).
 - The job records, per scene and per station, what each result was made from: the scene's fields, the
   profile settings and prompts used, the adapter and its options, and the files read. A rerun redoes only
   the results whose inputs changed, and what depends on them. A scene no longer in the brief is ignored.
@@ -143,6 +144,7 @@ Rules:
   then check them all; repeat up to the profile's option count, then the same with the backup description
   (decisions 80, 81). The hook (scene 1) gets every option and its passes are ranked (B12). Only one big
   model is working at a time.
+- Pictures and Changes say each picture (painted, kept or not made, with its count in the round) and when a round of checking starts. A station says nothing else for itself (decision 140).
 - No queue, event bus or dependency injection container.
 
 ## 7. Results and errors
@@ -159,11 +161,11 @@ Stations meet two kinds of problems.
 
 | Error | Manager does |
 |---|---|
-| Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile) |
+| Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile); before each wait it says why, until when (this Mac's time) and which retry it is (decision 140) |
 | A tool is not running or not ready | checked before any work: prints every tool that is not ready, each with how to fix it, and exits |
 | The brief or the profile is wrong (including a number the voice cannot say, decision 42), or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
 | Not enough free disk space (decision 139) | checked by Render before it draws anything: prints how much the frames can need and how much the disk has free (and the size of this video's own `work/` folder, which is counted as room), says the pictures and the voice are kept and names `uv run reel clean --delete`, notifies you, and exits with 3; not retried, no `error.log` |
-| Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits; when the log cannot be written (a full disk), the first error and its traceback are in the message instead |
+| Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits; when the log cannot be written (a full disk), the first error and its traceback are in the message instead; the log starts with a line holding the time (decision 140) |
 
 When the run finishes, the manager tells you the video is built and where the report is.
 
@@ -224,7 +226,7 @@ so each language has its own normalizer, built on our own rules and a table of e
 | Command | Does |
 |---|---|
 | `reel check <brief>` | validate only, in seconds; exits 0 ready, 1 ready with things to look at, 2 wrong |
-| `reel make <brief>` | ask every tool whether it is ready, then run the whole line for one brief; exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
+| `reel make <brief>` | ask every tool whether it is ready, then run the whole line for one brief, saying on standard error what it does (decision 140); exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
 | `reel script <brief>` | print the reel's whole spoken text, to paste into a voice website; speaks nothing, writes nothing; exits 0, or 2 brief or profile wrong (decision 122) |
 | `reel status [project folder]` | where each video's job is (stations done) and what was flagged; the folder defaults to the current one; exits 0 |
 | `reel clean [project folder]` | show how much `work/` space finished videos whose last run was before today can free; with `--delete`, delete it; exits 0 (decision 121) |

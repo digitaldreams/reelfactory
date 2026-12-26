@@ -3,17 +3,22 @@
 A station is built with the ports it needs, the profile, and the video's folder. It takes the
 job and returns a new job, and it never calls another station. It also names the tools it
 used, so the pipeline can release them once the station is done; the station never releases
-them itself.
+them itself. It has a name too, so the pipeline can say when it starts and when it is done.
 """
 
 from typing import Protocol
 
-from reelfactory.domain.job import Job
+from reelfactory.domain.job import Job, Station
 from reelfactory.ports.tool import Tool
 
 
 class StationRunner(Protocol):
-    """What the pipeline needs from a station: run it, then ask which tools it used."""
+    """What the pipeline needs from a station: its name, run it, then ask which tools it used."""
+
+    @property
+    def name(self) -> Station:
+        """Which of the factory line's stations this is."""
+        ...
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:

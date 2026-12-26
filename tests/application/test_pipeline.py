@@ -28,6 +28,10 @@ class Spy:
         self._tools = tools
 
     @property
+    def name(self) -> Station:
+        return Station.VALIDATE
+
+    @property
     def tools_used(self) -> tuple[Tool, ...]:
         return self._tools
 
@@ -43,6 +47,10 @@ class Probe:
         self._station = station
         self._fakes = fakes
         self.release_counts_at_start: list[int] = []
+
+    @property
+    def name(self) -> Station:
+        return self._station.name
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:
@@ -241,6 +249,7 @@ def test_114_a_deleted_picture_is_painted_again_and_the_video_follows_but_not_it
         factory.profile,
         factory.video_folder,
         factory.files,
+        factory.progress,
     )
     factory.write_brief("One two three.|A ship", "Four five.|A sea|Slow zoom")
     factory.run()
@@ -267,6 +276,10 @@ class OldBuildVoice:
 
     def __init__(self, station: StationRunner) -> None:
         self._station = station
+
+    @property
+    def name(self) -> Station:
+        return self._station.name
 
     @property
     def tools_used(self) -> tuple[Tool, ...]:
@@ -315,3 +328,76 @@ def test_b90_an_old_job_with_one_voice_file_deleted_speaks_it_and_renders_again(
 
     assert len(factory.synthesizer.calls) == 3
     assert len(factory.renders) == renders + 1
+
+
+# --- B110: the pipeline says when a station starts and when it is done ---
+
+
+def test_b110_a_whole_run_says_every_stations_start_and_done_and_the_pictures(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+
+    factory.run()
+
+    options = factory.profile.settings.pictures.options
+    assert factory.progress.lines == [
+        "validate: started",
+        "validate: done",
+        "pictures: started",
+        "scene 1, option 1: painted (picture 1 of 2)",
+        "scene 2, option 1: painted (picture 2 of 2)",
+        "checking 2 pictures",
+        # the hook is painted in every option, one picture alone in each later round
+        *[
+            line
+            for number in range(2, options + 1)
+            for line in (
+                f"scene 1, option {number}: painted (picture 1 of 1)",
+                "checking 1 picture",
+            )
+        ],
+        "pictures: done",
+        *[
+            f"{name}: {what}"
+            for name in ("changes", "voice", "motion", "render", "check", "review", "report")
+            for what in ("started", "done")
+        ],
+    ]
+
+
+def test_b110_a_rerun_with_nothing_to_do_says_only_the_stations_lines(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    factory.run()
+    factory.progress.lines.clear()
+
+    factory.run()
+
+    assert factory.progress.lines == [
+        f"{name}: {what}"
+        for name in (
+            "validate",
+            "pictures",
+            "changes",
+            "voice",
+            "motion",
+            "render",
+            "check",
+            "review",
+            "report",
+        )
+        for what in ("started", "done")
+    ]
+
+
+def test_b110_a_station_that_raises_has_a_start_line_and_no_done_line(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE)
+
+    with pytest.raises(UnknownError):
+        factory.run([Spy(fail)])
+
+    assert factory.progress.lines == ["validate: started"]
