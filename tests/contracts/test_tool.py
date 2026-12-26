@@ -1,13 +1,16 @@
 """Contract tests for the tool port: what every tool fake (and later every real tool) promises."""
 
+from collections.abc import Iterator
 from pathlib import Path
 
 import pytest
+from comfyui_folder import MODEL, TEXT_ENCODER, VAE, played_comfyui
 from elevenlabs_real import real_elevenlabs_voice
 from elevenlabs_server import PlayedElevenLabs
 from indicf5_folder import played_indicf5
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
+from reelfactory.adapters.comfyui import ComfyUiImageGenerator
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
@@ -57,6 +60,7 @@ from reelfactory.ports.tool import Tool
         pytest.param(real_elevenlabs_voice, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(DrawThingsPictureChanger, marks=pytest.mark.real),
+        pytest.param(ComfyUiImageGenerator, marks=pytest.mark.real),
         pytest.param(StrataVisionModel, marks=pytest.mark.real),
         pytest.param(MolmoVisionModel, marks=pytest.mark.real),
         pytest.param(ClaudeArtReviewer, marks=pytest.mark.real),
@@ -65,8 +69,12 @@ from reelfactory.ports.tool import Tool
     ],
     ids=lambda adapter: adapter.__name__,
 )
-def tool(request: pytest.FixtureRequest) -> Tool:
-    return request.param()
+def tool(request: pytest.FixtureRequest) -> Iterator[Tool]:
+    made: Tool = request.param()
+    try:
+        yield made
+    finally:
+        made.release()  # a real ComfyUI must never stay running after a test
 
 
 def test_a_new_tool_is_ready(tool: Tool) -> None:
@@ -99,3 +107,19 @@ def test_a_played_indicf5_is_ready_and_releases_safely(tmp_path: Path) -> None:
     voice.check_ready()
     voice.release()
     voice.release()
+
+
+def test_a_played_comfyui_is_ready_and_releases_safely(tmp_path: Path) -> None:
+    played = played_comfyui(tmp_path)
+    painter: Tool = ComfyUiImageGenerator(
+        folder=str(played.folder),
+        models_folder=str(played.models_folder),
+        model=MODEL,
+        text_encoder=TEXT_ENCODER,
+        vae=VAE,
+    )
+
+    painter.check_ready()
+    painter.release()
+    painter.release()
+    painter.check_ready()

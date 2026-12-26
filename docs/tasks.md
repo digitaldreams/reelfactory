@@ -1300,7 +1300,7 @@ requests that work; do not copy their style.
 - **Done when:** one test for each bullet above, among them: no process and no temporary folder is left after `stop`, after a failed start and after a time out; the program listens on 127.0.0.1 only; two programs at once get two ports; a start after `stop` works; `make check` passes.
 
 ### T18.4 The ComfyUI painter
-- **Status:** doing
+- **Status:** done (26 Dec). One review: no fault in the painter, weak tests made to prove their names. The `real` cases pass on the real ComfyUI: 256x448 with 4 steps in about 22 s, the start included, and nothing left behind.
 - **Needs:** T18.3
 - **Do:** `adapters/comfyui/painting.py` (one request, tried a few times, shared with the changer), `workflow.py` (builds the workflow) and `image_generator.py` (`ComfyUiImageGenerator`), and a recipe `"comfyui"` in `IMAGE_GENERATORS` of `wiring/adapters.py`.
   - **Options and defaults:** `folder = "~/ComfyUI-Installs/ComfyUI/ComfyUI"`, `models_folder = "~/ComfyUI-Shared/models"` (where Comfy Desktop puts them), `model = "flux-3-image-klein-UD-Q4_K_XL.gguf"`, `text_encoder = "qwen3vl_4b_fp8_scaled.safetensors"`, `vae = "flux2-vae.safetensors"`,
@@ -1330,7 +1330,7 @@ requests that work; do not copy their style.
 - **Done when:** the port's contract passes on the played program; a test proves each point above, among them a new seed on each try, a crash on the first try followed by a good second one, and a wrong option name or value as a profile error; `make check` passes. Then the main session runs the `real` test once.
 
 ### T18.5 The ComfyUI picture changer
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T18.4
 - **Do:** `adapters/comfyui/picture_changer.py` (`ComfyUiPictureChanger`) and a recipe `"comfyui"` in `PICTURE_CHANGERS`. The options are the painter's without `width`, `height` and `largest_blank_strip`, and `steps = 4`.
   - The workflow is the painter's with four differences: `old: LoadImage image=<name>`; `old_latent: VAEEncode pixels=[old, 0], vae=[vae, 0]`; `with_old: ReferenceLatent conditioning=[words, 0], latent=[old_latent, 0]`; and `positive` and `nothing` take `[with_old, 0]` instead of `[words, 0]`.

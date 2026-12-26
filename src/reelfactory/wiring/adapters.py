@@ -10,6 +10,7 @@ from pathlib import Path
 
 from reelfactory.adapters.bangla import BanglaTextNormalizer
 from reelfactory.adapters.claude import ClaudeArtReviewer
+from reelfactory.adapters.comfyui import ComfyUiImageGenerator
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.english import EnglishTextNormalizer
@@ -89,6 +90,27 @@ IMAGE_GENERATORS: dict[str, AdapterRecipe[ImageGenerator]] = {
             "largest_blank_strip",
             "timeout_seconds",
             "ready_timeout_seconds",
+        ),
+    ),
+    "comfyui": AdapterRecipe(
+        ComfyUiImageGenerator,
+        (
+            "folder",
+            "models_folder",
+            "model",
+            "text_encoder",
+            "vae",
+            "width",
+            "height",
+            "steps",
+            "guidance",
+            "sampler",
+            "scheduler",
+            "tries",
+            "wait_seconds",
+            "largest_blank_strip",
+            "timeout_seconds",
+            "start_timeout_seconds",
         ),
     ),
     "openai": AdapterRecipe(

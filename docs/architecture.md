@@ -91,7 +91,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 
 | Port | One job | First adapter | Possible later |
 |---|---|---|---|
-| Image generator | description → picture at the profile's size, blank edges trimmed (decisions 71, 72, 73) | Draw Things; OpenAI images over its web API (decision 113; its key comes from `.env`, handed in by the wiring) | |
+| Image generator | description → picture at the profile's size, blank edges trimmed (decisions 71, 72, 73) | Draw Things; ComfyUI, a program the engine starts and stops itself (decision 146); OpenAI images over its web API (decision 113; its key comes from `.env`, handed in by the wiring) | |
 | Picture changer | picture + one change in words → the same picture with only that changed (decision 134). A page may leave it out | Draw Things | |
 | Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when the tool lists the model (decisions 75, 76, 77, 85) | Molmo through Ollama, which cannot rank (decision 117); Strata | Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English, Bangla (decision 106) | |

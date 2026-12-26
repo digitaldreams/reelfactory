@@ -27,6 +27,7 @@ from collections.abc import Callable
 from pathlib import Path
 
 from reelfactory.adapters.comfyui import web
+from reelfactory.adapters.comfyui.options import is_number
 from reelfactory.adapters.comfyui.web import NoAnswerError
 from reelfactory.domain.errors import ToolNotReadyError
 
@@ -63,9 +64,7 @@ class ComfyUiProgram:
         ):
             if not isinstance(text, str) or not text.strip():
                 raise ValueError(f"option '{option}' must be text that is not empty")
-        if isinstance(start_timeout_seconds, bool) or not isinstance(
-            start_timeout_seconds, int | float
-        ):
+        if not is_number(start_timeout_seconds):
             raise ValueError("option 'start_timeout_seconds' must be a number")
         if start_timeout_seconds <= 0:
             raise ValueError("option 'start_timeout_seconds' must be more than 0")

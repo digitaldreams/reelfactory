@@ -19,7 +19,7 @@ ENVIRONMENT_KEYS = ["PYTORCH_MPS_HIGH_WATERMARK_RATIO", "PYTORCH_MPS_LOW_WATERMA
 
 # What the played program does. Everything it needs to know is in `played.json` beside it.
 PROGRAM = r"""#!{python}
-import http.server, json, os, signal, sys, threading, time
+import http.server, json, os, signal, struct, sys, threading, time, zlib
 from pathlib import Path
 
 HERE = Path(__file__).resolve().parents[3]
@@ -29,6 +29,23 @@ ARGS = sys.argv[1:]
 
 def option(name):
     return ARGS[ARGS.index(name) + 1]
+
+
+def small_png(width, height, blank_rows):
+    # A real PNG (standard library only): dark blue, with white rows along the top edge.
+    dark = bytes((30, 60, 110)) * width
+    white = bytes((255, 255, 255)) * width
+    rows = b"".join(b"\0" + (white if row < blank_rows else dark) for row in range(height))
+
+    def chunk(kind, data):
+        body = kind + data
+        return struct.pack(">I", len(data)) + body + struct.pack(">I", zlib.crc32(body))
+
+    header = struct.pack(">IIBBBBB", width, height, 8, 2, 0, 0, 0)
+    return (
+        b"\x89PNG\r\n\x1a\n" + chunk(b"IHDR", header)
+        + chunk(b"IDAT", zlib.compress(rows)) + chunk(b"IEND", b"")
+    )
 
 
 if BEHAVIOUR.get("log_lines"):
@@ -148,7 +165,13 @@ class Handler(http.server.BaseHTTPRequestHandler):
         if BEHAVIOUR.get("painting", "picture") == "picture":
             picture = Path(option("--output-directory")) / "sub" / "reel_1.png"
             picture.parent.mkdir(exist_ok=True)
-            picture.write_bytes(b"png of " + str(os.getpid()).encode())
+            if BEHAVIOUR.get("real_picture"):
+                latent = NOTES["workflow"]["prompt"]["latent"]["inputs"]
+                picture.write_bytes(
+                    small_png(latent["width"], latent["height"], BEHAVIOUR.get("blank_rows", 0))
+                )
+            else:
+                picture.write_bytes(b"png of " + str(os.getpid()).encode())
         self.answer({"prompt_id": "abc"})
 
 
@@ -210,7 +233,9 @@ def played_comfyui(root: Path, **behaviour: object) -> PlayedComfyUi:
     Behaviours: painting ("picture", "fails", "no_picture", "missing_file"), rejects,
     dies_on_prompt,
     dies_at_start, never_starts, log_lines, silent, slow_first_answer (seconds), drops, not_json,
-    empty_answers (how many history answers are empty first), ignores_terminate.
+    empty_answers (how many history answers are empty first), ignores_terminate,
+    real_picture (a real PNG of the size the workflow asks for) with blank_rows (white rows
+    along its top edge).
     """
     folder = root / "ComfyUI"
     models_folder = root / "models"

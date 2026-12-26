@@ -13,6 +13,7 @@ from PIL import Image
 from sample_project import SAMPLE_PROFILE, all_fake_settings, build_project
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
+from reelfactory.adapters.comfyui import ComfyUiImageGenerator
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
@@ -406,6 +407,37 @@ def test_an_unknown_drawthings_option_is_a_profile_error() -> None:
 def test_a_wrong_drawthings_option_value_is_a_profile_error() -> None:
     with pytest.raises(ProfileWrongError, match="option 'tries'"):
         build_tools(profile_with(drawthings_settings("\noptions.tries = 0")))
+
+
+def comfyui_settings(options: str = "") -> str:
+    return all_fake_settings().replace(
+        '[adapters.image_generator]\nuse = "fake"',
+        '[adapters.image_generator]\nuse = "comfyui"' + options,
+    )
+
+
+def test_use_comfyui_builds_the_comfyui_painter() -> None:
+    settings = comfyui_settings("\noptions.width = 256\noptions.height = 448")
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.image_generator, ComfyUiImageGenerator)
+
+
+def test_an_unknown_comfyui_option_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="no option 'colour'"):
+        build_tools(profile_with(comfyui_settings("\noptions.colour = 3")))
+
+
+def test_a_wrong_comfyui_option_value_is_a_profile_error() -> None:
+    with pytest.raises(ProfileWrongError, match="width 450 must be a multiple of 16"):
+        build_tools(profile_with(comfyui_settings("\noptions.width = 450")))
+
+
+def test_b114_seed_is_no_comfyui_option_so_a_profile_cannot_set_it() -> None:
+    """`made_from` is built from the profile's options: this keeps the seed out of it."""
+    with pytest.raises(ProfileWrongError, match="no option 'seed'"):
+        build_tools(profile_with(comfyui_settings("\noptions.seed = 1")))
 
 
 def strata_settings(options: str = "") -> str:
