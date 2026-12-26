@@ -9,8 +9,8 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 16, every task.
-- **Gates:** every owner gate is passed (1 to 7, 10, 12, 13 and 15). None is open.
+- **Built:** steps 1 to 16, every task. Step 17 (engine fixes) is being built on the branch `step-17-engine-fixes`.
+- **Gates:** 1 to 7, 10, 12, 13 and 15 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take.
 - **Git:** every step branch is merged into `main`, and `main` is on GitHub (`origin`). Push only when the owner says so.
@@ -22,7 +22,7 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Next:** no task is started. Everything below is optional, and the owner decides:
+**Next:** Step 17, tasks T17.1 to T17.5 in order. Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, code the two text normalizers share, and three weak
@@ -1106,3 +1106,94 @@ His rules: "Do not overuse. this is the rule", and "If its a changing rule. Then
 - **Needs:** the owner's "one gentle reminder is fine, go ahead" (25 Dec).
 - **Do:** one warning for the whole reel when it has no effect, traveller, change, motion or sound; on for coffee-bd; the guide, the skill and `coffee-director` say that "no" is a fine answer.
 - **Done when:** `make check` passes, and `reel check` reminds on a calm brief and is silent on one with a sound.
+
+## Step 17: The engine runs unattended
+
+**Goal:** `reel make` can run unattended, says what it is doing, never fills the disk, and never gets stuck on a missing file.
+
+It comes from a full review of the project (26 Dec 2026). The owner's answers the same day:
+1. Built by the manager, the builder and the reviewer, one commit per task.
+2. A finished build **keeps** its `work/` folder: decision 121 stands, only `reel clean --delete` deletes. T17.2 only checks the free space.
+3. `reel make <brief> --pictures-only` is the name and form.
+4. T17.1 to T17.5 only. Then the owner uses it for a few reels. The rest of the review is under "Not in this step".
+
+**Rules for every task here:**
+- No money and no heavy tools: never `reel make` on a real page, never `--paid`. Fakes, or the `sample` page copied outside the repository.
+- No adapter option in a live profile changes, not even a time out: it would repaint every picture.
+- No old reel is built again by accident. A new key in a "made from" makes every built reel out of date, so an old record without the key stays good.
+  A test proves it: a job saved before the change, run again, makes nothing.
+- `videos/` is not touched, except by tests on copies.
+- Each task has a test that failed before.
+
+### T17.1 A missing voice file does not block a video
+- **Status:** todo
+- **Problem (reproduced):** delete one file in `voice/` and run `reel make` again: it stops with "'voice/scene-1.wav' is gone", exit 3, every time. `docs/setup.md` says
+  `voice/` is safe to delete. A file swapped by hand is not noticed either (Step 10, "Found"). Both voice stations compare only what a line was made from, never the file.
+- **Do:** in `application/voice.py` and `application/voice_take.py` a line is done only when its file exists and, if its record holds a fingerprint, the file still matches.
+  - A new record holds the fingerprint of its sound file, as the Pictures station does (`file.<result>` in "made from").
+  - An old record has no fingerprint: it is accepted when the file exists, and is not rewritten, so nothing after it is made again.
+- **Done when:** for both stations: a deleted file is made again; a swapped file is noticed and made again; an old job with its files in place makes nothing, in the
+  Voice station and in Render; an old job with one file deleted is built again. README 138, `docs/setup.md` section 6, `docs/behaviour.md` (B31, B90).
+
+### T17.2 Enough disk space, or a clear stop
+- **Status:** todo
+- **Needs:** T17.1
+- **Problem (measured):** one reel leaves 7.6 to 8.8 GB of frames in `work/`. Nothing checks the free space, and on a full disk even writing `error.log` can fail and hide the first error.
+- **Do:**
+  - Before Render draws anything, the preview too, compare the free space with what the frames can need: frames x width x height x 3 bytes. The old frames of this video are
+    deleted before the new ones are drawn, so its `work/` folder counts as free. Nothing is asked when nothing is drawn.
+  - The free space is one more question of the project files port. Too little is its own small error kind: the manager says how much is needed and how much is free, names
+    `uv run reel clean --delete` and what it frees (finished videos whose last run was before today), notifies, exits 3. Pictures and voice are kept, so a rerun is quick.
+  - When `error.log` cannot be written, the first error is still shown, with a line that the log could not be written.
+- **Not here:** a finished build does not delete `work/` (the owner's answer 2).
+- **Done when:** too little space stops before the first drawing, with the pictures and voice saved in the job; a rebuild that fits only because its own old frames go is allowed; a log that cannot be written
+  does not hide the error. README 139, `docs/architecture.md` (ports, errors), `docs/setup.md`, a new row in `docs/behaviour.md`.
+
+### T17.3 Say what is happening
+- **Status:** todo
+- **Needs:** T17.2
+- **Problem:** `reel make` prints nothing until it ends, often 20 to 45 minutes later. Waiting for a usage limit, up to 6 hours, is silent too, so it looks like a hang.
+- **Do:**
+  - One new port with one method, "say one short line": a terminal adapter that puts the time (this Mac's own) in front and writes to standard error, and a fake. It is not a tool of the profile: the wiring fixes it.
+    Not Python's logging, and not the notifier, whose block is for endings.
+  - A line when a station starts and when it ends (the pipeline says it, so a station needs only a name); when each picture or change is painted or kept ("picture 4 of 12"); when a round of
+    checking starts; and when the manager waits: why, and until when.
+  - The time is at the top of `error.log`. Times the human reads are this Mac's own time, not UTC.
+- **Done when:** a test reads the lines of a whole run on the fakes, and of a run that waits; the normal output is unchanged. README 140, `docs/architecture.md` (ports), a new row in `docs/behaviour.md`.
+
+### T17.4 Paint before the voice take exists
+- **Status:** todo
+- **Needs:** T17.3
+- **Problem:** `reel make` stops at once when `input/voice.mp3` is missing (decision 123), so pictures cannot be painted overnight. On 26 Dec, 25 briefs waited for a take, and 20 of them need the finished
+  painting before an effect can be placed (`effects_without_places`).
+- **Do:**
+  - `reel make <brief> --pictures-only` runs Validate, Pictures and Changes, saves the job and stops. It asks only the tools of those stations, and the notifier, if they are ready.
+  - It writes no report and no video. Its last lines say where the pictures are and what comes next: the effects that need places, the voice take when the page uses one and it is not there, then `reel make`.
+  - Exit codes as for a full run, but only this run's warnings and the flags of the stations that ran count: flags left by an older build's Check or Review do not.
+  - The normal `reel make` afterwards paints nothing and checks no picture again.
+  - One brief per run stays. `docs/setup.md` shows a shell loop for several in one night.
+  - Decision 133's two builds become: paint, place the effects, build once. The coffee-bd `guide.md`, the skill `reelfactory-write-brief` and the agent `coffee-director` say so.
+  - On a page with paid pictures it spends money: the "ask first" rule in `AGENTS.md` names it.
+- **Done when:** on the fakes: it works without a take and without the finisher; the full run afterwards paints nothing; a missing painter still stops it before any work. README 141, `docs/architecture.md` section 11,
+  a new row in `docs/behaviour.md`.
+
+### T17.5 A lost connection does not stop a run
+- **Status:** todo
+- **Needs:** T17.4
+- **Problem:** when a connection drops while a request is being sent, Python wraps the error, and the adapter says the tool "is not running", so the run stops instead of waiting. A stall while an error answer is
+  read escapes as an unknown error. Only the OpenAI adapter handles both (`_send`, `_exchange`, `_is_a_dropped_connection`).
+- **Do:** fix four adapters in place, OpenAI's way, with its tests: Ollama (`server.py`), Draw Things (`painting.py`: a drop or a stall counts as "gave nothing"), ElevenLabs, Strata (an answer cut off in the middle is a drop too, not "does not speak HTTP").
+  - A refused connection still means "not running".
+  - ElevenLabs also gets OpenAI's check of the key: today a key with a line break is shown in the error.
+  - No shared HTTP helper: adapters may not import each other, and four small fixes are simpler than a new layer.
+- **Done when:** for each adapter, a test with a local server that drops the connection while the request is sent, and one that stalls in the middle of an error answer. The follow-up note of T7.1a at the top of Step 7 is closed.
+
+### Owner gate 17
+- **Status:** open. The owner paints one waiting brief with `--pictures-only`, adds the voice take later, and builds it.
+
+### Not in this step
+From the same review; the owner decides after using the above for a few reels.
+- Keep each API voice line as soon as it is spoken: without a voice take, a stop on line 3 speaks, and pays for, lines 1 and 2 again. Do this before going back to the API.
+- Two runs on one video: the second deletes the first one's frames. A lock on a file in the video's folder.
+- Small helps: a "next" line in `reel status`, `videos/<id>` as the argument, the review's reference video asked for before any work.
+- Engine changes old jobs do not notice: a renderer version, and a test that a default model never changes in code.
