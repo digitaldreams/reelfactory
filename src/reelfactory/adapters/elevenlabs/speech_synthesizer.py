@@ -288,6 +288,13 @@ class ElevenLabsSpeechSynthesizer:
         """
         if not self._api_key:
             raise ToolNotReadyError(f"{KEY_VARIABLE} is not set", PUT_KEY_IN_ENV)
+        if not _can_be_sent_as_a_key(self._api_key):
+            # The message never holds the key: Python would quote it in its own error.
+            raise ToolNotReadyError(
+                f"{KEY_VARIABLE} has a character a key never has (a space, a line break or "
+                "a curly quote)",
+                BAD_KEY_FIX,
+            )
         data = None if payload is None else json.dumps(payload).encode("utf-8")
         request = urllib.request.Request(
             self._url + path,
@@ -295,22 +302,56 @@ class ElevenLabsSpeechSynthesizer:
             headers={"Content-Type": "application/json", "xi-api-key": self._api_key},
         )
         try:
+            return self._exchange(request, timeout_seconds)
+        except TimeoutError as error:
+            raise _too_slow(timeout_seconds) from error
+        except (ConnectionError, http.client.IncompleteRead) as error:
+            raise TemporaryError("ElevenLabs dropped the connection while answering") from error
+        except http.client.HTTPException as error:
+            # What is left of HTTPException (a bad status line): not a drop, not ElevenLabs.
+            raise ToolNotReadyError(
+                f"the server at {self._url} does not speak HTTP", CHECK_CONNECTION
+            ) from error
+        except urllib.error.URLError as error:
+            if isinstance(error.reason, TimeoutError):
+                raise _too_slow(timeout_seconds) from error
+            if _is_a_dropped_connection(error.reason):
+                # urllib wraps a drop while the request is still being sent in a URLError.
+                raise TemporaryError("ElevenLabs dropped the connection while answering") from error
+            raise ToolNotReadyError(
+                f"ElevenLabs cannot be reached at {self._url}", CHECK_CONNECTION
+            ) from error
+
+    @staticmethod
+    def _exchange(
+        request: urllib.request.Request, timeout_seconds: float
+    ) -> tuple[int, Mapping[str, str], bytes]:
+        """Do the request and read the whole answer, an error answer too.
+
+        Kept apart from `_send` so that every read, the error body's as well, falls under
+        the one set of timeout and dropped-connection handling there.
+        """
+        try:
             with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
                 return response.status, dict(response.headers), response.read()
         except urllib.error.HTTPError as error:
             # An answer with an error status is still an answer: the caller decides on it.
             with error:
                 return error.code, dict(error.headers), error.read()
-        except TimeoutError as error:
-            raise _too_slow(timeout_seconds) from error
-        except (ConnectionError, http.client.IncompleteRead) as error:
-            raise TemporaryError("ElevenLabs dropped the connection while answering") from error
-        except urllib.error.URLError as error:
-            if isinstance(error.reason, TimeoutError):
-                raise _too_slow(timeout_seconds) from error
-            raise ToolNotReadyError(
-                f"ElevenLabs cannot be reached at {self._url}", CHECK_CONNECTION
-            ) from error
+
+
+def _can_be_sent_as_a_key(key: str) -> bool:
+    """Printable ASCII with no space: the only characters a header can carry safely."""
+    return key.isascii() and key.isprintable() and " " not in key
+
+
+def _is_a_dropped_connection(reason: object) -> bool:
+    """True for a connection that was made and then lost (reset, broken pipe, aborted).
+
+    A refused connection is also a ConnectionError, but nothing is listening: that is
+    "cannot be reached", not a drop.
+    """
+    return isinstance(reason, ConnectionError) and not isinstance(reason, ConnectionRefusedError)
 
 
 @dataclass(frozen=True)

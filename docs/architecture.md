@@ -162,7 +162,7 @@ Stations meet two kinds of problems.
 
 | Error | Manager does |
 |---|---|
-| Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile); before each wait it says why, until when (this Mac's time) and which retry it is (decision 140) |
+| Temporary (server busy, time out, a lost connection, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile); before each wait it says why, until when (this Mac's time) and which retry it is (decision 140) |
 | A tool is not running or not ready | checked before any work: prints every tool that is not ready, each with how to fix it, and exits |
 | The brief or the profile is wrong (including a number the voice cannot say, decision 42), or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
 | Not enough free disk space (decision 139) | checked by Render before it draws anything: prints how much the frames can need and how much the disk has free (and the size of this video's own `work/` folder, which is counted as room), says the pictures and the voice are kept and names `uv run reel clean --delete`, notifies you, and exits with 3; not retried, no `error.log` |

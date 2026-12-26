@@ -128,9 +128,11 @@ class DrawThingsPainting:
     def _ask_once(self, way: str, body: dict[str, object]) -> Image.Image | None:
         """One request. The picture, or None when the app gave nothing usable.
 
-        A timeout, a dropped connection, a server error and an empty or broken reply all mean
-        "gave nothing". A refused request (4xx, such as a wrong model name) and a server that is
-        not there at all raise ToolNotReadyError: asking again would not help.
+        A timeout, a dropped connection (also while the request is still being sent), a server
+        error and an empty or broken reply all mean "gave nothing". So does a refusal whose words
+        stall or are cut off. A refused request (4xx, such as a wrong model name) that is read
+        normally and a server that is not there at all raise ToolNotReadyError: asking again
+        would not help.
         """
         request = urllib.request.Request(
             f"{self._url}/sdapi/v1/{way}",
@@ -138,23 +140,45 @@ class DrawThingsPainting:
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(request, timeout=self._timeout_seconds) as response:
-                return _first_picture(response.read())
-        except urllib.error.HTTPError as error:
-            if 400 <= error.code < 500:
-                raise ToolNotReadyError(
-                    f"Draw Things refused the request (HTTP {error.code}): {server_words(error)}",
-                    self._fix_hint,
-                ) from error
-            return None
+            return self._exchange(request)
         except TimeoutError, ConnectionError, http.client.HTTPException:
+            # Also a 4xx whose words stall or are cut off: the next try reads them.
             return None
         except urllib.error.URLError as error:
-            if isinstance(error.reason, TimeoutError):
+            if isinstance(error.reason, TimeoutError) or _is_a_dropped_connection(error.reason):
+                # urllib wraps a drop while the request is still being sent in a URLError.
                 return None
             raise ToolNotReadyError(
                 f"Draw Things is not running at {self._url}", turn_on_the_api(self._url)
             ) from error
+
+    def _exchange(self, request: urllib.request.Request) -> Image.Image | None:
+        """Do the request and read the answer, the words of a refusal too.
+
+        Kept apart from `_ask_once` so that every read falls under its one set of
+        timeout and dropped-connection handling.
+        """
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout_seconds) as response:
+                return _first_picture(response.read())
+        except urllib.error.HTTPError as error:
+            with error:
+                if 400 <= error.code < 500:
+                    raise ToolNotReadyError(
+                        f"Draw Things refused the request (HTTP {error.code}): "
+                        f"{server_words(error)}",
+                        self._fix_hint,
+                    ) from error
+            return None
+
+
+def _is_a_dropped_connection(reason: object) -> bool:
+    """True for a connection that was made and then lost (reset, broken pipe, aborted).
+
+    A refused connection is also a ConnectionError, but nothing is listening: that is
+    "not running", not a drop.
+    """
+    return isinstance(reason, ConnectionError) and not isinstance(reason, ConnectionRefusedError)
 
 
 def _as_base64(picture: Image.Image) -> str:

@@ -419,6 +419,7 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `Not enough free disk space, nothing was drawn` | The frames of one reel take 7.6 to 8.8 GB and the disk has less free | Run `uv run reel clean` to see what can be freed, then `uv run reel clean --delete` (it frees the `work/` folders of finished videos whose last run was before today). The free space in the message leaves out what macOS can purge, so the Finder may show more. Run `reel make` again: the pictures and the voice are kept, so it is quick |
 | `OPENAI_API_KEY is not set` | The key is not in `.env` | Step 4c: put `OPENAI_API_KEY=...` in the project's `.env` |
 | `OpenAI does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
+| `ELEVENLABS_API_KEY has a character a key never has` | A space, a line break or a curly quote was pasted with the key | Type the key again in `.env` |
 | `OPENAI_API_KEY has a character a key never has` | A space, a line break or a curly quote was pasted with the key | Type the key again in `.env` |
 | `OpenAI refused the request: ...` and `the OpenAI credit or spend limit is used up` | The account has no credit left, or a spend limit is reached | Add credit or raise the limit in the OpenAI billing settings |
 | `OpenAI refused access (status 403)` | The key's project or organisation, or the region, is not allowed | Check them in the OpenAI settings |

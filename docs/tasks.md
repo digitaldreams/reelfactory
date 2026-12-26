@@ -9,7 +9,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 16, every task. Step 17 (engine fixes) is being built on the branch `step-17-engine-fixes`.
+- **Built:** steps 1 to 17, every task. Step 17 (engine fixes) is on the branch `step-17-engine-fixes`, not merged and not pushed: that waits for the owner.
 - **Gates:** 1 to 7, 10, 12, 13 and 15 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take.
@@ -22,11 +22,10 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Next:** Step 17, tasks T17.1 to T17.5 in order. Everything below is optional, and the owner decides:
+**Next:** owner gate 17 (the end of this file). No task is started. Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
-- The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, code the two text normalizers share, and three weak
-  spots in the ElevenLabs adapter's errors.
+- The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
 - A `reel check` warning for a mood the page has no tag for (T6.5 review).
 
 **Good to know:**
@@ -804,7 +803,7 @@ The owner runs a descriptions-only brief and watches the video.
 
 - **Note for later (T6.1 review):** the English and Bangla text normalizers share about 120 lines of line-reading code (tokens, lone symbols, pronounce, pieces); the adapter-independence contract forbids sharing them. Decide whether a shared helper (for example in the domain) is worth it; the leading `-`/`.` drift was one bug from the copy. The same goes for `_read_pairs` (parsing `"mood = value"` lists), copied in the phonon and ElevenLabs voice adapters.
 
-- **Follow-up (T7.1a review, not run):** the ElevenLabs adapter builds its header and reads an error's body the way the OpenAI one first did, so it likely has the same three weak spots: a key set in the shell with a line break can show in an error, and a connection that drops or stalls while sending or while an error answer is read is not a temporary error. A small task; the owner decides when.
+- **Follow-up (T7.1a review):** the ElevenLabs adapter built its header and read an error's body the way the OpenAI one first did, so it had the same three weak spots: a key with a line break could show in an error, and a connection that dropped or stalled while sending or while an error answer was read was not a temporary error. Closed by T17.5 (26 Dec), which fixed the Ollama, Draw Things and Strata adapters the same way.
 
 ### T7.1a Image generator: OpenAI
 - **Status:** done (19 Dec; review 1 said CHANGES NEEDED, nothing blocking: four error paths fixed in round 2, and a drop while sending, found by the manager through a shaky test, in round 3; checked by the manager with `make check`, no second full review, quota plan. No real picture asked yet: that waits for gate 7)
@@ -1178,7 +1177,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   a new row in `docs/behaviour.md`.
 
 ### T17.5 A lost connection does not stop a run
-- **Status:** doing
+- **Status:** done (26 Dec). One review: an answer that is not HTTP is now "not ready" in Ollama and ElevenLabs too; the review of the whole step found no contradiction.
 - **Needs:** T17.4
 - **Problem:** when a connection drops while a request is being sent, Python wraps the error, and the adapter says the tool "is not running", so the run stops instead of waiting. A stall while an error answer is
   read escapes as an unknown error. Only the OpenAI adapter handles both (`_send`, `_exchange`, `_is_a_dropped_connection`).
@@ -1189,12 +1188,13 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
 - **Done when:** for each adapter, a test with a local server that drops the connection while the request is sent, and one that stalls in the middle of an error answer. The follow-up note of T7.1a at the top of Step 7 is closed.
 
 ### Owner gate 17
-- **Status:** open. The owner paints one waiting brief with `--pictures-only`, adds the voice take later, and builds it.
+- **Status:** open, ready for the owner. The owner paints one waiting brief with `--pictures-only`, adds the voice take later, and builds it.
 
 ### Not in this step
 From the same review; the owner decides after using the above for a few reels.
 - Keep each API voice line as soon as it is spoken: without a voice take, a stop on line 3 speaks, and pays for, lines 1 and 2 again. Do this before going back to the API.
 - A deleted folder in `clips/` is not noticed and stops the next run, as `voice/` did (T17.1 review). No page makes clips today; fix it with the next motion tool.
+- A name that cannot be found (Wi-Fi gone in the middle of a run) still stops the run as "cannot be reached". It matters only for a page that uses a web API (T17.5 review).
 - Two runs on one video: the second deletes the first one's frames. A lock on a file in the video's folder.
 - Small helps: a "next" line in `reel status`, `videos/<id>` as the argument, the review's reference video asked for before any work.
 - Engine changes old jobs do not notice: a renderer version, and a test that a default model never changes in code.

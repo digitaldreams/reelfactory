@@ -45,21 +45,50 @@ class OllamaServer:
             self._url + path, data=data, headers={"Content-Type": "application/json"}
         )
         try:
-            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
-                return response.status, response.read()
-        except urllib.error.HTTPError as error:
-            # An answer with an error status is still an answer: the caller decides on it.
-            return error.code, error.read()
+            return self._exchange(request, timeout_seconds)
         except TimeoutError as error:
             raise _too_slow(timeout_seconds) from error
         except (ConnectionError, http.client.IncompleteRead) as error:
             raise TemporaryError("Ollama dropped the connection while answering") from error
+        except http.client.HTTPException as error:
+            # What is left of HTTPException (a bad status line): not a drop, not Ollama.
+            raise ToolNotReadyError(
+                f"the server at {self._url} does not speak HTTP",
+                f"check that {self._url} is Ollama: `ollama serve`",
+            ) from error
         except urllib.error.URLError as error:
             if isinstance(error.reason, TimeoutError):
                 raise _too_slow(timeout_seconds) from error
+            if _is_a_dropped_connection(error.reason):
+                # urllib wraps a drop while the request is still being sent in a URLError.
+                raise TemporaryError("Ollama dropped the connection while answering") from error
             raise ToolNotReadyError(
                 f"Ollama is not running at {self._url}", START_OLLAMA
             ) from error
+
+    @staticmethod
+    def _exchange(request: urllib.request.Request, timeout_seconds: float) -> tuple[int, bytes]:
+        """Do the request and read the whole answer, an error answer too.
+
+        Kept apart from `send` so that every read, the error body's as well, falls under
+        the one set of timeout and dropped-connection handling there.
+        """
+        try:
+            with urllib.request.urlopen(request, timeout=timeout_seconds) as response:
+                return response.status, response.read()
+        except urllib.error.HTTPError as error:
+            # An answer with an error status is still an answer: the caller decides on it.
+            with error:
+                return error.code, error.read()
+
+
+def _is_a_dropped_connection(reason: object) -> bool:
+    """True for a connection that was made and then lost (reset, broken pipe, aborted).
+
+    A refused connection is also a ConnectionError, but nothing is listening: that is
+    "not running", not a drop.
+    """
+    return isinstance(reason, ConnectionError) and not isinstance(reason, ConnectionRefusedError)
 
 
 def server_message(body: bytes) -> str:

@@ -309,33 +309,46 @@ class StrataVisionModel:
             headers={"Content-Type": "application/json"},
         )
         try:
-            with urllib.request.urlopen(request, timeout=self._timeout_seconds) as response:
-                return _reply_text(response.read())
-        except urllib.error.HTTPError as error:
-            if 400 <= error.code < 500:
-                raise ToolNotReadyError(
-                    f"Strata refused the request (HTTP {error.code}): {_server_words(error)}",
-                    CHECK_THE_OPTIONS,
-                ) from error
-            raise _ServerFailedError from error
+            return self._exchange(request)
         except TimeoutError as error:
-            raise TemporaryError(
-                f"Strata did not answer within {self._timeout_seconds} s"
-            ) from error
+            raise self._too_slow() from error
+        except (ConnectionError, http.client.IncompleteRead) as error:
+            # An answer cut off in the middle is a drop too, not a server that is not HTTP.
+            raise TemporaryError(f"Strata dropped the connection at {self._url}") from error
         except urllib.error.URLError as error:
             if isinstance(error.reason, TimeoutError):
-                raise TemporaryError(
-                    f"Strata did not answer within {self._timeout_seconds} s"
-                ) from error
+                raise self._too_slow() from error
+            if _is_a_dropped_connection(error.reason):
+                # urllib wraps a drop while the request is still being sent in a URLError.
+                raise TemporaryError(f"Strata dropped the connection at {self._url}") from error
             raise ToolNotReadyError(
                 f"Strata is not running at {self._url}", self._open_and_load()
             ) from error
-        except ConnectionError as error:
-            raise TemporaryError(f"Strata dropped the connection at {self._url}") from error
         except http.client.HTTPException as error:
             raise ToolNotReadyError(
                 f"Strata at {self._url} does not speak HTTP", self._open_and_load()
             ) from error
+
+    def _exchange(self, request: urllib.request.Request) -> str:
+        """Do the request and read the answer, the words of a refusal too.
+
+        Kept apart from `_post` so that every read falls under its one set of timeout and
+        dropped-connection handling.
+        """
+        try:
+            with urllib.request.urlopen(request, timeout=self._timeout_seconds) as response:
+                return _reply_text(response.read())
+        except urllib.error.HTTPError as error:
+            with error:
+                if 400 <= error.code < 500:
+                    raise ToolNotReadyError(
+                        f"Strata refused the request (HTTP {error.code}): {_server_words(error)}",
+                        CHECK_THE_OPTIONS,
+                    ) from error
+            raise _ServerFailedError from error
+
+    def _too_slow(self) -> TemporaryError:
+        return TemporaryError(f"Strata did not answer within {self._timeout_seconds} s")
 
 
 def _names_of(model: object) -> list[object]:
@@ -389,6 +402,15 @@ def _complete_order(order: Sequence[object], count: int) -> tuple[int, ...]:
         if _is_whole(position) and 0 <= position < count and position not in chosen:
             chosen.append(position)
     return tuple(chosen + [number for number in range(count) if number not in chosen])
+
+
+def _is_a_dropped_connection(reason: object) -> bool:
+    """True for a connection that was made and then lost (reset, broken pipe, aborted).
+
+    A refused connection is also a ConnectionError, but nothing is listening: that is
+    "not running", not a drop.
+    """
+    return isinstance(reason, ConnectionError) and not isinstance(reason, ConnectionRefusedError)
 
 
 def _server_words(error: urllib.error.HTTPError) -> str:
