@@ -1,8 +1,8 @@
 """The Draw Things picture changer: paints one change into a finished picture (README 134).
 
 The app paints the whole picture again, starting from the old one, and every small thing comes
-out a little different. So only the changed part of the new painting is used (`changed_part.py`):
-the rest of the result is the old picture, dot for dot.
+out a little different. So only the changed part of the new painting is used
+(`pixels/changed_part.py`): the rest of the result is the old picture, dot for dot.
 
 The profile's options (all optional): `url`, `model`, `steps`, `guidance`, `sampler`, `tries`,
 `wait_seconds`, `timeout_seconds` and `ready_timeout_seconds`, as for the painter. There is no
@@ -16,8 +16,8 @@ from pathlib import Path
 from PIL import Image
 
 from reelfactory.adapters.drawthings.app import LARGEST_SIDE, SIZE_STEP, SMALLEST_SIDE
-from reelfactory.adapters.drawthings.changed_part import only_the_changed_part
 from reelfactory.adapters.drawthings.painting import DrawThingsPainting
+from reelfactory.pixels.changed_part import only_the_changed_part
 
 CHECK_THE_OPTIONS = "check the picture changer options in the profile (model, sampler)"
 

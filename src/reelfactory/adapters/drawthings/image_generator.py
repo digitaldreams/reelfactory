@@ -19,7 +19,7 @@ from pathlib import Path
 
 from reelfactory.adapters.drawthings.app import is_number, require_a_size_the_app_accepts
 from reelfactory.adapters.drawthings.painting import DrawThingsPainting
-from reelfactory.adapters.drawthings.trim import trim_blank_edges
+from reelfactory.pixels.trim import trim_blank_edges
 
 CHECK_THE_OPTIONS = "check the image generator options in the profile (model, sampler, size)"
 

@@ -1251,7 +1251,7 @@ requests that work; do not copy their style.
 **Order:** T18.1 → T18.2 → T18.3 → T18.4 → T18.5 → T18.6 → T18.7 → owner gate 18.
 
 ### T18.1 The two picture helpers move to a shared place
-- **Status:** todo
+- **Status:** done (26 Dec). One review: one wrong behaviour number in a test's note, corrected.
 - **Needs:** none
 - **Problem:** cutting a blank edge (`trim_blank_edges`) and keeping only the changed part (`only_the_changed_part`) live in `adapters/drawthings/`. ComfyUI needs both, and adapters may not import each other. A copy would drift: the numbers in them were tuned on real paintings.
 - **Do:**
@@ -1264,7 +1264,7 @@ requests that work; do not copy their style.
 - **Done when:** the moved tests pass with only their import lines changed; `git diff -M` shows the two files as moves; a deliberate import of `reelfactory.domain` in `pixels/` makes `make layers` fail (try it, then take it out, and say so in the report); `make check` passes.
 
 ### T18.2 The painter lets go before the checker starts
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T18.1
 - **Problem:** B24 says the painter and the checker are never loaded together. That holds only for a tool that unloads itself: the Pictures and Changes stations release nothing between painting and checking. A ComfyUI that stays open would hold its model while Molmo loads.
 - **Do:**

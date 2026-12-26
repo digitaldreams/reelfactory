@@ -138,7 +138,36 @@ source_modules = ["reelfactory.cli"]
 forbidden_modules = ["reelfactory.adapters"]
 ignore_imports = ["reelfactory.cli -> reelfactory.wiring"]
 
-# README decisions 51, 72 and 77: Pillow is imported only by the adapters that handle pixels.
+# README 144: the helpers that more than one adapter needs sit in their own package.
+[[tool.importlinter.contracts]]
+name = "The picture helpers import nothing else from the project"
+type = "forbidden"
+source_modules = ["reelfactory.pixels"]
+forbidden_modules = [
+    "reelfactory.domain",
+    "reelfactory.ports",
+    "reelfactory.application",
+    "reelfactory.adapters",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+
+# README 144: only adapters use the picture helpers.
+[[tool.importlinter.contracts]]
+name = "Only adapters use the picture helpers"
+type = "forbidden"
+source_modules = [
+    "reelfactory.domain",
+    "reelfactory.ports",
+    "reelfactory.application",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+forbidden_modules = ["reelfactory.pixels"]
+# The wiring reaches the helpers only through an adapter, which is the point.
+allow_indirect_imports = true
+
+# README decisions 51, 72, 77 and 144: Pillow is imported only by the adapters that handle pixels and their helpers.
 [[tool.importlinter.contracts]]
 name = "Only the pixel adapters import Pillow"
 type = "forbidden"
@@ -147,6 +176,7 @@ forbidden_modules = ["PIL"]
 ignore_imports = [
   "reelfactory.adapters.pillow.** -> PIL",
   "reelfactory.adapters.drawthings.** -> PIL",
+  "reelfactory.pixels.** -> PIL",
   "reelfactory.adapters.strata.** -> PIL",
   "reelfactory.adapters.ollama.vision_model -> PIL",
 ]

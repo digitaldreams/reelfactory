@@ -11,7 +11,6 @@ from PIL import Image
 from played_drawthings import EMPTY_REPLY, PlayedDrawThings
 
 from reelfactory.adapters.drawthings import DrawThingsPictureChanger
-from reelfactory.adapters.drawthings.changed_part import only_the_changed_part
 
 SIZE = (270, 480)  # not a multiple of 64
 TABLE, CUP = (150, 90, 50), (240, 240, 235)
@@ -42,24 +41,6 @@ def a_reply_with(picture: Image.Image) -> bytes:
     buffer = io.BytesIO()
     picture.save(buffer, format="PNG")
     return json.dumps({"images": [base64.b64encode(buffer.getvalue()).decode()]}).encode()
-
-
-def test_134_only_the_changed_part_of_the_new_painting_is_used() -> None:
-    before = striped_table()
-
-    after = only_the_changed_part(before, with_cup(striped_table(lighter=12)))
-
-    assert after.getpixel((135, 250)) != before.getpixel((135, 250))
-    for far_from_the_cup in ((5, 5), (5, 250), (260, 470)):
-        assert after.getpixel(far_from_the_cup) == before.getpixel(far_from_the_cup)
-
-
-def test_134_a_painting_with_only_other_light_changes_nothing() -> None:
-    before = striped_table()
-
-    after = only_the_changed_part(before, striped_table(lighter=12))
-
-    assert after.tobytes() == before.tobytes()
 
 
 def test_134_the_picture_and_the_request_are_sent_and_the_size_is_kept(

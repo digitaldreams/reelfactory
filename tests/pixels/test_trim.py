@@ -3,7 +3,7 @@
 import pytest
 from PIL import Image, ImageDraw, ImageStat
 
-from reelfactory.adapters.drawthings.trim import trim_blank_edges
+from reelfactory.pixels.trim import trim_blank_edges
 
 SIZE = (200, 400)
 PAPER = (245, 240, 230)
