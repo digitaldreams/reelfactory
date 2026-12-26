@@ -94,7 +94,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Picture changer | picture + one change in words → the same picture with only that changed (decision 134). A page may leave it out | Draw Things | |
 | Vision model | picture + questions (checks or facts, with the description) → answers; ranks pictures; sends a 768-px JPEG; ready when the tool lists the model (decisions 75, 76, 77, 85) | Molmo through Ollama, which cannot rank (decision 117); Strata | Claude |
 | Text normalizer | written line → line as spoken (numbers in words), in pieces so a cue still finds its words (decision 41) | English, Bangla (decision 106) | |
-| Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English); ElevenLabs over its web API (Bangla, decisions 104, 107; its key comes from `.env`, handed in by the wiring) | OpenAI TTS (planned), Piper |
+| Speech synthesizer | line → audio; moods chosen in the profile (decision 46) | Ollama phonon (English); ElevenLabs over its web API (Bangla, decisions 104, 107; its key comes from `.env`, handed in by the wiring); IndicF5, the owner's local `say.py` (Bangla drafts, decision 143) | OpenAI TTS (planned), Piper |
 | Take cutter | one supplied voice take → its length and pauses, and pieces cut out of it (decision 123) | ffmpeg, fixed in the wiring (the fake beside the fake finisher); used only on a page with `[voice_take]` | |
 | Aligner | audio + spoken line → word timings | pauses in the audio | |
 | Motion generator | a shot in words → clip (a folder of frames that loops), or nothing made (decisions 86, 87) | none: Wan was removed (decision 125), only the fake is left | a better video tool |
@@ -122,7 +122,7 @@ Adapters reach a local server with Python's built-in web client (decision 47). A
 | 2 | Validate | brief + profile → errors and warnings (the font and label width warnings ask the renderer, decisions 54, 96) |
 | 3 | Pictures | descriptions or files → checked pictures |
 | 4 | Changes | a scene's first picture + its `Change` lines → its next held pictures, checked; not there on a page without a picture changer (decision 134) |
-| 5 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decisions 123, 127) |
+| 5 | Voice | lines → audio and word timings; on a page with `[voice_take]`, one supplied take is cut into the lines instead (decisions 123, 127); when it is missing, the page's `when_missing` says stop or speak (decision 143) |
 | 6 | Motion | the words of a moving scene → a filmed clip; nothing to do until there is a motion tool (decision 125) |
 | 7 | Render | all media → video; the timing checks run on its timeline (decision 55) |
 | 8 | Check | video → faults by time and scene, a contact sheet, vision answers; flags only, never stops the build (decisions 91 to 95) |

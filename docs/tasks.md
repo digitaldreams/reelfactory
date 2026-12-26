@@ -12,7 +12,7 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
 - **Built:** steps 1 to 17, every task. Step 17 (engine fixes) is on the branch `step-17-engine-fixes`, not merged and not pushed: that waits for the owner.
 - **Gates:** 1 to 7, 10, 12, 13 and 15 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
-  which reels are built. A written brief that is "not started" waits for the owner's voice take.
+  which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
 - **Git:** every step branch is merged into `main`, and `main` is on GitHub (`origin`). Push only when the owner says so.
 
 **Waits for the owner:**
@@ -36,7 +36,7 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
 - **After a crash,** run `reel make` again: painted pictures are kept (README 114). Do not edit the page's `[adapters.image_generator]` options before
   that rerun, or everything is painted again.
 - **Draw Things** does not switch its API server on again after it is closed and reopened: do it by hand in the app (tested 19 Dec).
-- **ElevenLabs' built-in voices,** Liam too, expire on 31 Dec 2026. coffee-bd does not need them while its voice is a website take (README 123).
+- **ElevenLabs' built-in voices,** Liam too, expire on 31 Dec 2026. coffee-bd does not need them: its voice is a website take (README 123), or IndicF5 for a draft (README 143).
 - OpenAI's voices were tried and not taken (README 104).
 
 ## How this file is used
@@ -1186,6 +1186,13 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   - ElevenLabs also gets OpenAI's check of the key: today a key with a line break is shown in the error.
   - No shared HTTP helper: adapters may not import each other, and four small fixes are simpler than a new layer.
 - **Done when:** for each adapter, a test with a local server that drops the connection while the request is sent, and one that stalls in the middle of an error answer. The follow-up note of T7.1a at the top of Step 7 is closed.
+
+### T17.6 A local voice speaks while the take is missing
+- **Status:** done (26 Dec), built in the main session at the owner's word, with no separate review.
+- **Needs:** T17.5
+- **Problem:** without `input/voice.mp3` no draft could be built, and the page's own voice was ElevenLabs' API, which costs credits.
+- **Do:** `[voice_take] when_missing = "stop" | "speak"` (README 143, B113), an adapter for the owner's local voice (`adapters/indicf5/`), and coffee-bd set to both.
+- **Done when:** a take that is there always wins; without one the run warns and speaks; a page that does not ask for it stops as before; no finished video is cut again.
 
 ### Owner gate 17
 - **Status:** open, ready for the owner. The owner paints one waiting brief with `--pictures-only`, adds the voice take later, and builds it.

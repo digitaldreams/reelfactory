@@ -6,7 +6,7 @@ Settings are strict: an unknown or misspelled setting is an error, like an unkno
 
 from enum import StrEnum
 from pathlib import PurePosixPath
-from typing import Self, cast
+from typing import Literal, Self, cast
 
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
@@ -168,6 +168,8 @@ class VoiceTakeSettings(_Setting):
     - `shortest_stop_seconds`: a quiet stretch at least this long is a stop of the voice; a fast
       take is cut by matching its stops to the script's punctuation (README 127)
     - `most_misfit`: how far such a match may be from the script, as a share of all the talk
+    - `when_missing`: "stop" the run when there is no take, or "speak" the lines with the page's
+      own voice after a warning (README 143)
     """
 
     file: str = Field(min_length=1, strict=True)
@@ -177,6 +179,7 @@ class VoiceTakeSettings(_Setting):
     kept_quiet_seconds: float = Field(ge=0, strict=True)
     shortest_stop_seconds: float = Field(default=0.1, gt=0, strict=True)
     most_misfit: float = Field(default=0.12, gt=0, lt=1, strict=True)
+    when_missing: Literal["stop", "speak"] = "stop"
 
     @field_validator("file")
     @classmethod

@@ -5,9 +5,11 @@ from pathlib import Path
 import pytest
 from elevenlabs_real import real_elevenlabs_voice
 from elevenlabs_server import PlayedElevenLabs
+from indicf5_folder import played_indicf5
 
 from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeSpeechSynthesizer
+from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
 
@@ -18,6 +20,9 @@ CASES = [
     pytest.param(("fake", "warm"), id="fake-warm"),
     pytest.param(("elevenlabs-played", None), id="elevenlabs-played-no-mood"),
     pytest.param(("elevenlabs-played", "warm"), id="elevenlabs-played-warm"),
+    pytest.param(("indicf5-played", None), id="indicf5-played-no-mood"),
+    pytest.param(("indicf5-played", "warm"), id="indicf5-played-warm"),
+    pytest.param(("indicf5", "warm"), id="indicf5-warm", marks=pytest.mark.real),
     pytest.param(("phonon", None), id="phonon-no-mood", marks=pytest.mark.real),
     pytest.param(("phonon", "warm"), id="phonon-warm", marks=pytest.mark.real),
     pytest.param(
@@ -34,7 +39,9 @@ def case(request: pytest.FixtureRequest) -> tuple[str, str | None]:
 
 
 @pytest.fixture
-def voice(case: tuple[str, str | None], request: pytest.FixtureRequest) -> SpeechSynthesizer:
+def voice(
+    case: tuple[str, str | None], request: pytest.FixtureRequest, tmp_path: Path
+) -> SpeechSynthesizer:
     """The adapter of the case; ElevenLabs is met on a played server, so no credits are spent."""
     match case[0]:
         case "fake":
@@ -42,6 +49,10 @@ def voice(case: tuple[str, str | None], request: pytest.FixtureRequest) -> Speec
         case "elevenlabs-played":
             server: PlayedElevenLabs = request.getfixturevalue("elevenlabs")
             return ElevenLabsSpeechSynthesizer(voice="a-voice", api_key="a-key", url=server.url)
+        case "indicf5-played":
+            return IndicF5SpeechSynthesizer(str(played_indicf5(tmp_path)), ["warm = warmly"])
+        case "indicf5":
+            return IndicF5SpeechSynthesizer("~/Sites/coffee/tts", ["warm = warmly"])
         case "phonon":
             return PhononSpeechSynthesizer()
         case _:
@@ -51,7 +62,8 @@ def voice(case: tuple[str, str | None], request: pytest.FixtureRequest) -> Speec
 @pytest.fixture
 def spoken_text(voice: SpeechSynthesizer) -> str:
     """A short line with no digit. The real ElevenLabs gets one Bangla word, to spend the least."""
-    return "কফি" if isinstance(voice, ElevenLabsSpeechSynthesizer) else "hello there"
+    bangla = isinstance(voice, ElevenLabsSpeechSynthesizer | IndicF5SpeechSynthesizer)
+    return "কফি" if bangla else "hello there"
 
 
 def test_speak_writes_the_file_and_says_true(

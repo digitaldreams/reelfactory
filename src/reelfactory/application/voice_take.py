@@ -89,7 +89,8 @@ class VoiceTakeStation:
         shared = {
             TAKE_KEY: self._files.fingerprint(self._video_folder / self._settings.file),
             LINES_KEY: short_digest("\n".join(scene.line for scene in scenes)),
-            "voice_take": self._settings.model_dump_json(),
+            # `when_missing` does not change how a take is cut, so it must not cut one again.
+            "voice_take": self._settings.model_dump_json(exclude={"when_missing"}),
             "language": self._profile.settings.language,
             "adapter.text_normalizer": adapter_text(self._profile, ToolPort.TEXT_NORMALIZER),
             "adapter.aligner": adapter_text(self._profile, ToolPort.ALIGNER),

@@ -536,7 +536,8 @@ line_break = "\n\n[long pause]\n\n"
 
 # This page's voice is one file per video, made on the ElevenLabs website with the text of `reel script` (README 123).
 # `reel make` cuts it into lines and never asks ElevenLabs to speak, so it spends no voice credits.
-# Leave this whole table out and the voice below speaks every line through the API instead.
+# When the file is missing, `when_missing` decides: "speak" warns and lets the voice below speak the lines, "stop" stops the run (README 143).
+# Use "speak" only with a free voice: with ElevenLabs below, a forgotten file would spend credits.
 [voice_take]
 file = "input/voice.mp3"        # in the video's folder; any sound file ffmpeg reads
 quiet_level = 0.012             # sound below this (0 to 1) is quiet
@@ -548,44 +549,66 @@ kept_quiet_seconds = 0.15       # quiet left before and after each line, so no s
 # Measured on 8 takes (23 Dec 2026): the fast one misses its script by 0.08; a script with one line too few by 0.149 or more.
 shortest_stop_seconds = 0.1     # quiet at least this long is a stop of the voice
 most_misfit = 0.12              # the match may be this far from the script, as a share of all the talk
+when_missing = "speak"          # no take yet: the voice below speaks, for a draft
 
-# The Bangla voice: ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
+# The voice for drafts: IndicF5 on this Mac, free and offline, through the owner's own `say.py` (README 143). About half a minute to a minute a line.
+# Do not post a reel it spoke: its mood samples were cut from free-plan ElevenLabs sound.
+[adapters.speech_synthesizer]
+use = "indicf5"
+[adapters.speech_synthesizer.options]
+folder = "~/Sites/coffee/tts"              # holds say.py, its .venv and its models
+# Which of its moods (warmly, excited, curious, proudly: `ref/moods.json` there) speaks each mood the guide offers.
+# It has no sample for the last three, so they are spoken warmly. `reel script` writes these tags too.
+mood_tags = [
+    "excited = excited",
+    "playful = excited",
+    "curious = curious",
+    "warm = warmly",
+    "calm = warmly",
+    "thoughtful = warmly",
+    "serious = warmly",
+    "worried = warmly",
+]
+# timeout_seconds = 600                    # one spoken line
+
+# The other choice, switched off: to use it, take the `# ` off the tables below, remove the table above, and set `when_missing = "stop"`.
+# ElevenLabs through its web API (README 104, 107). Every voice choice is an option here, none is in code.
 # The API key is not an option: put ELEVENLABS_API_KEY=... in the project's .env (git-ignored). `reel doctor` names it if it is missing.
 # The models `eleven_v4` (used here) and `eleven_v3` (the older choice) both speak Bangla; `eleven_multilingual_v2` refuses it.
 # The free plan's API works for building but its sound is non-commercial:
 # a paid plan is needed before a reel is posted, and a library voice such as Rahat needs one even to build.
 # Every option written here (not commented) counts in "made from" (B31): changing one respeaks every line and
 # spends credits. Leave the commented ones alone unless you mean it; the defaults are what they show.
-[adapters.speech_synthesizer]
-use = "elevenlabs"
-[adapters.speech_synthesizer.options]
+# [adapters.speech_synthesizer]
+# use = "elevenlabs"
+# [adapters.speech_synthesizer.options]
 # Liam, a built-in voice, works on the free plan; it expires on 31 December 2026. The owner's choice once there is a paid plan: Rahat, "2jEx4hVYePE2ZcBrZfqj".
-voice = "TX3LPaxmHKxFdv7VOQHJ"             # Liam. Speaks any mood without a voice of its own.
+# voice = "TX3LPaxmHKxFdv7VOQHJ"             # Liam. Speaks any mood without a voice of its own.
 # mood_voices = ["excited = <voice id>"]   # which voice speaks a mood
 # The moods the guide offers (section 4). An audio tag is put before the text sent to ElevenLabs only.
 # `[softly]` is not offered: coffee found those lines about 9 dB quieter.
-mood_tags = [
-    "excited = [excited]",
-    "curious = [curious]",
-    "warm = [warmly]",
-    "thoughtful = [thoughtful]",
-]
+# mood_tags = [
+#     "excited = [excited]",
+#     "curious = [curious]",
+#     "warm = [warmly]",
+#     "thoughtful = [thoughtful]",
+# ]
 # A mood without a tag borrows the tag of the mood it points to (it must be listed above).
-nearest_moods = [
-    "calm = warm",
-    "serious = thoughtful",
-    "worried = thoughtful",
-    "playful = excited",
-]
-stability = 0.0                            # lower is more expressive (ElevenLabs' docs for v4); raise it if it misreads words
-model = "eleven_v4"                        # speaks Bangla; v4 takes only stability and similarity_boost
-language = "bn"                            # the language code sent with every line
+# nearest_moods = [
+#     "calm = warm",
+#     "serious = thoughtful",
+#     "worried = thoughtful",
+#     "playful = excited",
+# ]
+# stability = 0.0                            # lower is more expressive (ElevenLabs' docs for v4); raise it if it misreads words
+# model = "eleven_v4"                        # speaks Bangla; v4 takes only stability and similarity_boost
+# language = "bn"                            # the language code sent with every line
 # Voice settings: only those you set are sent. `stability` is set above. v4 takes only `stability` and
 # `similarity_boost`: `style` and `speed` are for eleven_v3 only, so leave them off here.
 # similarity_boost = 0.75
 # style = 0
 # speed = 1.0
-output_format = "pcm_24000"                # raw 16 bit mono sound at this rate, written as a WAV file (free plan)
+# output_format = "pcm_24000"                # raw 16 bit mono sound at this rate, written as a WAV file (free plan)
 # url = "https://api.elevenlabs.io"
 # timeout_seconds = 120                    # one spoken line
 # ready_timeout_seconds = 15               # each answer in `reel doctor`

@@ -257,7 +257,9 @@ done' 2>&1 | tee videos/overnight.log
 
 It can be started again safely: finished pictures are kept, so a brief that is done only says so and a stopped one carries on where it stopped.
 
-**To let the API speak instead,** take the `[voice_take]` table out of `profiles/coffee-bd/settings.toml`. The rest of this section is about that way:
+**A draft without a take** (decision 143). While `input/voice.mp3` is missing, `reel make` prints a `WARNING` and speaks the lines with IndicF5, the local voice in `~/Sites/coffee/tts` (option `folder`). It is free and offline, and takes about half a minute to a minute a line. Save the real take later and run `reel make` again: it uses the file and paints nothing again. Do not post a draft: the voice's mood samples were cut from free-plan ElevenLabs sound. To stop the run instead, set `when_missing = "stop"` in `[voice_take]`. If `reel doctor` says the IndicF5 voice is not there, check `folder` and run `uv sync` in it.
+
+**To let the ElevenLabs API speak instead,** switch its two tables on again in `profiles/coffee-bd/settings.toml`, remove the `indicf5` ones, and take the `[voice_take]` table out. The rest of this section is about that way:
 
 1. Make an ElevenLabs account and create an API key. `coffee-bd` speaks with Liam for now, a built-in voice that the
    free plan's API accepts. Rahat, the owner's choice, needs a paid plan: then change `voice` in

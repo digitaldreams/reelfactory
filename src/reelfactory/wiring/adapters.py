@@ -30,6 +30,7 @@ from reelfactory.adapters.fakes import (
     FakeVisionModel,
 )
 from reelfactory.adapters.ffmpeg import FfmpegTakeCutter, FfmpegVideoFinisher, FfmpegVideoInspector
+from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
@@ -198,6 +199,7 @@ SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
         ),
         secret_name="ELEVENLABS_API_KEY",
     ),
+    "indicf5": AdapterRecipe(IndicF5SpeechSynthesizer, ("folder", "mood_tags", "timeout_seconds")),
 }
 ALIGNERS: dict[str, AdapterRecipe[Aligner]] = {
     "fake": AdapterRecipe(FakeAligner, NOT_READY),

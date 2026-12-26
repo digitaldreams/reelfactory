@@ -1,25 +1,24 @@
 """T6.5: the coffee page's moods all reach its voice with a tag, and no face is painted unasked.
 
 Everything here reads the real `profiles/coffee-bd` files. The voice is built through the wiring
-with no API key and no network, so nothing is spoken and no credit is spent.
+only, so nothing is spoken.
 """
 
 import re
-from pathlib import Path
 
-from elevenlabs_server import PlayedElevenLabs
 from sample_project import SHARED_FONTS
 
-from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
+from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.voice_script import write_voice_script
-from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE, Profile
+from reelfactory.domain.profile import PROFILE_FILES, Profile
 from reelfactory.wiring.adapters import build_script_tools, build_tools
 
 REPO = SHARED_FONTS.parents[1]
 COFFEE = REPO / "profiles" / "coffee-bd"
-LIAM = "TX3LPaxmHKxFdv7VOQHJ"
+# The moods the local voice has a sample for (coffee/tts/ref/moods.json).
+VOICE_MOODS = ("warmly", "excited", "curious", "proudly")
 
 MOODS_LINE = re.compile(r"^- Moods this page offers: (.+)\.$", re.MULTILINE)
 TEMPLATE = re.compile(r"<!-- brief-template:start -->(.*?)<!-- brief-template:end -->", re.DOTALL)
@@ -31,9 +30,9 @@ def coffee_profile() -> Profile:
     return load_profile("coffee-bd", files)
 
 
-def coffee_voice() -> ElevenLabsSpeechSynthesizer:
+def coffee_voice() -> IndicF5SpeechSynthesizer:
     voice = build_tools(coffee_profile()).speech_synthesizer
-    assert isinstance(voice, ElevenLabsSpeechSynthesizer)
+    assert isinstance(voice, IndicF5SpeechSynthesizer)
     return voice
 
 
@@ -58,8 +57,7 @@ def test_b33_every_mood_the_guide_offers_reaches_the_voice_with_a_tag() -> None:
     voice = coffee_voice()
 
     for mood in moods_the_guide_offers():
-        assert voice.tag_for_mood(mood) is not None, f"mood '{mood}' has no tag"
-        assert voice.voice_for_mood(mood) == LIAM
+        assert voice.tag_for_mood(mood) in VOICE_MOODS, f"mood '{mood}' has no sample"
 
 
 def test_b33_every_mood_in_the_guides_template_is_offered_and_tagged() -> None:
@@ -86,24 +84,11 @@ def test_the_picture_check_refuses_a_visible_face_and_the_style_does_not_ask_for
     assert "no faces" in profile.picture_style.lower()
 
 
-def test_the_coffee_voice_sends_v4_with_bangla_the_moods_tag_and_stability_only(
-    elevenlabs: PlayedElevenLabs, tmp_path: Path
-) -> None:
-    """Played server: no network, no key, no credit. v4 takes no `style` or `speed`."""
-    settings = (COFFEE / SETTINGS_FILE).read_text(encoding="utf-8")
-    pointed = settings.replace('# url = "https://api.elevenlabs.io"', f'url = "{elevenlabs.url}"')
-    assert pointed != settings
-    files = {path: (COFFEE / path).read_text(encoding="utf-8") for path in PROFILE_FILES}
-    profile = load_profile("coffee-bd", {**files, SETTINGS_FILE: pointed})
-    voice = build_tools(profile, {"ELEVENLABS_API_KEY": "test-key"}).speech_synthesizer
+def test_b113_the_coffee_page_speaks_with_its_own_voice_only_while_the_take_is_missing() -> None:
+    take = coffee_profile().settings.voice_take
 
-    assert voice.speak("কফি", "excited", tmp_path / "scene-1.wav") is True
-
-    (request,) = elevenlabs.requests
-    assert request.body["model_id"] == "eleven_v4"
-    assert request.body["language_code"] == "bn"
-    assert request.body["text"] == "[excited] কফি"
-    assert request.body["voice_settings"] == {"stability": 0.0}
+    assert take is not None
+    assert take.when_missing == "speak"
 
 
 def test_the_coffee_script_has_bangla_number_words_tags_and_the_pages_break() -> None:

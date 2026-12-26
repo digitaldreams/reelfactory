@@ -82,6 +82,7 @@ class PreparedRun:
     progress: Progress
     stations: list[StationRunner]
     tools: dict[str, Tool]
+    voice_warning: str | None = None  # the voice take is missing, so the page's own voice speaks
 
     def only_pictures(self) -> PreparedRun:
         """The same run with only Validate, Pictures and Changes, and only their tools asked.
@@ -130,6 +131,8 @@ def make_video(brief_path: Path, pictures_only: bool = False) -> RunOutcome:
     readiness = run_setup(lambda: check_tools_ready(prepared.tools))
     if readiness.exit_code is not ExitCode.BUILT_CLEAN:
         return readiness  # a tool is not ready: nothing is made, no job is saved
+    if prepared.voice_warning is not None and not pictures_only:
+        prepared.progress.say(prepared.voice_warning)
     return run_managed(
         prepared.run_once,
         prepared.project.profile.settings.waiting,
@@ -247,7 +250,10 @@ def prepare_run(brief_path: Path) -> PreparedRun:
     clock = SystemClock()
     progress = TerminalProgress(clock)  # fixed, not a profile choice, like the clock
     folder = project.place.video_folder
-    voice_station, tools_by_port = _voice_of(profile, tools, folder, files)
+    missing_take = _missing_take_to_speak_for(profile, folder, files)
+    voice_station, tools_by_port = _voice_of(
+        profile, tools, folder, files, speaks=missing_take is not None
+    )
     stations: list[StationRunner] = [
         ValidateStation(profile, folder, files, tools.renderer),
         PicturesStation(
@@ -272,7 +278,14 @@ def prepare_run(brief_path: Path) -> PreparedRun:
         ReportStation(folder, files, clock),
     ]
     return PreparedRun(
-        project, LocalDiskJobStore(), clock, tools.notifier, progress, stations, tools_by_port
+        project,
+        LocalDiskJobStore(),
+        clock,
+        tools.notifier,
+        progress,
+        stations,
+        tools_by_port,
+        None if missing_take is None else _voice_warning(profile, missing_take),
     )
 
 
@@ -290,17 +303,31 @@ def _changes_of(
     ]
 
 
+def _missing_take_to_speak_for(profile: Profile, folder: Path, files: ProjectFiles) -> Path | None:
+    """Where the missing take should be, when the page says to speak without it (README 143)."""
+    take = profile.settings.voice_take
+    if take is None or take.when_missing == "stop" or files.file_exists(folder / take.file):
+        return None
+    return folder / take.file
+
+
+def _voice_warning(profile: Profile, missing_take: Path) -> str:
+    voice = profile.settings.adapters[ToolPort.SPEECH_SYNTHESIZER].use
+    return f"WARNING: there is no voice take at {missing_take}, so '{voice}' speaks the lines"
+
+
 def _voice_of(
-    profile: Profile, tools: Tools, folder: Path, files: ProjectFiles
+    profile: Profile, tools: Tools, folder: Path, files: ProjectFiles, *, speaks: bool
 ) -> tuple[StationRunner, dict[str, Tool]]:
     """The station that makes the voice, and every tool the run needs ready.
 
     A page with a `[voice_take]` cuts its lines out of a supplied file (README 123). Its voice
     adapter only writes the text of `reel script`, so it need not be ready and is never spoken to.
+    With `speaks` the take is missing and the page's own voice speaks instead (README 143).
     """
     by_port = tools.by_port()
     take = profile.settings.voice_take
-    if take is None:
+    if take is None or speaks:
         station = VoiceStation(
             tools.text_normalizer,
             tools.speech_synthesizer,

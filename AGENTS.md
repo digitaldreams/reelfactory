@@ -20,7 +20,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
   `reel clean` (shows only; ask the owner before `--delete`). Never drive
   Draw Things, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
-- A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
+- A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`, or with `when_missing = "speak"` and no take) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
   ask the owner before running it. `reel make --pictures-only` spends money only on a page with paid pictures (it paints them); a paid voice is not touched by it. Ask before that too.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
@@ -36,7 +36,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - Only the wiring creates concrete adapters. The CLI holds no business logic.
 - SOLID. One station does one job and never calls another station.
 - A weak result (a picture that misses its check) is handled by its station and flagged. Only the manager decides what happens on an error.
-- One adapter per port, no fallbacks: a tool that is down stops the run with a clear message. One brief per run.
+- One adapter per port, no fallbacks: a tool that is down stops the run with a clear message. One brief per run. A missing voice take is not a tool that is down: the page's `when_missing` decides (README 143).
 - The engine does not know the business, the language or the tools. Those belong to a profile or an adapter.
 - Develop in English with Ollama phonon. The live page, coffee-bd, is Bangla, so never assume English in code. OpenAI TTS is a planned later adapter.
 - Prompts are `.md` files in a profile, never strings in code.
@@ -57,6 +57,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - coffee-bd's voice is a file the owner makes on the ElevenLabs website from the text of `reel script`, saved as `videos/<id>/input/voice.mp3`;
   `reel make` cuts it into lines (README 122, 123). Edit the lines before the take: a line changed after it needs a new take.
+- While that file is missing, coffee-bd warns and speaks with IndicF5, the owner's local voice in `~/Sites/coffee/tts` (README 143): free, for drafts only, never to be posted. The file always wins when it is there.
 - A voice never receives digits. Every number is turned into words, the way people say it, before speech.
   English: `2028` → "twenty twenty-eight". Bangla: `২০২৮` → «দুই হাজার আটাশ», `৩৫০ টাকা` → «সাড়ে তিনশো টাকা».
 - Text on screen (labels, years, titles) keeps digits.

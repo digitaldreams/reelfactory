@@ -1,8 +1,11 @@
 """Contract tests for the tool port: what every tool fake (and later every real tool) promises."""
 
+from pathlib import Path
+
 import pytest
 from elevenlabs_real import real_elevenlabs_voice
 from elevenlabs_server import PlayedElevenLabs
+from indicf5_folder import played_indicf5
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.drawthings import DrawThingsImageGenerator, DrawThingsPictureChanger
@@ -23,6 +26,7 @@ from reelfactory.adapters.fakes import (
     FakeVisionModel,
 )
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
+from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
@@ -77,6 +81,14 @@ def test_release_is_safe_to_call_twice(tool: Tool) -> None:
 def test_a_played_elevenlabs_is_ready_and_releases_safely(elevenlabs: PlayedElevenLabs) -> None:
     """The ElevenLabs voice against a played server: the same promises, no credits spent."""
     voice: Tool = ElevenLabsSpeechSynthesizer(voice="a-voice", api_key="a-key", url=elevenlabs.url)
+
+    voice.check_ready()
+    voice.release()
+    voice.release()
+
+
+def test_a_played_indicf5_is_ready_and_releases_safely(tmp_path: Path) -> None:
+    voice: Tool = IndicF5SpeechSynthesizer(str(played_indicf5(tmp_path)))
 
     voice.check_ready()
     voice.release()
