@@ -75,6 +75,13 @@ class ProjectFiles(Protocol):
         """
         ...
 
+    def free_space(self) -> int:
+        """Return the bytes free on the disk that holds the project.
+
+        The Render station compares it with what the frames can need before it draws (README 139).
+        """
+        ...
+
     def delete_work_folder(self, video_folder: Path) -> None:
         """Delete the video's `work/` folder and all in it; do nothing when there is none.
 

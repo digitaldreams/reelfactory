@@ -55,3 +55,21 @@ class NothingUsableError(ReelfactoryError):
 
 class UnknownError(ReelfactoryError):
     """Anything not foreseen: the manager keeps the log and stops."""
+
+
+class NotEnoughSpaceError(ReelfactoryError):
+    """The disk has less room than the frames can need: stop before drawing, keep the work.
+
+    The disk's free space and the video's own `work/` folder are kept apart, because the old
+    frames in `work/` are deleted before drawing and so count as room, but the Finder does not
+    show them as free.
+    """
+
+    def __init__(self, needed_bytes: int, disk_free_bytes: int, own_work_bytes: int) -> None:
+        super().__init__(
+            f"the frames can need {needed_bytes} bytes, the disk has {disk_free_bytes} bytes free "
+            f"and this video's work folder holds {own_work_bytes} bytes"
+        )
+        self.needed_bytes = needed_bytes
+        self.disk_free_bytes = disk_free_bytes
+        self.own_work_bytes = own_work_bytes

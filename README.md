@@ -777,3 +777,9 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
     noticed. An old record has no such key and is accepted when its file is there, and it is never rewritten: Render's `depends.voice.<n>` is a digest of the voice record, so a changed record would
     draw every built reel again. On a page with a voice take, any line not done cuts all lines again from the same take (cutting is repeatable, the take is not asked for again, and a line changed after the take is still
     refused). On a page without a take, a deleted line is spoken again, and that costs money when its voice is a paid API.
+139. (26 Dec 2026, from the engine review; adds to 121) Before the Render station draws anything, the preview sheet too, it compares the free disk space with what the frames can need: the number of
+    frames x width x height x 3 bytes (a PNG frame never needs noticeably more, a real reel uses about 70% of it). The old frames of the same video are deleted before the new ones are drawn, so its whole `work/` folder counts as room.
+    Too little stops the run with its own error kind (`NotEnoughSpaceError`): the message gives what the frames can need and the disk's free space in GB, and, when this video has an old `work/` folder, its size as already counted, says the pictures and the voice are kept so a rerun is quick, and names
+    `uv run reel clean --delete`; the manager notifies, exits with 3, does not retry and writes no `error.log`. A video that is up to date asks nothing. The free space is one more question of the project files port.
+    When `error.log` itself cannot be written, the message holds the first error and its traceback. Why: one reel leaves 7.6 to 8.8 GB of frames and nothing looked at the free space. The owner chose to keep a finished
+    build's frames, so decision 121 stands: only `reel clean --delete` deletes them. No new setting.

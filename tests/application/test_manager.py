@@ -14,6 +14,7 @@ from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.domain.errors import (
     BriefWrongError,
+    NotEnoughSpaceError,
     NothingUsableError,
     ProfileWrongError,
     ReelfactoryError,
@@ -221,6 +222,50 @@ def test_an_unknown_error_or_a_bug_keeps_the_log_and_notifies(error: Exception) 
     assert managed.notifier.messages == [outcome.message]
 
 
+def test_b109_too_little_space_says_both_sizes_and_the_way_out_and_is_not_retried() -> None:
+    managed = Managed()
+    outcome, attempts = managed.run(NotEnoughSpaceError(8_800_000_000, 3_200_000_000, 0))
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "8.8 GB" in outcome.message
+    assert "3.2 GB" in outcome.message
+    assert "uv run reel clean --delete" in outcome.message
+    assert "kept" in outcome.message
+    assert "work/ folder (" not in outcome.message  # nothing of its own to count
+    assert attempts.count == 1
+    assert managed.clock.waits == []
+    assert managed.notifier.messages == [outcome.message]
+    assert VIDEO_FOLDER / "error.log" not in managed.files.files
+
+
+def test_b109_a_rebuild_says_the_disk_free_space_and_its_own_old_frames_apart() -> None:
+    managed = Managed()
+    outcome, _ = managed.run(NotEnoughSpaceError(9_000_000_000, 1_000_000_000, 8_500_000_000))
+    assert "the disk has 1.0 GB free" in outcome.message
+    assert "9.5 GB" not in outcome.message
+    assert "old work/ folder (8.5 GB) is deleted before drawing and is counted already" in (
+        outcome.message
+    )
+
+
+class FullDiskProjectFiles(FakeProjectFiles):
+    """Project files whose disk cannot take the error log."""
+
+    def write_text(self, video_folder: Path, path: Path, text: str) -> None:
+        raise OSError(28, "No space left on device")
+
+
+def test_b109_a_log_that_cannot_be_written_keeps_the_first_error_in_the_message() -> None:
+    managed = Managed()
+    managed.files = FullDiskProjectFiles(ROOT)
+    outcome, _ = managed.run(RuntimeError("the first error"))
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "RuntimeError: the first error" in outcome.message
+    assert "Traceback" in outcome.message
+    assert "could not be written" in outcome.message
+    assert "No space left on device" in outcome.message
+    assert managed.notifier.messages == [outcome.message]
+
+
 def test_every_error_kind_is_one_the_manager_knows() -> None:
     """Guard: a new error kind added to the domain needs a decision here too."""
     kinds = set(ReelfactoryError.__subclasses__())
@@ -229,6 +274,7 @@ def test_every_error_kind_is_one_the_manager_knows() -> None:
         ToolNotReadyError,
         BriefWrongError,
         NothingUsableError,
+        NotEnoughSpaceError,
         UnknownError,
     }
 

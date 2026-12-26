@@ -21,6 +21,7 @@ from reelfactory.application.timeline import (
     scene_records,
 )
 from reelfactory.domain.brief import Scene
+from reelfactory.domain.errors import NotEnoughSpaceError
 from reelfactory.domain.job import Job, Station, StationRecord
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.domain.project_layout import (
@@ -33,7 +34,7 @@ from reelfactory.domain.project_layout import (
     sound_file_name,
     video_file,
 )
-from reelfactory.domain.timeline import Timeline
+from reelfactory.domain.timeline import Timeline, frames_size_bytes
 from reelfactory.ports.project_files import ProjectFiles
 from reelfactory.ports.renderer import Renderer
 from reelfactory.ports.tool import Tool
@@ -73,7 +74,20 @@ class RenderStation:
         made_from = self._made_from(job)
         if is_up_to_date(job, None, Station.RENDER, made_from) and self._recorded_video_exists(job):
             return job
+        self._check_the_disk_has_room(timeline)
         return self._render(job, timeline, made_from)
+
+    def _check_the_disk_has_room(self, timeline: Timeline) -> None:
+        """Stop before drawing anything when the frames could fill the disk (README 139).
+
+        This video's own `work/` folder is deleted before the new frames are drawn, so all of it
+        counts as room. Pictures and voice are already saved in the job, so a rerun is quick.
+        """
+        needed = frames_size_bytes(timeline)
+        disk_free = self._files.free_space()
+        own_work = self._files.work_folder_size(self._video_folder)
+        if needed > disk_free + own_work:
+            raise NotEnoughSpaceError(needed, disk_free, own_work)
 
     def _render(self, job: Job, timeline: Timeline, made_from: dict[str, str]) -> Job:
         """Preview, render, finish, make the look sheet and record it."""

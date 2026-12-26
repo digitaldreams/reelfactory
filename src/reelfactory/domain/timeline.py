@@ -340,3 +340,23 @@ class Timeline(_TimelinePart):
             if later.start < earlier.end:
                 raise ValueError("timeline entries must be in order and not overlap")
         return self
+
+
+def video_seconds(timeline: Timeline) -> float:
+    """Where the video ends: the end card's end, else the last scene's end."""
+    if timeline.end_card is not None:
+        return timeline.end_card.start + timeline.end_card.seconds
+    return timeline.entries[-1].end
+
+
+def frame_count(timeline: Timeline) -> int:
+    """How many frames the video has: one definition, for the drawing and for the disk check."""
+    return max(1, round(video_seconds(timeline) * timeline.fps))
+
+
+def frames_size_bytes(timeline: Timeline) -> int:
+    """The most the drawn frames can take: every pixel as 3 bytes (RGB).
+
+    A PNG frame never needs noticeably more than that, and a real reel uses about 70% of it.
+    """
+    return frame_count(timeline) * timeline.width * timeline.height * 3

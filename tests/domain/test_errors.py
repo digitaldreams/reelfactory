@@ -6,6 +6,7 @@ import pytest
 
 from reelfactory.domain.errors import (
     BriefWrongError,
+    NotEnoughSpaceError,
     NothingUsableError,
     ProfileWrongError,
     ReelfactoryError,
@@ -22,6 +23,7 @@ def test_every_kind_is_a_domain_error() -> None:
         BriefWrongError(["a"]),
         ProfileWrongError(["a"]),
         NothingUsableError("none"),
+        NotEnoughSpaceError(2, 1, 0),
         UnknownError("?"),
     ]
     assert all(isinstance(kind, ReelfactoryError) for kind in kinds)
@@ -62,3 +64,11 @@ def test_a_profile_error_is_a_brief_error_with_its_problems() -> None:
 def test_an_empty_profile_error_names_its_own_class() -> None:
     with pytest.raises(ValueError, match="ProfileWrongError needs"):
         ProfileWrongError([])
+
+
+def test_not_enough_space_keeps_both_sizes() -> None:
+    error = NotEnoughSpaceError(needed_bytes=8, disk_free_bytes=3, own_work_bytes=2)
+    assert (error.needed_bytes, error.disk_free_bytes, error.own_work_bytes) == (8, 3, 2)
+    assert "8 bytes" in str(error)
+    assert "3 bytes" in str(error)
+    assert "2 bytes" in str(error)

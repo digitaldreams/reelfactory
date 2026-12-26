@@ -16,6 +16,8 @@ from reelfactory.domain.project_layout import (
     work_folder_of,
 )
 
+PLENTY_OF_SPACE = 10**15
+
 
 class FakeProjectFiles:
     """Behaves like the disk adapter, so the same contract tests pass for both."""
@@ -23,6 +25,7 @@ class FakeProjectFiles:
     def __init__(self, root: Path, files: dict[Path, bytes] | None = None) -> None:
         self._root = root
         self.files: dict[Path, bytes] = {} if files is None else files
+        self.free_bytes = PLENTY_OF_SPACE  # a test sets it to try a full disk
 
     def read_brief(self, path: Path) -> str:
         if path not in self.files:
@@ -74,6 +77,9 @@ class FakeProjectFiles:
         return sum(
             len(content) for path, content in self.files.items() if path.is_relative_to(work_folder)
         )
+
+    def free_space(self) -> int:
+        return self.free_bytes
 
     def delete_work_folder(self, video_folder: Path) -> None:
         work_folder = work_folder_of(self._root, video_folder)

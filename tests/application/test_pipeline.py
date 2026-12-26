@@ -11,7 +11,7 @@ from reelfactory.adapters.fakes import FakeImageGenerator, FakePictureInspector
 from reelfactory.adapters.fakes.fake_tool import FakeTool
 from reelfactory.application.pictures import PicturesStation
 from reelfactory.application.station import StationRunner
-from reelfactory.domain.errors import UnknownError
+from reelfactory.domain.errors import NotEnoughSpaceError, UnknownError
 from reelfactory.domain.job import Job, Station
 from reelfactory.domain.timeline import Timeline
 from reelfactory.ports.tool import Tool
@@ -197,6 +197,28 @@ def test_the_job_is_saved_after_each_station(factory: FactoryLine) -> None:
     assert saved.record_for(1, Station.PICTURES) is not None
     assert saved.record_for(1, Station.VOICE) is not None
     assert saved.record_for(None, Station.RENDER) is None
+
+
+def test_b109_a_full_disk_stops_before_drawing_with_the_pictures_and_voice_saved(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE)
+    factory.files.free_bytes = 0
+
+    with pytest.raises(NotEnoughSpaceError):
+        factory.run()
+
+    saved = factory.job_store.load(factory.video_folder)
+    assert saved is not None
+    assert saved.record_for(1, Station.PICTURES) is not None
+    assert saved.record_for(1, Station.VOICE) is not None
+    assert saved.record_for(None, Station.RENDER) is None
+    assert factory.renderer.calls == []
+
+    factory.files.free_bytes = 10**15
+    painted_before = len(factory.painter.calls)
+    factory.run()
+    assert len(factory.painter.calls) == painted_before  # the rerun is quick: nothing painted again
 
 
 class NewPaintingEveryTime(FakeImageGenerator):

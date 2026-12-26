@@ -10,6 +10,7 @@ no finished video, a recent run) means its folder is kept, and the human reads w
 from datetime import datetime, timedelta
 from pathlib import Path
 
+from reelfactory.application.sizes import size_text
 from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.job import Job, Station
 from reelfactory.ports.job_store import JobStore
@@ -19,8 +20,6 @@ from reelfactory.ports.project_files import ProjectFiles
 # the report of the build before. The pages let a run wait 6 hours for a busy tool and then go on
 # building for up to 2, so 12 hours is surely over.
 LONGEST_RUN = timedelta(hours=12)
-BYTES_PER_MB = 1_000_000
-BYTES_PER_GB = 1_000_000_000
 
 
 def clean_videos(files: ProjectFiles, job_store: JobStore, now: datetime, delete: bool) -> str:
@@ -42,7 +41,7 @@ def clean_videos(files: ProjectFiles, job_store: JobStore, now: datetime, delete
         if delete:
             files.delete_work_folder(folder)
         total += size
-        lines.append(f"{folder.name}: {_size_text(size)} {'freed' if delete else 'can be freed'}")
+        lines.append(f"{folder.name}: {size_text(size)} {'freed' if delete else 'can be freed'}")
     return "\n".join([*lines, "", _last_line(total, delete)])
 
 
@@ -80,12 +79,5 @@ def _last_line(total: int, delete: bool) -> str:
     if total == 0:
         return "Nothing to delete."
     if delete:
-        return f"Freed {_size_text(total)}."
-    return f"{_size_text(total)} can be freed. Nothing was deleted: add --delete to do it."
-
-
-def _size_text(size: int) -> str:
-    """The size as the Finder shows it: 1 GB is 1000 MB."""
-    if size >= BYTES_PER_GB:
-        return f"{size / BYTES_PER_GB:.1f} GB"
-    return f"{size / BYTES_PER_MB:.1f} MB"
+        return f"Freed {size_text(total)}."
+    return f"{size_text(total)} can be freed. Nothing was deleted: add --delete to do it."

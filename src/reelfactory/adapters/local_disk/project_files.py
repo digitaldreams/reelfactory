@@ -64,6 +64,9 @@ class LocalDiskProjectFiles:
         work_folder = work_folder_of(self._root, video_folder)
         return sum(path.lstat().st_size for path in work_folder.rglob("*") if path.is_file())
 
+    def free_space(self) -> int:
+        return shutil.disk_usage(self._root).free
+
     def delete_work_folder(self, video_folder: Path) -> None:
         work_folder = work_folder_of(self._root, video_folder)
         if work_folder.exists():

@@ -384,6 +384,7 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `ElevenLabs does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
 | `this voice needs a paid ElevenLabs plan` | The free plan's API refuses library voices | On a free plan use a built-in voice (coffee-bd uses Liam); Rahat needs a paid plan, then set `voice` to `2jEx4hVYePE2ZcBrZfqj` in `settings.toml` |
 | `ElevenLabs has no voice '...'` | The profile names a voice id the account cannot find | Fix `voice` or `mood_voices` in the profile's `settings.toml` |
+| `Not enough free disk space, nothing was drawn` | The frames of one reel take 7.6 to 8.8 GB and the disk has less free | Run `uv run reel clean` to see what can be freed, then `uv run reel clean --delete` (it frees the `work/` folders of finished videos whose last run was before today). The free space in the message leaves out what macOS can purge, so the Finder may show more. Run `reel make` again: the pictures and the voice are kept, so it is quick |
 | `OPENAI_API_KEY is not set` | The key is not in `.env` | Step 4c: put `OPENAI_API_KEY=...` in the project's `.env` |
 | `OpenAI does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
 | `OPENAI_API_KEY has a character a key never has` | A space, a line break or a curly quote was pasted with the key | Type the key again in `.env` |

@@ -105,7 +105,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Video inspector | finished video → its length, small grey frames, the sound as samples, a frame at a moment saved as a picture (decision 91) | ffmpeg, fixed in the wiring (the fake beside the fake finisher) | |
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal | macOS notification, email |
-| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65), read the text of a file in the video's folder or nothing (decision 114), the size of a video's `work/` folder and deleting it (decision 121) | the local disk | |
+| Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65), read the text of a file in the video's folder or nothing (decision 114), the size of a video's `work/` folder and deleting it (decision 121), the free space of the disk (decision 139) | the local disk | |
 | Clock | tell the time, wait until a time | the system clock | |
 
 There is no text model port: the studio does all the writing.
@@ -162,7 +162,8 @@ Stations meet two kinds of problems.
 | Temporary (server busy, time out, usage limit) | waits and retries a limited number of times; waits until the time the error names (the numbers are in the profile) |
 | A tool is not running or not ready | checked before any work: prints every tool that is not ready, each with how to fix it, and exits |
 | The brief or the profile is wrong (including a number the voice cannot say, decision 42), or nothing usable came out | prints the error, notifies you, and exits (a wrong profile is only printed: the notifier comes from the profile) |
-| Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits |
+| Not enough free disk space (decision 139) | checked by Render before it draws anything: prints how much the frames can need and how much the disk has free (and the size of this video's own `work/` folder, which is counted as room), says the pictures and the voice are kept and names `uv run reel clean --delete`, notifies you, and exits with 3; not retried, no `error.log` |
+| Unknown error | keeps the log (`error.log` in the video's folder), notifies you, and exits; when the log cannot be written (a full disk), the first error and its traceback are in the message instead |
 
 When the run finishes, the manager tells you the video is built and where the report is.
 

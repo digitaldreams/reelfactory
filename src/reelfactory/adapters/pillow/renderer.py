@@ -29,7 +29,15 @@ from reelfactory.adapters.pillow.text import (
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.inspection import ContactTile
 from reelfactory.domain.project_layout import CLIP_FRAMES_GLOB, FRAME_FILES_GLOB, frame_file_name
-from reelfactory.domain.timeline import CameraView, Label, Timeline, TimelineEntry, looped
+from reelfactory.domain.timeline import (
+    CameraView,
+    Label,
+    Timeline,
+    TimelineEntry,
+    frame_count,
+    looped,
+    video_seconds,
+)
 
 # Level 1 is the fastest PNG compression: a 60 second video is nearly 2000 big frames.
 PNG_COMPRESSION = 1
@@ -134,13 +142,6 @@ class PillowRenderer:
         _save_sheet(sheet, sheet_path)
 
 
-def video_seconds(timeline: Timeline) -> float:
-    """Where the video ends: the end card's end, else the last scene's end."""
-    if timeline.end_card is not None:
-        return timeline.end_card.start + timeline.end_card.seconds
-    return timeline.entries[-1].end
-
-
 def _moment_in(entry: TimelineEntry, moment: float, fps: int) -> float:
     """The second of the video at `moment` (0 to 1) of the scene, a frame before its end at most."""
     last_frame_start = entry.end - 1 / fps
@@ -168,10 +169,6 @@ def _open_tiles(tiles: Sequence[ContactTile]) -> Iterator[tuple[Image.Image, str
 def _save_sheet(sheet: Image.Image, sheet_path: Path) -> None:
     sheet_path.parent.mkdir(parents=True, exist_ok=True)
     sheet.save(sheet_path, format="PNG")
-
-
-def frame_count(timeline: Timeline) -> int:
-    return max(1, round(video_seconds(timeline) * timeline.fps))
 
 
 class _Drawing:

@@ -12,8 +12,10 @@ from datetime import datetime, timedelta
 from pathlib import Path
 
 from reelfactory.application.outcome import RunOutcome
+from reelfactory.application.sizes import size_text
 from reelfactory.domain.errors import (
     BriefWrongError,
+    NotEnoughSpaceError,
     NothingUsableError,
     TemporaryError,
     ToolNotReadyError,
@@ -90,8 +92,8 @@ def run_managed(
     """Run the pipeline, waiting out temporary errors, and turn every ending into an outcome.
 
     `run_once` runs the pipeline once; calling it again reruns it, skipping finished work.
-    If keeping the log of an unknown error itself fails, that new error escapes unhandled
-    (acceptable for the skeleton).
+    If the log of an unknown error cannot be written (a full disk), the first error and its
+    traceback go into the message instead, so it is never hidden.
     """
     started_at = clock.now()
     temporary_errors = 0
@@ -113,6 +115,8 @@ def run_managed(
         except NothingUsableError as error:
             message = f"Nothing usable was made, so the run stopped: {error}"
             return _notified(notifier, ExitCode.STOPPED_BY_ERROR, message)
+        except NotEnoughSpaceError as error:
+            return _notified(notifier, ExitCode.STOPPED_BY_ERROR, _not_enough_space_message(error))
         except Exception as error:  # one of the two catch-alls, by design: the run has a log folder
             return _unknown_error_outcome(error, notifier, files, video_folder)
         else:
@@ -150,14 +154,45 @@ def _finished_outcome(job: Job, notifier: Notifier, video_folder: Path) -> RunOu
     return RunOutcome(exit_code_of(job), message, job)
 
 
+def _not_enough_space_message(error: NotEnoughSpaceError) -> str:
+    """Say the disk's free space as the Finder does; the video's own old files are a note."""
+    lines = [
+        "Not enough free disk space, nothing was drawn: "
+        f"the frames can need {size_text(error.needed_bytes)}, "
+        f"the disk has {size_text(error.disk_free_bytes)} free."
+    ]
+    if error.own_work_bytes > 0:
+        lines.append(
+            f"This video's old work/ folder ({size_text(error.own_work_bytes)}) is deleted "
+            "before drawing and is counted already."
+        )
+    lines.append("The pictures and the voice are kept, so a rerun is quick once there is room.")
+    lines.append(
+        "`uv run reel clean --delete` frees the work/ folders of finished videos "
+        "whose last run was before today."
+    )
+    return "\n".join(lines)
+
+
 def _unknown_error_outcome(
     error: Exception, notifier: Notifier, files: ProjectFiles, video_folder: Path
 ) -> RunOutcome:
-    """Keep the error and its traceback in the video's folder, then stop."""
+    """Keep the error and its traceback in the video's folder, then stop.
+
+    When the log cannot be written, the traceback has no other place: it goes into the message.
+    """
     log_path = video_folder / ERROR_LOG_FILE
     trace = "".join(traceback.format_exception(error))
-    files.write_text(video_folder, log_path, trace)
-    message = f"The run stopped with an unexpected error: {error}\nThe log is in {log_path}"
+    try:
+        files.write_text(video_folder, log_path, trace)
+    except OSError as log_problem:
+        message = (
+            f"The run stopped with an unexpected error: {type(error).__name__}: {error}\n"
+            f"The log could not be written to {log_path} ({log_problem}), "
+            f"so the error is here:\n{trace}"
+        )
+    else:
+        message = f"The run stopped with an unexpected error: {error}\nThe log is in {log_path}"
     return _notified(notifier, ExitCode.STOPPED_BY_ERROR, message)
 
 

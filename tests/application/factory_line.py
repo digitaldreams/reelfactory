@@ -77,6 +77,17 @@ def job_of(*scenes: str) -> Job:
     return Job(brief=read_brief(brief_text_of(*scenes)))
 
 
+class DiskWithRoom(LocalDiskProjectFiles):
+    """The disk adapter with a free space the test sets: plenty by default (T17.2)."""
+
+    def __init__(self, root: Path) -> None:
+        super().__init__(root)
+        self.free_bytes = 10**15
+
+    def free_space(self) -> int:
+        return self.free_bytes
+
+
 class FactoryLine:
     """The fakes and the stations built from them, all working in one video folder."""
 
@@ -88,7 +99,7 @@ class FactoryLine:
         reference.parent.mkdir(parents=True)
         reference.write_bytes(b"reference video")
         font.write_bytes(b"font")  # the station only finds and fingerprints it; nothing draws
-        files = LocalDiskProjectFiles(root)
+        files = DiskWithRoom(root)
         self.files = files
         self.profile = profile
         self.job_store = FakeJobStore()

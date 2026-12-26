@@ -307,3 +307,14 @@ def test_121_a_work_folder_that_is_a_link_is_not_followed(tmp_path: Path) -> Non
         LocalDiskProjectFiles(tmp_path).delete_work_folder(video)
 
     assert (elsewhere / "keep.txt").is_file()
+
+
+def test_b109_the_free_space_is_a_positive_number_of_bytes(project: Project) -> None:
+    assert project.files.free_space() > 0
+
+
+def test_b109_the_fake_has_plenty_of_space_until_a_test_sets_it() -> None:
+    fake = FakeProjectFiles(Path("/project"))
+    assert fake.free_space() > 10**12
+    fake.free_bytes = 5
+    assert fake.free_space() == 5

@@ -1136,7 +1136,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   Voice station and in Render; an old job with one file deleted is built again. README 138, `docs/setup.md` section 6, `docs/behaviour.md` (B31, B90).
 
 ### T17.2 Enough disk space, or a clear stop
-- **Status:** doing
+- **Status:** done (26 Dec). One review: the message now gives the disk's free space and this video's own old `work/` folder as two numbers.
 - **Needs:** T17.1
 - **Problem (measured):** one reel leaves 7.6 to 8.8 GB of frames in `work/`. Nothing checks the free space, and on a full disk even writing `error.log` can fail and hide the first error.
 - **Do:**
@@ -1150,7 +1150,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   does not hide the error. README 139, `docs/architecture.md` (ports, errors), `docs/setup.md`, a new row in `docs/behaviour.md`.
 
 ### T17.3 Say what is happening
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T17.2
 - **Problem:** `reel make` prints nothing until it ends, often 20 to 45 minutes later. Waiting for a usage limit, up to 6 hours, is silent too, so it looks like a hang.
 - **Do:**

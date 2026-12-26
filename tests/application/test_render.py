@@ -9,10 +9,11 @@ from finish_parts import targets_of
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.render import RenderStation
 from reelfactory.application.station import StationRunner
-from reelfactory.domain.errors import UnknownError
+from reelfactory.application.timeline import TimelineBuilder
+from reelfactory.domain.errors import NotEnoughSpaceError, UnknownError
 from reelfactory.domain.job import Job, Station
 from reelfactory.domain.profile import PROFILE_FILES, SETTINGS_FILE
-from reelfactory.domain.timeline import Timeline
+from reelfactory.domain.timeline import Timeline, frames_size_bytes
 
 
 def rendered_timeline(factory: FactoryLine) -> Timeline:
@@ -290,3 +291,67 @@ def test_an_old_record_without_a_number_starts_the_count_at_one(factory: Factory
     record = result.record_for(None, Station.RENDER)
     assert record is not None
     assert record.result == "output/demo-2.mp4"  # demo-1.mp4 exists from the first build
+
+
+# --- T17.2: the free disk space is asked before anything is drawn (B109) ---
+
+
+def frames_need(factory: FactoryLine, job: Job) -> int:
+    """What the frames of this job can need, worked out the way the station does."""
+    builder = TimelineBuilder(factory.profile, factory.video_folder, factory.files)
+    return frames_size_bytes(builder.build(job))
+
+
+def test_b109_too_little_space_stops_before_the_preview_and_the_first_frame(
+    factory: FactoryLine,
+) -> None:
+    job = factory.made_before_motion(job_of("One two three.|A ship"))
+    need = frames_need(factory, job)
+    factory.files.free_bytes = need - 1
+
+    with pytest.raises(NotEnoughSpaceError) as stopped:
+        factory.render.run(job)
+
+    assert (stopped.value.needed_bytes, stopped.value.disk_free_bytes) == (need, need - 1)
+    assert factory.renderer.calls == []
+    assert factory.finisher.calls == []
+
+
+def test_b109_exactly_enough_space_is_allowed(factory: FactoryLine) -> None:
+    job = factory.made_before_motion(job_of("One two three.|A ship"))
+    factory.files.free_bytes = frames_need(factory, job)
+
+    factory.render.run(job)
+
+    assert len(factory.renders) == 1
+
+
+def test_b109_a_rebuild_that_fits_only_because_its_old_frames_go_is_allowed(
+    factory: FactoryLine,
+) -> None:
+    job = factory.made_before_motion(job_of("One two three.|A ship"))
+    old_frames = factory.video_folder / "work" / "frames" / "frame-000001.png"
+    old_frames.parent.mkdir(parents=True)
+    old_frames.write_bytes(b"x" * 1000)
+    need = frames_need(factory, job)
+
+    factory.files.free_bytes = need - 1001
+    with pytest.raises(NotEnoughSpaceError):
+        factory.render.run(job)
+    assert factory.renderer.calls == []
+
+    factory.files.free_bytes = need - 1000
+    factory.render.run(job)
+    assert len(factory.renders) == 1
+
+
+def test_b109_an_up_to_date_video_asks_nothing_and_is_not_stopped_by_a_full_disk(
+    factory: FactoryLine,
+) -> None:
+    first = factory.render.run(factory.made_before_motion(job_of("One two three.|A ship")))
+    factory.files.free_bytes = 0
+
+    second = factory.render.run(first)
+
+    assert second == first
+    assert len(factory.renders) == 1
