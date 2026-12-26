@@ -4,11 +4,18 @@ It does the job of the Voice station, one audio file and the word timings of eac
 but nothing is spoken: the lines are cut out of one sound file the human made on a voice website.
 The take holds every line, so all lines are cut again when the take changes. A line edited after
 the take was made cannot be in it, so that stops the run instead of keeping the old words.
+A line whose sound file is gone or was swapped counts as not done, so all lines are cut again:
+cutting is repeatable, the same take gives the same files (README 138).
 """
 
 from pathlib import Path
 
-from reelfactory.application.made_from import adapter_text, is_up_to_date, short_digest
+from reelfactory.application.made_from import (
+    adapter_text,
+    file_key,
+    short_digest,
+    sound_is_still_good,
+)
 from reelfactory.application.take_cuts import NEW_TAKE, LineCut, choose_cuts
 from reelfactory.domain.brief import Scene
 from reelfactory.domain.errors import NothingUsableError
@@ -55,7 +62,9 @@ class VoiceTakeStation:
         scenes = job.brief.scenes
         made_from = self._made_from(scenes)
         if all(
-            is_up_to_date(job, scene.number, Station.VOICE, made_from[scene.number])
+            sound_is_still_good(
+                job, scene.number, made_from[scene.number], self._video_folder, self._files
+            )
             for scene in scenes
         ):
             return job
@@ -89,12 +98,15 @@ class VoiceTakeStation:
         result = f"{VOICE_FOLDER}/scene-{scene_number}.wav"
         audio_path = self._video_folder / result
         self._take_cutter.cut(cut.start, cut.end, audio_path)
+        word_timings = self._aligner.align(audio_path, spoken_line.text)
+        # The fingerprint is taken only now, when the sound file is complete.
+        made_from = {**made_from, file_key(result): self._files.fingerprint(audio_path)}
         return StationRecord(
             scene_number=scene_number,
             station=Station.VOICE,
             result=result,
             made_from=made_from,
-            word_timings=self._aligner.align(audio_path, spoken_line.text),
+            word_timings=word_timings,
             spoken_line=spoken_line,
             flags=_flags_for(scene_number, cut),
         )

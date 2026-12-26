@@ -11,7 +11,9 @@ The keys are plain and readable:
 - `questions.checks`, `questions.facts`: digests of a scene's picture questions
 - `pictures.options`: how many options a description gets
 - `language`: the profile's language
-- `file.<name>`: the fingerprint of a file that was read, for example `file.sounds/birds.wav`
+- `file.<name>`: the fingerprint of a file that was read, for example `file.sounds/birds.wav`;
+  a voice record also holds the one of its own sound file, `file.voice/scene-1.wav`, and an old
+  record without it is still good while the file exists (README 138)
 - `brief.scene_order`: the scene numbers in brief order, for a result laid out in that order
 - `video.size`, `timing`, `sound.effects_level`, `sheets`, `finish`, `end_card`: the profile's
   numbers the timeline and the finisher use
@@ -29,9 +31,11 @@ The keys are plain and readable:
 """
 
 import hashlib
+from pathlib import Path
 
 from reelfactory.domain.job import Job, Station
 from reelfactory.domain.profile import Profile, ToolPort
+from reelfactory.ports.project_files import ProjectFiles
 
 DIGEST_LENGTH = 16
 
@@ -60,3 +64,34 @@ def is_up_to_date(
     """True when the job already holds this station's result for the scene, made from the same."""
     record = job.record_for(scene_number, station)
     return record is not None and record.made_from == made_from
+
+
+def file_key(result: str) -> str:
+    """The `made_from` key that holds the fingerprint of a result's own file."""
+    return f"file.{result}"
+
+
+def sound_is_still_good(
+    job: Job,
+    scene_number: int,
+    made_from: dict[str, str],
+    video_folder: Path,
+    files: ProjectFiles,
+) -> bool:
+    """True when a scene's voice is made from the same and its sound file is still the one made.
+
+    A deleted file is not good. A record without a fingerprint of its file is an old one: it is
+    accepted when the file exists and is never rewritten, because the render's `depends.voice`
+    digest is taken from it (README 138).
+    """
+    record = job.record_for(scene_number, Station.VOICE)
+    if record is None:
+        return False
+    sound = video_folder / record.result
+    if not files.file_exists(sound):
+        return False
+    recorded = dict(record.made_from)
+    fingerprint = recorded.pop(file_key(record.result), None)
+    if recorded != made_from:
+        return False
+    return fingerprint is None or fingerprint == files.fingerprint(sound)

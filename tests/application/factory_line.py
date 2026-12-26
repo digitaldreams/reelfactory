@@ -125,7 +125,9 @@ class FactoryLine:
         self.changes = ChangesStation(
             self.changer, self.vision, self.picture_inspector, profile, folder, files
         )
-        self.voice = VoiceStation(self.normalizer, self.synthesizer, self.aligner, profile, folder)
+        self.voice = VoiceStation(
+            self.normalizer, self.synthesizer, self.aligner, profile, folder, files
+        )
         self.motion = MotionStation(self.animator, profile, folder)
         self.render = RenderStation(self.renderer, self.finisher, profile, folder, files)
         self.check = CheckStation(

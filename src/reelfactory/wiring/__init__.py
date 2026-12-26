@@ -254,7 +254,12 @@ def _voice_of(
     take = profile.settings.voice_take
     if take is None:
         station = VoiceStation(
-            tools.text_normalizer, tools.speech_synthesizer, tools.aligner, profile, folder
+            tools.text_normalizer,
+            tools.speech_synthesizer,
+            tools.aligner,
+            profile,
+            folder,
+            files,
         )
         return station, by_port
     cutter = build_take_cutter(profile, folder / take.file)

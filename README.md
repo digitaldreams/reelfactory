@@ -771,3 +771,9 @@ the skill in `.claude/skills/reelfactory-setup/SKILL.md`. To write a new reel, a
 137. (26 Dec 2026, the owner's choice) A coffee-bd reel has 1 to 4 special camera moves, each only with a reason in its line. This changes the "3 or 4"
     of 128; at most 1 crane stays. Why: more than half of the briefs have fewer than 3, because no move was invented to reach a number.
     `reel check` already warns only above 4, so no setting changes.
+138. (26 Dec 2026, from the engine review; adds to 90, 114 and 123) A voice line is done only when what it was made from is the same, its sound file is there, and, if its record holds a
+    fingerprint, the file still matches it, as a painted picture already does (114). A new record holds the fingerprint of its sound file as `file.voice/scene-N.wav` in "made from", taken only
+    after the file is complete. Why: deleting a file in `voice/` made every later `reel make` stop with "is gone" (the setup guide calls the folder safe to delete), and a file swapped by hand was not
+    noticed. An old record has no such key and is accepted when its file is there, and it is never rewritten: Render's `depends.voice.<n>` is a digest of the voice record, so a changed record would
+    draw every built reel again. On a page with a voice take, any line not done cuts all lines again from the same take (cutting is repeatable, the take is not asked for again, and a line changed after the take is still
+    refused). On a page without a take, a deleted line is spoken again, and that costs money when its voice is a paid API.

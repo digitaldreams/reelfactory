@@ -234,3 +234,62 @@ def test_114_a_deleted_picture_is_painted_again_and_the_video_follows_but_not_it
     assert [call.arguments[0] for call in factory.painter.calls[paints:]] == ["A sea"]
     assert len(factory.animator.calls) == clips  # filmed from the same words (README 124)
     assert len(factory.renders) == renders + 1
+
+
+class OldBuildVoice:
+    """The Voice station as an older build ran it: its records have no sound file fingerprint.
+
+    Everything after it (Render's `depends.voice.<n>`, and what depends on Render) is then made
+    honestly from the stripped records, as the owner's built reels were.
+    """
+
+    def __init__(self, station: StationRunner) -> None:
+        self._station = station
+
+    @property
+    def tools_used(self) -> tuple[Tool, ...]:
+        return self._station.tools_used
+
+    def run(self, job: Job) -> Job:
+        job = self._station.run(job)
+        for record in job.records:
+            if record.station is Station.VOICE:
+                stripped = {k: v for k, v in record.made_from.items() if not k.startswith("file.")}
+                job = job.with_record(record.model_copy(update={"made_from": stripped}))
+        return job
+
+
+def run_as_an_older_build(factory: FactoryLine) -> None:
+    """One full run whose Voice station saves old-style records."""
+    stations = [
+        OldBuildVoice(station) if station is factory.voice else station
+        for station in factory.stations()
+    ]
+    factory.run(stations)
+
+
+def test_b90_an_old_job_with_its_voice_files_in_place_renders_nothing_again(
+    factory: FactoryLine,
+) -> None:
+    """Protects the built reels: a job saved before the sound file's fingerprint stays good."""
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    run_as_an_older_build(factory)
+    calls_before = total_calls(factory)
+
+    factory.run()
+
+    assert total_calls(factory) == calls_before
+
+
+def test_b90_an_old_job_with_one_voice_file_deleted_speaks_it_and_renders_again(
+    factory: FactoryLine,
+) -> None:
+    factory.write_brief(SCENE_ONE, SCENE_TWO)
+    run_as_an_older_build(factory)
+    renders = len(factory.renders)
+    (factory.video_folder / "voice" / "scene-1.wav").unlink()
+
+    factory.run()
+
+    assert len(factory.synthesizer.calls) == 3
+    assert len(factory.renders) == renders + 1

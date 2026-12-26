@@ -76,7 +76,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
 | B30 | Each line is spoken into its own file | produce.py | Voice station | one audio file per scene |
-| B31 | A line is spoken again only when its spoken text or the voice settings change | produce.py vo/texts.json | resume rule | editing one line respeaks one file |
+| B31 | A line is spoken again only when its spoken text or the voice settings change | produce.py vo/texts.json | resume rule | editing one line respeaks one file; a deleted or swapped sound file is made again too (decision 138) |
 | B32 | A pronunciation list in the profile rewrites names and odd words in the spoken text only | teachvid pronounce.py | Text normalizer + profile | the voice gets the rewritten word; the screen keeps the spelling |
 | B33 | A line has a mood; the voice maps a mood it lacks to the nearest one it has (softly → warmly) | produce.py MOOD_NEAR | brief + voice adapter options | an unknown mood is mapped, not rejected |
 | B34 | Word timings without speech recognition: split the line at the profile's sentence punctuation (`.,!?…।`), snap the splits to pauses of 120 ms or more, share each phrase's time by word length; a laugh or gasp takes time but shows no words | engine.py word_times | Aligner port, first adapter | a sample WAV gives phrase starts and ends within 0.2 s of hand-marked ones; words share their phrase by length. Still open: the laugh or gasp (17 Dec: the brief cannot write one yet; an owner decision, see docs/tasks.md Step 7, still open) |
@@ -142,7 +142,7 @@ Taste checks to carry over (B07). Each one is a named engine check with its limi
 
 | # | Behaviour | From | Home | Proof |
 |---|---|---|---|---|
-| B90 | A rerun resumes: finished work is skipped, changed work is redone | produce.py | pipeline + job store | change one scene's description: only that picture, and what depends on it, is redone; a painted picture is also kept after a stop, and a changed checker alone checks again without painting (decision 114) |
+| B90 | A rerun resumes: finished work is skipped, changed work is redone | produce.py | pipeline + job store | change one scene's description: only that picture, and what depends on it, is redone; a painted picture is also kept after a stop, and a changed checker alone checks again without painting (decision 114); a voice line is done only when its sound file is there and still matches, an old record without the fingerprint is accepted (decision 138) |
 | B91 | Only what the current brief lists can fail or block a build; leftovers of an older brief are ignored | L60 | job store | remove a scene: its old picture state blocks nothing |
 | B92 | Editing the brief during a run cannot break the run | L55 | Intake keeps a copy | edit the brief mid-run with fakes: the run uses the copy |
 | B93 | A usage limit is waited out: until the reset time the reply names plus 2 minutes, 30 minutes when it names none, giving up after 6 hours (numbers in the profile, decision 36) | L56 | adapter reports a temporary error; manager waits | a fake limit reply makes the manager wait the right time |

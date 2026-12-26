@@ -6,6 +6,7 @@ import pytest
 
 from reelfactory.adapters.english import EnglishTextNormalizer
 from reelfactory.adapters.fakes import FakeAligner, FakeSpeechSynthesizer, FakeTextNormalizer
+from reelfactory.adapters.local_disk import LocalDiskProjectFiles
 from reelfactory.application.brief_reader import read_brief
 from reelfactory.application.profile_loader import load_profile
 from reelfactory.application.station import StationRunner
@@ -42,6 +43,7 @@ class Setup:
             self.aligner,
             load_profile("sample", texts),
             self.video_folder,
+            LocalDiskProjectFiles(root),
         )
 
     def spoken_texts(self) -> list[object]:
@@ -133,6 +135,7 @@ def test_b32_the_voice_gets_the_rewritten_word_and_the_screen_keeps_the_spelling
         setup.aligner,
         load_profile("sample", {path: (SAMPLE / path).read_text() for path in PROFILE_FILES}),
         setup.video_folder,
+        LocalDiskProjectFiles(tmp_path),
     )
 
     result = station.run(job)
@@ -170,3 +173,72 @@ def test_b31_changing_a_voice_option_respeaks_every_file(tmp_path: Path) -> None
 
     assert new_voice.spoken_texts() == ["One line.", "Two lines."]
     assert second.record_for(1, Station.VOICE) != first.record_for(1, Station.VOICE)
+
+
+def sound_of(setup: Setup, number: int) -> Path:
+    return setup.video_folder / "voice" / f"scene-{number}.wav"
+
+
+def without_file_keys(job: Job) -> Job:
+    """The job as an older build saved it: no fingerprint of the sound file in its records."""
+    for record in job.records:
+        old = {key: value for key, value in record.made_from.items() if not key.startswith("file.")}
+        job = job.with_record(record.model_copy(update={"made_from": old}))
+    return job
+
+
+def test_b31_a_new_record_holds_the_fingerprint_of_its_sound_file(setup: Setup) -> None:
+    job = setup.station.run(job_with_lines("One line."))
+
+    record = job.record_for(1, Station.VOICE)
+    assert record is not None
+    assert "file.voice/scene-1.wav" in record.made_from
+
+
+def test_b90_a_deleted_sound_file_is_spoken_again_for_that_line_only(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines("One line.", "Two lines."))
+    sound_of(setup, 1).unlink()
+
+    second = setup.station.run(first)
+
+    assert setup.spoken_texts() == ["One line.", "Two lines.", "One line."]
+    assert sound_of(setup, 1).is_file()
+    assert second.record_for(2, Station.VOICE) == first.record_for(2, Station.VOICE)
+
+
+def test_b90_a_swapped_sound_file_is_noticed_and_spoken_again(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines("One line.", "Two lines."))
+    sound_of(setup, 2).write_bytes(b"swapped by hand")
+
+    setup.station.run(first)
+
+    assert setup.spoken_texts() == ["One line.", "Two lines.", "Two lines."]
+
+
+def test_b90_an_old_job_with_its_files_in_place_makes_nothing(setup: Setup) -> None:
+    old = without_file_keys(setup.station.run(job_with_lines("One line.", "Two lines.")))
+    calls = len(setup.synthesizer.calls)
+
+    assert setup.station.run(old) == old
+    assert len(setup.synthesizer.calls) == calls
+
+
+def test_b90_an_old_job_with_one_file_deleted_speaks_that_line_and_ends_well(
+    setup: Setup,
+) -> None:
+    old = without_file_keys(setup.station.run(job_with_lines("One line.", "Two lines.")))
+    sound_of(setup, 2).unlink()
+
+    again = setup.station.run(old)
+
+    assert setup.spoken_texts()[2:] == ["Two lines."]
+    assert sound_of(setup, 2).is_file()
+    assert again.record_for(1, Station.VOICE) == old.record_for(1, Station.VOICE)
+    assert setup.station.run(again) == again
+
+
+def test_b90_an_unchanged_new_job_makes_nothing_on_a_rerun(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines("One line.", "Two lines."))
+
+    assert setup.station.run(first) == first
+    assert len(setup.synthesizer.calls) == 2

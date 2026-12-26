@@ -856,7 +856,7 @@ The owner asked for this on 21 Dec 2026. Two limits, known before building:
 - **How clearly the website pauses between lines is not measured.** T10.1 finds out on one real take before T10.2 is built.
 
 **Found (21 Dec):** swapping a file in `voice/` by hand is not noticed. The Voice station compares what a line was made from, not the sound file
-(`application/voice.py`), so the old word timings stay, labels can come at the wrong moment, and a finished video is not built again.
+(`application/voice.py`), so the old word timings stay, labels can come at the wrong moment, and a finished video is not built again. T17.1 fixed it (README 138): the record holds the file's fingerprint, and a deleted or swapped file is made again.
 
 ### T10.1 The text to paste, and one real take
 - **Status:** done, the command (21 Dec, built inline on the branch `website-voice-take`, no separate review; README 122). The owner made the real take the same day: 53.97 s, 11 lines, 0.85 to 1.52 s between lines, at most 0.46 s inside one
@@ -1126,7 +1126,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
 - Each task has a test that failed before.
 
 ### T17.1 A missing voice file does not block a video
-- **Status:** todo
+- **Status:** done (26 Dec). One review: the code approved, one line of the setup guide corrected. A `sample` job built by the old engine reran and made nothing.
 - **Problem (reproduced):** delete one file in `voice/` and run `reel make` again: it stops with "'voice/scene-1.wav' is gone", exit 3, every time. `docs/setup.md` says
   `voice/` is safe to delete. A file swapped by hand is not noticed either (Step 10, "Found"). Both voice stations compare only what a line was made from, never the file.
 - **Do:** in `application/voice.py` and `application/voice_take.py` a line is done only when its file exists and, if its record holds a fingerprint, the file still matches.
@@ -1136,7 +1136,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
   Voice station and in Render; an old job with one file deleted is built again. README 138, `docs/setup.md` section 6, `docs/behaviour.md` (B31, B90).
 
 ### T17.2 Enough disk space, or a clear stop
-- **Status:** todo
+- **Status:** doing
 - **Needs:** T17.1
 - **Problem (measured):** one reel leaves 7.6 to 8.8 GB of frames in `work/`. Nothing checks the free space, and on a full disk even writing `error.log` can fail and hide the first error.
 - **Do:**
@@ -1194,6 +1194,7 @@ It comes from a full review of the project (26 Dec 2026). The owner's answers th
 ### Not in this step
 From the same review; the owner decides after using the above for a few reels.
 - Keep each API voice line as soon as it is spoken: without a voice take, a stop on line 3 speaks, and pays for, lines 1 and 2 again. Do this before going back to the API.
+- A deleted folder in `clips/` is not noticed and stops the next run, as `voice/` did (T17.1 review). No page makes clips today; fix it with the next motion tool.
 - Two runs on one video: the second deletes the first one's frames. A lock on a file in the video's folder.
 - Small helps: a "next" line in `reel status`, `videos/<id>` as the argument, the review's reference video asked for before any work.
 - Engine changes old jobs do not notice: a renderer version, and a test that a default model never changes in code.

@@ -138,3 +138,71 @@ def test_a_long_pause_left_inside_a_line_is_flagged(setup: Setup) -> None:
 def test_the_station_names_the_tools_it_used(setup: Setup) -> None:
     assert setup.cutter in setup.station.tools_used
     assert len(setup.station.tools_used) == 3
+
+
+def sound_of(setup: Setup, number: int) -> Path:
+    return setup.video_folder / "voice" / f"scene-{number}.wav"
+
+
+def without_file_keys(job: Job) -> Job:
+    """The job as an older build saved it: no fingerprint of the sound file in its records."""
+    for record in job.records:
+        old = {
+            key: value
+            for key, value in record.made_from.items()
+            if not key.startswith("file.voice/")
+        }
+        job = job.with_record(record.model_copy(update={"made_from": old}))
+    return job
+
+
+def test_b31_a_new_record_holds_the_fingerprint_of_its_sound_file(setup: Setup) -> None:
+    job = setup.station.run(job_with_lines(*TWO_LINES))
+
+    record = job.record_for(2, Station.VOICE)
+    assert record is not None
+    assert "file.voice/scene-2.wav" in record.made_from
+
+
+def test_b90_a_deleted_sound_file_is_cut_again_without_a_new_take(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines(*TWO_LINES))
+    sound_of(setup, 1).unlink()
+
+    second = setup.station.run(first)
+
+    assert len(setup.cuts()) == 4
+    assert sound_of(setup, 1).is_file()
+    assert second.records == first.records
+
+
+def test_b90_a_swapped_sound_file_is_noticed_and_cut_again(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines(*TWO_LINES))
+    sound_of(setup, 2).write_bytes(b"swapped by hand")
+
+    setup.station.run(first)
+
+    assert len(setup.cuts()) == 4
+
+
+def test_b90_an_old_job_with_its_files_in_place_makes_nothing(setup: Setup) -> None:
+    old = without_file_keys(setup.station.run(job_with_lines(*TWO_LINES)))
+
+    assert setup.station.run(old) == old
+    assert len(setup.cuts()) == 2
+
+
+def test_b90_an_old_job_with_one_file_deleted_is_cut_again_and_ends_well(setup: Setup) -> None:
+    old = without_file_keys(setup.station.run(job_with_lines(*TWO_LINES)))
+    sound_of(setup, 1).unlink()
+
+    again = setup.station.run(old)
+
+    assert len(setup.cuts()) == 4
+    assert setup.station.run(again) == again
+
+
+def test_b90_an_unchanged_new_job_makes_nothing_on_a_rerun(setup: Setup) -> None:
+    first = setup.station.run(job_with_lines(*TWO_LINES))
+
+    assert setup.station.run(first) == first
+    assert len(setup.cuts()) == 2

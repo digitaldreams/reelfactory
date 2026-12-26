@@ -223,7 +223,7 @@ ElevenLabs' servers, so there is nothing to install, only a key.
 3. Listen to it, then save the download as `videos/<id>/input/voice.mp3` and run `reel make`.
 
 A fast take with short breaks is matched to the script's punctuation (decision 127). If the take still does not fit the lines, the run stops and names them: make a new take. A line changed after the take needs a new one too.
-Do not swap files in `voice/` by hand: `reel make` does not notice. The free plan's sound may not be posted, from the website either.
+A file you delete in `voice/` is made again by the next `reel make` (cut from the take again), and a file swapped by hand is noticed too (decision 138). The free plan's sound may not be posted, from the website either.
 
 **To let the API speak instead,** take the `[voice_take]` table out of `profiles/coffee-bd/settings.toml`. The rest of this section is about that way:
 
@@ -339,7 +339,8 @@ Everything made for a video goes in its own folder, `videos/<id>/`. The engine r
 | `output/` | the finished videos, `<id>-1.mp4`, `<id>-2.mp4`, their sheets (`-look.png`, `-check.png`, `-review-sheet.png`) and the review's answers (`-review.txt`, `-review.json`) | Yes. A build never overwrites one, so old ones pile up. Delete by hand |
 | `report.md` | what was done and what to look at | Yes |
 | `preview.png` | a sheet of stills before the render | Yes |
-| `pictures/`, `voice/`, `clips/` | every painted option, the voice, the motion frames | Yes, but they cost minutes to make again |
+| `pictures/`, `voice/` | every painted option, the voice | Yes. A deleted file is made again by the next `reel make`: a picture is painted again, a voice line is cut again from the take (or spoken again, which costs money when the voice is a paid API). Making them costs minutes |
+| `clips/` | the motion frames; no page makes any today (decision 125) | No. The next `reel make` does not notice a missing clip, and stops |
 | `work/` | temporary frames and mixes, up to 8 GB for one reel | Yes, with `reel clean` (below) |
 | `job.json` | what each result was made from, so a rerun redoes only what changed | Yes, but then the next run cannot tell what is up to date |
 | `error.log` | the trace of an unexpected error | Yes |
