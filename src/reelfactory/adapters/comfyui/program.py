@@ -16,11 +16,6 @@ connection is).
 """
 
 import json
-import os
-import shutil
-import socket
-import subprocess
-import tempfile
 import time
 import uuid
 from collections.abc import Callable
@@ -30,10 +25,13 @@ from reelfactory.adapters.comfyui import web
 from reelfactory.adapters.comfyui.options import is_number
 from reelfactory.adapters.comfyui.web import NoAnswerError
 from reelfactory.domain.errors import ToolNotReadyError
+from reelfactory.programs.local_server import (
+    CannotStartError,
+    LocalServer,
+    LocalServerError,
+    find_free_port,
+)
 
-LINES_OF_LOG_IN_AN_ERROR = 12
-STOP_WAIT_SECONDS = 10.0  # how long a stopping program may take before it is killed
-START_POLL_SECONDS = 0.1
 RUN_POLL_SECONDS = 1.0
 MEMORY_SETTINGS = {
     # Too little memory is then an error of ComfyUI, not a crash of the Mac.
@@ -73,10 +71,10 @@ class ComfyUiProgram:
         self._model = model
         self._text_encoder = text_encoder
         self._vae = vae
-        self._start_timeout_seconds = start_timeout_seconds
         self._sleep = sleep
-        self._process: subprocess.Popen[bytes] | None = None
-        self._temp: Path | None = None
+        self._server = LocalServer(
+            "reelfactory-comfyui-", "comfyui.log", start_timeout_seconds, sleep
+        )
         self._url = ""
 
     # --- the parts the program needs -------------------------------------------------------
@@ -131,40 +129,48 @@ class ComfyUiProgram:
         The name is only good for the running program: a stop and a new start empty the folder.
         """
         self._start_when_not_running()
-        assert self._temp is not None  # set by the start
+        folder = self._server.folder
+        assert folder is not None  # set by the start
         name = f"{uuid.uuid4().hex}.png"
-        (self._temp / "input" / name).write_bytes(png)
+        (folder / "input" / name).write_bytes(png)
         return name
 
     def stop(self) -> None:
         """End the program and delete its temporary folder. Raises nothing, safe to call twice."""
-        process, self._process = self._process, None
-        temp, self._temp = self._temp, None
-        try:
-            if process is not None:
-                _end(process)
-        finally:  # a second Ctrl+C while the program is ending must still delete the folder
-            if temp is not None:
-                # ignore_errors: an undeletable folder must not hide the error that led here
-                shutil.rmtree(temp, ignore_errors=True)
+        self._server.stop()
 
     # --- starting --------------------------------------------------------------------------
 
     def _is_running(self) -> bool:
-        return self._process is not None and self._process.poll() is None
+        return self._server.is_running()
 
     def _start_when_not_running(self) -> None:
         if self._is_running():
             return
         self.stop()  # clears what a program that ended on its own left behind
-        self._temp = Path(tempfile.mkdtemp(prefix="reelfactory-comfyui-"))
+        temp = self._server.make_folder()
         for name in ("input", "output", "temp", "user"):
-            (self._temp / name).mkdir()
-        self._write_model_paths(self._temp / "models.yaml")
-        port = _free_port()
+            (temp / name).mkdir()
+        self._write_model_paths(temp / "models.yaml")
+        port = find_free_port()
         self._url = f"http://127.0.0.1:{port}"
-        self._launch(port)
-        self._wait_until_it_answers()
+        try:
+            self._server.start(
+                self._command(temp, port),
+                working_folder=self._folder,
+                environment=MEMORY_SETTINGS,
+                answer_url=f"{self._url}/system_stats",
+            )
+        except CannotStartError as error:
+            raise ToolNotReadyError(
+                f"ComfyUI cannot be started from {self._folder}: {error.reason}",
+                "check the option 'folder' in settings.toml, and follow docs/setup.md section 4.1b",
+            ) from error
+        except LocalServerError as error:
+            raise ToolNotReadyError(
+                f"ComfyUI {error.reason}. The last lines of its log:\n{error.log_end}",
+                "check the ComfyUI install (docs/setup.md section 4.1b) and the option 'folder'",
+            ) from error
 
     def _write_model_paths(self, target: Path) -> None:
         """json.dumps writes valid YAML text, so spaces and quotes in a path are safe."""
@@ -174,10 +180,8 @@ class ComfyUiProgram:
             lines.append(f"  {key}: {json.dumps(str(models / key))}")
         target.write_text("\n".join(lines) + "\n", encoding="utf-8")
 
-    def _launch(self, port: int) -> None:
-        assert self._temp is not None
-        temp = self._temp
-        command = [
+    def _command(self, temp: Path, port: int) -> list[str]:
+        return [
             str(self._folder / ".venv" / "bin" / "python"),
             "main.py",
             *("--listen", "127.0.0.1", "--port", str(port)),
@@ -191,54 +195,6 @@ class ComfyUiProgram:
             *("--user-directory", str(temp / "user")),
             *("--database-url", "sqlite:///:memory:"),
         ]
-        try:
-            with (temp / "comfyui.log").open("wb") as log:
-                self._process = subprocess.Popen(
-                    command,
-                    cwd=self._folder,
-                    env={**os.environ, **MEMORY_SETTINGS},
-                    stdin=subprocess.DEVNULL,
-                    stdout=log,  # a file, never a pipe nobody reads
-                    stderr=subprocess.STDOUT,
-                    # Same process group on purpose: when the Terminal window closes, the system
-                    # ends the whole group, so ComfyUI (up to 12 GB) cannot be left running.
-                    # Ctrl+C reaches it too, which is harmless: `stop()` still cleans up.
-                )
-        except OSError as error:
-            self.stop()
-            raise ToolNotReadyError(
-                f"ComfyUI cannot be started from {self._folder}: {error}",
-                "check the option 'folder' in settings.toml, and follow docs/setup.md section 4.1b",
-            ) from error
-
-    def _wait_until_it_answers(self) -> None:
-        deadline = time.monotonic() + self._start_timeout_seconds
-        while True:
-            if self._process is None or self._process.poll() is not None:
-                self._fail_to_start("ComfyUI ended before it answered")
-            if time.monotonic() >= deadline:
-                self._fail_to_start(
-                    f"ComfyUI did not answer in {self._start_timeout_seconds:g} seconds"
-                )
-            time_left = max(deadline - time.monotonic(), 0.01)
-            if web.it_answers(self._url, min(web.REQUEST_SECONDS, time_left)):
-                return
-            self._sleep(START_POLL_SECONDS)
-
-    def _fail_to_start(self, message: str) -> None:
-        log_end = self._log_end()
-        self.stop()
-        raise ToolNotReadyError(
-            f"{message}. The last lines of its log:\n{log_end}",
-            "check the ComfyUI install (docs/setup.md section 4.1b) and the option 'folder'",
-        )
-
-    def _log_end(self) -> str:
-        if self._temp is None:
-            return ""
-        log = self._temp / "comfyui.log"
-        text = log.read_text(encoding="utf-8", errors="replace") if log.is_file() else ""
-        return "\n".join(text.strip().splitlines()[-LINES_OF_LOG_IN_AN_ERROR:])
 
     # --- the web requests ------------------------------------------------------------------
 
@@ -276,30 +232,11 @@ class ComfyUiProgram:
         status = history.get("status")
         if not isinstance(status, dict) or status.get("status_str") != "success":
             return None
-        assert self._temp is not None
+        temp = self._server.folder
+        assert temp is not None
         files = web.saved_files(history.get("outputs"))
         if not files:
             return None
         subfolder, filename = files[0]
-        picture = self._temp / "output" / subfolder / filename
+        picture = temp / "output" / subfolder / filename
         return picture if picture.is_file() else None
-
-
-def _free_port() -> int:
-    """Ask the system for a free port by binding port 0."""
-    with socket.socket() as probe:
-        probe.bind(("127.0.0.1", 0))
-        return int(probe.getsockname()[1])
-
-
-def _end(process: subprocess.Popen[bytes]) -> None:
-    """Terminate, wait, then kill. Never raises."""
-    try:
-        process.terminate()
-        try:
-            process.wait(timeout=STOP_WAIT_SECONDS)
-        except subprocess.TimeoutExpired:
-            process.kill()
-            process.wait()
-    except ProcessLookupError:
-        return  # it ended by itself in the meantime: that is what we wanted

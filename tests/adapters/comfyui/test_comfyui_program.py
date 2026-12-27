@@ -23,10 +23,10 @@ from comfyui_folder import (
     played_comfyui,
 )
 
-from reelfactory.adapters.comfyui import program as program_module
 from reelfactory.adapters.comfyui import web as web_module
 from reelfactory.adapters.comfyui.program import ComfyUiProgram
 from reelfactory.domain.errors import ToolNotReadyError
+from reelfactory.programs import local_server as program_module
 
 WORKFLOW: dict[str, object] = {"save": {"class_type": "SaveImage", "inputs": {}}}
 

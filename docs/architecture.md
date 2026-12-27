@@ -81,6 +81,7 @@ Rules:
 | Application | the stations, the pipeline, the manager | depends only on domain and ports |
 | Adapters | the real tools | depend on ports, never on each other |
 | Pixels | small picture helpers (blank-edge trim, changed part) that more than one adapter needs | imports nothing else from the project; only adapters use it (decision 144) |
+| Programs | the start, wait, log and stop of a program that an adapter runs itself (ComfyUI, mlx-audio) | imports nothing from the project; only adapters use it (decision 148) |
 | Wiring | one place that reads the profile and builds the adapters | the only place that knows concrete classes |
 | CLI | commands and output, like a controller | no business logic |
 

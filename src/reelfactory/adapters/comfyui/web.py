@@ -23,15 +23,6 @@ class NoAnswerError(Exception):
     """The program is dead, the connection is lost, the answer is broken or time is up."""
 
 
-def it_answers(url: str, timeout_seconds: float) -> bool:
-    """True when `/system_stats` answers: the program is up."""
-    try:
-        with urllib.request.urlopen(f"{url}/system_stats", timeout=timeout_seconds):
-            return True
-    except OSError, http.client.HTTPException:  # not listening yet, or a half answer
-        return False
-
-
 def ask(
     url: str,
     deadline: float,

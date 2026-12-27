@@ -167,6 +167,35 @@ forbidden_modules = ["reelfactory.pixels"]
 # The wiring reaches the helpers only through an adapter, which is the point.
 allow_indirect_imports = true
 
+# README 148: the code that starts and stops a program of an adapter sits in its own package.
+[[tool.importlinter.contracts]]
+name = "The program helpers import nothing else from the project"
+type = "forbidden"
+source_modules = ["reelfactory.programs"]
+forbidden_modules = [
+    "reelfactory.domain",
+    "reelfactory.ports",
+    "reelfactory.application",
+    "reelfactory.adapters",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+
+# README 148: only adapters use the program helpers.
+[[tool.importlinter.contracts]]
+name = "Only adapters use the program helpers"
+type = "forbidden"
+source_modules = [
+    "reelfactory.domain",
+    "reelfactory.ports",
+    "reelfactory.application",
+    "reelfactory.wiring",
+    "reelfactory.cli",
+]
+forbidden_modules = ["reelfactory.programs"]
+# The wiring reaches the helpers only through an adapter, which is the point.
+allow_indirect_imports = true
+
 # README decisions 51, 72, 77 and 144: Pillow is imported only by the adapters that handle pixels and their helpers.
 [[tool.importlinter.contracts]]
 name = "Only the pixel adapters import Pillow"

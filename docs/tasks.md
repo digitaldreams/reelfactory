@@ -10,7 +10,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
 - **Built:** steps 1 to 17, every task. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
-- **Gates:** 1 to 7, 10, 12, 13 and 15 are passed. Gate 17 is open.
+- **Gates:** 1 to 7, 10, 12, 13, 15 and 18 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
 - **Git:** every step branch is merged into `main`, and `main` is on GitHub (`origin`). Push only when the owner says so.
@@ -22,9 +22,9 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 18, ComfyUI as a second painter: all seven tasks are done on branch `step-18-comfyui-painter`, not merged and not pushed. It waits for owner gate 18 (under Step 18).
+**Now:** Step 19, mlx-audio as the voice with phonon as its default, on branch `step-19-mlx-audio-voice` (made from step 18). Step 18 passed gate 18 on 27 Dec; its branch is not merged and not pushed: the merge waits for the owner's word.
 
-**Next:** owner gate 17 (under Step 17) and owner gate 18. Then Step 19, mlx-audio as the voice with phonon as its default (planned 27 Dec, the end of this file). Everything below is optional, and the owner decides:
+**Next:** the rest of Step 19 and owner gate 19 (the end of this file), and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
@@ -1212,7 +1212,7 @@ From the same review; the owner decides after using the above for a few reels.
 
 ## Step 18: ComfyUI as a second painter
 
-- **Status:** built 26 Dec 2026 on branch `step-18-comfyui-painter`; owner gate 18 is open. The owner said yes, with builder and reviewer agents, one commit per task.
+- **Status:** built 26 Dec 2026 on branch `step-18-comfyui-painter`; owner gate 18 passed 27 Dec. The owner said yes, with builder and reviewer agents, one commit per task.
 
 **Goal:** a page chooses its painter in `settings.toml`: Draw Things or ComfyUI. Both stay in the engine, and nothing else in it knows which one is used.
 
@@ -1369,7 +1369,7 @@ requests that work; do not copy their style.
 - **Done when:** `make check` passes; the main session sees `reel doctor` green on a coffee-bd brief with Draw Things closed, and `reel status` the same before and after for every finished reel.
 
 ### Owner gate 18
-- **Status:** open.
+- **Status:** passed 27 Dec. The owner compared reel 33's ComfyUI pictures with its Draw Things pictures: ComfyUI's are "much better", "comfyui wins". He then painted all the remaining waiting reels with ComfyUI overnight.
 - The owner paints one waiting reel with ComfyUI and judges all its pictures: `uv run reel make videos/33-hundred-kilo-pickers/brief.md --pictures-only` (12 pictures and one change). Only then the other waiting reels, and the merge into `main`.
 
 ### Known risks
@@ -1383,7 +1383,7 @@ requests that work; do not copy their style.
 
 ## Step 19: mlx-audio speaks, with phonon as its default voice
 
-- **Status:** planned 27 Dec 2026, nothing is built. Its own branch, `step-19-mlx-audio-voice`, made from step 18.
+- **Status:** started 27 Dec 2026 after gate 18. Its own branch, `step-19-mlx-audio-voice`, made from step 18. The owner said yes the same day: builder and reviewer, one commit per task, the install of `~/mlx-audio`, the `real` tests, and stopping Ollama for the demo (started again afterwards).
 
 **Goal:** the English voice comes from mlx-audio, a program that runs many voice models. Its default model is phonon, so the voice stays the same. Reelfactory no longer uses Ollama for the voice.
 
@@ -1432,7 +1432,7 @@ voice = "Hugh"
 **Order:** owner gate 18 → T19.1 → T19.2 → T19.3 → T19.4 → owner gate 19. T19.5 only if the owner says so.
 
 ### T19.1 Starting and stopping a program moves to a shared place
-- **Status:** todo
+- **Status:** done (27 Dec). One review, approved with nits only. The shared class is `programs/local_server.py`; the ComfyUI tests changed by one import line (a moved constant). Two nits go into T19.2: `make_folder()` should stop first, and `start()` should not make a folder itself. The `real` ComfyUI tests wait for the owner's yes.
 - **Needs:** owner gate 18
 - **Problem:** `adapters/comfyui/program.py` knows how to start a server, wait for it, read the end of its log and stop it without leaving anything. mlx-audio needs the same, and adapters may not import each other. A copy would drift, and this is the code that keeps 12 GB from staying in memory.
 - **Do:**
@@ -1445,7 +1445,7 @@ voice = "Hugh"
 
 ### T19.2 The mlx-audio voice
 - **Status:** todo
-- **Needs:** T19.1
+- **Needs:** T19.1. For its `real` tests at the end also `~/mlx-audio` on this Mac: the main session installs it by the lines in T19.4, after the owner's yes (about 0.7 GB)
 - **Do:** `src/reelfactory/adapters/mlx_audio/` with `MlxAudioSpeechSynthesizer`, and a recipe `"mlx-audio"` in `SPEECH_SYNTHESIZERS`.
   - **Options and defaults:** `folder = "~/mlx-audio"`, `model = "phonon-31m-en"`, `voice = "Hugh"`, `mood_voices = []`, `nearest_moods = []` (both as they work today, B33), `language = ""`, `seed` (none; a whole number from 0), `timeout_seconds = 180`, `start_timeout_seconds = 60`. A wrong value is a profile error that names the option. `model` is a folder name: no `/` and no `..`.
   - **`check_ready()`** starts nothing. It looks for `.venv/bin/python`, then `models/<model>/config.json` and `model.safetensors`; the first missing one is a `ToolNotReadyError` with its full path and "follow docs/setup.md section 2". Then it checks every voice the page uses (the default and the mood voices, no matter the case):
@@ -1468,14 +1468,14 @@ voice = "Hugh"
 
 ### T19.3 The pages use it, and the Ollama voice goes
 - **Status:** todo
-- **Needs:** T19.2, and `~/mlx-audio` on this Mac (the main session installs it by the lines in T19.4, after the owner's yes: about 0.7 GB)
+- **Needs:** T19.2
 - **Do:**
   - `demo`, `painted`, `openai-demo` and `style-lab`: `use = "mlx-audio"`, the options written out as today. `sample` keeps the fake voice; its comments show the new options.
   - Take out `adapters/ollama/speech_synthesizer.py`, its recipe `"phonon"` and its tests. First move each test of behaviour that still counts (moods, B33) to the new adapter. In `adapters/ollama/server.py`, only what Molmo does not use goes.
   - A profile that still says `use = "phonon"` gets the usual error for an unknown name. Add no second name for the old one.
   - The `real` tests that borrow phonon's voice (`test_pause_real.py`, `test_ffmpeg_real.py`, `test_demo_real.py`, `test_painted_real.py`) take the new adapter. The loudness numbers in `adapters/ffmpeg/sound.py` stay: it is the same model.
 - **Known effect:** the finished demo videos of these pages are spoken and drawn again on their next `reel make`, because a voice notes which adapter made it. Their pictures stay, so openai-demo spends nothing. No coffee-bd reel is touched.
-- **Done when:** `rg -i phonon src` finds no Ollama voice; a test proves that a finished job of a page with pictures makes no picture again after the change; `reel status` for every coffee-bd reel is the same before and after; `make check` passes. The main session then makes the demo with Ollama stopped, and the painted `real` test's voice part.
+- **Done when:** `rg -i phonon src` finds no Ollama voice; a test proves that a finished job of a page with pictures makes no picture again after the change; `reel status` for every coffee-bd reel is the same before and after; `make check` passes. The main session then makes the demo with Ollama stopped. `test_painted_real.py` is a whole painted build and needs Draw Things and Molmo: run it only when the owner has them open.
 
 ### T19.4 The documents and the setup
 - **Status:** todo
