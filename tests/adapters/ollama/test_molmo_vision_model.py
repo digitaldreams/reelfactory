@@ -181,7 +181,7 @@ def test_ranking_keeps_the_given_order_and_asks_nothing(ollama: PlayedOllama) ->
 
 def test_readiness_needs_the_model_and_loads_nothing(ollama: PlayedOllama) -> None:
     MolmoVisionModel(ollama.url).check_ready()
-    ollama.models = ["phonon:latest"]
+    ollama.models = ["other-model:latest"]
     with pytest.raises(ToolNotReadyError, match="molmo3"):
         MolmoVisionModel(ollama.url).check_ready()
     assert ollama.requests == []

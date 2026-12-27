@@ -123,6 +123,8 @@ class Handler(http.server.BaseHTTPRequestHandler):
             if BEHAVIOUR.get("ends_after_breaking"):
                 os._exit(1)
             return
+        if "body" in BEHAVIOUR:
+            return self.answer(BEHAVIOUR["body"].encode("latin-1"), kind="audio/wav")
         self.answer(small_wav(not BEHAVIOUR.get("no_sound")), kind="audio/wav")
 
 
@@ -205,6 +207,7 @@ def played_mlx_audio(
     headers, then stalls, as the real one does while the voice is made),
     hangs_on_the_first_start and hangs_after_headers_on_the_first_start (they work after a
     restart), no_sound, never_answers_models, dies_at_start, log_lines,
+    body (a text sent as the 200 answer, as latin-1 bytes),
     quiet_log (breaks_off writes no error line).
     """
     folder = root / "mlx-audio"

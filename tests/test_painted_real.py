@@ -1,9 +1,9 @@
 """Step 3 "done when": `reel make` turns a descriptions-only brief into a watchable video (T3.5).
 
 Marked `real`: it needs Draw Things (HTTP API server, with
-`flux_3_klein_i4x.ckpt`), Ollama with phonon and molmo3, ffmpeg and fribidi, and
-runs only with `--real`. It works on a copy under `tmp_path`, so the pictures are painted
-again, never taken from a finished build.
+`flux_3_klein_i4x.ckpt`), `~/mlx-audio` (docs/setup.md section 2), Ollama with molmo3,
+ffmpeg and fribidi, and runs only with `--real`. It works on a copy under `tmp_path`, so the
+pictures are painted again, never taken from a finished build.
 """
 
 import tomllib

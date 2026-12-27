@@ -1462,7 +1462,7 @@ Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too
 - **Done when:** a test for each option and each wrong value; each missing part named in order; the three ways of checking voices (file names, `spk_id`, neither); no process is started by `check_ready()`; the moods work as in the phonon adapter today (B33); `make check` passes.
 
 ### T19.2b The mlx-audio voice: it speaks
-- **Status:** done (27 Dec). Two reviews: the first found that a time-out while the sound is read was taken as a refusal (the real server sends its headers before it speaks); now a time-out always starts the program again, as planned. The `real` tests ran once afterwards (below).
+- **Status:** done (27 Dec). Two reviews: the first found that a time-out while the sound is read was taken as a refusal (the real server sends its headers before it speaks); now a time-out always starts the program again, as planned. The `real` tests (`-k mlx`) passed once afterwards, 5 of 5, against `~/mlx-audio` (installed 27 Dec by the T19.4 lines: 686 MB, both SHA-256 right).
 - **Needs:** T19.2a. For its `real` tests at the end also `~/mlx-audio` on this Mac: the main session installs it by the lines in T19.4 (the owner said yes, 27 Dec; about 0.7 GB)
 - **Do:**
   - **Start,** at the first line and not before, through the shared class, with the temporary folder as its working folder:
@@ -1480,7 +1480,7 @@ Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too
 - **Done when:** one test for each point above, among them: the 7 things found by trying are each proven or avoided; digits never reach the server; `make check` passes. Then the main session runs the `real` tests once, with no `reel make` running.
 
 ### T19.3 The pages use it, and the Ollama voice goes
-- **Status:** todo
+- **Status:** done (27 Dec). Two reviews: the first found three answers that are not sound without a test (moved from phonon's tests) and an option of `listed` only phonon used; both fixed. coffee-bd untouched, `reel status` the same before and after for every reel.
 - **Needs:** T19.2b
 - **Do:**
   - `demo`, `painted`, `openai-demo` and `style-lab`: `use = "mlx-audio"`, the options written out as today. `sample` keeps the fake voice; its comments show the new options.

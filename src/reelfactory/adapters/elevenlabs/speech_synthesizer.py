@@ -227,7 +227,7 @@ class ElevenLabsSpeechSynthesizer:
         return list(dict.fromkeys([self._default_voice, *self._mood_voices.values()]))
 
     def _write_wav(self, pcm: bytes, output_path: Path) -> None:
-        """Wrap the raw sound in a WAV header, so the next stations get what phonon gives."""
+        """Wrap the raw sound in a WAV header, so the next stations get what other voices give."""
         whole_samples = len(pcm) - len(pcm) % SAMPLE_BYTES
         output_path.parent.mkdir(parents=True, exist_ok=True)
         with wave.open(str(output_path), "wb") as audio:

@@ -92,7 +92,7 @@ def test_b56_a_true_peak_over_the_aim_after_the_first_encode_is_corrected(tmp_pa
 def test_b56_a_first_take_that_is_too_quiet_is_lifted_into_the_unused_peak_room(
     tmp_path: Path, monkeypatch: pytest.MonkeyPatch
 ) -> None:
-    """Decision 68. Phonon's voice can miss the loudness first time with its peak under the aim.
+    """Decision 68. The voice can miss the loudness first time with its peak under the aim.
     Here the first gain is made 3 dB short, on a smooth sound, so the ceiling must rise.
     This proves the ceiling rises when there is unused peak room; the loudness itself
     comes back through the gain."""

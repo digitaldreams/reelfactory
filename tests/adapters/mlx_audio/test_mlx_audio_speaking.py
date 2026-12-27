@@ -223,7 +223,25 @@ def test_the_sound_is_written_as_a_wav_and_the_folder_is_made(
         assert sound.getnframes() > 0
 
 
-def test_b94_a_wav_with_no_sound_gives_false_and_writes_nothing(
+NOT_SOUND_BODIES = [
+    "",
+    "<html>not audio</html>",
+    "RIFF\x00\x00\x00\x00WAVEfmt \x00\x00\x00\x00",
+]
+
+
+@pytest.mark.parametrize("body", NOT_SOUND_BODIES, ids=["empty body", "html body", "no data chunk"])
+def test_b94_a_200_answer_that_is_not_a_wav_gives_false_and_writes_nothing(
+    tmp_path: Path, make_voice: MakeVoice, body: str
+) -> None:
+    played = played_mlx_audio(tmp_path / "play", body=body)
+
+    assert say(make_voice(played), tmp_path) is False
+
+    assert not (tmp_path / "out").exists()
+
+
+def test_b94_a_wav_with_an_empty_data_chunk_gives_false_and_writes_nothing(
     tmp_path: Path, make_voice: MakeVoice
 ) -> None:
     played = played_mlx_audio(tmp_path / "play", no_sound=True)

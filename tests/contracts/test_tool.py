@@ -32,7 +32,7 @@ from reelfactory.adapters.fakes import (
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.adapters.mlx_audio import MlxAudioSpeechSynthesizer
-from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
+from reelfactory.adapters.ollama import MolmoVisionModel
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
 from reelfactory.adapters.strata import StrataVisionModel
@@ -58,7 +58,6 @@ from reelfactory.ports.tool import Tool
         EnglishTextNormalizer,
         PauseAligner,
         PillowRenderer,
-        pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
         pytest.param(MlxAudioSpeechSynthesizer, marks=pytest.mark.real),
         pytest.param(real_elevenlabs_voice, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),

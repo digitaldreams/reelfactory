@@ -13,7 +13,6 @@ from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeSpeechSynthesizer
 from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.adapters.mlx_audio import MlxAudioSpeechSynthesizer
-from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.ports.speech_synthesizer import SpeechSynthesizer
 
 # Each case is an adapter and a mood. The real ElevenLabs gets one case only: it spends credits,
@@ -29,8 +28,6 @@ CASES = [
     pytest.param(("mlx-audio-played", None), id="mlx-audio-played-no-mood"),
     pytest.param(("mlx-audio-played", "warm"), id="mlx-audio-played-warm"),
     pytest.param(("mlx-audio", None), id="mlx-audio-no-mood", marks=pytest.mark.real),
-    pytest.param(("phonon", None), id="phonon-no-mood", marks=pytest.mark.real),
-    pytest.param(("phonon", "warm"), id="phonon-warm", marks=pytest.mark.real),
     pytest.param(
         ("elevenlabs", None),
         id="elevenlabs-no-mood",
@@ -79,8 +76,6 @@ def _voice_of(
             )
         case "mlx-audio":
             return MlxAudioSpeechSynthesizer()
-        case "phonon":
-            return PhononSpeechSynthesizer()
         case _:
             return real_elevenlabs_voice()
 

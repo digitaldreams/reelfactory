@@ -15,7 +15,7 @@ from dropping_server import (
 )
 from PIL import Image
 
-from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
+from reelfactory.adapters.ollama import MolmoVisionModel
 from reelfactory.adapters.ollama.server import OllamaServer
 from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
 from reelfactory.domain.picture_questions import QuestionKind
@@ -29,13 +29,6 @@ def test_b112_a_drop_while_the_request_is_sent_is_a_temporary_error() -> None:
         pytest.raises(TemporaryError, match="dropped the connection"),
     ):
         OllamaServer(url, 5).send("/api/chat", BIG, 5)
-
-
-def test_b112_a_drop_while_a_voice_line_is_sent_is_a_temporary_error(tmp_path: Path) -> None:
-    with a_server_that_resets_while_the_request_is_sent() as url:
-        voice = PhononSpeechSynthesizer(url=url, timeout_seconds=5)
-        with pytest.raises(TemporaryError, match="dropped the connection"):
-            voice.speak("a" * BIG_BODY_BYTES, None, tmp_path / "a.wav")
 
 
 def test_b112_the_readiness_question_turns_a_drop_into_not_ready() -> None:
@@ -57,12 +50,6 @@ def test_b112_an_error_answer_that_stalls_or_is_cut_off_is_a_temporary_error(
         pytest.raises(TemporaryError, match=text),
     ):
         OllamaServer(url, 0.2).send("/api/chat", {"model": "m"}, 0.2)
-
-
-@pytest.mark.parametrize("cut_off", [False, True])
-def test_b112_release_raises_nothing_when_the_answer_breaks(cut_off: bool) -> None:
-    with a_server_with_a_broken_answer(503, cut_off) as url:
-        PhononSpeechSynthesizer(url=url, ready_timeout_seconds=0.2).release()
 
 
 def test_b112_the_readiness_question_turns_a_stalled_error_answer_into_not_ready() -> None:
@@ -88,11 +75,6 @@ def test_b112_a_server_that_does_not_speak_http_is_not_ready_for_a_request_and_r
         with pytest.raises(ToolNotReadyError, match="does not speak HTTP"):
             OllamaServer(url, 1).ask_for_readiness("/api/show", {"model": "m"})
     assert "ollama serve" in sent.value.fix_hint
-
-
-def test_b112_release_of_phonon_raises_nothing_for_a_server_that_does_not_speak_http() -> None:
-    with a_server_that_does_not_speak_http() as url:
-        PhononSpeechSynthesizer(url=url, ready_timeout_seconds=1).release()
 
 
 def test_b112_release_of_molmo_raises_nothing_when_the_answer_is_cut_off(

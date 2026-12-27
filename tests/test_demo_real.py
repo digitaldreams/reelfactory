@@ -1,6 +1,7 @@
 """Step 2 "done when": `reel make` turns the demo into a watchable video with the real tools.
 
-Marked `real`: it needs Ollama with phonon, ffmpeg and fribidi, and runs only with `--real`.
+Marked `real`: it needs `~/mlx-audio` (docs/setup.md section 2), ffmpeg and fribidi,
+and runs only with `--real`.
 Like the fake end-to-end tests it works on a copy under `tmp_path`, never on the repository.
 """
 

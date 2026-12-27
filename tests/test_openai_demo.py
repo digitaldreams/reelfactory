@@ -100,7 +100,7 @@ def test_the_page_names_its_openai_picture_settings() -> None:
     assert settings["pictures"]["options"] == 1
     assert settings["waiting"]["retries"] == 0
     assert settings["adapters"]["vision_model"]["use"] == "fake"
-    assert settings["adapters"]["speech_synthesizer"]["use"] == "phonon"
+    assert settings["adapters"]["speech_synthesizer"]["use"] == "mlx-audio"
 
 
 def test_check_passes_on_the_brief_with_no_warning(tmp_path: Path) -> None:

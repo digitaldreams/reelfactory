@@ -33,7 +33,7 @@ from reelfactory.adapters.fakes import (
 from reelfactory.adapters.ffmpeg import FfmpegTakeCutter, FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
 from reelfactory.adapters.mlx_audio import MlxAudioSpeechSynthesizer
-from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
+from reelfactory.adapters.ollama import MolmoVisionModel
 from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowPictureInspector, PillowRenderer
@@ -208,18 +208,6 @@ TEXT_NORMALIZERS: dict[str, AdapterRecipe[TextNormalizer]] = {
 }
 SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
     "fake": AdapterRecipe(FakeSpeechSynthesizer, MAKER_OPTIONS),
-    "phonon": AdapterRecipe(
-        PhononSpeechSynthesizer,
-        (
-            "url",
-            "model",
-            "voice",
-            "mood_voices",
-            "nearest_moods",
-            "timeout_seconds",
-            "ready_timeout_seconds",
-        ),
-    ),
     "mlx-audio": AdapterRecipe(
         MlxAudioSpeechSynthesizer,
         (

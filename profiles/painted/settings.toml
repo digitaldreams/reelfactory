@@ -350,17 +350,20 @@ use = "claude"
 [adapters.text_normalizer]
 use = "english"
 
-# Ollama's phonon model. Every option is optional; these are the defaults, written out as an example:
+# mlx-audio's phonon model, started and stopped by the engine (docs/setup.md section 2).
+# Every option is optional; these are the defaults, written out as an example:
 [adapters.speech_synthesizer]
-use = "phonon"
+use = "mlx-audio"
 [adapters.speech_synthesizer.options]
-url = "http://127.0.0.1:11434"
-model = "phonon"
+folder = "~/mlx-audio"                   # its own Python in .venv, each model in models/<name>
+model = "phonon-31m-en"                  # a folder name in models/
 voice = "Hugh"                           # speaks any mood without a voice of its own
-# mood_voices = ["curious = Bryony"]     # which voice speaks a mood
+# mood_voices = ["curious = Bryony"]     # which voice speaks a mood (a file in the model's voices/)
 # nearest_moods = ["softly = curious"]   # a mood without a voice borrows this mood's voice
+# language = ""                          # sent as lang_code only when set
+# seed = 7                               # the same seed gives the same sound; none by default
 timeout_seconds = 180                    # one spoken line
-ready_timeout_seconds = 10               # each answer in `reel doctor`
+start_timeout_seconds = 60               # starting the program
 
 # Finds the end of each phrase from the pauses in the audio. Pure code; its options are optional:
 # sentence_punctuation, loudness_level, shortest_pause_seconds, snap_within_seconds.

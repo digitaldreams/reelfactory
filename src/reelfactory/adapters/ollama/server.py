@@ -1,4 +1,4 @@
-"""The HTTP side of a local Ollama server, shared by the phonon voice and the Molmo checker."""
+"""The HTTP side of a local Ollama server, used by the Molmo checker."""
 
 import http.client
 import json
@@ -104,11 +104,11 @@ def _too_slow(timeout_seconds: float) -> TemporaryError:
     return TemporaryError(f"Ollama did not answer in {timeout_seconds} seconds")
 
 
-def listed(body: bytes, key: str, field: str | None = None) -> set[str]:
-    """The names under `key` in an Ollama answer; each item's `field` when the items are objects."""
+def listed(body: bytes, key: str, field: str) -> set[str]:
+    """The names under `key` in an Ollama answer: each item's `field`."""
     try:
         items = json.loads(body)[key]
-        return {item if field is None else item[field] for item in items}
+        return {item[field] for item in items}
     except (json.JSONDecodeError, KeyError, TypeError) as error:
         raise ToolNotReadyError(
             "Ollama gave an answer this engine cannot read", START_OLLAMA
@@ -116,5 +116,5 @@ def listed(body: bytes, key: str, field: str | None = None) -> set[str]:
 
 
 def full_name(model: str) -> str:
-    """The name Ollama lists a model by: `phonon` is listed as `phonon:latest`."""
+    """The name Ollama lists a model by: `molmo` is listed as `molmo:latest`."""
     return model if ":" in model else f"{model}:latest"
