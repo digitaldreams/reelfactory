@@ -13,7 +13,7 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
 - **Gates:** 1 to 7, 10, 12, 13, 15 and 18 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
-- **Git:** every step branch is merged into `main`, and `main` is on GitHub (`origin`). Push only when the owner says so.
+- **Git:** every step branch up to 18 is merged into `main`. GitHub (`origin`) has `main` up to step 17: steps 18 and 19 are not pushed. Push only when the owner says so.
 
 **Waits for the owner:**
 
@@ -22,7 +22,7 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 19, mlx-audio as the voice with phonon as its default, on branch `step-19-mlx-audio-voice` (made from step 18). Step 18 passed gate 18 on 27 Dec; its branch is not merged and not pushed: the merge waits for the owner's word.
+**Now:** Step 19, mlx-audio as the voice with phonon as its default, on branch `step-19-mlx-audio-voice` (made from step 18). Step 18 passed gate 18 on 27 Dec and was merged into `main` the same day at the owner's word (not pushed).
 
 **Next:** the rest of Step 19 and owner gate 19 (the end of this file), and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
 
@@ -1212,7 +1212,7 @@ From the same review; the owner decides after using the above for a few reels.
 
 ## Step 18: ComfyUI as a second painter
 
-- **Status:** built 26 Dec 2026 on branch `step-18-comfyui-painter`; owner gate 18 passed 27 Dec. The owner said yes, with builder and reviewer agents, one commit per task.
+- **Status:** built 26 Dec 2026 on branch `step-18-comfyui-painter`; owner gate 18 passed 27 Dec; merged into `main` 27 Dec, not pushed. The owner said yes, with builder and reviewer agents, one commit per task.
 
 **Goal:** a page chooses its painter in `settings.toml`: Draw Things or ComfyUI. Both stay in the engine, and nothing else in it knows which one is used.
 
