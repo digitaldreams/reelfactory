@@ -5,7 +5,7 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Status (26 Dec 2026)
+## Status (27 Dec 2026)
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
@@ -22,9 +22,9 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 18, ComfyUI as a second painter: all seven tasks are done on branch `step-18-comfyui-painter`, not merged and not pushed. It waits for owner gate 18 (the end of this file).
+**Now:** Step 18, ComfyUI as a second painter: all seven tasks are done on branch `step-18-comfyui-painter`, not merged and not pushed. It waits for owner gate 18 (under Step 18).
 
-**Next:** owner gate 17 (under Step 17) and owner gate 18. Everything below is optional, and the owner decides:
+**Next:** owner gate 17 (under Step 17) and owner gate 18. Then Step 19, mlx-audio as the voice with phonon as its default (planned 27 Dec, the end of this file). Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
@@ -1378,3 +1378,140 @@ requests that work; do not copy their style.
 - **A build that is killed from outside** (`kill`, `kill -9`) can leave ComfyUI running. Ctrl+C, closing the Terminal window, an error and a normal end stop it.
 - **Mistakes in pictures:** in the test of four pictures, the bee came out without wings. The checks and gate 18 will show if ComfyUI makes more of them.
 - **The model's licence** (the same one as in Draw Things) allows selling the pictures below US$5 million revenue a year. It asks for a review before publishing, and for saying that AI made them where the law requires it.
+
+---
+
+## Step 19: mlx-audio speaks, with phonon as its default voice
+
+- **Status:** planned 27 Dec 2026, nothing is built. Its own branch, `step-19-mlx-audio-voice`, made from step 18.
+
+**Goal:** the English voice comes from mlx-audio, a program that runs many voice models. Its default model is phonon, so the voice stays the same. Reelfactory no longer uses Ollama for the voice.
+
+The owner, 27 Dec: "add tasks for implementing MLX-audio adapter and phonon will be default on there. So we no longer use ollama for phonon." On 26 Dec, after hearing Qwen3-TTS beside phonon: it "sound[s] better". So another model must be one changed line.
+
+What a page writes. Every option has a default, so the first line is enough:
+
+```toml
+[adapters.speech_synthesizer]
+use = "mlx-audio"
+[adapters.speech_synthesizer.options]
+model = "phonon-31m-en"              # the name of a folder in ~/mlx-audio/models
+voice = "Hugh"
+```
+
+**Measured on this Mac (M6, 16 GB), mlx-audio 0.6.13, 26 and 27 Dec,** each model through its server:
+
+| Model | One line | Highest memory | Sound | Moods |
+|---|---|---|---|---|
+| phonon 31M | 0.2 to 0.3 s; the first after a start 0.3 to 6 s | 1.4 GB | 24 kHz | a voice per mood |
+| Ming 0.5B, 8-bit | 1 to 3 s | 2.4 GB | 44.1 kHz | a voice per mood |
+| Qwen3-TTS 1.7B, 8-bit | 2 to 7 s | 10 to 11 GB | 24 kHz | an instruction per line, same speaker |
+
+**Found by trying it.** The builder needs these; the documentation of mlx-audio does not say them all:
+1. **Phonon knows a voice by name only from a file.** The model is a local folder, and `voices/Hugh.safetensors` in it makes the name `Hugh` work (small letters too). The catalogue `gradium/phonon-voices` names its files by a code (Hugh is `YyKcxPG7iIgS3jsK`). Every name `ollama show phonon` lists is in it, so no page loses a voice.
+2. **A wrong voice fails in three ways.** Phonon: HTTP 400 with the list of voices. Qwen: HTTP 200, then the answer breaks off, and the reason is only in the server's log. Ming: no error, it speaks in some other voice.
+3. **HTTP 200 with a broken answer** also comes from a voice together with `instruct` in Ming. By B112 the engine would take it for a lost connection and wait.
+4. **A model that is not there** is HTTP 500 "Failed to load model", not a passing trouble.
+5. The answer is MP3 unless `response_format` is `"wav"`. The WAV has true lengths, so phonon's length repair is not needed here.
+6. With the same `seed` the sound is the same file; without one each take differs a little.
+7. The server allows requests from every website unless `--allowed-origins` is given, and writes a `logs` folder where it is started unless `--log-dir` is given. It stops in 0.3 s and leaves no process.
+
+**Decided in this plan:**
+1. **The engine starts and stops the server itself,** as with ComfyUI (README 146): a free port, for this Mac only, offline, stopped when the Voice station is done. This also frees the memory before painting, which Qwen needs, and a server that lives for one build cannot grow over days.
+2. **One folder holds everything:** `~/mlx-audio`, with its own Python in `.venv` and each model in `models/<name>/`. The engine never downloads a model.
+3. **The phonon adapter of Ollama is taken out,** not kept as a second way (one adapter per port, no fallbacks). Ollama stays for Molmo, the picture checker. The demo page then needs no Ollama.
+4. **No seed by default.** To speak a line again one deletes its sound file; with a fixed seed the same bad take would come back.
+5. **Never `phonon-40m-en`:** its licence forbids commercial use. `phonon-31m-en` is Apache 2.0.
+6. **coffee-bd does not change.** Its voice is the take, or IndicF5 for a draft (README 143).
+
+**Rules for every task here:** those of Step 17 and Step 18, and:
+- The builder and the reviewer never start the real mlx-audio: a played program stands in. The main session runs the `real` tests.
+- One review per task, and a second only for a blocking or should-fix finding.
+- The next free numbers: README decision 148, behaviour B117.
+
+**Order:** owner gate 18 → T19.1 → T19.2 → T19.3 → T19.4 → owner gate 19. T19.5 only if the owner says so.
+
+### T19.1 Starting and stopping a program moves to a shared place
+- **Status:** todo
+- **Needs:** owner gate 18
+- **Problem:** `adapters/comfyui/program.py` knows how to start a server, wait for it, read the end of its log and stop it without leaving anything. mlx-audio needs the same, and adapters may not import each other. A copy would drift, and this is the code that keeps 12 GB from staying in memory.
+- **Do:**
+  - New package `src/reelfactory/programs/` with `local_server.py`: one class that makes the temporary folder, finds a free port, starts a command with its environment and its log in a file, asks an address until it answers, gives the last lines of the log, says whether it runs, and stops it. It uses only Python's own library and raises its own small error, which each adapter turns into its own words.
+  - `ComfyUiProgram` uses it and keeps what is ComfyUI's: the parts it needs, `models.yaml`, the command, the workflow and the history. No behaviour, message or number changes.
+  - `pyproject.toml`: the two contracts that `pixels` has, for `programs` (it imports nothing from the project; only adapters use it). No existing contract is weakened.
+  - Docs: README decision 148 (adds to 144 and 146) and the layers in `docs/architecture.md`.
+- **Out of scope:** the web requests of ComfyUI (`web.py`); anything of mlx-audio.
+- **Done when:** every ComfyUI test passes unchanged, except import lines; the shared class has its own tests (no process and no folder left after a stop, a failed start and a time out; two stops; a start after a stop); a deliberate import of `reelfactory.domain` in `programs/` makes `make layers` fail; `make check` passes. Then the main session runs `-k comfyui` of the `real` tests once.
+
+### T19.2 The mlx-audio voice
+- **Status:** todo
+- **Needs:** T19.1
+- **Do:** `src/reelfactory/adapters/mlx_audio/` with `MlxAudioSpeechSynthesizer`, and a recipe `"mlx-audio"` in `SPEECH_SYNTHESIZERS`.
+  - **Options and defaults:** `folder = "~/mlx-audio"`, `model = "phonon-31m-en"`, `voice = "Hugh"`, `mood_voices = []`, `nearest_moods = []` (both as they work today, B33), `language = ""`, `seed` (none; a whole number from 0), `timeout_seconds = 180`, `start_timeout_seconds = 60`. A wrong value is a profile error that names the option. `model` is a folder name: no `/` and no `..`.
+  - **`check_ready()`** starts nothing. It looks for `.venv/bin/python`, then `models/<model>/config.json` and `model.safetensors`; the first missing one is a `ToolNotReadyError` with its full path and "follow docs/setup.md section 2". Then it checks every voice the page uses (the default and the mood voices, no matter the case):
+    - the model has a `voices/` folder: against its file names;
+    - its `config.json` has `talker_config.spk_id`: against those names;
+    - neither (Ming): it cannot be known, so nothing is said here, and `docs/setup.md` warns of it.
+    A wrong name is a `ToolNotReadyError` that lists the voices there are.
+  - **Start,** at the first line and not before, through the shared class, with the temporary folder as its working folder:
+    `<folder>/.venv/bin/python -m mlx_audio.server --host 127.0.0.1 --port <port> --log-dir <temp>/logs --allowed-origins http://127.0.0.1:<port>`, and `HF_HUB_OFFLINE=1` in its environment. It is up when `GET /v1/models` answers.
+  - **`speak()`** posts to `/v1/audio/speech`: `model` (the full path of its folder), `input`, `voice`, `response_format = "wav"`, and `lang_code` and `seed` only when set. No `temperature`. It writes the WAV as it comes.
+    - HTTP 400, or HTTP 500 with "Failed to load model": `ToolNotReadyError` with the server's words, at most 200 characters.
+    - The answer breaks off and the program still runs: `ToolNotReadyError` with the last `...Error:` line of its log. It is not a lost connection: this request can never work.
+    - The program ended, or the time is up: stop it, start it again and ask once more. If that fails too, `TemporaryError`, and the manager decides (B93).
+    - No sound in the WAV: False (B94).
+  - **`release()`** stops the program. A later `speak` starts it again.
+  - Tests: `tests/mlx_audio_folder.py` plays the folder, as `tests/comfyui_folder.py` does. Contract tests of the port and of `Tool`: played by default, the real one marked `real`.
+  - Docs: README decision 149 (what, why, the numbers above, the six points decided), the port table in `docs/architecture.md`, B117 (the engine starts mlx-audio itself and leaves nothing running) and B118 (a wrong voice is named before any work, where the model lets us know) in `docs/behaviour.md`; B112 says what a broken answer from mlx-audio means.
+- **Out of scope:** taking the Ollama voice out, changing a page, `instruct`, cloning a voice, `speed`.
+- **Done when:** one test for each point above, among them: the 7 things found by trying are each proven or avoided; digits never reach the server; `make check` passes. Then the main session runs the `real` tests once, with no `reel make` running.
+
+### T19.3 The pages use it, and the Ollama voice goes
+- **Status:** todo
+- **Needs:** T19.2, and `~/mlx-audio` on this Mac (the main session installs it by the lines in T19.4, after the owner's yes: about 0.7 GB)
+- **Do:**
+  - `demo`, `painted`, `openai-demo` and `style-lab`: `use = "mlx-audio"`, the options written out as today. `sample` keeps the fake voice; its comments show the new options.
+  - Take out `adapters/ollama/speech_synthesizer.py`, its recipe `"phonon"` and its tests. First move each test of behaviour that still counts (moods, B33) to the new adapter. In `adapters/ollama/server.py`, only what Molmo does not use goes.
+  - A profile that still says `use = "phonon"` gets the usual error for an unknown name. Add no second name for the old one.
+  - The `real` tests that borrow phonon's voice (`test_pause_real.py`, `test_ffmpeg_real.py`, `test_demo_real.py`, `test_painted_real.py`) take the new adapter. The loudness numbers in `adapters/ffmpeg/sound.py` stay: it is the same model.
+- **Known effect:** the finished demo videos of these pages are spoken and drawn again on their next `reel make`, because a voice notes which adapter made it. Their pictures stay, so openai-demo spends nothing. No coffee-bd reel is touched.
+- **Done when:** `rg -i phonon src` finds no Ollama voice; a test proves that a finished job of a page with pictures makes no picture again after the change; `reel status` for every coffee-bd reel is the same before and after; `make check` passes. The main session then makes the demo with Ollama stopped, and the painted `real` test's voice part.
+
+### T19.4 The documents and the setup
+- **Status:** todo
+- **Needs:** T19.3
+- **Do:**
+  - `docs/setup.md` section 2: `ollama pull phonon` goes and these lines come (each part was tried on 27 Dec in a test folder, not yet all of them in one run). Ollama moves to section 4, where Molmo needs it.
+
+    ```sh
+    uv venv --python 3.12 ~/mlx-audio/.venv
+    uv pip install --python ~/mlx-audio/.venv/bin/python "mlx-audio[server,tts]==0.6.13"
+    ~/mlx-audio/.venv/bin/hf download gradium/phonon-31m-en --exclude "*.gguf" --local-dir ~/mlx-audio/models/phonon-31m-en
+    mkdir -p ~/mlx-audio/models/phonon-31m-en/voices
+    curl -L --fail -o ~/mlx-audio/models/phonon-31m-en/voices/Hugh.safetensors https://huggingface.co/gradium/phonon-voices/resolve/main/voices/YyKcxPG7iIgS3jsK.safetensors
+    ```
+    `--exclude` leaves out two files (120 MB) that mlx-audio does not read. SHA-256: `model.safetensors` `8a04cf833cfe69b67c2ec968b2d31244655b9accc84ade9c0ebcc176f2074607`, `Hugh.safetensors` `3169d74b47a54d1eb15e4c243f56393abe9fe90c7e1c308ecf96ee67618b152a`.
+  - The same guide: how to add another phonon voice (its code is in the table of huggingface.co/gradium/phonon-voices); how to use another model (its folder, `model`, `voice`), with the table above and the warning about Ming's voice names; the licences (phonon 31M and Qwen Apache 2.0, Ming MIT, never phonon 40M); new rows in the troubles table and the old phonon rows out.
+  - The version stays pinned: mlx-audio had three releases in eight days.
+  - `README.md` (getting started, and a "changed by 149" note at decision 9), `AGENTS.md` (the lines on phonon and on tools not to drive by hand), `docs/architecture.md`, and `.claude/skills/reelfactory-setup/SKILL.md`.
+  - Say that `ollama rm phonon` is not part of this: the owner's `teachvid` still speaks with it.
+- **Done when:** the lines of section 2 were run once as written, in an empty folder, by the main session; `rg -i "ollama.*phonon|phonon.*ollama"` finds only history; `reel doctor` is green on the demo with Ollama stopped; `make check` passes.
+
+### Owner gate 19
+- **Status:** open.
+- The owner runs `uv run reel make videos/demo/brief.md` with Ollama closed and hears the same voice as before. Then the merge into `main`.
+
+### T19.5 A mood by instruction (Qwen3-TTS), only if the owner says so
+- **Status:** todo (waits for the owner's word after gate 19)
+- **Needs:** owner gate 19
+- **Why:** Qwen changes its mood while the same person speaks; phonon can only change the person. The owner liked its sound. It costs 3.1 GB of disk, 10 to 11 GB of memory while it speaks, and a "softly" line came out much longer (16 s against 9 s).
+- **Do:** an option `mood_instructions = ["softly = Speak softly and calmly, almost hushed."]`, sent as `instruct`; a mood without one is spoken plainly. The words live in the profile, never in code. Before it is used on a 16 GB Mac, `reel make` must hold no other model during the Voice station: prove it with a test on the order of releases. Then one page is switched and the owner listens.
+
+### Not in this step
+- Bangla: mlx-audio does not list IndicF5, and none of the three models above speaks Bangla.
+- Ming's or Qwen's voice copied from a recording, `speed`, and streaming.
+
+### Known risks
+- **mlx-audio changes fast.** The pinned version protects us; an update is its own small task with the `real` tests.
+- **It is one more thing to install** (about 0.7 GB) on a Mac that has Ollama for Molmo anyway. The gain is the choice of voices, not a better phonon.
+- **A voice name of Ming cannot be checked** before it speaks.
