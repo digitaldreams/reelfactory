@@ -19,6 +19,7 @@ from reelfactory.adapters.elevenlabs import ElevenLabsSpeechSynthesizer
 from reelfactory.adapters.fakes import FakeImageGenerator, FakeVideoInspector
 from reelfactory.adapters.ffmpeg import FfmpegVideoInspector
 from reelfactory.adapters.local_disk import LocalDiskJobStore
+from reelfactory.adapters.mlx_audio import MlxAudioSpeechSynthesizer
 from reelfactory.adapters.ollama import PhononSpeechSynthesizer
 from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
@@ -261,6 +262,49 @@ def test_a_bad_phonon_option_is_a_profile_error_naming_the_entry() -> None:
     )
 
     with pytest.raises(ProfileWrongError, match="'curious' must look like"):
+        build_tools(profile_with(settings))
+
+
+MLX_AUDIO_SETTINGS = (
+    '[adapters.speech_synthesizer]\nuse = "mlx-audio"\n\n[adapters.speech_synthesizer.options]\n'
+)
+
+
+def test_the_mlx_audio_voice_is_chosen_with_its_options_from_the_profile() -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"',
+        MLX_AUDIO_SETTINGS + 'model = "phonon-31m-en"\nvoice = "Imogen"\nseed = 7\n'
+        'mood_voices = ["curious = Bryony"]\nnearest_moods = ["softly = curious"]\n',
+    )
+
+    tools = build_tools(profile_with(settings))
+
+    assert isinstance(tools.speech_synthesizer, MlxAudioSpeechSynthesizer)
+    assert tools.speech_synthesizer.voice_for_mood("softly") == "Bryony"
+    assert tools.speech_synthesizer.voice_for_mood(None) == "Imogen"
+
+
+def test_the_mlx_audio_recipe_offers_every_option_the_voice_takes() -> None:
+    constructor_options = set(inspect.signature(MlxAudioSpeechSynthesizer).parameters)
+
+    assert set(SPEECH_SYNTHESIZERS["mlx-audio"].option_names) == constructor_options
+
+
+@pytest.mark.parametrize(
+    ("option_line", "name"),
+    [
+        ('model = "../x"\n', "model"),
+        ("seed = -3\n", "seed"),
+        ("timeout_seconds = 0\n", "timeout_seconds"),
+        ('colour = "red"\n', "colour"),
+    ],
+)
+def test_a_bad_mlx_audio_option_is_a_profile_error_naming_it(option_line: str, name: str) -> None:
+    settings = all_fake_settings().replace(
+        '[adapters.speech_synthesizer]\nuse = "fake"', MLX_AUDIO_SETTINGS + option_line
+    )
+
+    with pytest.raises(ProfileWrongError, match=name):
         build_tools(profile_with(settings))
 
 

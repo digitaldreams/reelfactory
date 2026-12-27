@@ -32,6 +32,7 @@ from reelfactory.adapters.fakes import (
 )
 from reelfactory.adapters.ffmpeg import FfmpegTakeCutter, FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
+from reelfactory.adapters.mlx_audio import MlxAudioSpeechSynthesizer
 from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.openai import OpenAiImageGenerator
 from reelfactory.adapters.pauses import PauseAligner
@@ -217,6 +218,20 @@ SPEECH_SYNTHESIZERS: dict[str, AdapterRecipe[SpeechSynthesizer]] = {
             "nearest_moods",
             "timeout_seconds",
             "ready_timeout_seconds",
+        ),
+    ),
+    "mlx-audio": AdapterRecipe(
+        MlxAudioSpeechSynthesizer,
+        (
+            "folder",
+            "model",
+            "voice",
+            "mood_voices",
+            "nearest_moods",
+            "language",
+            "seed",
+            "timeout_seconds",
+            "start_timeout_seconds",
         ),
     ),
     "elevenlabs": AdapterRecipe(

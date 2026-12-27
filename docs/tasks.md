@@ -1429,7 +1429,7 @@ voice = "Hugh"
 - One review per task, and a second only for a blocking or should-fix finding.
 - The next free numbers: README decision 148, behaviour B117.
 
-**Order:** owner gate 18 → T19.1 → T19.2 → T19.3 → T19.4 → owner gate 19. T19.5 only if the owner says so.
+**Order:** owner gate 18 → T19.1 → T19.2a → T19.2b → T19.3 → T19.4 → owner gate 19. T19.5 only if the owner says so.
 
 ### T19.1 Starting and stopping a program moves to a shared place
 - **Status:** done (27 Dec). One review, approved with nits only. The shared class is `programs/local_server.py`; the ComfyUI tests changed by one import line (a moved constant). Two nits go into T19.2: `make_folder()` should stop first, and `start()` should not make a folder itself. The `real` ComfyUI tests wait for the owner's yes.
@@ -1444,15 +1444,27 @@ voice = "Hugh"
 - **Done when:** every ComfyUI test passes unchanged, except import lines; the shared class has its own tests (no process and no folder left after a stop, a failed start and a time out; two stops; a start after a stop); a deliberate import of `reelfactory.domain` in `programs/` makes `make layers` fail; `make check` passes. Then the main session runs `-k comfyui` of the `real` tests once.
 
 ### T19.2 The mlx-audio voice
-- **Status:** todo
-- **Needs:** T19.1. For its `real` tests at the end also `~/mlx-audio` on this Mac: the main session installs it by the lines in T19.4, after the owner's yes (about 0.7 GB)
-- **Do:** `src/reelfactory/adapters/mlx_audio/` with `MlxAudioSpeechSynthesizer`, and a recipe `"mlx-audio"` in `SPEECH_SYNTHESIZERS`.
+Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too big for one review. Together they are the original task.
+
+### T19.2a The mlx-audio voice: its options, and ready or not
+- **Status:** done (27 Dec). Two reviews: the first found a test that read the real `~/mlx-audio` and no test of the defaults; both fixed. `speak()` says "not built yet" until T19.2b.
+- **Needs:** T19.1
+- **Do:** `src/reelfactory/adapters/mlx_audio/` with `MlxAudioSpeechSynthesizer`, and a recipe `"mlx-audio"` in `SPEECH_SYNTHESIZERS`. In this part it reads and checks its options, maps moods to voices, builds the text to send, and checks that it is ready. It starts nothing: until T19.2b, `speak()` raises `ToolNotReadyError` ("not built yet").
   - **Options and defaults:** `folder = "~/mlx-audio"`, `model = "phonon-31m-en"`, `voice = "Hugh"`, `mood_voices = []`, `nearest_moods = []` (both as they work today, B33), `language = ""`, `seed` (none; a whole number from 0), `timeout_seconds = 180`, `start_timeout_seconds = 60`. A wrong value is a profile error that names the option. `model` is a folder name: no `/` and no `..`.
   - **`check_ready()`** starts nothing. It looks for `.venv/bin/python`, then `models/<model>/config.json` and `model.safetensors`; the first missing one is a `ToolNotReadyError` with its full path and "follow docs/setup.md section 2". Then it checks every voice the page uses (the default and the mood voices, no matter the case):
     - the model has a `voices/` folder: against its file names;
     - its `config.json` has `talker_config.spk_id`: against those names;
     - neither (Ming): it cannot be known, so nothing is said here, and `docs/setup.md` warns of it.
     A wrong name is a `ToolNotReadyError` that lists the voices there are.
+  - Tests: `tests/mlx_audio_folder.py` plays the folder (a `.venv/bin/python`, a model folder with `config.json`, `model.safetensors` and `voices/`), as `tests/comfyui_folder.py` does; here it need not serve anything yet.
+  - Docs: B118 (a wrong voice is named before any work, where the model lets us know) in `docs/behaviour.md`.
+- **Out of scope:** starting the server and speaking (T19.2b); taking the Ollama voice out, changing a page, `instruct`, cloning a voice, `speed`.
+- **Done when:** a test for each option and each wrong value; each missing part named in order; the three ways of checking voices (file names, `spk_id`, neither); no process is started by `check_ready()`; the moods work as in the phonon adapter today (B33); `make check` passes.
+
+### T19.2b The mlx-audio voice: it speaks
+- **Status:** doing
+- **Needs:** T19.2a. For its `real` tests at the end also `~/mlx-audio` on this Mac: the main session installs it by the lines in T19.4 (the owner said yes, 27 Dec; about 0.7 GB)
+- **Do:**
   - **Start,** at the first line and not before, through the shared class, with the temporary folder as its working folder:
     `<folder>/.venv/bin/python -m mlx_audio.server --host 127.0.0.1 --port <port> --log-dir <temp>/logs --allowed-origins http://127.0.0.1:<port>`, and `HF_HUB_OFFLINE=1` in its environment. It is up when `GET /v1/models` answers.
   - **`speak()`** posts to `/v1/audio/speech`: `model` (the full path of its folder), `input`, `voice`, `response_format = "wav"`, and `lang_code` and `seed` only when set. No `temperature`. It writes the WAV as it comes.
@@ -1461,14 +1473,15 @@ voice = "Hugh"
     - The program ended, or the time is up: stop it, start it again and ask once more. If that fails too, `TemporaryError`, and the manager decides (B93).
     - No sound in the WAV: False (B94).
   - **`release()`** stops the program. A later `speak` starts it again.
-  - Tests: `tests/mlx_audio_folder.py` plays the folder, as `tests/comfyui_folder.py` does. Contract tests of the port and of `Tool`: played by default, the real one marked `real`.
-  - Docs: README decision 149 (what, why, the numbers above, the six points decided), the port table in `docs/architecture.md`, B117 (the engine starts mlx-audio itself and leaves nothing running) and B118 (a wrong voice is named before any work, where the model lets us know) in `docs/behaviour.md`; B112 says what a broken answer from mlx-audio means.
+  - From the T19.1 review, in `programs/local_server.py`: `make_folder()` stops first, so a folder is never lost; `start()` no longer makes a folder itself (call `make_folder()` first). If the played program can do it cheaply, a test of a program that takes the connection but never answers its address.
+  - Tests: `tests/mlx_audio_folder.py` now also serves, as `tests/comfyui_folder.py` does. Contract tests of the port and of `Tool`: played by default, the real one marked `real`.
+  - Docs: README decision 149 (what, why, the numbers above, the six points decided), the port table in `docs/architecture.md`, B117 (the engine starts mlx-audio itself and leaves nothing running) in `docs/behaviour.md`; B112 says what a broken answer from mlx-audio means.
 - **Out of scope:** taking the Ollama voice out, changing a page, `instruct`, cloning a voice, `speed`.
 - **Done when:** one test for each point above, among them: the 7 things found by trying are each proven or avoided; digits never reach the server; `make check` passes. Then the main session runs the `real` tests once, with no `reel make` running.
 
 ### T19.3 The pages use it, and the Ollama voice goes
 - **Status:** todo
-- **Needs:** T19.2
+- **Needs:** T19.2b
 - **Do:**
   - `demo`, `painted`, `openai-demo` and `style-lab`: `use = "mlx-audio"`, the options written out as today. `sample` keeps the fake voice; its comments show the new options.
   - Take out `adapters/ollama/speech_synthesizer.py`, its recipe `"phonon"` and its tests. First move each test of behaviour that still counts (moods, B33) to the new adapter. In `adapters/ollama/server.py`, only what Molmo does not use goes.
