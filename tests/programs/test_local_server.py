@@ -33,6 +33,13 @@ if mode == "exit":
     sys.exit(3)
 if mode == "silent":
     time.sleep(60)
+if mode == "mute":  # takes the connection, never answers it
+    import socket
+    mute = socket.socket()
+    mute.bind(("127.0.0.1", port))
+    mute.listen()
+    connection, _ = mute.accept()
+    time.sleep(60)
 if mode == "stubborn":
     signal.signal(signal.SIGTERM, signal.SIG_IGN)
 
@@ -184,6 +191,42 @@ def test_a_program_that_never_answers_times_out_and_leaves_nothing(
 
     assert raised.value.reason == "did not answer in 0.5 seconds"
     assert not is_running(played.pid())
+    assert list(temp_root.iterdir()) == []
+
+
+def test_a_program_that_takes_the_connection_but_never_answers_times_out(
+    make_played: Callable[..., Played], temp_root: Path
+) -> None:
+    played = make_played(start_timeout_seconds=0.5)
+
+    with pytest.raises(DidNotAnswerError) as raised:
+        played.start("mute")
+
+    assert raised.value.reason == "did not answer in 0.5 seconds"
+    assert not is_running(played.pid())
+    assert list(temp_root.iterdir()) == []
+
+
+def test_making_a_folder_twice_leaves_only_one_folder(
+    make_played: Callable[..., Played], temp_root: Path
+) -> None:
+    played = make_played()
+
+    first = played.server.make_folder()
+    second = played.server.make_folder()
+
+    assert first != second
+    assert list(temp_root.iterdir()) == [second]
+
+
+def test_a_start_without_a_folder_is_a_mistake_of_the_caller(
+    make_played: Callable[..., Played], temp_root: Path
+) -> None:
+    played = make_played()
+
+    with pytest.raises(RuntimeError, match="make_folder"):
+        played.server.start(["no-program"], Path.cwd(), {}, "http://127.0.0.1:1/")
+
     assert list(temp_root.iterdir()) == []
 
 

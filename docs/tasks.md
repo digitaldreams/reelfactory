@@ -1462,7 +1462,7 @@ Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too
 - **Done when:** a test for each option and each wrong value; each missing part named in order; the three ways of checking voices (file names, `spk_id`, neither); no process is started by `check_ready()`; the moods work as in the phonon adapter today (B33); `make check` passes.
 
 ### T19.2b The mlx-audio voice: it speaks
-- **Status:** doing
+- **Status:** done (27 Dec). Two reviews: the first found that a time-out while the sound is read was taken as a refusal (the real server sends its headers before it speaks); now a time-out always starts the program again, as planned. The `real` tests ran once afterwards (below).
 - **Needs:** T19.2a. For its `real` tests at the end also `~/mlx-audio` on this Mac: the main session installs it by the lines in T19.4 (the owner said yes, 27 Dec; about 0.7 GB)
 - **Do:**
   - **Start,** at the first line and not before, through the shared class, with the temporary folder as its working folder:

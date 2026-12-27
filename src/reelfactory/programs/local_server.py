@@ -70,7 +70,11 @@ class LocalServer:
         return self._folder
 
     def make_folder(self) -> Path:
-        """Make the temporary folder, so the adapter can fill it before the start."""
+        """Make the temporary folder, so the adapter can fill it before the start.
+
+        It stops first, so an earlier folder (and its program) is never lost.
+        """
+        self.stop()
         self._folder = Path(tempfile.mkdtemp(prefix=self._temp_prefix))
         return self._folder
 
@@ -86,11 +90,11 @@ class LocalServer:
     ) -> None:
         """Start the command and wait until `answer_url` answers.
 
-        Raises CannotStartError or DidNotAnswerError, and has stopped the program first.
+        `make_folder()` must be called first. Raises CannotStartError or DidNotAnswerError, and
+        has stopped the program first.
         """
         if self._folder is None:
-            self.make_folder()
-        assert self._folder is not None  # set just above
+            raise RuntimeError("make_folder() must be called before start()")
         try:
             with (self._folder / self._log_name).open("wb") as log:
                 self._process = subprocess.Popen(

@@ -284,10 +284,10 @@ def test_the_mlx_audio_voice_is_chosen_with_its_options_from_the_profile() -> No
     assert tools.speech_synthesizer.voice_for_mood(None) == "Imogen"
 
 
-def test_the_mlx_audio_recipe_offers_every_option_the_voice_takes() -> None:
+def test_the_mlx_audio_recipe_offers_every_option_except_the_test_hook() -> None:
     constructor_options = set(inspect.signature(MlxAudioSpeechSynthesizer).parameters)
 
-    assert set(SPEECH_SYNTHESIZERS["mlx-audio"].option_names) == constructor_options
+    assert set(SPEECH_SYNTHESIZERS["mlx-audio"].option_names) == constructor_options - {"sleep"}
 
 
 @pytest.mark.parametrize(

@@ -8,6 +8,7 @@ from comfyui_folder import MODEL, TEXT_ENCODER, VAE, played_comfyui
 from elevenlabs_real import real_elevenlabs_voice
 from elevenlabs_server import PlayedElevenLabs
 from indicf5_folder import played_indicf5
+from mlx_audio_folder import played_mlx_audio
 
 from reelfactory.adapters.claude import ClaudeArtReviewer
 from reelfactory.adapters.comfyui import ComfyUiImageGenerator, ComfyUiPictureChanger
@@ -30,6 +31,7 @@ from reelfactory.adapters.fakes import (
 )
 from reelfactory.adapters.ffmpeg import FfmpegVideoFinisher, FfmpegVideoInspector
 from reelfactory.adapters.indicf5 import IndicF5SpeechSynthesizer
+from reelfactory.adapters.mlx_audio import MlxAudioSpeechSynthesizer
 from reelfactory.adapters.ollama import MolmoVisionModel, PhononSpeechSynthesizer
 from reelfactory.adapters.pauses import PauseAligner
 from reelfactory.adapters.pillow import PillowRenderer
@@ -57,6 +59,7 @@ from reelfactory.ports.tool import Tool
         PauseAligner,
         PillowRenderer,
         pytest.param(PhononSpeechSynthesizer, marks=pytest.mark.real),
+        pytest.param(MlxAudioSpeechSynthesizer, marks=pytest.mark.real),
         pytest.param(real_elevenlabs_voice, marks=pytest.mark.real),
         pytest.param(DrawThingsImageGenerator, marks=pytest.mark.real),
         pytest.param(DrawThingsPictureChanger, marks=pytest.mark.real),
@@ -108,6 +111,20 @@ def test_a_played_indicf5_is_ready_and_releases_safely(tmp_path: Path) -> None:
     voice.check_ready()
     voice.release()
     voice.release()
+
+
+def test_a_played_mlx_audio_is_ready_and_releases_safely(tmp_path: Path) -> None:
+    played = played_mlx_audio(tmp_path, voice_files=["Hugh"])
+    voice: Tool = MlxAudioSpeechSynthesizer(folder=str(played.folder), model=played.model)
+
+    try:
+        voice.check_ready()
+        voice.release()
+        voice.release()
+        voice.check_ready()
+    finally:
+        voice.release()
+    assert not played.was_started()
 
 
 def test_a_played_comfyui_is_ready_and_releases_safely(tmp_path: Path) -> None:

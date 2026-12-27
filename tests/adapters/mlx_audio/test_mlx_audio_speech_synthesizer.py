@@ -1,4 +1,4 @@
-"""The mlx-audio voice: options (B118), moods (B33), readiness (B118) and no start yet."""
+"""The mlx-audio voice: options (B118) and moods (B33); speaking is in its own file."""
 
 import subprocess
 from collections.abc import Callable
@@ -185,7 +185,6 @@ def test_b118_a_wrong_voice_is_named_with_the_voices_there_are_in_a_voices_folde
 
 def test_b118_an_empty_voices_folder_says_so(tmp_path: Path) -> None:
     played = played_mlx_audio(tmp_path, voice_files=[])
-    (played.model_folder / "voices").mkdir(exist_ok=True)
 
     with pytest.raises(ToolNotReadyError) as raised:
         voice_in(played).check_ready()
@@ -249,13 +248,3 @@ def test_b118_checking_starts_nothing(tmp_path: Path, monkeypatch: pytest.Monkey
         voice_in(played, voice="Zed").check_ready()
 
     assert not played.was_started()
-
-
-def test_speaking_is_not_built_yet_and_release_is_safe(tmp_path: Path) -> None:
-    voice = MlxAudioSpeechSynthesizer()
-
-    with pytest.raises(ToolNotReadyError, match="cannot speak yet"):
-        voice.speak("Hello", None, tmp_path / "line.wav")
-
-    voice.release()
-    voice.release()
