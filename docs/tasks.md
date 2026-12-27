@@ -9,11 +9,11 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 17, every task. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
-- **Gates:** 1 to 7, 10, 12, 13, 15 and 18 are passed. Gate 17 is open.
+- **Built:** steps 1 to 19, every task (T19.5 not taken for now). Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
+- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gate 17 is open.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
-- **Git:** every step branch up to 18 is merged into `main`. GitHub (`origin`) has `main` up to step 17: steps 18 and 19 are not pushed. Push only when the owner says so.
+- **Git:** every step branch up to 19 is merged into `main`, and `main` is pushed to GitHub (`origin`) up to step 19 (27 Dec). Push only when the owner says so.
 
 **Waits for the owner:**
 
@@ -22,9 +22,9 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 19, mlx-audio as the voice with phonon as its default, on branch `step-19-mlx-audio-voice` (made from step 18). Step 18 passed gate 18 on 27 Dec and was merged into `main` the same day at the owner's word (not pushed).
+**Now:** nothing is being built. Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
 
-**Next:** the rest of Step 19 and owner gate 19 (the end of this file), and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
+**Next:** owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
@@ -1383,7 +1383,7 @@ requests that work; do not copy their style.
 
 ## Step 19: mlx-audio speaks, with phonon as its default voice
 
-- **Status:** started 27 Dec 2026 after gate 18. Its own branch, `step-19-mlx-audio-voice`, made from step 18. The owner said yes the same day: builder and reviewer, one commit per task, the install of `~/mlx-audio`, the `real` tests, and stopping Ollama for the demo (started again afterwards).
+- **Status:** done 27 Dec 2026; gate 19 passed the same day; merged into `main` and pushed at the owner's word. Started 27 Dec after gate 18. Its own branch, `step-19-mlx-audio-voice`, made from step 18. The owner said yes the same day: builder and reviewer, one commit per task, the install of `~/mlx-audio`, the `real` tests, and stopping Ollama for the demo (started again afterwards).
 
 **Goal:** the English voice comes from mlx-audio, a program that runs many voice models. Its default model is phonon, so the voice stays the same. Reelfactory no longer uses Ollama for the voice.
 
@@ -1491,7 +1491,7 @@ Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too
 - **Done when:** `rg -i phonon src` finds no Ollama voice; a test proves that a finished job of a page with pictures makes no picture again after the change; `reel status` for every coffee-bd reel is the same before and after; `make check` passes. The main session then makes the demo with Ollama stopped. `test_painted_real.py` is a whole painted build and needs Draw Things and Molmo: run it only when the owner has them open.
 
 ### T19.4 The documents and the setup
-- **Status:** todo
+- **Status:** done (27 Dec). Two reviews: the first found decision 103 without its note, the troubles rows not quoting the real messages (two rows missing), and "Ollama phonon" left in the setup skill. The lines were run once in an empty folder (681 MB, both SHA-256 right). The doctor check with Ollama stopped was proven by the owner's demo build at gate 19 (`reel make` checks every tool first).
 - **Needs:** T19.3
 - **Do:**
   - `docs/setup.md` section 2: `ollama pull phonon` goes and these lines come (each part was tried on 27 Dec in a test folder, not yet all of them in one run). Ollama moves to section 4, where Molmo needs it.
@@ -1511,11 +1511,11 @@ Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too
 - **Done when:** the lines of section 2 were run once as written, in an empty folder, by the main session; `rg -i "ollama.*phonon|phonon.*ollama"` finds only history; `reel doctor` is green on the demo with Ollama stopped; `make check` passes.
 
 ### Owner gate 19
-- **Status:** open.
+- **Status:** passed 27 Dec. The owner built the demo with Ollama closed: "I build and hear. Its the same voice". No mlx-audio program was left running. He said to merge and push, and to delete the test leftovers (`~/Sites/tts-test`, the Ming and Qwen downloads).
 - The owner runs `uv run reel make videos/demo/brief.md` with Ollama closed and hears the same voice as before. Then the merge into `main`.
 
 ### T19.5 A mood by instruction (Qwen3-TTS), only if the owner says so
-- **Status:** todo (waits for the owner's word after gate 19)
+- **Status:** not taken for now (27 Dec): the owner had its download deleted with the leftovers. It can come back as a new task.
 - **Needs:** owner gate 19
 - **Why:** Qwen changes its mood while the same person speaks; phonon can only change the person. The owner liked its sound. It costs 3.1 GB of disk, 10 to 11 GB of memory while it speaks, and a "softly" line came out much longer (16 s against 9 s).
 - **Do:** an option `mood_instructions = ["softly = Speak softly and calmly, almost hushed."]`, sent as `instruct`; a mood without one is spoken plainly. The words live in the profile, never in code. Before it is used on a 16 GB Mac, `reel make` must hold no other model during the Voice station: prove it with a test on the order of releases. Then one page is switched and the owner listens.

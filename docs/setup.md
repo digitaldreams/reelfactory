@@ -16,7 +16,7 @@ Prompts are explained in [prompts.md](prompts.md). The brief is explained in [br
 
 - An Apple silicon Mac. The painted page has been run on an M-series Mac with 16 GB of memory.
 - [Homebrew](https://brew.sh).
-- Free disk space for the models. Known sizes: Ollama's `phonon` voice is 112 MB; `molmo3`, the picture
+- Free disk space for the models. Known sizes: the voice folder `~/mlx-audio` is about 0.7 GB; `molmo3`, the picture
   checker, is 4.5 GB on disk and 5 to 7 GB of memory while it checks. The size of the
   Draw Things model was not measured. ComfyUI's three model files are 9.4 GB together (step 4.1b).
 - Time. `make check` takes about 20 seconds. The demo video takes about half a minute. A painted video takes about
@@ -27,9 +27,7 @@ Prompts are explained in [prompts.md](prompts.md). The brief is explained in [br
 Run this once, in any terminal:
 
 ```sh
-brew install uv ollama ffmpeg fribidi
-brew services start ollama
-ollama pull phonon
+brew install uv ffmpeg fribidi
 sudo mkdir -p /usr/local/lib && sudo ln -s /opt/homebrew/lib/libfribidi.0.dylib /usr/local/lib/libfribidi.dylib
 ```
 
@@ -38,7 +36,7 @@ What each does:
 | Tool | Why |
 |---|---|
 | `uv` | installs Python 3.14 and the project's libraries. It can also be installed with `curl -LsSf https://astral.sh/uv/install.sh \| sh` |
-| `ollama` and `phonon` | the voice. `phonon` is Ollama's speech model |
+| `mlx-audio` and `phonon` (the lines below) | the English voice. mlx-audio is a program the engine starts and stops itself; phonon is its default model |
 | `ffmpeg` | puts the frames and the sound together and measures the result |
 | `fribidi` and the link | lets the renderer shape text. See the trap below |
 
@@ -49,6 +47,55 @@ and `reel make` stop before any work on every page that draws with the Pillow re
 test needs it.
 
 If `ln` says the file exists, the link is already there. Leave it.
+
+Now the voice. It lives in one folder, `~/mlx-audio`, with its own Python (3.12) and the model. These lines download
+about 0.7 GB (decision 149):
+
+```sh
+uv venv --python 3.12 ~/mlx-audio/.venv
+uv pip install --python ~/mlx-audio/.venv/bin/python "mlx-audio[server,tts]==0.6.13"
+~/mlx-audio/.venv/bin/hf download gradium/phonon-31m-en --exclude "*.gguf" --local-dir ~/mlx-audio/models/phonon-31m-en
+mkdir -p ~/mlx-audio/models/phonon-31m-en/voices
+curl -L --fail -o ~/mlx-audio/models/phonon-31m-en/voices/Hugh.safetensors https://huggingface.co/gradium/phonon-voices/resolve/main/voices/YyKcxPG7iIgS3jsK.safetensors
+```
+
+- The version is pinned (`==0.6.13`): mlx-audio had three releases in eight days. Do not change it without a reason.
+- `--exclude` leaves out two files (120 MB) that mlx-audio does not read.
+- Check the two files with `shasum -a 256 <file>`:
+
+  | File | SHA-256 |
+  |---|---|
+  | `~/mlx-audio/models/phonon-31m-en/model.safetensors` | `8a04cf833cfe69b67c2ec968b2d31244655b9accc84ade9c0ebcc176f2074607` |
+  | `~/mlx-audio/models/phonon-31m-en/voices/Hugh.safetensors` | `3169d74b47a54d1eb15e4c243f56393abe9fe90c7e1c308ecf96ee67618b152a` |
+
+- The engine never downloads a model: it runs the program offline. A model that is not in `models/` stops the run with
+  a message that points here.
+- `ollama rm phonon` is not part of this. The owner's `teachvid` project still speaks with Ollama's phonon.
+- Ollama is no longer needed for the voice. Only Molmo, the picture checker of the painted page, needs it (step 4.2).
+
+### Another voice or another model
+
+**Another phonon voice.** The catalogue is at huggingface.co/gradium/phonon-voices. Its table gives each voice a code
+(Hugh is `YyKcxPG7iIgS3jsK`). Download `voices/<code>.safetensors` to
+`~/mlx-audio/models/phonon-31m-en/voices/<Name>.safetensors`, as the `curl` line above does for Hugh, then set `voice = "<Name>"`
+(or a voice per mood in `mood_voices`) in the page's `settings.toml`. phonon knows a voice by the file name, so the name is the
+file's name (small letters work too).
+
+**Another model.** Put it in its own folder in `~/mlx-audio/models/`, in mlx format, with `config.json` and `model.safetensors`.
+Then set `model` (the folder's name) and `voice` in the page's `settings.toml`. This guide gives no download line for Ming or
+Qwen3-TTS. Measured on this Mac (M6, 16 GB) with mlx-audio 0.6.13, 26 and 27 Dec:
+
+| Model | One line | Highest memory | Sound | Moods |
+|---|---|---|---|---|
+| phonon 31M | 0.2 to 0.3 s; the first after a start 0.3 to 6 s | 1.4 GB | 24 kHz | a voice per mood |
+| Ming 0.5B, 8-bit | 1 to 3 s | 2.4 GB | 44.1 kHz | a voice per mood |
+| Qwen3-TTS 1.7B, 8-bit | 2 to 7 s | 10 to 11 GB | 24 kHz | an instruction per line, same speaker (not built) |
+
+**Warning about Ming.** With a voice name it does not know, Ming speaks in some other voice and gives no error, so `reel doctor`
+cannot catch it. After you choose a Ming voice, listen once. phonon and Qwen3-TTS do tell you: phonon answers with the list of
+voices, and Qwen's voices are read from its `config.json`.
+
+**Licences.** phonon 31M and Qwen3-TTS are Apache 2.0, Ming is MIT. Never use phonon 40M: its licence forbids commercial use.
 
 ## 3. Install the project and prove it works
 
@@ -122,7 +169,7 @@ uv run reel status
 
 ## 4. The painted page
 
-The `painted` page makes pictures from descriptions. It needs two more apps, one more Ollama model and one large file. Do each step,
+The `painted` page makes pictures from descriptions. It needs two more apps, Ollama with the checker model, and one large file. Do each step,
 then run `reel doctor` (step 4.5).
 
 ### 4.1 The painter: choose one
@@ -218,9 +265,11 @@ its chosen option, so deleting one other file makes nothing again), or the whole
 
 ### 4.2 Molmo (the picture checker)
 
-Molmo runs in Ollama, which step 2 installed:
+Molmo runs in Ollama, which only this page needs:
 
 ```sh
+brew install ollama
+brew services start ollama
 ollama pull molmo3
 ```
 
@@ -376,7 +425,7 @@ What to know:
 The `openai-demo` page (`profiles/openai-demo`, brief `videos/openai-demo/brief.md`) is the proof that a new picture
 provider needs no change in the engine (decision 113). It is a small cold brew coffee video of 3 scenes. Its pictures are
 drawn by OpenAI's Image API (`gpt-image-2.6-flare`, 1088 x 1920, medium quality). Its voice is phonon, so set that up
-first (step 3). It needs no Draw Things, Strata or Claude Code.
+first (section 2). It needs no Draw Things, Strata or Claude Code.
 
 1. Make an OpenAI API account, add credit, and create an API key.
 2. Put the key in the project's `.env` file, one line:
@@ -431,13 +480,13 @@ This (and `make test-real`) spends nothing: the tests that spend ElevenLabs cred
 skipped unless you also pass `--paid`. Run `uv run pytest --real --paid -k elevenlabs --no-cov` only when you
 decide to; it speaks 2 one-word lines.
 
-Each tool needs to be up for its tests: Ollama for the voice, ffmpeg, Draw Things (for the painted page) or the ComfyUI install of step 4.1b (its tests start the program themselves) and the checker (Molmo in Ollama) for the painted ones,
+Each tool needs to be in place for its tests: the voice folder of step 2 (the tests start the program themselves), ffmpeg, Draw Things (for the painted page) or the ComfyUI install of step 4.1b (its tests start the program themselves) and the checker (Molmo in Ollama) for the painted ones,
 and `claude` for the review (that test uses your usage). The paid tests need their key in `.env` (`ELEVENLABS_API_KEY` or `OPENAI_API_KEY`). A test of a tool that is down fails.
 
 To run the tests of some tools only, pick them by name (this also takes their contract tests in `tests/contracts/`):
 
 ```sh
-uv run pytest --real -m real --no-cov -k "ffmpeg or phonon"
+uv run pytest --real -m real --no-cov -k "ffmpeg or mlx"
 ```
 
 Each painter has its own real tests, so run those of the painter you use: `-k drawthings` needs Draw Things open, `-k comfyui` needs the
@@ -495,9 +544,16 @@ Run `uv run reel doctor <brief>` first. It names the tool and the fix for most o
 | `reel doctor` says Pillow cannot shape text, mentions fribidi | The fribidi link is missing | Step 2: `brew install fribidi`, then the `sudo ln` line |
 | The Bangla test fails in `make check` | The same | The same |
 | `ffmpeg is not installed` | ffmpeg is not on the PATH | `brew install ffmpeg` |
-| `Ollama is not running` | The service is stopped | `brew services start ollama` |
-| The model `phonon` is not installed | The voice was never pulled | `ollama pull phonon` |
-| A voice name is not found | The profile names a voice phonon lacks | Pick one from `ollama show phonon` |
+| `Ollama is not running` | The service is stopped (only Molmo needs it) | `brew services start ollama` |
+| The voice says its Python is missing: `<folder>/.venv/bin/python` | The mlx-audio install of step 2 was not done, or `folder` points elsewhere | Run the `uv venv` and `uv pip install` lines of step 2, or fix `folder` |
+| The voice says `the model's weights is missing` (or `the model's config.json is missing`) | The model is not in `<folder>/models/<model>/` | Run the `hf download` line of step 2, or fix `model` (the name of a folder in `models/`) |
+| The voice says `config.json cannot be read` | The model's `config.json` is damaged or not JSON | Run the `hf download` line of step 2 again, or fix `model` |
+| The voice says `has no voice named '...'; its voices are: ...` | `voice` or `mood_voices` names a voice the model does not have | Pick one from the list, or add the voice (step 2, "Another voice") |
+| The voice says the model has no voice files | `models/phonon-31m-en/voices/` is empty | Run the `curl` line of step 2 |
+| `Failed to load model` | The folder in `model` is not a model mlx-audio can read | Check the folder has `config.json` and `model.safetensors` in mlx format |
+| `mlx-audio refused the line (voice ..., model ...)` | The voice, the model or the text is not accepted | Read the words after it: they come from the server's answer or its log. Fix `voice` or `model` |
+| `mlx-audio stopped twice while speaking a line` | The voice program crashed twice (a temporary error: the manager decides) | Read the reason in the message, then run `reel make` again. If it keeps happening, run the first two lines of step 2 again |
+| `mlx-audio cannot be started from ...`, `mlx-audio ended before it answered`, or `mlx-audio did not answer in 60 seconds` | The Python in `.venv` or a library no longer works, or the start is slow | Read the log lines in the message. Run the first two lines of step 2 again |
 | `ELEVENLABS_API_KEY is not set` | The key is not in `.env` | Step 4b: put `ELEVENLABS_API_KEY=...` in the project's `.env` |
 | `ElevenLabs does not accept the key` | The key in `.env` is wrong or revoked | Make a new key and put it in `.env` |
 | `this voice needs a paid ElevenLabs plan` | The free plan's API refuses library voices | On a free plan use a built-in voice (coffee-bd uses Liam); Rahat needs a paid plan, then set `voice` to `2jEx4hVYePE2ZcBrZfqj` in `settings.toml` |

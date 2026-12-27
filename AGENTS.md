@@ -19,7 +19,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
   `reel clean` (shows only; ask the owner before `--delete`). Never drive
-  Draw Things, ComfyUI, Strata, Ollama or ffmpeg by hand, and write no one-off scripts.
+  Draw Things, ComfyUI, Strata, Ollama, mlx-audio or ffmpeg by hand, and write no one-off scripts.
 - A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`, or with `when_missing = "speak"` and no take) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
   ask the owner before running it. `reel make --pictures-only` spends money only on a page with paid pictures (it paints them); a paid voice is not touched by it. Ask before that too.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
@@ -38,7 +38,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 - A weak result (a picture that misses its check) is handled by its station and flagged. Only the manager decides what happens on an error.
 - One adapter per port, no fallbacks: a tool that is down stops the run with a clear message. One brief per run. A missing voice take is not a tool that is down: the page's `when_missing` decides (README 143).
 - The engine does not know the business, the language or the tools. Those belong to a profile or an adapter.
-- Develop in English with Ollama phonon. The live page, coffee-bd, is Bangla, so never assume English in code. OpenAI TTS is a planned later adapter.
+- Develop in English with phonon through mlx-audio (README 149). The live page, coffee-bd, is Bangla, so never assume English in code. OpenAI TTS is a planned later adapter.
 - Prompts are `.md` files in a profile, never strings in code.
 - The engine makes no creative decisions: the brief is the full script.
 - Pictures are generated or supplied as files. The engine draws no illustrations in code, only text, a traveller's dotted trail (README 131), and light, steam and rain over a painting (README 132). An agent may supply an exact picture
