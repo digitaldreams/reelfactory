@@ -1,14 +1,26 @@
 # Plan: post finished videos to Facebook and YouTube on a schedule
 
-Goal: you approve a finished video once; it then goes out on both channels at the next free time. This replaces README decision 1 ("posting stays manual").
+Goal: you approve a finished video once; it then goes out on both channels at the next free time. Step 20 built the small first part (below). It changed README decision 1 ("posting stays manual"): decision 150 says `reel export` uploads a draft or a scheduled reel, and a reel is never public at once: a draft stays private until you post it, and a scheduled reel goes public by itself at its time (before then you can change or delete it in YouTube Studio or Meta Business Suite). The rest of this file is still a plan.
 
-## Design
+## What is built (step 20, README 150)
+- `uv run reel export <id> --youtube`, `--facebook` or both uploads the finished video with its text from `videos/<id>/post.md`. It is a draft, or scheduled with `--at "2027-01-05 19:00"` (this Mac's time). No flag publishes at once.
+- `uv run reel connect --youtube` and `--facebook` log in once and save the login in the project's `.env`.
+- The page's `[export]` settings say which channel and Page, the AI label and made for kids. `exports.json` in the video's folder records each upload, so the same build is not sent twice by mistake.
+- YouTube also gets the thumbnail (the first scene's picture, or your `input/thumbnail.png`) and the video language, and each link opens in the browser at the end (README 151).
+- Each place fails alone. A reel spoken by the draft voice is refused.
+- Setup, click by click: `docs/setup.md` section 4d.
+- **Not proven yet (gate 20, by hand):** where a Facebook draft shows, what a Meta app in Development mode may show to the public, the 8-day check of a Google login in Personal mode, stereo against our mono sound, how YouTube counts Bangla characters, Facebook's `publishing_phase` and `processing_phase` values, and whether `is_ai_generated` and `containsSyntheticMedia` work as documented (full list: README 150).
+
+## What stays a plan
+Everything below: the approval list, weekly slots, one database, `reel approve`, `reel publish`, `reel queue` and automatic daily runs. Today you choose each reel and each time yourself.
+
+## Design (a plan)
 - **Publisher:** a separate part, outside the factory line. One adapter per channel; the page's settings name its channels and weekly slots.
 - **Ready means approved:** you approve one exact build. The art review score only advises.
 - **SQLite:** one file for approvals and posts (video, build, channel, time, state, link, error). Build state stays in `job.json`. Git ignores it, so it needs a backup.
 - **Post text:** the studio writes `post.md` beside the brief: title, description, hashtags. You can change it without a rebuild.
 - **Schedule:** upload early and let each platform release the video. The Mac is awake only for the upload.
-- **No double posts:** record each upload before it starts; after a break, ask the platform what arrived before retrying. Each channel fails alone.
+- **No double posts:** record each upload before it starts (`reel export` records after each success, and refuses a build already sent unless `--again`); after a break, ask the platform what arrived before retrying. Each channel fails alone.
 - **Commands:** `reel approve`, `reel publish` (upload what is due, confirm earlier posts went live), `reel queue` (waiting, scheduled, live, failed).
 
 ## Facebook rules
@@ -30,6 +42,7 @@ Goal: you approve a finished video once; it then goes out on both channels at th
 - **Voice:** ElevenLabs lists a commercial licence from its Starter plan, not on Free. Whether upgrading covers sound already made is unknown: ask them, or speak the lines again. Our notes say Liam expires on 31 December 2026.
 
 ## Steps
+Step 20 did a small part of 2 and 4 without the database: both platforms by hand, as drafts or scheduled. Its gate 20 is the owner's test of both places. Steps 1, 3 and 5 are still to do.
 1. You create the accounts, the privacy page and the paid voice plan; I write the setup guide.
 2. Test each platform with one harmless scheduled video, then check it while logged out. **Gate:** both are public.
 3. Build the database, `reel approve` and `reel queue`, with pretend channels and no network.

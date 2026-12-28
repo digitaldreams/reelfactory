@@ -12,6 +12,8 @@ from reelfactory.wiring import (
     check_brief,
     check_tools,
     clean_up,
+    connect_login,
+    export_video,
     make_video,
     show_script,
     show_status,
@@ -102,3 +104,36 @@ def clean(
 ) -> None:
     """Free the temporary frames (work/) of finished videos whose last run was before today."""
     _print_and_exit(clean_up(project, delete))
+
+
+@app.command()
+def export(
+    video_id: Annotated[str, typer.Argument(help="The video's folder name under videos/")],
+    youtube: Annotated[bool, typer.Option("--youtube", help="Send it to YouTube.")] = False,
+    facebook: Annotated[bool, typer.Option("--facebook", help="Send it to Facebook.")] = False,
+    at: Annotated[
+        str | None,
+        typer.Option(
+            "--at",
+            help='Schedule it, in this Mac\'s time, like "2027-01-05 19:00". Without it: a draft.',
+        ),
+    ] = None,
+    again: Annotated[
+        bool, typer.Option("--again", help="Send a build again that was already sent.")
+    ] = False,
+) -> None:
+    """Upload the finished video as a draft, or scheduled. It never publishes at once."""
+    _print_and_exit(export_video(Path(), video_id, youtube, facebook, at, again))
+
+
+@app.command()
+def connect(
+    youtube: Annotated[
+        bool, typer.Option("--youtube", help="Log in to YouTube in the browser.")
+    ] = False,
+    facebook: Annotated[
+        bool, typer.Option("--facebook", help="Log in to Facebook with a token you paste.")
+    ] = False,
+) -> None:
+    """Log in to a place you export to; the login is saved in the project's .env."""
+    _print_and_exit(connect_login(Path(), youtube, facebook))

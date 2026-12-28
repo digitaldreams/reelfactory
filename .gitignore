@@ -28,3 +28,4 @@ profiles/*/theme/reference/*.mp4
 
 # Secrets (API keys) stay on this Mac
 .env
+.env.*

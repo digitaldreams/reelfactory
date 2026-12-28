@@ -98,6 +98,18 @@ def test_b07_the_coffee_profile_has_every_check_on_with_coffees_limits() -> None
     assert {name for name in CHECKS if not checks[name].on} == set()
 
 
+def test_b120_the_coffee_profile_exports_in_bangla_with_the_ai_label_and_its_channel() -> None:
+    settings = load_profile("coffee-bd", profile_text_files(COFFEE)).settings
+    export = settings.export
+
+    assert export is not None
+    assert export.ai_label is True
+    assert export.made_for_kids is False
+    assert export.youtube_category == 27
+    assert settings.language == "bn"  # YouTube's video language (B126)
+    assert export.youtube_channel_id.startswith("UC")
+
+
 def test_the_coffee_reference_video_is_named_and_matched_by_the_ignore_rule() -> None:
     settings = tomllib.loads((COFFEE / "settings.toml").read_text(encoding="utf-8"))
 

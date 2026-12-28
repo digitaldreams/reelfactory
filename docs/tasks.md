@@ -5,15 +5,15 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Status (27 Dec 2026)
+## Status (28 Dec 2026)
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 19, every task (T19.5 not taken for now). Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
-- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gate 17 is open.
+- **Built:** steps 1 to 20, every task (T19.5 not taken for now). Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
+- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gates 17 and 20 are open: of 20, YouTube works, and Facebook is still to try.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
-- **Git:** every step branch up to 19 is merged into `main`, and `main` is pushed to GitHub (`origin`) up to step 19 (27 Dec). Push only when the owner says so.
+- **Git:** every step branch up to 20 is merged into `main` (20 on 28 Dec, at the owner's word, before the Facebook half of gate 20). GitHub (`origin`) has `main` up to step 19 (27 Dec). Push only when the owner says so.
 
 **Waits for the owner:**
 
@@ -22,11 +22,11 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** nothing is being built. Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
+**Now:** Step 20, `reel export` (a finished reel goes to Facebook or YouTube as a draft or scheduled), is built and merged into `main` (28 Dec, not pushed). The YouTube half of gate 20 works; the Facebook half waits for the owner (at the end of Step 20). Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
 
-**Next:** owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
+**Next:** owner gate 20 (at the end of Step 20) and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
 
-- [posting-plan.md](posting-plan.md): posting on a schedule. A plan only, nothing is built.
+- [posting-plan.md](posting-plan.md): posting on a schedule. Step 20 built its first part (`reel export`); the rest is a plan only.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
 - A `reel check` warning for a mood the page has no tag for (T6.5 review).
 
@@ -1528,3 +1528,154 @@ Split on 27 Dec by the manager into T19.2a and T19.2b, because the whole was too
 - **mlx-audio changes fast.** The pinned version protects us; an update is its own small task with the `real` tests.
 - **It is one more thing to install** (about 0.7 GB) on a Mac that has Ollama for Molmo anyway. The gain is the choice of voices, not a better phonon.
 - **A voice name of Ming cannot be checked** before it speaks.
+
+---
+
+## Step 20: `reel export` puts a finished reel on Facebook or YouTube
+
+- **Status:** built; of owner gate 20 the Facebook half is open. Started 28 Dec 2026 at the owner's word ("start"), on its own branch, `step-20-export`, made from `main`; every task (T20.1 to T20.5, with the splits) done and approved on 28 Dec. Gate 17 is still open and does not block it. Committed as one commit and merged into `main` on 28 Dec at the owner's word; not pushed.
+
+**Goal:** `uv run reel export <id> --youtube`, `--facebook` or both uploads the reel and fills in every field. It arrives as a draft, or scheduled with `--at "2027-01-05 19:00"` (this Mac's time). There is no way to publish at once.
+
+The owner, 28 Dec: "Currently we need to manually upload Reels to Facebook and Youtube by hand. I would like you to find a way it can be a simple command [...] It can be draft on the Facebook or Youtube or with schedule date it does not matter."
+
+This is the small first part of [posting-plan.md](posting-plan.md). It changes README decision 1 ("Posting the video stays manual").
+
+**Checked on 28 Dec, in the official docs and in `videos/`:**
+1. **YouTube uploads.** Since 2 Nov 2026 a new, unaudited project may upload without its videos being locked to private ([change log](https://developers.google.com/youtube/v3/revision_history)). 100 uploads a day, in a bucket of their own.
+   - A resumable upload: `POST https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status` with the fields as JSON; the answer's `Location` header is the address for a `PUT` of the file ([guide](https://developers.google.com/youtube/v3/guides/using_resumable_upload_protocol)).
+   - After a lost connection or 500, 502, 503, 504: an empty `PUT` with `Content-Range: bytes */<size>` says how much arrived (308 and `Range`), or gives the finished video if all of it did. 404 means the address has expired.
+   - Fields ([list](https://developers.google.com/youtube/v3/docs/videos)): `snippet.title` (100 characters), `snippet.description` (5,000), `snippet.tags` (500 in all: a tag with a space counts 2 more, each comma counts 1), no `<` or `>` in title or description, `snippet.categoryId`, `status.privacyStatus`, `status.publishAt` (only with `private`; a past time publishes at once), `status.selfDeclaredMadeForKids`, `status.containsSyntheticMedia`. A missing `privacyStatus` means public, so it is always sent as `private`.
+2. **YouTube login.** The installed-app flow: the browser, an answer on `http://127.0.0.1:<port>`, PKCE and `state` ([guide](https://developers.google.com/identity/protocols/oauth2/native-app)). Scopes `youtube.upload` and `youtube.readonly` (the second reads the channel's name and id). A "Personal mode" project needs no verification ([Google](https://support.google.com/cloud/answer/13464323)); an External project left in "Testing" gets a login that ends after 7 days.
+3. **Facebook upload** ([Reels guide](https://developers.facebook.com/documentation/video-api/guides/reels-publishing), v27.0). Start: `POST graph.facebook.com/v27.0/<page>/video_reels` with `upload_phase=start` gives `video_id` and `upload_url`. Send: the bytes to `upload_url` with the headers `Authorization: OAuth <token>`, `offset` and `file_size`. Finish: the first address again with `upload_phase=finish`, `video_id`, `video_state` (`DRAFT` or `SCHEDULED`), `description`, `is_ai_generated`, and `scheduled_publish_time` (Unix time, more than 10 minutes and at most 29 days ahead). `GET /<video_id>?fields=status` tells about uploading, processing and publishing, and `bytes_transfered` is where a broken upload goes on. Limits: 9:16, 3 to 90 seconds, 30 a day.
+4. **Facebook login.** A short user token is swapped for a long one (`oauth/access_token`, `grant_type=fb_exchange_token`), and `/me/accounts` then gives a Page token with no expiry date ([guide](https://developers.facebook.com/documentation/facebook-login/guides/access-tokens/get-long-lived)). Permissions: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`.
+5. **The texts.** All 21 `videos/*/post.md` have the same shape: a `Before posting:` list, `## Facebook Reel`, `## YouTube Short` with `**Title**`, `**Description**` and `**Tags**` (commas between them), and `## First comment (pin it, both places)`. All fit the limits.
+6. **The videos.** The recorded builds of those 21 are 1080x1920, 30 fps, 49 to 61 seconds, 17 to 31 MB, H.264 and AAC 48 kHz **mono**.
+
+**Not proven, so gate 20 tests it:** Facebook's table asks for stereo; where a Facebook draft is shown in Meta Business Suite; what a Meta app in Development mode may show to the public ([app modes](https://developers.facebook.com/documentation/development/build-and-test/app-modes)): probably only people with a role on the app see it, so probably Live mode and a public privacy policy page; that a Personal mode login still works after 8 days.
+
+**Decided in this plan:**
+1. **One new port, "channel",** with a YouTube adapter, a Facebook adapter and a fake. The flag picks it; neither is a fallback for the other. Exporting is a command of its own, not a station, and `reel make` never uploads.
+2. **The page says where it goes:** an optional export part in `settings.toml` with the YouTube channel id and category, the Facebook Page id, the AI label and made for kids. coffee-bd: AI label on, made for kids no, category 27 (Education). A page without it cannot export. An export stops when the login belongs to another channel or Page.
+3. **Secrets** live only in the project's `.env`: `YOUTUBE_CLIENT_ID`, `YOUTUBE_CLIENT_SECRET`, `YOUTUBE_REFRESH_TOKEN`, `FACEBOOK_APP_ID`, `FACEBOOK_APP_SECRET`, `FACEBOOK_PAGE_TOKEN`. Only the wiring reads or writes the file. No message, log or error ever holds one, also not inside a quoted web address.
+4. **No new library:** Python's built-in web client and server (decision 47).
+5. **Always a draft or a time.** No flag publishes at once.
+
+**Rules for every task here:**
+- The builder and the reviewer never call YouTube, Facebook or Google, and never read or print the real `.env`: local pretend servers stand in, as `tests/openai_server.py` does. Tests that really upload are marked `real`, are skipped by default, and run only when the owner asks.
+- Tests use a made-up video and `post.md`: git ignores `videos/`.
+- One review per task, and a second only for a blocking or should-fix finding.
+- The next free numbers: README decision 150, behaviour B119.
+
+**Order:** T20.1 → T20.2 (as T20.2a → T20.2b) → T20.3 (as T20.3a → T20.3b) → T20.4 (as T20.4a → T20.4b) → T20.5 → T20.6 → owner gate 20.
+
+**Behaviour numbers** (set by the manager on 28 Dec, so each task names its tests after them; T20.5 writes the rows in `docs/behaviour.md`):
+- B119 (T20.1): a `post.md` is read into its fields, each platform needs only its own part, every problem is named in one go with what to change, YouTube's limits are checked.
+- B120 (T20.2a): `reel export` refuses before any upload: no finished video, a `post.md` problem, a wrong time, no export settings or an empty id, the same build already sent (unless `--again`); an `exports.json` that cannot be read, also with `--again` (the send must write to it; the manager, 28 Dec).
+- B121 (T20.2a): `reel export` refuses a build spoken by the draft voice on a page with a `[voice_take]`, and a video not made from the recorded voice.
+- B122 (T20.2b): with both flags each place runs alone; `exports.json` records each success; the exit codes; the end message with the link, the reminders and the first comment.
+- B123 (T20.3a, T20.3b): `reel connect --youtube` and the YouTube upload: always private, every field, a scheduled time in UTC, going on after a drop, never a second video.
+- B124 (T20.4a, T20.4b): `reel connect --facebook` and the Facebook upload: draft or scheduled with every field, going on after a drop, a lost finish never repeated.
+- B125 (T20.3, T20.4): no secret in any message, log or error, also not inside a quoted web address; a login that is missing, ended or for another channel or Page stops with "run `reel connect` ..." .
+
+### T20.1 The post text
+- **Status:** done (28 Dec, approved in the second review round)
+- **Needs:** nothing
+- **Do:** read the text of a `post.md` into its fields: the Facebook text, the YouTube title, description and tags, the first comment and the "Before posting" reminders. Each platform needs only its own part. All problems are named in one go, each with what to change. Check YouTube's limits of point 1. The reader works on text only; the project files port already reads the file.
+- **Out of scope:** the command, any upload, writing or changing a `post.md`.
+- **Done when:** a test for every part, each missing or empty part, each limit at its edge, Bangla text and hashtags kept exactly (a `#hashtag` line is not a heading); `make check` passes.
+
+### T20.2 The command, with the fake channel
+- **Status:** split into T20.2a and T20.2b (below)
+- **Needs:** T20.1
+- **Do:**
+  - The port, its fake and its contract tests; the export part of the page's settings, and coffee-bd's (the two ids stay empty with a comment until the owner has connected, and an empty id stops with "run `reel connect` first").
+  - `reel export <id>` with `--youtube`, `--facebook`, `--at` and `--again`, run in the project folder as `reel status` is. No platform flag is a mistake with a clear message.
+  - It sends the build the job recorded last (`output/<id>-<n>.mp4`).
+  - **It refuses before any upload:** no finished video or its file is gone; a `post.md` problem; a time in the past, sooner than 15 minutes or, for Facebook, more than 29 days ahead; a page without export settings; a login that is missing or belongs to another channel or Page; the same build already sent to that place, unless `--again`.
+  - **It refuses a build spoken by the draft voice** (README 143) on a page with a `[voice_take]`. The voice record of a cut take holds the take's key (`file.voice_take`); one made by the page's own voice does not. Trap: a take may be cut after the last render, when that render stopped, so the voice records can be newer than the video. Prove that the recorded video was made from the recorded voice; if not, refuse and say "run `reel make` again".
+  - **The record:** `videos/<id>/exports.json`, written after each success: place, build, time of sending, draft or the scheduled time, the link.
+  - **With both flags** each place runs alone, one failing does not stop the other, and the message says which arrived. The exit codes are the four there are: 0 all arrived, 2 something of the brief, page or `post.md` is wrong, 3 an upload failed.
+  - The end message: the link, the "Before posting" reminders, the first comment to paste by hand.
+- **Out of scope:** the real adapters, `reel connect`.
+- **Done when:** each point has a test without a network, among them the trap above; the application reads the time from the clock port; `make check` passes.
+
+Split on 28 Dec by the manager into T20.2a and T20.2b, because the whole was too big for one review. Together they do all of T20.2 above.
+
+### T20.2a What `reel export` checks before it sends
+- **Status:** done (28 Dec, approved in the second review round)
+- **Needs:** T20.1
+- **Do:** the "channel" port (who is logged in; send one video as a draft or at a time, and give back its link), its fake and its contract tests; the export part of the page's settings, and coffee-bd's; and the check before any upload, in the application: every refusal of T20.2's list, the voice-take trap and the time rules, all named in one go. The time comes from the clock port.
+- **Out of scope:** sending, `exports.json` writing, the command, the wiring, the real adapters.
+- **Done when:** each refusal has a test without a network (B120, B121), the trap among them; `make check` passes.
+
+### T20.2b Sending, the record and the command
+- **Status:** done (28 Dec, approved in the second review round)
+- **Needs:** T20.2a
+- **Do:** each place sent alone after the check, `exports.json` written after each success, the exit codes, the end message, and `reel export <id>` with `--youtube`, `--facebook`, `--at` and `--again` through the wiring (B122).
+- **Out of scope:** the real adapters, `reel connect`.
+- **Done when:** each point has a test without a network; `make check` passes.
+
+### T20.3 YouTube
+- **Status:** split into T20.3a and T20.3b (below)
+- **Needs:** T20.2
+- **Do:** `reel connect --youtube` (browser, answer on this Mac, PKCE and `state`, the login saved into `.env` with every other line kept and the file readable by the owner only; it prints the channel's name and id), and the adapter: a fresh access token, the channel check, the resumable upload in pieces from the disk (never the whole file in memory), going on after a lost connection. If the task is too big for one review, the manager splits it into connect and upload.
+- **Done when:** tested against a pretend server: a whole upload and every field sent; always `private`; a scheduled time in UTC; a drop halfway goes on where it stopped; a drop after the last byte makes no second video; an ended login says "run `reel connect --youtube` again"; the daily limit; another channel; a wrong `state`; the owner refusing in the browser; no secret in any message; `make check` passes.
+
+Split on 28 Dec by the manager into T20.3a and T20.3b: the login in the browser and the upload are each a layer of new design. Together they do all of T20.3 above.
+
+### T20.3a `reel connect --youtube`
+- **Status:** done (28 Dec, approved in the second review round)
+- **Needs:** T20.2b
+- **Do:** the login of T20.3 (browser, answer on this Mac, PKCE and `state`), the login saved into `.env` by the wiring with every other line kept and the file readable by the owner only, and the channel's name and id printed (B123, B125).
+- **Done when:** tested against a pretend server: a whole login; a wrong `state`; the owner refusing in the browser; a missing client id or secret; the `.env` kept and made private; no secret in any message; `make check` passes.
+
+### T20.3b The YouTube channel
+- **Status:** done (28 Dec, approved in the second review round)
+- **Needs:** T20.3a
+- **Do:** the adapter of T20.3: a fresh access token, who is logged in, the resumable upload in pieces from the disk, going on after a lost connection; the wiring builds it for `--youtube` (B123, B125).
+- **Done when:** the rest of T20.3's list: a whole upload and every field sent; always `private`; a scheduled time in UTC; a drop halfway goes on where it stopped; a drop after the last byte makes no second video; an ended login says "run `reel connect --youtube` again"; the daily limit; another channel; no secret in any message; `make check` passes.
+
+### T20.4 Facebook
+- **Status:** split into T20.4a and T20.4b (below)
+- **Needs:** T20.3
+- **Do:** `reel connect --facebook` (asks for the token copied from Meta's Graph API Explorer without showing it, swaps it, lists the Pages when there are several, saves the Page token the same way, prints the Page's name and id), and the adapter: start, send, finish, then ask for the status until Facebook has processed the video, with a time limit. If the answer to finish is lost, it asks for the status; if that does not settle it, it says "look in Meta Business Suite before trying again" and does not repeat finish.
+- **Done when:** tested against a pretend server: draft and scheduled with every field; a drop halfway goes on; a video Facebook refuses, with Facebook's own words; processing that never ends; a lost finish; a missing permission; a cancelled token says "run `reel connect --facebook` again"; another Page; no secret in any message; `make check` passes.
+
+Split on 28 Dec by the manager into T20.4a and T20.4b, as T20.3 was. Together they do all of T20.4 above.
+
+### T20.4a `reel connect --facebook`
+- **Status:** done (28 Dec, approved in the first review round)
+- **Needs:** T20.3b
+- **Do:** the login of T20.4 (the copied token asked for without showing it, swapped, the Pages listed when there are several, the Page token saved into `.env` as in T20.3a, the Page's name and id printed) (B124, B125).
+- **Done when:** tested against a pretend server: a whole login with one Page and with several; a missing app id or secret; a refused or expired copied token; a missing permission; no Page; no secret in any message; `make check` passes.
+
+### T20.4b The Facebook channel
+- **Status:** done (28 Dec, approved in the first review round). Afterwards the main session fixed two answers read differently from Meta's guide: `completed` also ends the wait, and an `error` beside `not_started` stops at once with Facebook's reason
+- **Needs:** T20.4a
+- **Do:** the adapter of T20.4: who is logged in, start, send, finish, the status asked until Facebook has processed the video with a time limit, a lost finish never repeated; the wiring builds it for `--facebook` (B124, B125).
+- **Done when:** the rest of T20.4's list: draft and scheduled with every field; a drop halfway goes on; a video Facebook refuses, with Facebook's own words; processing that never ends; a lost finish; a cancelled token says "run `reel connect --facebook` again"; another Page; no secret in any message; `make check` passes.
+
+### T20.5 The documents
+- **Status:** done (28 Dec, approved in the third review round)
+- **Needs:** T20.4
+- **Do:** `docs/setup.md` (both accounts, click by click, and rows in the troubles table); README decision 150 and a "changed by 150" note at decision 1; behaviours from B119; `docs/architecture.md` (the port, the two commands); `docs/posting-plan.md` (what is built, what stays a plan); `AGENTS.md`: the two commands, and that an agent asks the owner before every `reel export` and never runs `reel connect`.
+- **Done when:** every message quoted in the guide is the real one; what is not proven is called not proven; `make check` passes.
+
+### T20.6 The YouTube thumbnail, the language and the browser tab
+- **Status:** done (28 Dec, by the main session at the owner's word, with no review round; the owner: "Youtube upload works so no need testing")
+- **Needs:** T20.5
+- **Do:** what the owner asked for after the first real upload (README 151): the thumbnail goes with the video, the video language is set, and the link opens in the default browser after the export (B126, B127).
+- **Done when:** tested against the pretend server: the thumbnail only after the processing; a refused, late or lost thumbnail keeps the arrival; the record written before the wait; the language fields; the link opened, and no test opens a real browser; `make check` passes.
+
+### Owner gate 20
+- **Status:** open. YouTube: the owner logged in and exported `13-cherry-to-bean` as a draft on 28 Dec ("it works"). After T20.6 the owner said the YouTube upload works and needs no more testing. Still to try: a scheduled one, the login after 7 days (the project is External in Testing: Personal mode was not offered), and all of Facebook
+- The owner makes the Google project and the Meta app with the guide, and runs `reel connect` for each.
+- Then the owner exports one reel with a real voice take to both as drafts, then one scheduled, and checks the fields, the sound and the AI label. Once one is live (only after the paid ElevenLabs plan): a look at it logged out. After 8 days: YouTube once more.
+- Nothing goes public before the paid ElevenLabs plan.
+- Careful (the manager, 28 Dec): a scheduled reel goes public by itself at its time. Before the paid ElevenLabs plan, schedule the test far ahead (up to 28 days for Facebook) and delete it in YouTube Studio and Meta Business Suite before that time.
+- To decide if Meta asks for it: where the public privacy policy page lives.
+
+### Not in this step
+- An approval list, weekly slots and automatic runs (they stay in [posting-plan.md](posting-plan.md)); posting the first comment, a Facebook thumbnail, view numbers, Instagram, TikTok.
+- Making the sound stereo: only if Facebook refuses the mono test draft.

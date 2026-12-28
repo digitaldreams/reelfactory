@@ -18,10 +18,13 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 ## Using the app (README 103)
 
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
-  `reel clean` (shows only; ask the owner before `--delete`). Never drive
+  `reel clean` (shows only; ask the owner before `--delete`), `reel export` and `reel connect` (below). Never drive
   Draw Things, ComfyUI, Strata, Ollama, mlx-audio or ffmpeg by hand, and write no one-off scripts.
 - A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`, or with `when_missing = "speak"` and no take) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
   ask the owner before running it. `reel make --pictures-only` spends money only on a page with paid pictures (it paints them); a paid voice is not touched by it. Ask before that too.
+- `reel export <id> --youtube|--facebook [--at "YYYY-MM-DD HH:MM"] [--again]` puts a finished reel on a channel as a draft or scheduled, never public at once (a draft waits for the owner; a scheduled reel goes public by itself at its time) (README 150). YouTube also gets the first scene's picture, or `input/thumbnail.png`, as its thumbnail (README 151).
+  Ask the owner before every `reel export`: it puts a video on a channel, even as a draft. Never run `reel connect`: it needs the owner's browser and login.
+  A reel's `post.md` (written by the studio) and `exports.json` (the engine's record) live in `videos/<id>/`.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
   `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`

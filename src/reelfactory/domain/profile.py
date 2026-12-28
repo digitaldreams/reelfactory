@@ -14,6 +14,7 @@ from reelfactory.domain.colour import Colour
 from reelfactory.domain.effects import EffectsLook
 from reelfactory.domain.media import FinishTargets
 from reelfactory.domain.picture_questions import PictureQuestion
+from reelfactory.domain.post import Destination
 from reelfactory.domain.timeline import CameraMove, JourneyLook, SheetLook, TextLook
 
 # Fixed names inside a profile folder (README decision 30). A missing one is an error.
@@ -154,6 +155,29 @@ class VoiceScriptSettings(_Setting):
     """
 
     line_break: str = Field(default="\n\n", min_length=1, strict=True)
+
+
+class ExportSettings(_Setting):
+    """Where a page's reels go when `reel export` puts them on a platform (README 150).
+
+    - `ai_label`: tell both platforms the video holds AI-made media
+    - `made_for_kids`: YouTube's "made for kids" answer
+    - `youtube_channel_id`, `facebook_page_id`: the only channel or Page this page may post to;
+      empty until the owner has run `reel connect`, and an export then stops
+    - `youtube_category`: YouTube's category number, for example 27 is Education
+    """
+
+    ai_label: bool = Field(strict=True)
+    made_for_kids: bool = Field(strict=True)
+    youtube_channel_id: str = Field(default="", strict=True)
+    youtube_category: int = Field(ge=1, strict=True)
+    facebook_page_id: str = Field(default="", strict=True)
+
+    def channel_id_for(self, destination: Destination) -> str:
+        """The id the page names for a platform; empty when the owner has not connected yet."""
+        if destination is Destination.YOUTUBE:
+            return self.youtube_channel_id.strip()
+        return self.facebook_page_id.strip()
 
 
 class VoiceTakeSettings(_Setting):
@@ -313,6 +337,7 @@ class ProfileSettings(_Setting):
     sheets: SheetLook
     finish: FinishTargets
     end_card: EndCardSettings | None = None  # left out: the video has no end card
+    export: ExportSettings | None = None  # left out: the page cannot export
     facts: FactsSettings
     waiting: WaitingSettings
     pictures: PicturesSettings

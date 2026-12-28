@@ -555,6 +555,17 @@ use = "bangla"
 [voice_script]
 line_break = "\n\n[long pause]\n\n"
 
+# Where `uv run reel export <id>` puts a finished reel (README 150). It only ever sends a draft or a scheduled post.
+# The two ids stay empty until the owner has run `reel connect --youtube` and `reel connect --facebook`:
+# each prints the id to paste here, and an export stops when the login belongs to another channel or Page.
+# 27 is YouTube's category Education.
+[export]
+ai_label = true                 # both places: tell them the video holds AI-made media
+made_for_kids = false           # YouTube only
+youtube_channel_id = "UCu6SUuwLY4ulrUrdqEJY34A"         # paste what `reel connect --youtube` prints
+youtube_category = 27
+facebook_page_id = ""           # paste what `reel connect --facebook` prints
+
 # This page's voice is one file per video, made on the ElevenLabs website with the text of `reel script` (README 123).
 # `reel make` cuts it into lines and never asks ElevenLabs to speak, so it spends no voice credits.
 # When the file is missing, `when_missing` decides: "speak" warns and lets the voice below speak the lines, "stop" stops the run (README 143).

@@ -2,6 +2,7 @@
 
 import os
 import time
+import webbrowser
 from collections.abc import Iterator
 
 import pytest
@@ -27,6 +28,19 @@ def pytest_collection_modifyitems(config: pytest.Config, items: list[pytest.Item
             item.add_marker(skip_real)
         if item.get_closest_marker("paid") is not None and not config.getoption("--paid"):
             item.add_marker(skip_paid)
+
+
+@pytest.fixture(autouse=True)
+def opened_links(monkeypatch: pytest.MonkeyPatch) -> list[str]:
+    """No test opens a real browser: the links it would show are kept here instead."""
+    links: list[str] = []
+
+    def keep(link: str) -> bool:
+        links.append(link)
+        return True
+
+    monkeypatch.setattr(webbrowser, "open", keep)
+    return links
 
 
 @pytest.fixture

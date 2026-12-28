@@ -12,7 +12,12 @@ The timeline is built by `application/timeline.py`; clips join it in T4.1. The t
 from pathlib import Path
 
 from reelfactory.application.checks import run_timing_checks
-from reelfactory.application.made_from import adapter_text, digest_of_made_from, is_up_to_date
+from reelfactory.application.made_from import (
+    adapter_text,
+    digest_of_made_from,
+    is_up_to_date,
+    voice_key,
+)
 from reelfactory.application.timeline import (
     TimelineBuilder,
     changes_record,
@@ -165,7 +170,7 @@ class RenderStation:
         number = scene.number
         made_from = {
             f"depends.pictures.{number}": digest_of_made_from(picture.made_from),
-            f"depends.voice.{number}": digest_of_made_from(voice.made_from),
+            voice_key(number): digest_of_made_from(voice.made_from),
             f"scene.{number}.camera": name,
             f"scene.{number}.camera_move": "unknown" if move is None else move.model_dump_json(),
             f"scene.{number}.transition": scene.transition.value,

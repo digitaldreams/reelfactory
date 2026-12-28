@@ -28,6 +28,7 @@ The keys are plain and readable:
   and its sound fade, only when a scene has effects or sounds
 - `scene.changes`, `prompt.picture-change`, and at Render `scene.<n>.changes` and
   `depends.changes.<n>`: a scene that changes in steps, only when it has a `Change`
+- `depends.voice.<n>`: a scene's voice record, take or draft; see `voice_key`
 - `depends.motion.<n>`: a scene's clip, when it has one (the clip, not the picture, is drawn)
 - `depends.<station>`: a short digest of another result's `made_from` (used from T1.9b)
 """
@@ -51,6 +52,11 @@ def digest_of_made_from(made_from: dict[str, str]) -> str:
     """A short digest of a whole `made_from`, for a result that depends on another result."""
     lines = (f"{key}={value}" for key, value in sorted(made_from.items()))
     return short_digest("\n".join(lines))
+
+
+def voice_key(scene_number: int) -> str:
+    """The Render record's key for a scene's voice; the export check reads it back (B121)."""
+    return f"depends.voice.{scene_number}"
 
 
 def adapter_text(profile: Profile, port: ToolPort) -> str:

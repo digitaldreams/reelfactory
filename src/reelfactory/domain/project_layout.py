@@ -38,6 +38,9 @@ JOB_FILE = "job.json"  # directly in the video's folder: the saved job
 BRIEF_FILE = "brief.md"  # directly in the video's folder: the brief the human wrote
 ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
 PREVIEW_FILE = "preview.png"  # directly in the video's folder: the still pictures before rendering
+POST_FILE = "post.md"  # directly in the video's folder: the text that goes with the reel (B119)
+THUMBNAIL_FILE = "input/thumbnail.png"  # in the video's folder: the owner's own thumbnail (B126)
+EXPORTS_FILE = "exports.json"  # directly in the video's folder: where each build was sent (B122)
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
 
 
