@@ -7,8 +7,10 @@ long one.
 There are two levels. Sections 1 to 3 need no AI app: they give you the `demo` and `sample` videos. Section 4
 adds the apps for the `painted` page, which makes pictures from descriptions.
 
-A coding agent can do the same with the skill in `.claude/skills/reelfactory-setup/SKILL.md`. It stops at the
-steps that only you can do.
+**With a guide.** In the project folder, run `claude --agent setup`. The setup agent (`.claude/agents/setup.md`) asks what you want to make,
+writes a checklist of only the steps you need (`setup-checklist.md`, ignored by git), does what it may after your yes, and tells you exactly
+what only you can do. Run it again to go on where you stopped. With another coding agent, say: "Read `.claude/agents/setup.md` and set this
+project up with me." How it does each install step is in the skill `.claude/skills/reelfactory-setup/SKILL.md`.
 
 Prompts are explained in [prompts.md](prompts.md). The brief is explained in [brief-format.md](brief-format.md).
 
@@ -19,7 +21,7 @@ Prompts are explained in [prompts.md](prompts.md). The brief is explained in [br
 - Free disk space for the models. Known sizes: the voice folder `~/mlx-audio` is about 0.7 GB; `molmo3`, the picture
   checker, is 4.5 GB on disk and 5 to 7 GB of memory while it checks. The size of the
   Draw Things model was not measured. ComfyUI's three model files are 9.4 GB together (step 4.1b).
-- Time. `make check` takes about 20 seconds. The demo video takes about half a minute. A painted video takes about
+- Time. `make check` takes about a minute and a half. The demo video takes about half a minute. A painted video takes about
   15 minutes (on an M6 with 16 GB).
 
 ## 2. Install the tools
@@ -341,7 +343,8 @@ mkdir -p profiles/coffee-bd/theme/reference
 cp ~/Sites/coffee/assets/reference/painted-reference.mp4 profiles/coffee-bd/theme/reference/coffee-reference.mp4
 ```
 
-The `mkdir` lines are safe to repeat. If a file is missing, the review stops and the message names this path.
+The `mkdir` lines are safe to repeat. If a file is missing, the review stops and the message names this path. That is after all the painting:
+`reel check` and `reel doctor` do not look for it. No approved video yet? Any finished upright video whose look you like can stand there.
 
 ### 4.5 Check and build
 

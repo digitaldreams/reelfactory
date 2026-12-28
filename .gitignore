@@ -26,6 +26,9 @@ profiles/*/theme/reference/*.mp4
 /reports/
 /research_notes/
 
+# The setup agent's checklist of this Mac (README 152)
+/setup-checklist.md
+
 # Secrets (API keys) stay on this Mac
 .env
 .env.*

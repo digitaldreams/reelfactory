@@ -8,6 +8,8 @@ description: Set up or repair a reelfactory install and prove it works. Use on a
 The full guide is `docs/setup.md`. Prompt files are explained in `docs/prompts.md`. Read the section you need
 there. Do not copy it into your answers, and do not invent steps: if a step is not in `docs/setup.md`, say so.
 
+For the whole way from a clone, with the person's choices and a checklist, the agent `setup` (`.claude/agents/setup.md`) uses this skill.
+
 Work in the project folder. Run the steps in order. After each one, check what it says to check, and stop on
 the first failure: read the message (the tools name their own fix) and fix that, not something else.
 
@@ -19,7 +21,7 @@ the first failure: read the message (the tools name their own fix) and fix that,
 - Customize only when the human asks to change an existing reel (README decision 103). Then change only that
   video's files in `videos/<id>/` (its `brief.md`, a supplied picture), and finish with `uv run reel check` and
   `uv run reel make` on it. Never change engine code, a profile or a prompt for one reel (the one exception is the verdict table in a page's `guide.md`, README decision 105).
-- Besides those commands you may only look: `uname -m`, `which`, `ls`, `brew list`.
+- Besides those commands you may only look: `uname -m`, `sw_vers`, `sysctl -n hw.memsize`, `df -h .`, `which`, `ls`, `brew list`, `git status`, and `shasum` on a downloaded file.
 - During setup only, after the human says yes, you may run the install commands `docs/setup.md` lists
   (`brew install`, the five mlx-audio lines of step 2 (about 0.7 GB), `brew services start ollama`, `ollama pull molmo3`, the reference video `cp`, and for
   ComfyUI the `git clone`, `git checkout`, `pip install -r` and, after a yes to the 9.4 GB download, the `curl` lines of 4.1b).
@@ -79,7 +81,7 @@ uv sync
 make check
 ```
 
-Check: `make check` ends with `passed` and no failure. It takes about 20 seconds. A failure in a fribidi or Bangla
+Check: `make check` ends with `passed` and no failure. It takes about a minute and a half. A failure in a fribidi or Bangla
 test means step 2 is not finished. Never edit a check, a lint rule or a test to make it pass.
 
 ## Step 4: prove the demo works
@@ -149,7 +151,7 @@ files (the program, the add-on and the three models) and names the first missing
 or a second Strata server. If the human says memory is short, `docs/setup.md` section 4.2b has Strata's idle unload and
 `release_wait_seconds` settings. Do not change `profiles/painted/settings.toml` unless the human agrees.
 
-Do not run `reel make videos/painted/brief.md` unless the human asks. It takes about 40 minutes, uses Draw Things (ComfyUI on coffee-bd),
+Do not run `reel make videos/painted/brief.md` unless the human asks. It takes about 15 minutes with Draw Things and longer with ComfyUI, uses the painter,
 Molmo and the human's Claude usage.
 
 ## Step 6: the real tests (only when asked)

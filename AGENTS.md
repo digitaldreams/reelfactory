@@ -31,6 +31,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
   (and, for coffee-bd, in `marketing/taste.md`).
 - The agent `coffee-director` (`.claude/agents/`) writes and judges coffee-bd reels by the owner's taste. It advises: it never passes a gate, picks a topic or spends money.
 - Writing a new reel: follow `.claude/skills/reelfactory-write-brief/SKILL.md` and the page's `guide.md`, and stop at a passing `reel check`.
+- Setting up after a clone: the agent `setup` (`.claude/agents/setup.md`, `claude --agent setup`) goes through it with the person as a checklist (README 152). Any other coding agent asked to set the project up reads that file and does the same.
 - Setting up a Mac: after the user says yes, you may run the install commands `docs/setup.md` lists. Follow `.claude/skills/reelfactory-setup/SKILL.md` and `docs/setup.md`.
 
 ## Architecture rules
