@@ -564,7 +564,7 @@ ai_label = true                 # both places: tell them the video holds AI-made
 made_for_kids = false           # YouTube only
 youtube_channel_id = "UCu6SUuwLY4ulrUrdqEJY34A"         # paste what `reel connect --youtube` prints
 youtube_category = 27
-facebook_page_id = ""           # paste what `reel connect --facebook` prints
+facebook_page_id = "105413791791396"           # paste what `reel connect --facebook` prints
 
 # This page's voice is one file per video, made on the ElevenLabs website with the text of `reel script` (README 123).
 # `reel make` cuts it into lines and never asks ElevenLabs to speak, so it spends no voice credits.
