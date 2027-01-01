@@ -131,6 +131,48 @@ def test_check_prints_every_error(tmp_path: Path) -> None:
     assert "image 'input/missing.png' was not found" in result.output
 
 
+def test_b128_check_reads_a_post_toml_that_is_there_and_names_its_problems(
+    tmp_path: Path,
+) -> None:
+    brief = build_project(tmp_path, front=FRONT.replace('id = "demo"', 'id = "other"'))
+    post = brief.parent / "post.toml"
+    post.write_text('[facebook]\ntext = "ok"\ntitel = "x"\n', encoding="utf-8")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert "the brief's id is 'other'" in result.output
+    assert 'post.toml: "facebook.titel" is not a known name' in result.output
+
+
+def test_b128_check_with_a_good_post_toml_is_ready(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE])
+    (brief.parent / "post.toml").write_text('[facebook]\ntext = "ok"\n', encoding="utf-8")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+
+
+def test_b128_check_names_broken_toml_with_its_line(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE])
+    (brief.parent / "post.toml").write_text("a = 1\nb = = 2\n", encoding="utf-8")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BRIEF_WRONG
+    assert "line 2" in result.output
+
+
+def test_b128_check_does_not_mind_a_missing_post_toml_or_an_old_post_md(tmp_path: Path) -> None:
+    brief = build_project(tmp_path, [GOOD_LINE, GOOD_LINE])
+    (brief.parent / "post.md").write_text("## Facebook Reel\n", encoding="utf-8")
+
+    result = runner.invoke(app, ["check", str(brief)])
+
+    assert result.exit_code == ExitCode.BUILT_CLEAN
+
+
 def test_check_with_a_wrong_profile_exits_2(tmp_path: Path) -> None:
     brief = build_project(tmp_path, settings='language = "en"\n')
 

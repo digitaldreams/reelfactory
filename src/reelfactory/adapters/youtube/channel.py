@@ -13,29 +13,31 @@ Nothing here reads files or the environment: the wiring hands in the keys. No me
 secret, the session address (it holds an upload id) or any address at all.
 """
 
-import http.client
 import json
 import time
-import urllib.error
 import urllib.parse
 import urllib.request
 from collections.abc import Callable
-from dataclasses import dataclass
 from datetime import UTC, datetime
-from email.message import Message
-from http.client import HTTPMessage
 from pathlib import Path
-from typing import IO, cast
+from typing import cast
 
 from reelfactory.adapters.youtube.login import (
     GOOGLE,
     LOGIN_AGAIN,
     GoogleAddresses,
-    error_of,
     who_is_logged_in,
 )
+from reelfactory.adapters.youtube.web import (
+    DroppedError,
+    Reply,
+    exchange,
+    fresh_access_token,
+    json_object,
+    reason_of,
+)
 from reelfactory.domain.errors import TemporaryError, ToolNotReadyError, UnknownError
-from reelfactory.domain.export import Account
+from reelfactory.domain.export import Account, Arrival
 from reelfactory.domain.post import PostText, YoutubeText
 from reelfactory.domain.profile import ExportSettings
 
@@ -48,43 +50,11 @@ DEFAULT_PIECE_BYTES = 8 * 1024 * 1024
 BUSY_STATUSES = frozenset({500, 502, 503, 504})
 DONE_STATUSES = frozenset({200, 201})
 QUOTA_REASONS = frozenset({"quotaExceeded", "uploadLimitExceeded"})
-CLIENT_NAMES = ("YOUTUBE_CLIENT_ID", "YOUTUBE_CLIENT_SECRET")
 LONGEST_MESSAGE = 300
 LOOK_IN_STUDIO = "look in YouTube Studio before running `reel export` again"
 CHECK_TEXT = "check the video's text and settings"
 CHECK_VERIFIED = "a channel must be verified at youtube.com/verify before it may set thumbnails"
 PICTURE_TYPES = {".png": "image/png", ".jpg": "image/jpeg", ".jpeg": "image/jpeg"}
-
-
-@dataclass(frozen=True)
-class _Reply:
-    """One answer: its status, its headers (names in lower case) and its body."""
-
-    status: int
-    headers: dict[str, str]
-    body: bytes
-
-
-class _DroppedError(Exception):
-    """The connection was lost or timed out; only this module sees it."""
-
-
-class _KeepRedirects(urllib.request.HTTPRedirectHandler):
-    """Follows nothing: YouTube's 308 means "go on", not "look elsewhere"."""
-
-    def redirect_request(
-        self,
-        req: urllib.request.Request,
-        fp: IO[bytes],
-        code: int,
-        msg: str,
-        headers: HTTPMessage,
-        newurl: str,
-    ) -> None:
-        return None
-
-
-_OPENER = urllib.request.build_opener(_KeepRedirects)
 
 
 class YoutubeChannel:
@@ -131,7 +101,7 @@ class YoutubeChannel:
     def who_is_logged_in(self) -> Account:
         return who_is_logged_in(self._fresh_access_token(), self._addresses.channel, self._timeout)
 
-    def send(self, video: Path, post: PostText, at: datetime | None) -> str:
+    def send(self, video: Path, post: PostText, at: datetime | None) -> Arrival:
         if at is not None and at.tzinfo is None:
             raise ValueError("the time to publish must be timezone-aware")
         if post.youtube is None:
@@ -143,11 +113,10 @@ class YoutubeChannel:
             raise UnknownError(f"the video file cannot be read ({type(error).__name__})") from None
         session = self._start_session(access_token, size, self._fields(post.youtube, at))
         video_id = self._upload_pieces(session, access_token, video, size)
-        return STUDIO_LINK.format(id=video_id)
+        return Arrival(video_id=video_id, link=STUDIO_LINK.format(id=video_id))
 
-    def set_thumbnail(self, link: str, picture: Path) -> None:
-        before, after = STUDIO_LINK.split("{id}")
-        video_id = urllib.parse.quote(link.removeprefix(before).removesuffix(after), safe="")
+    def set_thumbnail(self, video_id: str, picture: Path) -> None:
+        video_id = urllib.parse.quote(video_id, safe="")
         try:
             image = picture.read_bytes()
         except OSError as error:
@@ -167,7 +136,7 @@ class YoutubeChannel:
         )
         try:
             reply = self._exchange(request)
-        except _DroppedError:
+        except DroppedError:
             raise TemporaryError(
                 "YouTube could not be reached (lost connection or time out)"
             ) from None
@@ -199,7 +168,7 @@ class YoutubeChannel:
         )
         try:
             reply = self._exchange(request)
-        except _DroppedError:
+        except DroppedError:
             return ""
         if reply.status in BUSY_STATUSES:
             return ""
@@ -229,41 +198,16 @@ class YoutubeChannel:
         }
 
     def _fresh_access_token(self) -> str:
-        missing = [
-            name
-            for name, value in zip(
-                CLIENT_NAMES, (self._client_id, self._client_secret), strict=True
-            )
-            if not value
-        ]
-        if missing:
-            raise ToolNotReadyError(
-                f"{' and '.join(missing)} not set",
-                f"put {' and '.join(f'{name}=...' for name in missing)} in the project's .env",
-            )
-        if not self._refresh_token:
-            raise ToolNotReadyError("no YouTube login", "run `reel connect --youtube`")
-        form = {
-            "grant_type": "refresh_token",
-            "refresh_token": self._refresh_token,
-            "client_id": self._client_id or "",
-            "client_secret": self._client_secret or "",
-        }
-        request = urllib.request.Request(
-            self._addresses.token, data=urllib.parse.urlencode(form).encode(), method="POST"
+        return fresh_access_token(
+            self._client_id,
+            self._client_secret,
+            self._refresh_token,
+            self._addresses.token,
+            self._timeout,
         )
-        try:
-            reply = self._exchange(request)
-        except _DroppedError:
-            raise TemporaryError(
-                "Google could not be reached (lost connection or time out)"
-            ) from None
-        if reply.status != 200:
-            raise _token_refusal(reply)
-        token = _json_object(reply.body).get("access_token")
-        if not isinstance(token, str) or not token:
-            raise ToolNotReadyError("Google gave no access token", LOGIN_AGAIN)
-        return token
+
+    def _exchange(self, request: urllib.request.Request) -> Reply:
+        return exchange(request, self._timeout)
 
     def _start_session(self, access_token: str, size: int, fields: dict[str, object]) -> str:
         request = urllib.request.Request(
@@ -279,7 +223,7 @@ class YoutubeChannel:
         )
         try:
             reply = self._exchange(request)
-        except _DroppedError:
+        except DroppedError:
             raise TemporaryError(
                 "YouTube could not be reached (lost connection or time out)"
             ) from None
@@ -324,7 +268,7 @@ class YoutubeChannel:
 
     def _try_put(
         self, session: str, access_token: str, data: bytes, offset: int | None, size: int
-    ) -> _Reply | None:
+    ) -> Reply | None:
         """One piece, or with `offset` None the ask "how much arrived"; None when it dropped."""
         if offset is None:
             content_range = f"bytes */{size}"
@@ -343,10 +287,10 @@ class YoutubeChannel:
         )
         try:
             return self._exchange(request)
-        except _DroppedError:
+        except DroppedError:
             return None
 
-    def _received(self, reply: _Reply, size: int) -> int:
+    def _received(self, reply: Reply, size: int) -> int:
         """Where to go on from, after a 308; any other answer ends the upload."""
         if reply.status == 404:
             raise ToolNotReadyError(
@@ -364,54 +308,17 @@ class YoutubeChannel:
             )
         return int(last) + 1
 
-    def _exchange(self, request: urllib.request.Request) -> _Reply:
-        """Send one request; a refusal is a reply, a lost connection `_DroppedError`."""
-        try:
-            with _OPENER.open(request, timeout=self._timeout) as response:
-                return _Reply(response.status, _lower(response.headers), response.read())
-        except urllib.error.HTTPError as error:
-            return _Reply(error.code, _lower(error.headers), error.read())
-        except http.client.HTTPException, OSError:
-            # OSError covers URLError, time-outs and refused or dropped connections.
-            raise _DroppedError from None
 
-
-def _lower(headers: Message) -> dict[str, str]:
-    return {name.lower(): value for name, value in headers.items()}
-
-
-def _json_object(body: bytes) -> dict[str, object]:
-    """A body that is not a JSON object gives {}: the callers then handle the missing field."""
-    try:
-        decoded = cast("object", json.loads(body))
-    except ValueError:
-        return {}
-    return cast("dict[str, object]", decoded) if isinstance(decoded, dict) else {}
-
-
-def _video_id(reply: _Reply) -> str:
-    identifier = _json_object(reply.body).get("id")
+def _video_id(reply: Reply) -> str:
+    identifier = json_object(reply.body).get("id")
     if not isinstance(identifier, str) or not identifier:
         raise UnknownError("YouTube said the video arrived but gave no id; look in YouTube Studio")
     return identifier
 
 
-def _token_refusal(reply: _Reply) -> ToolNotReadyError | TemporaryError:
-    detail = _json_object(reply.body)
-    if detail.get("error") == "invalid_grant":
-        return ToolNotReadyError("the YouTube login has ended", LOGIN_AGAIN)
-    return error_of(
-        reply.status,
-        reply.body,
-        "the YouTube login",
-        f"check YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET in the project's .env, "
-        f"then {LOGIN_AGAIN}",
-    )
-
-
 def _processing_word(body: bytes) -> str:
     """`items[0].processingDetails.processingStatus`, or "" when any part is not there."""
-    items = _json_object(body).get("items")
+    items = json_object(body).get("items")
     if not isinstance(items, list) or not items:
         return ""
     first = cast("object", items[0])
@@ -425,16 +332,16 @@ def _processing_word(body: bytes) -> str:
 
 
 def _youtube_refusal(
-    reply: _Reply, what: str = "the upload", hint: str = CHECK_TEXT
+    reply: Reply, what: str = "the upload", hint: str = CHECK_TEXT
 ) -> ToolNotReadyError | TemporaryError:
     """YouTube's refusal by its own words (they hold no secret); a busy YouTube is temporary."""
     if reply.status >= 500 or reply.status == 429:
         return TemporaryError(f"YouTube is busy (status {reply.status})")
     if reply.status == 401:
         return ToolNotReadyError("the YouTube login has ended", LOGIN_AGAIN)
-    error = _json_object(reply.body).get("error")
+    error = json_object(reply.body).get("error")
     detail = cast("dict[str, object]", error) if isinstance(error, dict) else {}
-    reason = _reason_of(detail)
+    reason = reason_of(detail)
     if reply.status == 403 and reason in QUOTA_REASONS:
         return ToolNotReadyError("YouTube's daily upload limit is reached", "try again tomorrow")
     message = detail.get("message")
@@ -442,14 +349,3 @@ def _youtube_refusal(
     if reason:
         said = f"{reason}: {said}"
     return ToolNotReadyError(f"YouTube refused {what} ({said})", hint)
-
-
-def _reason_of(detail: dict[str, object]) -> str:
-    problems = detail.get("errors")
-    if isinstance(problems, list) and problems:
-        first = cast("object", problems[0])
-        if isinstance(first, dict):
-            reason = cast("dict[str, object]", first).get("reason")
-            if isinstance(reason, str):
-                return reason
-    return ""

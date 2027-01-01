@@ -1,15 +1,19 @@
-"""Read the text of a `post.md` into a PostText (B119).
+"""Read the text of a `post.toml` into a PostText (B119, B128).
 
 A small strict reader on text only; reading the file is the project files port's job. It reads
 only the parts of the destinations asked for, collects every problem, and raises them together
-as one BriefWrongError, each naming the part as written in `post.md` and what to change.
-Headings and field names are English and exact; the text under them may be in any language.
+as one BriefWrongError, each naming the part as written in `post.toml` and what to change.
+Names are English and exact (an unknown name is an error); the texts may be in any language.
 """
 
-from collections.abc import Collection
+import tomllib
+from collections.abc import Collection, Mapping
+from pathlib import Path
 
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.post import Destination, PostText, YoutubeText
+from reelfactory.domain.project_layout import POST_FILE
+from reelfactory.ports.project_files import ProjectFiles
 
 # YouTube's own fixed rules, not the page's taste, so they are not settings:
 # https://developers.google.com/youtube/v3/docs/videos
@@ -22,198 +26,224 @@ FORBIDDEN_IN_TEXT = ("<", ">")
 SPACE_TAG_EXTRA = 2
 COMMA_COST = 1
 
-HEADING_PREFIX = "## "
-FACEBOOK_HEADING = "Facebook Reel"
-YOUTUBE_HEADING = "YouTube Short"
-FIRST_COMMENT_HEADING = "First comment"
-REMINDERS_LINE = "Before posting:"
-YOUTUBE_FIELDS = ("Title", "Description", "Tags")
+REMINDERS = "reminders"
+FIRST_COMMENT = "first_comment"
+FACEBOOK_TABLE = "facebook"
+YOUTUBE_TABLE = "youtube"
+TOP_NAMES = frozenset({REMINDERS, FIRST_COMMENT, FACEBOOK_TABLE, YOUTUBE_TABLE})
+FACEBOOK_NAMES = frozenset({"text"})
+YOUTUBE_NAMES = frozenset({"title", "description", "tags"})
+
+DESTINATION_TABLES = {Destination.FACEBOOK: FACEBOOK_TABLE, Destination.YOUTUBE: YOUTUBE_TABLE}
+
+type Table = Mapping[str, object]
 
 
 def read_post(text: str, destinations: Collection[Destination]) -> PostText:
-    """Turn the text of a `post.md` into a PostText, or raise BriefWrongError with every problem."""
-    return _PostReader(frozenset(destinations)).read(text)
+    """Turn the text of a `post.toml` into a PostText, or raise BriefWrongError."""
+    return _PostReader(frozenset(destinations), _parse(text)).read()
+
+
+def check_post_text(text: str) -> None:
+    """`reel check`: read every table that is written, whole; raise BriefWrongError if any is wrong.
+
+    A table that is not there is no fault: a brief needs no `post.toml` until it is exported.
+    """
+    data = _parse(text)
+    written = frozenset(place for place, table in DESTINATION_TABLES.items() if table in data)
+    _PostReader(written, data).read()
+
+
+def post_file_problems(files: ProjectFiles, video_folder: Path) -> list[str]:
+    """`reel check`: the problems of the video's `post.toml`, none when it is not there (B128)."""
+    text = files.read_text(video_folder, video_folder / POST_FILE)
+    if text is None:
+        return []
+    try:
+        check_post_text(text)
+    except BriefWrongError as error:
+        return [f"{POST_FILE}: {problem}" for problem in error.problems]
+    return []
+
+
+def _parse(text: str) -> Table:
+    try:
+        return tomllib.loads(text)
+    except tomllib.TOMLDecodeError as error:
+        raise BriefWrongError([f"it is not valid TOML, {error}: fix that line"]) from error
 
 
 class _PostReader:
-    def __init__(self, destinations: frozenset[Destination]) -> None:
+    def __init__(self, destinations: frozenset[Destination], data: Table) -> None:
         self._destinations = destinations
+        self._data = data
         self._problems: list[str] = []
 
-    def read(self, text: str) -> PostText:
-        intro, sections = self._split_sections(text.splitlines())
+    def read(self) -> PostText:
+        self._check_names("", self._data, TOP_NAMES)
         facebook = None
         youtube = None
         if Destination.FACEBOOK in self._destinations:
-            facebook = self._read_facebook(sections.get(FACEBOOK_HEADING))
+            facebook = self._read_facebook()
         if Destination.YOUTUBE in self._destinations:
-            youtube = self._read_youtube(sections.get(YOUTUBE_HEADING))
-        first_comment = self._first_comment(sections)
-        reminders = self._read_reminders(intro)
+            youtube = self._read_youtube()
+        first_comment = self._read_first_comment()
+        reminders = self._read_reminders()
         if self._problems:
             raise BriefWrongError(self._problems)
         return PostText(
             facebook=facebook, youtube=youtube, first_comment=first_comment, reminders=reminders
         )
 
+    # --- names and tables ---
+
+    def _check_names(self, prefix: str, table: Table, allowed: frozenset[str]) -> None:
+        for name in table:
+            if name not in allowed:
+                where = f'"{prefix}{name}"'
+                self._problems.append(
+                    f"{where} is not a known name: remove it or fix the spelling "
+                    f"(known here: {', '.join(sorted(allowed))})"
+                )
+
+    def _table(self, name: str, allowed: frozenset[str]) -> Table | None:
+        """The table as written, or None (with a problem) when it is missing or not a table."""
+        value = self._data.get(name)
+        if value is None:
+            self._problems.append(f"[{name}] is missing: add it with {', '.join(sorted(allowed))}")
+            return None
+        if not isinstance(value, dict):
+            self._problems.append(f"{name} must be a table written as [{name}]")
+            return None
+        self._check_names(f"{name}.", value, allowed)
+        return value
+
     # --- the parts ---
 
-    def _split_sections(self, lines: list[str]) -> tuple[list[str], dict[str, list[str]]]:
-        """Split at `## ` headings. `##tag` or `#tag` lines are text, not headings."""
-        intro: list[str] = []
-        sections: dict[str, list[str]] = {}
-        current = intro
-        for line in lines:
-            if line.startswith(HEADING_PREFIX):
-                name = line[len(HEADING_PREFIX) :].strip()
-                key = FIRST_COMMENT_HEADING if name.startswith(FIRST_COMMENT_HEADING) else name
-                if key in sections and key in self._wanted_headings():
-                    self._problems.append(f'"## {name}" is written twice: keep only one')
-                current = sections.setdefault(key, [])
-            else:
-                current.append(line)
-        return intro, sections
-
-    def _wanted_headings(self) -> set[str]:
-        wanted = {FIRST_COMMENT_HEADING}
-        if Destination.FACEBOOK in self._destinations:
-            wanted.add(FACEBOOK_HEADING)
-        if Destination.YOUTUBE in self._destinations:
-            wanted.add(YOUTUBE_HEADING)
-        return wanted
-
-    def _read_facebook(self, lines: list[str] | None) -> str | None:
-        heading = f'"## {FACEBOOK_HEADING}"'
-        if lines is None:
-            self._problems.append(f"{heading} is missing: add it with the Facebook text under it")
+    def _read_facebook(self) -> str | None:
+        table = self._table(FACEBOOK_TABLE, FACEBOOK_NAMES)
+        if table is None:
             return None
-        body = _trim_blank_edges(lines)
-        if not body:
-            self._problems.append(f"{heading} is empty: write the Facebook text under it")
-            return None
-        return body
+        return self._required_text("facebook", table, "text")
 
-    def _read_youtube(self, lines: list[str] | None) -> YoutubeText | None:
-        heading = f'"## {YOUTUBE_HEADING}"'
-        if lines is None:
-            self._problems.append(
-                f"{heading} is missing: add it with **Title**, **Description** and **Tags**"
-            )
+    def _read_youtube(self) -> YoutubeText | None:
+        table = self._table(YOUTUBE_TABLE, YOUTUBE_NAMES)
+        if table is None:
             return None
-        fields = self._split_youtube_fields(lines)
-        title = self._read_title(fields.get("Title"))
-        description = self._read_description(fields.get("Description"))
-        tags = self._read_tags(fields.get("Tags"))
+        title = self._read_title(table)
+        description = self._read_description(table)
+        tags = self._read_tags(table)
         if title is None or description is None or tags is None:
             return None
         return YoutubeText(title=title, description=description, tags=tags)
 
-    def _split_youtube_fields(self, lines: list[str]) -> dict[str, list[str]]:
-        fields: dict[str, list[str]] = {}
-        current: list[str] | None = None
-        for line in lines:
-            name = _field_name(line)
-            if name is None:
-                if current is not None:
-                    current.append(line)
-                continue
-            if name in fields:
-                self._problems.append(f"**{name}** is written twice: keep only one")
-            current = fields.setdefault(name, [])
-        return fields
-
-    def _read_title(self, lines: list[str] | None) -> str | None:
-        title = self._required_field("Title", lines)
+    def _read_title(self, table: Table) -> str | None:
+        title = self._required_text("youtube", table, "title")
         if title is None:
             return None
         ok = True
         if "\n" in title:
-            self._problems.append("**Title** must be one line: put the whole title on one line")
+            self._problems.append("youtube.title must be one line: put the whole title on one line")
             ok = False
-        ok = self._check_length("Title", title, TITLE_LIMIT) and ok
-        ok = self._check_brackets("Title", title) and ok
+        ok = self._check_length("youtube.title", title, TITLE_LIMIT) and ok
+        ok = self._check_brackets("youtube.title", title) and ok
         return title if ok else None
 
-    def _read_description(self, lines: list[str] | None) -> str | None:
-        description = self._required_field("Description", lines)
+    def _read_description(self, table: Table) -> str | None:
+        description = self._required_text("youtube", table, "description")
         if description is None:
             return None
-        ok = self._check_length("Description", description, DESCRIPTION_LIMIT)
-        ok = self._check_brackets("Description", description) and ok
+        ok = self._check_length("youtube.description", description, DESCRIPTION_LIMIT)
+        ok = self._check_brackets("youtube.description", description) and ok
         return description if ok else None
 
-    def _read_tags(self, lines: list[str] | None) -> tuple[str, ...] | None:
+    def _read_tags(self, table: Table) -> tuple[str, ...] | None:
         """Name the first tag problem only: the size means nothing until an empty tag is fixed."""
-        text = self._required_field("Tags", lines)
-        if text is None:
+        raw = table.get("tags")
+        if raw is None:
+            self._problems.append('youtube.tags is missing: add it, a list such as ["a", "b"]')
             return None
-        if "\n" in text:
-            self._problems.append(
-                "**Tags** must be one line: put all tags on one line, with commas between them"
-            )
+        tags = self._list_of_texts("youtube.tags", raw)
+        if tags is None:
             return None
-        tags = tuple(part.strip() for part in text.split(","))
+        if not tags:
+            self._problems.append("youtube.tags is empty: write at least one tag")
+            return None
+        tags = tuple(tag.strip() for tag in tags)
         if "" in tags:
-            self._problems.append(
-                "**Tags** has an empty tag (two commas in a row, or a comma at an end): "
-                "remove the extra comma"
-            )
+            self._problems.append("youtube.tags has an empty tag: remove it or write the tag")
+            return None
+        if any("," in tag for tag in tags):
+            self._problems.append("youtube.tags: a tag has a comma, split it into two tags")
             return None
         size = tags_size(tags)
         if size > TAGS_LIMIT:
             self._problems.append(
-                f"**Tags** count {size} characters, YouTube allows {TAGS_LIMIT}: remove "
+                f"youtube.tags count {size} characters, YouTube allows {TAGS_LIMIT}: remove "
                 f"{size - TAGS_LIMIT} or more (a tag with a space counts {SPACE_TAG_EXTRA} "
                 f"more, each comma counts {COMMA_COST})"
             )
             return None
         return tags
 
-    def _required_field(self, name: str, lines: list[str] | None) -> str | None:
-        if lines is None:
-            self._problems.append(f'**{name}** is missing under "## {YOUTUBE_HEADING}": add it')
+    def _required_text(self, table_name: str, table: Table, name: str) -> str | None:
+        where = f"{table_name}.{name}"
+        value = table.get(name)
+        if value is None:
+            self._problems.append(f"{where} is missing: add it under [{table_name}]")
             return None
-        body = _trim_blank_edges(lines)
+        if not isinstance(value, str):
+            self._problems.append(f"{where} must be a text in quotes")
+            return None
+        body = _trim_blank_edges(value)
         if not body:
-            self._problems.append(f"**{name}** is empty: write it under the **{name}** line")
+            self._problems.append(f"{where} is empty: write the text")
             return None
         return body
 
-    def _check_length(self, name: str, value: str, limit: int) -> bool:
+    def _check_length(self, where: str, value: str, limit: int) -> bool:
         if len(value) <= limit:
             return True
         over = len(value) - limit
         self._problems.append(
-            f"**{name}** has {len(value)} characters, YouTube allows {limit}: cut at least {over}"
+            f"{where} has {len(value)} characters, YouTube allows {limit}: cut at least {over}"
         )
         return False
 
-    def _check_brackets(self, name: str, value: str) -> bool:
+    def _check_brackets(self, where: str, value: str) -> bool:
         found = [mark for mark in FORBIDDEN_IN_TEXT if mark in value]
         if not found:
             return True
         self._problems.append(
-            f"**{name}** has {' and '.join(found)}, which YouTube does not allow: remove them"
+            f"{where} has {' and '.join(found)}, which YouTube does not allow: remove them"
         )
         return False
 
-    def _first_comment(self, sections: dict[str, list[str]]) -> str | None:
-        lines = sections.get(FIRST_COMMENT_HEADING)
-        if lines is None:
+    def _read_first_comment(self) -> str | None:
+        value = self._data.get(FIRST_COMMENT)
+        if value is None:
             return None
-        return _trim_blank_edges(lines) or None
+        if not isinstance(value, str):
+            self._problems.append(f"{FIRST_COMMENT} must be a text in quotes")
+            return None
+        return _trim_blank_edges(value) or None
 
-    def _read_reminders(self, intro: list[str]) -> tuple[str, ...]:
-        """The `- ` lines under `Before posting:`; the list may be absent or empty."""
-        reminders: list[str] = []
-        inside = False
-        for line in intro:
-            stripped = line.strip()
-            if stripped == REMINDERS_LINE:
-                inside = True
-            elif inside and stripped.startswith("- "):
-                reminders.append(stripped[2:].strip())
-        return tuple(reminder for reminder in reminders if reminder)
+    def _read_reminders(self) -> tuple[str, ...]:
+        """A list of texts; it may be absent or empty, and an empty reminder means nothing."""
+        value = self._data.get(REMINDERS)
+        if value is None:
+            return ()
+        reminders = self._list_of_texts(REMINDERS, value)
+        if reminders is None:
+            return ()
+        stripped = (reminder.strip() for reminder in reminders)
+        return tuple(reminder for reminder in stripped if reminder)
+
+    def _list_of_texts(self, where: str, value: object) -> tuple[str, ...] | None:
+        if not isinstance(value, list) or not all(isinstance(item, str) for item in value):
+            self._problems.append(f'{where} must be a list of texts, such as ["a", "b"]')
+            return None
+        return tuple(str(item) for item in value)
 
 
 def tags_size(tags: tuple[str, ...]) -> int:
@@ -222,16 +252,9 @@ def tags_size(tags: tuple[str, ...]) -> int:
     return letters + COMMA_COST * (len(tags) - 1)
 
 
-def _field_name(line: str) -> str | None:
-    stripped = line.strip()
-    for name in YOUTUBE_FIELDS:
-        if stripped == f"**{name}**":
-            return name
-    return None
-
-
-def _trim_blank_edges(lines: list[str]) -> str:
-    """Join lines, dropping blank lines at the start and end only; the inside stays as written."""
+def _trim_blank_edges(text: str) -> str:
+    """Drop blank lines at the start and end only; the inside stays as written."""
+    lines = text.split("\n")
     start = 0
     end = len(lines)
     while start < end and not lines[start].strip():

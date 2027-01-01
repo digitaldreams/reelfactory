@@ -11,6 +11,7 @@ from facebook_server import (
     COPIED_TOKEN,
     OTHER_PAGE_TOKEN,
     PAGE_TOKEN,
+    PERMISSIONS,
     TWO_PAGES,
     PlayedFacebook,
     facebook_error,
@@ -238,6 +239,21 @@ def test_b124_a_missing_permission_stops_with_exit_3_and_the_env_is_kept(
 
     assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
     assert "pages_manage_posts" in outcome.message
+    assert (tmp_path / ".env").read_text(encoding="utf-8") == ENV
+
+
+@pytest.mark.parametrize("missing", ["read_insights", "pages_manage_engagement"])
+def test_b134_a_missing_new_permission_stops_with_exit_3_and_nothing_is_saved(
+    tmp_path: Path, facebook: PlayedFacebook, missing: str
+) -> None:
+    write_env(tmp_path)
+    facebook.permissions_answer = granted(*[name for name in PERMISSIONS if name != missing])
+
+    outcome = connect(tmp_path, facebook, Asked())
+
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert missing in outcome.message
+    assert "reel connect --facebook" in outcome.message
     assert (tmp_path / ".env").read_text(encoding="utf-8") == ENV
 
 

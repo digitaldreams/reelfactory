@@ -27,7 +27,7 @@ class YoutubeText(BaseModel):
 
 
 class PostText(BaseModel):
-    """Every part of a `post.md` that the asked-for destinations need.
+    """Every part of a `post.toml` that the asked-for destinations need.
 
     `first_comment` is None when there is nothing to paste; `reminders` is empty when the
     "Before posting" list is absent or empty.

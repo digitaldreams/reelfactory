@@ -15,6 +15,7 @@ from typing import Literal
 
 from reelfactory.application.checks import descriptions_of, run_checks, starts_a_word
 from reelfactory.application.outcome import RunOutcome
+from reelfactory.application.post_reader import post_file_problems
 from reelfactory.domain.brief import Brief, Fact, Scene, TimedItem
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
 from reelfactory.domain.exit_codes import ExitCode
@@ -68,6 +69,27 @@ class ValidateStation:
             job.brief, self._profile, self._video_folder, self._files, self._renderer
         )
         return job.model_copy(update={"warnings": warnings})
+
+
+def validate_for_check(
+    brief: Brief, profile: Profile, video_folder: Path, files: ProjectFiles, renderer: Renderer
+) -> tuple[ValidationWarning, ...]:
+    """`reel check`: validate the brief and the video's `post.toml` (B128), all problems together.
+
+    Only a plain wrong brief is joined with the post problems; a subclass (a wrong profile, a
+    number that cannot be said) passes through unchanged and keeps its own kind.
+    `reel make` does not use this: it keeps `run_validate`.
+    """
+    post_problems = post_file_problems(files, video_folder)
+    try:
+        warnings = run_validate(brief, profile, video_folder, files, renderer)
+    except BriefWrongError as error:
+        if type(error) is not BriefWrongError:
+            raise  # a wrong profile or an unsayable number keeps its own kind
+        raise BriefWrongError([*error.problems, *post_problems]) from error
+    if post_problems:
+        raise BriefWrongError(post_problems)
+    return warnings
 
 
 def run_validate(

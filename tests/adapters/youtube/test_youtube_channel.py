@@ -96,9 +96,10 @@ def assert_no_secret(text: str, server: PlayedYoutube) -> None:
 def test_b123_a_whole_upload_sends_every_field_and_all_bytes_in_order(
     youtube: PlayedYoutube, video: Path
 ) -> None:
-    link = channel_for(youtube).send(video, POST, None)
+    arrival = channel_for(youtube).send(video, POST, None)
 
-    assert link == f"https://studio.youtube.com/video/{VIDEO_ID}/edit"
+    assert arrival.link == f"https://studio.youtube.com/video/{VIDEO_ID}/edit"
+    assert arrival.video_id == VIDEO_ID  # B129
     (session,) = youtube.sessions
     assert session.fields == {
         "snippet": {
@@ -120,6 +121,25 @@ def test_b123_a_whole_upload_sends_every_field_and_all_bytes_in_order(
     assert session.headers["x-upload-content-type"] == "video/mp4"
     assert session.headers["content-type"] == "application/json; charset=UTF-8"
     assert session.headers["authorization"] == f"Bearer {ACCESS_TOKEN}"
+
+
+def test_b133_an_old_login_with_two_permissions_still_sends(
+    youtube: PlayedYoutube, video: Path
+) -> None:
+    """A login from before `reel insights` has only the two old permissions; export still works."""
+    youtube.token_answer = Answer(
+        200,
+        {
+            "access_token": ACCESS_TOKEN,
+            "scope": "https://www.googleapis.com/auth/youtube.upload "
+            "https://www.googleapis.com/auth/youtube.readonly",
+        },
+    )
+
+    arrival = channel_for(youtube).send(video, POST, None)
+
+    assert arrival.video_id == VIDEO_ID
+    assert bytes(youtube.sessions[0].data) == video.read_bytes()
 
 
 def test_b123_the_token_request_is_a_refresh_grant_for_each_call(
@@ -190,9 +210,9 @@ def test_b123_a_drop_halfway_through_a_piece_goes_on_where_it_stopped(
     waits: list[float] = []
     youtube.drop_after_bytes = PIECE // 2
 
-    link = channel_for(youtube, waits=waits).send(video, POST, None)
+    arrival = channel_for(youtube, waits=waits).send(video, POST, None)
 
-    assert link.endswith(f"{VIDEO_ID}/edit")
+    assert arrival.link.endswith(f"{VIDEO_ID}/edit")
     (session,) = youtube.sessions
     assert bytes(session.data) == video.read_bytes()
     # No byte was sent twice: the retry began exactly where the server's Range said.
@@ -221,9 +241,9 @@ def test_b123_a_drop_after_the_last_byte_makes_no_second_video(
 ) -> None:
     youtube.drop_after_last_byte = True
 
-    link = channel_for(youtube).send(video, POST, None)
+    arrival = channel_for(youtube).send(video, POST, None)
 
-    assert link.endswith(f"{VIDEO_ID}/edit")
+    assert arrival.link.endswith(f"{VIDEO_ID}/edit")
     assert len(youtube.sessions) == 1
     assert bytes(youtube.sessions[0].data) == video.read_bytes()
     starts = [seen for seen in youtube.requests if seen.method == "POST" and "/upload" in seen.path]
@@ -460,8 +480,6 @@ def test_b123_a_range_covering_the_whole_file_says_to_look_in_studio_first(
 
 # --- the thumbnail (B126) ---
 
-LINK = f"https://studio.youtube.com/video/{VIDEO_ID}/edit"
-
 
 @pytest.fixture
 def picture(tmp_path: Path) -> Path:
@@ -472,7 +490,7 @@ def picture(tmp_path: Path) -> Path:
 
 def thumbnail_failure_of(channel: YoutubeChannel, picture: Path) -> ReelfactoryError:
     with pytest.raises(ReelfactoryError) as raised:
-        channel.set_thumbnail(LINK, picture)
+        channel.set_thumbnail(VIDEO_ID, picture)
     return raised.value
 
 
@@ -486,7 +504,7 @@ def test_b126_the_thumbnail_goes_only_after_youtube_has_processed_the_video(
     ]
     waits: list[float] = []
 
-    channel_for(youtube, waits=waits).set_thumbnail(LINK, picture)
+    channel_for(youtube, waits=waits).set_thumbnail(VIDEO_ID, picture)
 
     assert waits == [5, 5, 5]
     assert youtube.thumbnails == [
@@ -501,7 +519,7 @@ def test_b126_a_jpg_is_sent_as_a_jpeg(youtube: PlayedYoutube, tmp_path: Path) ->
     picture = tmp_path / "own.JPG"
     picture.write_bytes(b"jpeg")
 
-    channel_for(youtube).set_thumbnail(LINK, picture)
+    channel_for(youtube).set_thumbnail(VIDEO_ID, picture)
 
     assert youtube.thumbnails[0][1] == "image/jpeg"
 
@@ -587,6 +605,6 @@ def test_b126_an_odd_answer_about_the_processing_counts_as_not_yet(
 ) -> None:
     youtube.processing_answers = [Answer(200, body)]
 
-    channel_for(youtube).set_thumbnail(LINK, picture)
+    channel_for(youtube).set_thumbnail(VIDEO_ID, picture)
 
     assert len(youtube.thumbnails) == 1

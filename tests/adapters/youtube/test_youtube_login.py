@@ -11,6 +11,7 @@ from google_server import (
     CLIENT_ID,
     CLIENT_SECRET,
     CODE,
+    GRANTED_SCOPES,
     REFRESH_TOKEN,
     Answer,
     PlayedGoogle,
@@ -76,6 +77,7 @@ def test_b123_the_browser_is_sent_the_scopes_pkce_and_offline_consent(
     assert asked["scope"].split() == [
         "https://www.googleapis.com/auth/youtube.upload",
         "https://www.googleapis.com/auth/youtube.readonly",
+        "https://www.googleapis.com/auth/yt-analytics.readonly",
     ]
     assert asked["access_type"] == "offline"
     assert asked["prompt"] == "consent"
@@ -156,6 +158,38 @@ def test_b123_no_refresh_token_is_a_clear_error(google: PlayedGoogle) -> None:
     assert isinstance(error, ToolNotReadyError)
     assert "no refresh token" in str(error)
     assert_no_secret(failure_text(error))
+
+
+@pytest.mark.parametrize(
+    ("granted", "named"),
+    [
+        (
+            GRANTED_SCOPES.replace(" https://www.googleapis.com/auth/yt-analytics.readonly", ""),
+            "yt-analytics.readonly",
+        ),
+        (
+            GRANTED_SCOPES.replace("https://www.googleapis.com/auth/youtube.upload ", ""),
+            "youtube.upload",
+        ),
+        (None, "youtube.upload, youtube.readonly, yt-analytics.readonly"),
+    ],
+)
+def test_b133_a_permission_left_unticked_stops_the_login_naming_it(
+    google: PlayedGoogle, granted: str | None, named: str
+) -> None:
+    body: dict[str, object] = {"access_token": ACCESS_TOKEN, "refresh_token": REFRESH_TOKEN}
+    if granted is not None:
+        body["scope"] = granted
+    google.token_answer = Answer(200, body)
+
+    error = log_in_with(google, PretendBrowser())
+
+    assert isinstance(error, ToolNotReadyError)
+    assert named in str(error)
+    assert "tick" in error.fix_hint
+    assert "reel connect --youtube" in error.fix_hint
+    assert_no_secret(failure_text(error))
+    assert not any(seen.path.startswith("/channels") for seen in google.requests)
 
 
 def test_b123_a_google_without_a_channel_says_so(google: PlayedGoogle) -> None:

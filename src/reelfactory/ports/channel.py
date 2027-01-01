@@ -10,7 +10,7 @@ from datetime import datetime
 from pathlib import Path
 from typing import Protocol
 
-from reelfactory.domain.export import Account
+from reelfactory.domain.export import Account, Arrival
 from reelfactory.domain.post import PostText
 
 
@@ -25,16 +25,16 @@ class Channel(Protocol):
         """
         ...
 
-    def send(self, video: Path, post: PostText, at: datetime | None) -> str:
-        """Upload `video` with its text, and return the link to it.
+    def send(self, video: Path, post: PostText, at: datetime | None) -> Arrival:
+        """Upload `video` with its text, and return the video's id and the link to it.
 
         `at` is None for a draft, else a timezone-aware moment to publish. The adapter uses only
         its own part of `post`. There is no way to publish at once.
         """
         ...
 
-    def set_thumbnail(self, link: str, picture: Path) -> None:
-        """Make `picture` the thumbnail of the video that `send` gave `link` for.
+    def set_thumbnail(self, video_id: str, picture: Path) -> None:
+        """Make `picture` the thumbnail of the video that `send` gave `video_id` for.
 
         A call of its own, because a platform may take the picture only after it has processed
         the video: the caller writes down that the video arrived before it waits here. A place

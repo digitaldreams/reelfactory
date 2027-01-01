@@ -473,18 +473,18 @@ What to know:
 
 ## 4d. Exporting to YouTube and Facebook (optional)
 
-`reel export` puts a finished reel on YouTube, Facebook or both, as a draft or scheduled for a time (decision 150). It is never public at once. A draft stays private until you post it yourself in YouTube Studio or Meta Business Suite. A reel scheduled with `--at` goes public by itself at its time; before then you can change or delete it in YouTube Studio or Meta Business Suite. There are two one-time steps first: make the account's keys and log in with `reel connect`. You do this yourself, in your own browser. An agent never runs `reel connect` and asks you before every `reel export`.
+`reel export` puts a finished reel on YouTube, Facebook or both, as a draft or scheduled for a time (decision 150). It is never public at once. A draft stays private until you post it yourself in YouTube Studio or Meta Business Suite. A reel scheduled with `--at` goes public by itself at its time; before then you can change or delete it in YouTube Studio or Meta Business Suite. There are two one-time steps first: make the account's keys and log in with `reel connect`. `reel insights` (step 21, decision 153) shows how the exported reels do; it needs the same logins, with a few more permissions (below). You do this yourself, in your own browser. An agent never runs `reel connect` and asks you before every `reel export`.
 
-**What is not checked by us.** The menus of Google Cloud Console and of Meta's developer dashboard change often, and nobody on this project has clicked through them for this guide. The steps below name what you must reach and what to copy, not the exact menu names. Where a name is given, read it as "at the time of writing, not checked by us". Where the guide says "not proven", gate 20 (the owner's own try with real accounts) tests it.
+**What is not checked by us.** The menus of Google Cloud Console and of Meta's developer dashboard change often, and nobody on this project has clicked through them for this guide. The steps below name what you must reach and what to copy, not the exact menu names. Where a name is given, read it as "at the time of writing, not checked by us". Where the guide says "not proven", gate 20 or gate 21 (the owner's own tries with real accounts) tests it.
 
 The page needs an `[export]` part in its `settings.toml`. coffee-bd has one; an id that is still empty is pasted in below.
 
 ### YouTube
 
 1. Sign in to Google Cloud Console with the Google account that runs the YouTube channel.
-2. Make a **new project**. If Google offers "Personal" mode for it, choose that: Google says it needs no verification and its logins do not end after 7 days (not proven here: gate 20 looks again after 8 days). Google says the choice is permanent (not checked by us). If Personal mode is not offered, use an External project. While an External project is in "Testing", a login ends after 7 days, and you must run `reel connect --youtube` again then; add your own Google account as a test user (Audience, then Test users), or Google blocks the login. On 28 Dec 2026 Personal mode was not offered to the owner, so coffee-bd uses External in Testing.
-3. Switch on the **YouTube Data API v3** for the project (at the time of writing: APIs and services, then Library).
-4. Set up the **OAuth consent screen**: a name for the app and your email. Add the two scopes `https://www.googleapis.com/auth/youtube.upload` and `https://www.googleapis.com/auth/youtube.readonly` (the second only reads the channel's name and id).
+2. Make a **new project**. If Google offers "Personal" mode for it, choose that: Google says it needs no verification and its logins do not end after 7 days (not proven here: gate 20 looks again after 8 days). Google says the choice is permanent (quoted from Google in "The login that ends every 7 days" below). If Personal mode is not offered, use an External project. While an External project is in "Testing", a login ends after 7 days, and you must run `reel connect --youtube` again then; add your own Google account as a test user (Audience, then Test users), or Google blocks the login. On 28 Dec 2026 Personal mode was not offered to the owner, so coffee-bd uses External in Testing. What to do about the 7 days is in "The login that ends every 7 days" below.
+3. Switch on two APIs for the project: the **YouTube Data API v3** and the **YouTube Analytics API** (at the time of writing: APIs and services, then Library; search each by name and press Enable). The second one gives `reel insights` the average watch time, the shares and the new followers. Without it `reel insights` says the YouTube Analytics API is not switched on.
+4. Set up the **OAuth consent screen**: a name for the app and your email. Add the three scopes `https://www.googleapis.com/auth/youtube.upload`, `https://www.googleapis.com/auth/youtube.readonly` and `https://www.googleapis.com/auth/yt-analytics.readonly` (the second reads the channel's name and id and the video counts, the third reads the reports). If you made the consent screen for step 20, open it again and add the third one.
 5. Make an **OAuth client** of the type **Desktop app** (at the time of writing: Credentials, then Create credentials). Copy its client id and client secret at once: Google shows the whole secret only when the client is made.
 6. Type them into the project's `.env`, one line each (an agent never writes them):
 
@@ -493,7 +493,7 @@ The page needs an `[export]` part in its `settings.toml`. coffee-bd has one; an 
    YOUTUBE_CLIENT_SECRET=your-client-secret
    ```
 
-7. Run `uv run reel connect --youtube`. Your browser opens Google's page. Choose the account and allow both things it asks. Google may warn that the app is not verified; it is your own app (not checked by us what the warning says). Then close the tab. The terminal waits up to 5 minutes. When it works it prints:
+7. Run `uv run reel connect --youtube`. Your browser opens Google's page. Choose the account and allow all three things it asks: tick every box on Google's page. If one is left unticked the command stops, saves nothing and says which permission is missing (`Google did not grant every permission (missing: ...)`): run `reel connect --youtube` again and tick all three. Google may warn that the app is not verified; it is your own app (not checked by us what the warning says). Then close the tab. The terminal waits up to 5 minutes. When it works it prints:
 
    ```text
    Logged in to the YouTube channel '<name>' (id <id>). Paste the id into the page's settings.toml as youtube_channel_id.
@@ -503,6 +503,29 @@ The page needs an `[export]` part in its `settings.toml`. coffee-bd has one; an 
 9. Verify the channel once at youtube.com/verify. YouTube takes our thumbnails only from a verified channel; without it the video still arrives, and the message says the thumbnail was not set.
 
 The command saved `YOUTUBE_REFRESH_TOKEN` into `.env`, kept every other line, and made the file readable by you only. Only the engine's wiring reads or writes `.env`. No message ever shows a key.
+
+**An older login.** A login made before step 21 has only two permissions. It still exports. `reel insights` then says ``the YouTube login is from before `reel insights` ``, and you run `reel connect --youtube` again, with the Analytics API on and all three boxes ticked.
+
+### The login that ends every 7 days (YouTube)
+
+Read this when `reel insights` or `reel export` says `the YouTube login has ended` about once a week. What follows comes from Google's own pages, read on 30 Dec 2026. The menu names are, as above, not checked by us.
+
+**Why it ends.** Google says (https://developers.google.com/identity/protocols/oauth2, "Refresh token expiration"): "A Google Cloud Platform project with an OAuth consent screen configured for an external user type and a publishing status of "Testing" is issued a refresh token expiring in 7 days, unless the only OAuth scopes requested are a subset of name, email address, and user profile". Our scopes are not in that exception. The consent-screen page says the same for test users: "Authorizations by a test user will expire seven days from the time of consent." (https://support.google.com/cloud/answer/15549945). On 28 Dec Personal mode was not offered to the owner (gate 20), so the owner's project is External (Personal mode was not offered on 28 Dec, gate 20), in Testing, and its login ends every 7 days; a login that ends after 7 days confirms it. Two other limits, from https://developers.google.com/identity/protocols/oauth2: a login also ends when it was not used for six months, and one Google account may hold at most 100 logins per OAuth client.
+
+**The official way out for one person: a Personal mode project.** Google: "If you are the only user of your app, you can create your project and OAuth client in Personal mode." Such apps "are restricted exclusively to the creator's Google Account, do not require verification, and do not display the "unverified app" warning screen" (https://support.google.com/cloud/answer/13464323), and "are not subject to the OAuth user cap or 7-day test user token expiration" (https://support.google.com/cloud/answer/15549945). Google says Personal mode is a one-time choice when the project is made: "once configured in Personal mode, a project cannot be shared with other users or converted to an External or Internal app." Google offers it only when a project is made, so the project you have cannot be switched. It means a new project:
+
+1. Open the setup address https://console.cloud.google.com/auth/overview/personal while signed in with the Google account that runs the channel, and make a **new project** in Personal mode. If Google still does not offer Personal mode, stay with the old project and run `reel connect --youtube` each week.
+2. In the new project switch on the **YouTube Data API v3** and the **YouTube Analytics API**, and set up the consent screen with the three scopes, exactly as in the steps above (3 and 4).
+3. Make a new **OAuth client** of the type **Desktop app** (step 5) and put its two values into `.env`, in place of the old two: `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET`. The old client's login does not work with them.
+4. Run `uv run reel connect --youtube` again (step 7). It prints the channel id: it is the same channel, so the `youtube_channel_id` in `[export]` stays as it is.
+
+Another Google account cannot use a Personal mode project: Google answers `client_user_mismatch`.
+
+**Publishing the External app without verification is not recommended.** In the Cloud Console the project can be moved from Testing to "In production" with the Publish app button. Google says the project "may be subject to verification" then, that "Apps that request access to scopes categorized as sensitive or restricted must complete Google's OAuth app verification before being granted access" (https://support.google.com/cloud/answer/13463073), that an unverified app shows an "Unverified apps" warning and holds a user cap of 100 new users that "cannot be reset or changed" (https://support.google.com/cloud/answer/15549945). The 7-day rule is written only for Testing, but no page says in so many words that a published, unverified app keeps its login longer. The YouTube scopes are not on Google's list of restricted scopes (https://support.google.com/cloud/answer/13464325); whether they count as sensitive is not stated there, and the Cloud Console shows the category of each scope. So this way risks a verification, and Google does not promise what we want from it.
+
+**The "Internal" user type** needs a Google Workspace or Cloud Identity organisation and only lets its members in (https://support.google.com/cloud/answer/15549945). It is not for a personal channel.
+
+**Not proven (the owner tests it, at gate 21 or after):** that a Personal mode login still works after 8 days (also open from step 20); whether a published, unverified External app keeps its login past 7 days; and whether the YouTube scopes count as sensitive. Recommended: if the login ends after 7 days, make the Personal mode project above, and check it after 8 days.
 
 ### Facebook
 
@@ -515,8 +538,8 @@ The command saved `YOUTUBE_REFRESH_TOKEN` into `.env`, kept every other line, an
    FACEBOOK_APP_SECRET=your-app-secret
    ```
 
-4. Open Meta's **Graph API Explorer** (developers.facebook.com/tools/explorer). Choose your app. Ask for a user token with these three permissions: `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`. Generate the token, say yes to the login box (and choose your Page there), and copy the token. It is short-lived, so go on at once.
-5. Run `uv run reel connect --facebook`. It asks `Paste the user token from Graph API Explorer (it is not shown): `. Paste it and press Enter; nothing appears on the screen. The command swaps it for a long one, checks the three permissions and finds your Pages. With one Page it takes it. With several it asks `Number of the Page to use: ` after a list. Then it prints:
+4. Open Meta's **Graph API Explorer** (developers.facebook.com/tools/explorer). Choose your app. Ask for a user token with these five permissions: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights` and `pages_manage_engagement` (the first three are for `reel export`, the last two for `reel insights`; at the time of writing, not checked by us: add each under Permissions in the Explorer, then press Generate Access Token). Tick a sixth as well, `pages_read_user_content`: Meta's page for a reel's cover picture (the thumbnail) lists it next to `pages_manage_engagement` and `pages_show_list`. Not proven that it is needed, so `reel connect` does not check it; if Facebook refuses the thumbnail for a missing permission, the message names it and you make a new token with it. Generate the token, say yes to the login box (and choose your Page there), and copy the token. It is short-lived, so go on at once.
+5. Run `uv run reel connect --facebook`. It asks `Paste the user token from Graph API Explorer (it is not shown): `. Paste it and press Enter; nothing appears on the screen. The command swaps it for a long one, checks the five permissions and finds your Pages. With one Page it takes it. With several it asks `Number of the Page to use: ` after a list. Then it prints:
 
    ```text
    Logged in to the Facebook Page '<name>' (id <id>). Paste the id into the page's settings.toml as facebook_page_id.
@@ -526,9 +549,11 @@ The command saved `YOUTUBE_REFRESH_TOKEN` into `.env`, kept every other line, an
 
 The command saved `FACEBOOK_PAGE_TOKEN` into `.env` the same careful way. A Page token made like this has no expiry date, but it can be cancelled: then run `reel connect --facebook` again. A permission not used for 90 days must be granted again (Meta's rule, not tested by us).
 
+**An older login.** A Page token made before step 21 has only the first three permissions. It still exports. `reel insights` then says ``the Facebook login is from before `reel insights` ``, and you do steps 4 and 5 again with all five permissions. If a permission is left out, `reel connect --facebook` stops, saves nothing and names it: `the token lacks the permission ...`.
+
 ### Exporting a reel
 
-The reel must be finished (`reel make`), with a `videos/<id>/post.md` written by the studio. On a page with a `[voice_take]` (coffee-bd) it must also have been made from the recorded voice take: a reel spoken by the draft voice is refused, because it must never be posted.
+The reel must be finished (`reel make`), with a `videos/<id>/post.toml` written by the studio (its format is in `docs/brief-format.md`). On a page with a `[voice_take]` (coffee-bd) it must also have been made from the recorded voice take: a reel spoken by the draft voice is refused, because it must never be posted.
 
 ```sh
 uv run reel export <id> --youtube --facebook                      # a draft in both places
@@ -539,15 +564,44 @@ uv run reel export <id> --youtube --at "2027-01-05 19:00"         # scheduled, t
 
 - **Draft.** YouTube gets a private video, which you see in YouTube Studio. Facebook gets a draft reel. Not proven: where a Facebook draft is shown in Meta Business Suite.
 - **Scheduled.** `--at` takes `YYYY-MM-DD HH:MM` in this Mac's time. It must be at least 15 minutes ahead and, for Facebook, at most 29 days (the platforms' rules). YouTube keeps the video private until that time and then publishes it.
-- **The thumbnail (YouTube).** It is the picture of the first scene. To use another one, save it as `videos/<id>/input/thumbnail.png` (upright, 9:16) before the export. YouTube takes it only after it has processed the video, so the command waits for that, usually a short time and at most 10 minutes. If you stop it while it waits, the video is already there and recorded: set the thumbnail by hand in YouTube Studio.
+- **The thumbnail (both places).** It is the picture of the first scene, filling the page's frame, with the reel's number on it, like `#6`: the digits at the start of the video folder's name (`06-third-cup-blessing` is `#6`; a folder without such digits gets no number). It is saved as `videos/<id>/output/<id>-thumbnail.png`, made again at each export, and the painted picture and the video are never changed. The page's `[thumbnail_number]` in `settings.toml` sets the size of the number and its space from the right and top edges (a page without it sends the plain picture). To use another picture, save it as `videos/<id>/input/thumbnail.png` (upright, 9:16): it is sent exactly as it is, with no number. YouTube takes the thumbnail only after it has processed the video, so the command waits for that, usually a short time and at most 10 minutes; Facebook gets it as the reel's cover as soon as the video is processed. If you stop the command while it waits, the video is already there and recorded: set the thumbnail by hand in YouTube Studio or Meta Business Suite. Not proven (gate 22): that Facebook takes a cover on a draft or scheduled reel and shows it.
 - **The language (YouTube).** The voice, title and description are marked with the page's `language` from `settings.toml` (`bn` for coffee-bd).
 - **The browser.** At the end each link opens in a tab of your default browser.
 - **Checked first.** Everything is checked before anything is sent, and every problem is named at once (the exit code is 2 and nothing was sent). It also asks each place who is logged in and refuses a login for another channel or Page.
-- **Each place alone.** With both flags, one failing does not stop the other. The exit code is 0 when all arrived, 1 when all arrived but the YouTube thumbnail was not set, 3 when one did not arrive.
-- **The end message.** One line per place with its link, for example `youtube: a draft: https://studio.youtube.com/video/<id>/edit` or `facebook: scheduled for 2027-01-05 19:00: https://www.facebook.com/reel/<id>`. Then the "Before posting" reminders of `post.md` and the first comment, which you paste and pin by hand (the engine does not post comments).
-- **`exports.json`** in the video's folder records each success: place, build, time, draft or the time, and the link. The same build is not sent to the same place twice: add `--again` to do it anyway, for example to send a draft again after you deleted it. An `exports.json` that cannot be read stops the export, also with `--again`: fix or remove the file after looking at it.
+- **Each place alone.** With both flags, one failing does not stop the other. The exit code is 0 when all arrived, 1 when all arrived but a thumbnail was not set, 3 when one did not arrive.
+- **The end message.** One line per place with its link, for example `youtube: a draft: https://studio.youtube.com/video/<id>/edit` or `facebook: scheduled for 2027-01-05 19:00: https://www.facebook.com/reel/<id>`. Then the "Before posting" reminders of `post.toml` and the first comment, which you paste and pin by hand (the engine does not post comments).
+- **`exports.json`** in the video's folder records each success: place, build, time, draft or the time, the video's own id on the place (`video_id`, which `reel insights` asks about) and the link. The same build is not sent to the same place twice: add `--again` to do it anyway, for example to send a draft again after you deleted it. An `exports.json` that cannot be read stops the export, also with `--again`: fix or remove the file after looking at it.
 
 Not proven (gate 20): Facebook asks for stereo sound and ours is mono; how YouTube counts the characters of a Bangla title (we count code points, as Python does); that the AI label fields `is_ai_generated` (Facebook) and `containsSyntheticMedia` (YouTube) show up as their documents say; and that Facebook's status answers behave as we read them (a finished upload leaves `not_started` in `publishing_phase`; `processing_phase` ends in `complete` or `completed`, or names an error). Look at each draft and its AI label by hand the first time.
+
+### Seeing how the reels do
+
+```sh
+uv run reel insights          # every reel you exported
+uv run reel insights <id>     # one reel (the folder's name under videos/)
+```
+
+It runs in the project folder, only reads, and costs nothing: no video is sent and no money is spent. It asks only about the videos that `reel export` recorded in `exports.json`, so a video you uploaded by hand, or one made by something else, never shows up. It needs the logins of `reel connect`, with the new permissions (4d above). With nothing exported yet it says `Nothing was exported yet: there is nothing to read.` and exits 0.
+
+An example (made-up numbers):
+
+```text
+reel                    place     state   views  avg watch (s)  of reel  likes  comments  shares  new followers
+13-cherry-to-bean       youtube   public  1204   18.4           61%      35     4         9       6
+14-dark-roast-caffeine  youtube   draft   0      -              -        0      0         -       -
+06-third-cup-blessing   facebook  public  2310   27.9           108%     52     7         11      14
+```
+
+- **One row per place.** The same reel sent to both places gets two rows and there is no total, because YouTube and Facebook count views differently. A reel sent twice (`--again`) has a row for each of its videos.
+- **`-` means the place does not give that number.** It never means 0. The cause is a number the place does not send, or a reel YouTube's report does not have yet. What a draft shows is not proven (gate 21): a real zero shows as `0`.
+- **"of reel"** is the average watch time divided by the length of the reel's recorded build. It can pass 100%, because a viewer who watches again counts again. It is `-` when the build file is gone.
+- **State:** `draft`, `scheduled`, `public` or `deleted` (a video you removed in YouTube Studio or Meta Business Suite).
+- **The newest days are missing from YouTube's report for a while.** YouTube ends the report at the last day for which every number is ready, so the average watch time, the shares and the new followers of a very new reel may show `-`. The views, likes and comments come from the current counts.
+- **`insights.json`** in the video's folder keeps what was read: one entry per place, video and day. A second run on the same day replaces that day's entry. If YouTube says a video is deleted, its kept YouTube numbers are removed (YouTube's rules allow keeping them only while the video is checked); a failed run removes nothing. An `insights.json` that cannot be read stops the command: look at it and fix it, it is never written over.
+- **Each place alone.** If one place fails, the other one's rows are still shown, and the failure is told after them. The exit code is 0 when everything was read (also when nothing was exported), 2 when something you asked for is wrong (nothing is asked then), and 3 when a place failed.
+- **An older login.** A login from before step 21 still exports, but `reel insights` says the login is from before `reel insights`: run `reel connect --youtube` or `reel connect --facebook` again.
+
+Not proven (gate 21): what each place answers for a draft; that a Facebook draft keeps its id after you publish it; that every Facebook number still answers (Meta changed its numbers in 2026); and how YouTube's two refusals look (a login without the permission, and the Analytics API not switched on).
 
 Nothing here goes public before the paid ElevenLabs plan, so before then schedule only a test, far ahead (up to 28 days for Facebook), and delete it in YouTube Studio and Meta Business Suite before its time: a scheduled reel goes public by itself.
 
@@ -586,9 +640,10 @@ Everything made for a video goes in its own folder, `videos/<id>/`. The engine r
 | Path in `videos/<id>/` | What | Safe to delete? |
 |---|---|---|
 | `brief.md`, `input/` | what you wrote or supplied (the voice take, pictures, your own `thumbnail.png`) | No. These are the only files that are yours |
-| `output/` | the finished videos, `<id>-1.mp4`, `<id>-2.mp4`, their sheets (`-look.png`, `-check.png`, `-review-sheet.png`) and the review's answers (`-review.txt`, `-review.json`) | Yes. A build never overwrites one, so old ones pile up. Delete by hand |
-| `post.md` | the text that goes with the reel on YouTube and Facebook (decision 150) | No. The studio writes it; `reel export` reads it |
-| `exports.json` | where each build was sent, and the link | Only after you looked: without it `reel export` sends the same build again |
+| `output/` | the finished videos, `<id>-1.mp4`, `<id>-2.mp4`, `<id>-thumbnail.png` (the thumbnail with the reel's number, made again by each export), their sheets (`-look.png`, `-check.png`, `-review-sheet.png`) and the review's answers (`-review.txt`, `-review.json`) | Yes. A build never overwrites one, so old ones pile up. Delete by hand |
+| `post.toml` | the text that goes with the reel on YouTube and Facebook (decisions 150, 153; format in `docs/brief-format.md`) | No. The studio writes it; `reel export` reads it |
+| `exports.json` | where each build was sent, the video's id and the link | Only after you looked: without it `reel export` sends the same build again, and `reel insights` knows no reel |
+| `insights.json` | the numbers `reel insights` read, one entry per place, video and day (decision 153) | Only after you looked: it is the only record of the numbers of earlier days |
 | `report.md` | what was done and what to look at | Yes |
 | `preview.png` | a sheet of stills before the render | Yes |
 | `pictures/`, `voice/` | every painted option, the voice | Yes. A deleted file is made again by the next `reel make`: a picture is painted again, a voice line is cut again from the take (or spoken again, which costs money when the voice is a paid API). Making them costs minutes |
@@ -624,7 +679,7 @@ Then edit `brief.md` and set its `id`.
 
 Run `uv run reel doctor <brief>` first. It names the tool and the fix for most of these.
 
-Messages of `reel connect` and `reel export` are quoted from their start. `...` stands for a part that changes, and most real messages end with a hint in brackets that says what to do.
+Messages of `reel connect`, `reel export` and `reel insights` are quoted from their start. `...` stands for a part that changes, and most real messages end with a hint in brackets that says what to do.
 
 | Symptom | Cause | Fix |
 |---|---|---|
@@ -680,7 +735,7 @@ Messages of `reel connect` and `reel export` are quoted from their start. `...` 
 | `reel make` stops and names loudness, true peak or size | The finished video misses the platform target in `[finish]` | Read the message: it names what is off and by how much. Exit code 3 |
 | `Cannot log in: ... not set. Put ... in the project's .env (see docs/setup.md).` | `reel connect` did not find the app's keys | Section 4d: put `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET`, or `FACEBOOK_APP_ID` and `FACEBOOK_APP_SECRET`, in `.env` |
 | `Say where to log in: add --youtube or --facebook.` or `Log in to one place at a time.` | `reel connect` needs exactly one of the two flags | Add one flag |
-| `The login failed: ...` with `the login was refused in the browser` | You pressed cancel or no in Google's page | Run `reel connect --youtube` again and allow both things |
+| `The login failed: ...` with `the login was refused in the browser` | You pressed cancel or no in Google's page | Run `reel connect --youtube` again and allow all three (tick every box) |
 | Google's page says `Access blocked: ... has not completed the Google verification process` | The account you chose is not a test user of the app | In Google Cloud Console, open Google Auth Platform, Audience, Test users, add that email, then run `reel connect --youtube` again |
 | `the answer did not match this login (wrong state), so it was refused` | The answer was not for this run of the command | Close the old tabs, run `reel connect --youtube` again |
 | `the browser could not be opened` or `no answer came from the browser in time` | No browser could be started, or nobody answered in 5 minutes | Run `reel connect --youtube` again on the Mac's own desktop and finish within 5 minutes |
@@ -688,14 +743,17 @@ Messages of `reel connect` and `reel export` are quoted from their start. `...` 
 | `Google refused ... login (...)` (at `reel connect` it reads `Google refused the login (...)`, at `reel export` `Google refused the YouTube login (...)`) | The client id or secret in `.env` is wrong, or the client is not of the type Desktop app | Check `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` and the client's type, then run `reel connect --youtube` again |
 | `this Google account has no YouTube channel` | The account you chose has no channel | Make the channel, or choose the account that has it, then run `reel connect --youtube` again |
 | `Facebook refused ...: the token was refused or has expired` | Meta did not accept the token: it is too old, wrong or cancelled | Copy a new token in Graph API Explorer and run `reel connect --facebook` again |
-| `the token lacks the permission ...` | A permission was not ticked in Graph API Explorer | Tick `pages_show_list`, `pages_read_engagement` and `pages_manage_posts`, copy a new token, run `reel connect --facebook` again |
+| `the token lacks the permission ...` | A permission was not ticked in Graph API Explorer (the message names each one missing) | Tick all five: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights` and `pages_manage_engagement`, copy a new token, run `reel connect --facebook` again |
+| `Google did not grant every permission (missing: ...)` | A box on Google's page was left unticked, so the command saved nothing | Run `reel connect --youtube` again and tick all three boxes |
 | `Facebook refused ...: a permission is missing (...)` | A permission or a role on the app is missing | Tick every permission in Graph API Explorer, copy a new token, run `reel connect --facebook` again |
 | `this Facebook account manages no Page` | The account has no Page, or the login box did not offer it | Make a Page or get access to one, then run `reel connect --facebook` again and choose the Page in Meta's login box |
 | `That is not one of the numbers, so nothing was saved.` or `Stopped at the question. Nothing was saved.` | A wrong answer to the question about several Pages, or Ctrl-C | Run `reel connect --facebook` again |
 | `The login worked, but ... could not be written` | `.env` cannot be written | Fix its rights or the disk, then run `reel connect` again |
 | `Nothing was sent:` and then lines starting with `- ` | `reel export` refused before any upload (exit code 2); every problem is listed | Fix each line; the next lines of this table explain the usual ones |
 | `` ... has no finished video: run `reel make` first `` or `` the video file ... is gone from ...: run `reel make` `` | The video was never built, or its file was deleted | Run `reel make` |
-| `.../post.md is missing: write the text of the post` | The video has no `post.md` | The studio writes `videos/<id>/post.md` |
+| `<id>/post.toml is missing: write the text of the post` | The video has no `post.toml` | The studio writes `videos/<id>/post.toml` (format: `docs/brief-format.md`) |
+| `<id>/post.toml is missing: post.md is the old form and is not read any more, write the text in post.toml` | The video has only the old `post.md`, which is no longer read | The studio writes `post.toml` from it |
+| `post.toml: ... is not a known name` or `... is not valid TOML` (from `reel check` or `reel export`) | A misspelt name, a wrong type or broken TOML in `post.toml`; the line says what to change | Fix that line; `docs/brief-format.md` lists every name |
 | `--at "..." must be written YYYY-MM-DD HH:MM, in this Mac's time` | `--at` has another form | Write it like `--at "2027-01-05 19:00"` |
 | `--at ... is in the past` or `--at ... is sooner than ... minutes from now` | The time is too soon: it must be 15 minutes or more ahead | Choose a later time |
 | `--at ... is more than ... days ahead, too far for Facebook` | Facebook takes a time at most 29 days ahead | Choose an earlier time, or send to YouTube only |
@@ -710,13 +768,28 @@ Messages of `reel connect` and `reel export` are quoted from their start. `...` 
 | `` the video is not made from the recorded voice (...): run `reel make` again `` | The take was cut after the last build, or a voice file changed | Run `reel make` again, then export |
 | `YouTube's daily upload limit is reached` | YouTube's limit of uploads a day (100) is used | Try again tomorrow |
 | `Facebook refused the upload (...)` | Facebook says no, in its own words in the brackets (for example its limit of 30 Reels a day, or a video that is not 9:16 or not 3 to 90 seconds) | Read Facebook's words and change what they name |
-| `YouTube refused the upload (...)` | YouTube says no, in its own words | Check the text in `post.md` and the settings |
+| `YouTube refused the upload (...)` | YouTube says no, in its own words | Check the text in `post.toml` and the settings |
 | `` YouTube could not be reached during the upload; look in YouTube Studio before running `reel export` again `` | The connection broke too often during the upload | Look in YouTube Studio first: a video may already be there. If it is, do not export again. If nothing is there, run `reel export` again |
-| `there is no picture for the YouTube thumbnail: ...` | The first scene's picture was deleted | Save a picture as `videos/<id>/input/thumbnail.png`, or run `reel make` to paint it again |
+| `there is no picture for the thumbnail: ...` | The first scene's picture was deleted | Save a picture as `videos/<id>/input/thumbnail.png`, or run `reel make` to paint it again |
 | `youtube: the thumbnail was not set: YouTube refused the thumbnail (...)` | The channel is not verified, or YouTube's daily limit of thumbnails is reached. The video did arrive | Set the named picture by hand in YouTube Studio. Verify the channel at youtube.com/verify for the next time |
 | `youtube: the thumbnail was not set: YouTube was still processing the video after 10 minutes` | YouTube was slow. The video did arrive | Set the named picture by hand in YouTube Studio |
+| `facebook: the thumbnail was not set: Facebook refused the thumbnail: a permission is missing (...); for the thumbnail Meta lists the permission pages_read_user_content` | The Page token lacks `pages_read_user_content`. The video did arrive | Set the named picture as the cover by hand in Meta Business Suite. For the next time, tick `pages_read_user_content` as well in Graph API Explorer, copy a new token and run `reel connect --facebook` again |
+| `facebook: the thumbnail was not set: Facebook refused the thumbnail (...)` or `Facebook could not be reached` | Facebook did not take the cover (for example it is too big: Meta says at most 10 MB), or the connection was lost. The video did arrive and is not sent again | Set the named picture as the cover by hand in Meta Business Suite |
+| `the font '...' for the number on the thumbnail is not in any of: ...` | The page's `[text]` font is gone | Put the font where the page's `settings.toml` names it |
+| `Nothing was sent: the thumbnail ... cannot be made: ...` (exit 3) | The numbered picture could not be made: the picture cannot be read, or the number does not fit in the frame | Run `reel make` to paint the picture again, or make `size` in `[thumbnail_number]` smaller |
 | `Facebook could not be reached during the upload` | The connection broke too often during the upload; nothing was finished, so Facebook has no video from it | Run `reel export` again |
 | `the upload stopped and its address expired` | YouTube's upload address ended before it was done | Run `reel export` again |
 | `the finish of the upload got no answer`, `Facebook is still processing the video` or `Facebook could not process the video (...)` (each ends with `look in Meta Business Suite before trying again`) | The video is probably on Facebook already, but its end could not be confirmed | Look in Meta Business Suite first. Run `reel export` again only if nothing is there; the record has no line for it, so no `--again` is needed |
 | `it arrived, but the record could not be written: ...` | The place has the video, but `exports.json` could not be written | Look at `exports.json`; do not send the same build again |
+| `Nothing was asked. Fix these first:` and then lines starting with `- ` | `reel insights` found something wrong in its files before asking any place (exit code 2): an id that is not a video folder, an `exports.json` or `insights.json` that cannot be read (`.../exports.json cannot be read: fix it`), a reel with no job, or a page with no id in `[export]` | Fix each line. Look at the damaged file first: neither can be made again |
+| `Nothing was exported yet: there is nothing to read.` or `<id> was not exported yet: there is nothing to read.` | No `exports.json` records a send (exit code 0) | Export a reel first (`reel export`) |
+| ``youtube: not read: no YouTube login (run `reel connect --youtube`)`` or `facebook: not read: no Facebook login (...)` | `reel connect` was never run for that place (exit code 3; the other place is still shown) | Run `reel connect --youtube` or `--facebook` |
+| ``youtube: not read: the YouTube login is from before `reel insights` (run `reel connect --youtube` again)`` | The login has no `yt-analytics.readonly` permission | Switch on the Analytics API, tick all three boxes, run `reel connect --youtube` again |
+| ``facebook: not read: the Facebook login is from before `reel insights` [...] (run `reel connect --facebook` again)`` | The Page token lacks `read_insights` or `pages_manage_engagement` | Make a new token with five permissions, run `reel connect --facebook` again |
+| `youtube: not read: the YouTube Analytics API is not switched on in your Google Cloud project (switch on the YouTube Analytics API in your Google Cloud project, then run again)` (the same for the YouTube Data API) | The API is not enabled in the project of your OAuth client | Switch it on (4d YouTube step 3), then run again |
+| `youtube: not read: YouTube refused to give the numbers (...)` or `facebook: not read: Facebook refused ...` | The place says no, in its own words in the brackets | Read its words; check YouTube Studio or Meta Business Suite, or connect again |
+| `youtube: not read: YouTube is busy (status ...)`, `facebook: not read: Facebook is busy (code ...)` or `... could not be reached (lost connection or time out)` | A busy server, or no internet | Run `reel insights` again later |
+| `youtube: not read: YouTube's answer was not understood (try again)` (the same for Facebook) | The place answered in a form we do not read | Try again; tell the owner if it stays (gate 21) |
+| `Facebook's answer was not understood (run `reel connect --facebook` again)` | A good answer from Facebook that is not JSON (the shared Graph reader) | Run `reel connect --facebook` again; tell the owner if it stays |
+| `Insights stopped: ...` | An error stopped the run, usually before any place was asked, such as the video inspector failing to measure a build (exit code 3) | Read the words after it |
 | `Google could not be reached (lost connection or time out)`, `Facebook could not be reached (lost connection or time out)`, `YouTube is busy (status ...)` or `Facebook is busy (status ...)` | No internet, or a busy server. At the first login check, or before any upload, it is "Nothing was sent: ..." with exit code 3 | Check the internet and run again |

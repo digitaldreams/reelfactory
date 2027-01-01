@@ -5,7 +5,7 @@ from datetime import datetime
 from pathlib import Path
 
 from reelfactory.domain.errors import ReelfactoryError, ToolNotReadyError
-from reelfactory.domain.export import Account
+from reelfactory.domain.export import Account, Arrival
 from reelfactory.domain.post import PostText
 
 
@@ -35,15 +35,17 @@ class FakeChannel:
             )
         return self.account
 
-    def send(self, video: Path, post: PostText, at: datetime | None) -> str:
+    def send(self, video: Path, post: PostText, at: datetime | None) -> Arrival:
         if at is not None and at.tzinfo is None:
             raise ValueError("the time to publish must be timezone-aware")
         if self.send_fails_with is not None:
             raise self.send_fails_with
         self.sent.append(SentVideo(video, post, at))
-        return f"https://fake.example/video/{len(self.sent)}"
+        number = len(self.sent)
+        return Arrival(video_id=f"fake-{number}", link=f"https://fake.example/video/{number}")
 
-    def set_thumbnail(self, link: str, picture: Path) -> None:
+    def set_thumbnail(self, video_id: str, picture: Path) -> None:
+        self.who_is_logged_in()  # like the real ones: no login, not ready
         if self.thumbnail_fails_with is not None:
             raise self.thumbnail_fails_with
-        self.thumbnails.append((link, picture))
+        self.thumbnails.append((video_id, picture))

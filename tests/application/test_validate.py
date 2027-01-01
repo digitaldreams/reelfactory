@@ -14,6 +14,7 @@ from reelfactory.application.validate import (
     ValidateStation,
     check_outcome,
     run_validate,
+    validate_for_check,
 )
 from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError, ProfileWrongError
@@ -742,3 +743,58 @@ def test_b43_a_moving_scene_may_not_name_a_pan(files: FakeProjectFiles, video_fo
     assert problem == (
         "scene 1: a moving scene has no camera move, but it names camera 'pan right'"
     )
+
+
+# --- `reel check` also reads the video's post.toml (B128) ---
+
+BAD_POST = b"[facebook]\n"
+
+
+def test_b128_check_with_no_post_toml_is_just_the_brief(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    brief = read_brief(brief_text())
+    profile = load_profile_named_by_brief(brief, files)
+    assert validate_for_check(brief, profile, video_folder, files, FakeRenderer()) == ()
+
+
+def test_b128_check_with_a_wrong_post_toml_names_it(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    files.files[video_folder / "post.toml"] = BAD_POST
+    brief = read_brief(brief_text())
+    profile = load_profile_named_by_brief(brief, files)
+
+    with pytest.raises(BriefWrongError) as raised:
+        validate_for_check(brief, profile, video_folder, files, FakeRenderer())
+
+    assert any(
+        "post.toml" in problem and "facebook.text" in problem for problem in raised.value.problems
+    )
+
+
+def test_b128_check_joins_the_brief_problems_and_the_post_problems(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    files.files[video_folder / "post.toml"] = BAD_POST
+    brief = image_brief("nowhere.png")
+    profile = load_profile_named_by_brief(brief, files)
+
+    with pytest.raises(BriefWrongError) as raised:
+        validate_for_check(brief, profile, video_folder, files, FakeRenderer())
+
+    text = "\n".join(raised.value.problems)
+    assert "nowhere.png" in text
+    assert "post.toml" in text
+
+
+def test_b128_check_keeps_a_profile_error_as_it_is(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    files.files[video_folder / "post.toml"] = BAD_POST
+    del files.files[ROOT / "shared" / "fonts" / "InterDisplay-Bold.ttf"]
+    brief = read_brief(brief_text())
+    profile = load_profile("sample", dict(files.read_profile("sample")))
+
+    with pytest.raises(ProfileWrongError):
+        validate_for_check(brief, profile, video_folder, files, FakeRenderer())

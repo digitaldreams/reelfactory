@@ -33,7 +33,15 @@ class Answer:
     body: dict[str, object]
 
 
-GOOD_TOKENS = Answer(200, {"access_token": ACCESS_TOKEN, "refresh_token": REFRESH_TOKEN})
+GRANTED_SCOPES = (
+    "https://www.googleapis.com/auth/youtube.upload "
+    "https://www.googleapis.com/auth/youtube.readonly "
+    "https://www.googleapis.com/auth/yt-analytics.readonly"
+)
+GOOD_TOKENS = Answer(
+    200,
+    {"access_token": ACCESS_TOKEN, "refresh_token": REFRESH_TOKEN, "scope": GRANTED_SCOPES},
+)
 GOOD_CHANNEL = Answer(200, {"items": [{"id": "UC-made-up", "snippet": {"title": "Café Kolkata"}}]})
 
 

@@ -5,7 +5,8 @@ Facebook's Reels upload has three steps: start (gives a video id and an upload a
 text, the AI label and the state). After a lost connection during the send, the adapter asks
 how many bytes arrived and goes on from there. Finish is sent once and never repeated: it
 makes the video, so an answer that got lost may hide a video that exists. Facebook then
-processes the video; the adapter asks until it is done, within a time limit.
+processes the video; the adapter asks until it is done, within a time limit. The cover picture
+is a call of its own, made after that (README 154).
 
 Nothing here reads files or the environment: the wiring hands in the token. No message holds the
 token or the upload address (it holds the video id and may hold more); Facebook's own words have
@@ -22,10 +23,15 @@ from typing import cast
 from reelfactory.adapters.facebook.graph import (
     GRAPH,
     LOGIN_AGAIN,
+    NOT_ALLOWED_CODES,
     GraphAddresses,
+    GraphRefusalError,
     UnreadableAnswerError,
     get,
+    page_of_token,
+    phase_of,
     post_form,
+    post_picture,
     send_request,
     without_secrets,
 )
@@ -35,7 +41,7 @@ from reelfactory.domain.errors import (
     ToolNotReadyError,
     UnknownError,
 )
-from reelfactory.domain.export import Account
+from reelfactory.domain.export import Account, Arrival
 from reelfactory.domain.post import Destination, PostText
 from reelfactory.domain.profile import ExportSettings
 
@@ -44,6 +50,7 @@ LOOK_IN_SUITE = "look in Meta Business Suite before trying again"
 CONNECT = "run `reel connect --facebook`"
 # Meta's guide writes both: "completed" in its table, "complete" in an example.
 PHASE_DONE = frozenset({"complete", "completed"})
+CHECK_THUMBNAIL = "the reel itself arrived and is not sent again"
 CHECK_VIDEO = "check the video and the text against Facebook's limits, then run `reel export` again"
 
 
@@ -78,21 +85,9 @@ class FacebookChannel:
     def who_is_logged_in(self) -> Account:
         """A Page token's `/me` is the Page itself."""
         token = self._ready_token()
-        reply = get(
-            f"{self._addresses.base}/me",
-            {"fields": "id,name"},
-            token,
-            [token],
-            self._timeout,
-            "the Page check",
-        )
-        identifier = reply.get("id")
-        name = reply.get("name")
-        if not (isinstance(identifier, str) and identifier and isinstance(name, str) and name):
-            raise ToolNotReadyError("Facebook did not say which Page this is", f"{CONNECT} again")
-        return Account(id=identifier, name=name)
+        return page_of_token(token, self._addresses.base, self._timeout)
 
-    def send(self, video: Path, post: PostText, at: datetime | None) -> str:
+    def send(self, video: Path, post: PostText, at: datetime | None) -> Arrival:
         if at is not None and at.tzinfo is None:
             raise ValueError("the time to publish must be timezone-aware")
         if post.facebook is None:
@@ -107,10 +102,40 @@ class FacebookChannel:
         self._upload(video, size, video_id, upload_url, token, secrets)
         self._finish(video_id, post.facebook, at, token, secrets)
         self._wait_until_processed(video_id, token, secrets)
-        return REEL_LINK.format(id=video_id)
+        return Arrival(video_id=video_id, link=REEL_LINK.format(id=video_id))
 
-    def set_thumbnail(self, link: str, picture: Path) -> None:
-        """Nothing: we send Facebook no thumbnail, and it picks one from the reel (README 151)."""
+    def set_thumbnail(self, video_id: str, picture: Path) -> None:
+        """Make `picture` the reel's cover, the preferred one (README 154).
+
+        Not proven against the real Facebook for a draft or scheduled reel (gate 22). The
+        picture goes in one request; a refusal or a lost connection is told, never repeated.
+        """
+        token = self._ready_token()
+        try:
+            data = picture.read_bytes()
+        except OSError as error:
+            raise UnknownError(
+                f"the thumbnail file {picture.name} cannot be read ({type(error).__name__})"
+            ) from None
+        try:
+            reply = post_picture(
+                f"{self._addresses.base}/{video_id}/thumbnails",
+                {"is_preferred": "true"},
+                "source",
+                picture.name,
+                data,
+                token,
+                [token],
+                self._timeout,
+                "the thumbnail",
+                CHECK_THUMBNAIL,
+            )
+        except GraphRefusalError as error:
+            if error.code in NOT_ALLOWED_CODES:
+                raise _missing_thumbnail_permission(error) from None
+            raise
+        if reply.get("success") is not True:
+            raise ToolNotReadyError("Facebook did not accept the thumbnail", CHECK_THUMBNAIL)
 
     def _ready_token(self) -> str:
         if not self._token:
@@ -266,7 +291,7 @@ class FacebookChannel:
                 reply = {}  # a busy answer is not news: ask again until the limit
             except ToolNotReadyError as error:
                 raise ToolNotReadyError(str(error), LOOK_IN_SUITE) from None
-            phase = _phase(reply, "processing_phase")
+            phase = phase_of(reply, "processing_phase")
             if _processing_failed(reply, phase):
                 raise ToolNotReadyError(
                     f"Facebook could not process the video ({_processing_words(phase, secrets)})",
@@ -290,18 +315,23 @@ class FacebookChannel:
         )
 
 
-def _phase(reply: dict[str, object], name: str) -> dict[str, object]:
-    """One phase of the status answer; {} when it is absent or not an object."""
-    status = reply.get("status")
-    if not isinstance(status, dict):
-        return {}
-    phase = cast("dict[str, object]", status).get(name)
-    return cast("dict[str, object]", phase) if isinstance(phase, dict) else {}
+def _missing_thumbnail_permission(error: GraphRefusalError) -> GraphRefusalError:
+    """The generic missing-permission words, plus the one permission the thumbnail may need.
+
+    Meta's page for thumbnails lists `pages_read_user_content`; our login does not check it.
+    """
+    return GraphRefusalError(
+        f"{error}; for the thumbnail Meta lists the permission pages_read_user_content",
+        "tick pages_read_user_content as well in Graph API Explorer, copy a new token, "
+        f"then {LOGIN_AGAIN}",
+        error.code,
+        error.subcode,
+    )
 
 
 def _bytes_transferred(reply: dict[str, object]) -> int:
     """Facebook's own spelling, `bytes_transfered`; 0 when it says nothing arrived."""
-    count = _phase(reply, "uploading_phase").get("bytes_transfered")
+    count = phase_of(reply, "uploading_phase").get("bytes_transfered")
     return count if isinstance(count, int) and count > 0 else 0
 
 
@@ -310,7 +340,7 @@ def _finish_went_through(reply: dict[str, object]) -> bool:
 
     Not proven against the real Facebook (gate 20): a draft may keep another word there.
     """
-    publishing = _phase(reply, "publishing_phase").get("status")
+    publishing = phase_of(reply, "publishing_phase").get("status")
     return isinstance(publishing, str) and publishing != "not_started"
 
 

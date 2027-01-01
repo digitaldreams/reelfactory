@@ -20,6 +20,7 @@ from facebook_server import (
 )
 
 from reelfactory.adapters.facebook import FacebookPage, find_pages
+from reelfactory.adapters.facebook.login import PERMISSIONS
 from reelfactory.domain.errors import ReelfactoryError, TemporaryError, ToolNotReadyError
 from reelfactory.domain.export import Account
 
@@ -87,6 +88,35 @@ def test_b124_a_missing_permission_is_named_and_the_pages_are_not_asked(
     assert "pages_read_engagement" in str(error)
     assert "pages_manage_posts" in str(error)
     assert "pages_show_list" not in str(error)
+    assert "reel connect --facebook" in error.fix_hint
+    assert len(facebook.requests) == 2
+
+
+def test_b134_the_five_permissions_are_checked_and_a_login_with_all_five_passes(
+    facebook: PlayedFacebook,
+) -> None:
+    pages_found = find_pages(APP_ID, APP_SECRET, COPIED_TOKEN, facebook.addresses)
+
+    assert len(pages_found) == 1
+    assert PERMISSIONS == (
+        "pages_show_list",
+        "pages_read_engagement",
+        "pages_manage_posts",
+        "read_insights",
+        "pages_manage_engagement",
+    )
+
+
+@pytest.mark.parametrize("missing", ["read_insights", "pages_manage_engagement"])
+def test_b134_a_missing_new_permission_is_named_and_the_pages_are_not_asked(
+    facebook: PlayedFacebook, missing: str
+) -> None:
+    facebook.permissions_answer = granted(*[name for name in PERMISSIONS if name != missing])
+
+    error = failure_of(facebook)
+
+    assert isinstance(error, ToolNotReadyError)
+    assert missing in str(error)
     assert "reel connect --facebook" in error.fix_hint
     assert len(facebook.requests) == 2
 

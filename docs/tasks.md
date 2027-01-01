@@ -5,12 +5,12 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Status (28 Dec 2026)
+## Status (1 Jan 2027)
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 20, every task (T19.5 not taken for now). Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
-- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gates 17 and 20 are open: of 20, YouTube works, and Facebook is still to try.
+- **Built:** steps 1 to 22, every task (T19.5 not taken for now). Steps 21 and 22 were committed together on the branch `step-21-insights` on 1 Jan 2027, at the owner's word, with gates 21 and 22 open; not merged, not pushed. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
+- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gates 17 and 20 are open. Of 20, YouTube works (28 Dec; still to see: its login after 7 days), and a first Facebook export arrived on 30 Dec (`06-third-cup-blessing`, a draft); still to try on Facebook: a scheduled one, and the fields and the AI label in Meta Business Suite.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
 - **Git:** every step branch up to 20 is merged into `main` (20 on 28 Dec, at the owner's word, before the Facebook half of gate 20). GitHub (`origin`) has `main` up to step 19 (27 Dec). Push only when the owner says so.
@@ -22,9 +22,13 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 20, `reel export` (a finished reel goes to Facebook or YouTube as a draft or scheduled), is built and merged into `main` (28 Dec, not pushed). The YouTube half of gate 20 works; the Facebook half waits for the owner (at the end of Step 20). Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
+**Now:** Step 22, the reel's number on the thumbnail and a thumbnail for Facebook, built on 31 Dec (committed 1 Jan; owner gate 22 is open) on the branch `step-21-insights` (at the end of this file).
 
-**Next:** owner gate 20 (at the end of Step 20) and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
+**Just before it:** Step 21, `reel insights` (the numbers of the exported reels; `post.md` becomes `post.toml`), built on 30 Dec on the branch `step-21-insights` (committed 1 Jan). Owner gate 21 is open (at the end of Step 21).
+
+**Before it:** Step 20, `reel export` (a finished reel goes to Facebook or YouTube as a draft or scheduled), is built and merged into `main` (28 Dec, not pushed). The YouTube half of gate 20 works; on Facebook a first draft arrived on 30 Dec, and the rest of that half waits for the owner (at the end of Step 20). Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
+
+**Next:** owner gate 22 (at the end of Step 22), owner gate 21 (at the end of Step 21), owner gate 20 (at the end of Step 20) and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
 
 - [posting-plan.md](posting-plan.md): posting on a schedule. Step 20 built its first part (`reel export`); the rest is a plan only.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
@@ -1669,7 +1673,7 @@ Split on 28 Dec by the manager into T20.4a and T20.4b, as T20.3 was. Together th
 - **Done when:** tested against the pretend server: the thumbnail only after the processing; a refused, late or lost thumbnail keeps the arrival; the record written before the wait; the language fields; the link opened, and no test opens a real browser; `make check` passes.
 
 ### Owner gate 20
-- **Status:** open. YouTube: the owner logged in and exported `13-cherry-to-bean` as a draft on 28 Dec ("it works"). After T20.6 the owner said the YouTube upload works and needs no more testing. Still to try: a scheduled one, the login after 7 days (the project is External in Testing: Personal mode was not offered), and all of Facebook
+- **Status:** open. YouTube: the owner logged in and exported `13-cherry-to-bean` as a draft on 28 Dec ("it works"). After T20.6 the owner said the YouTube upload works and needs no more testing. Still to try: a scheduled one, the login after 7 days (the project is External in Testing: Personal mode was not offered), and the rest of Facebook (a first Facebook draft, `06-third-cup-blessing`, arrived on 30 Dec)
 - The owner makes the Google project and the Meta app with the guide, and runs `reel connect` for each.
 - Then the owner exports one reel with a real voice take to both as drafts, then one scheduled, and checks the fields, the sound and the AI label. Once one is live (only after the paid ElevenLabs plan): a look at it logged out. After 8 days: YouTube once more.
 - Nothing goes public before the paid ElevenLabs plan.
@@ -1679,3 +1683,176 @@ Split on 28 Dec by the manager into T20.4a and T20.4b, as T20.3 was. Together th
 ### Not in this step
 - An approval list, weekly slots and automatic runs (they stay in [posting-plan.md](posting-plan.md)); posting the first comment, a Facebook thumbnail, view numbers, Instagram, TikTok.
 - Making the sound stereo: only if Facebook refuses the mono test draft.
+
+---
+
+## Step 21: `reel insights` shows how the exported reels do
+
+- **Status:** built (30 Dec, every task done and approved); owner gate 21 is open; committed 1 Jan 2027. Planned and started 30 Dec 2026 at the owner's word ("sure and use manager agent with builder and reviwer agent"), on its own branch, `step-21-insights`, made from `main`. Gates 17 and 20 are still open and do not block it.
+
+**Goal:** `uv run reel insights` lists every reel that `reel export` sent, with its numbers from YouTube and Facebook. Before that, the post text becomes a strict `post.toml`, and `exports.json` keeps the video's id.
+
+The owner, 30 Dec: "Now we have facebook page and Youtube channel connected. We need command to reels insights only reel that generated by ours application. Once we post to Youtube or facebook , we save the reel id. plus we need to change post.md to something more strict format like toml or yaml."
+
+**Checked on 30 Dec, in the official docs and in the project (nothing was called with a login):**
+1. **YouTube numbers.** `GET https://youtubeanalytics.googleapis.com/v2/reports` ([reference](https://developers.google.com/youtube/analytics/reference/reports/query)) needs the scope `yt-analytics.readonly`, and the page says `youtube.readonly` is now needed too (we have that one). `filters=video==<id>,<id>` takes up to 500 ids, `ids=channel==MINE`. The answer ends at the last day for which every asked metric is ready, so the newest days can be missing. [Metrics](https://developers.google.com/youtube/analytics/metrics): `averageViewDuration` (seconds), `averageViewPercentage` (leaves out looping), `shares`, `subscribersGained`, `views`, `likes`, `comments`. The Data API's `videos` list gives the view, like and comment counts and the privacy status with the login we have; a deleted video is missing from its answer.
+2. **Facebook numbers.** `GET graph.facebook.com/v27.0/<video id>/video_insights` ([reference](https://developers.facebook.com/docs/graph-api/reference/video/video_insights/)) lists the permissions `read_insights` and `pages_manage_engagement`, and a Page token. Reel metrics, all totals to date (`lifetime`): `fb_reels_total_plays` (with replays), `blue_reels_play_count` (without), `post_video_avg_time_watched` (milliseconds, with replays), `post_video_likes_by_reaction_type`, `post_video_social_actions` (comments and shares), `post_video_followers`. Reach is left out: Meta removed several reach numbers in 2026.
+3. **Keeping numbers.** YouTube's [policies](https://developers.google.com/youtube/terms/developer-policies) (III.E.4) allow keeping them as long as needed for a logged-in owner, if the login and that the video still exists are checked every 30 days.
+4. **What is there.** `exports.json` holds the id only inside the link. Three exist: `13-cherry-to-bean` and `14-dark-roast-caffeine` (YouTube), `06-third-cup-blessing` (Facebook, sent 30 Dec, so a first Facebook export arrived). There are 21 `videos/*/post.md`, one in `profiles/coffee-bd/marketing/campaigns/2026-12-p11-hill-coffee/`, and 9 in `archive/`.
+
+**Not proven, so gate 21 tests it:** that a Facebook draft keeps its id after it is published; what each place answers for a draft; that every Facebook metric above still answers.
+
+**Decided in this plan:**
+1. **`post.toml` replaces `post.md`.** TOML, as every other settings file; Python reads it without a new library. It holds the reminders, the Facebook text, the first comment, and YouTube's title, description and tags (a real list). An unknown name is an error. YouTube's limits and "each place needs only its own part" stay as they are. The engine reads only `post.toml`; when only a `post.md` is there, the message says so. `reel check` also checks a `post.toml` that is there; a missing one is no fault of a brief.
+2. **The id is a field of its own** in each record of `exports.json`, and required.
+3. **Only our reels:** the command asks only about ids in the `exports.json` files, never for a list of the channel or the Page.
+4. **One new port, "insights",** separate from "channel" because it only reads, with a YouTube adapter, a Facebook adapter and a fake. No new library.
+5. **What a row shows:** reel, place, state (draft, scheduled, public, deleted), views, average watch time in seconds and as a share of the reel, likes, comments, shares, new followers. One row per place, never a total over both, because they count views differently. A number a place does not give is shown as missing, never as 0. The share may be over 100%.
+6. **The numbers are kept:** `videos/<id>/insights.json`, one entry per place, video and day; a second run on one day replaces that day's entry. When YouTube says a video is gone, its kept YouTube numbers are removed (point 3 above); a failed login or lost connection never removes anything.
+7. **Each place alone:** one failing does not stop the other. Exit codes: 0 all read (also when nothing was exported yet), 2 something asked for is wrong, 3 a place failed.
+8. **The logins:** `reel connect` asks for the new permissions and checks them. An old login still works for `reel export`; `reel insights` then says to run `reel connect` again.
+9. **It only reads and costs nothing,** so an agent may run it without asking.
+
+**Rules for every task here:** those of Step 20: the builder and the reviewer never call YouTube, Facebook or Google, and never read or print the real `.env`; local pretend servers stand in; tests use made-up videos; no secret in any message. One review per task, a second only for a blocking or should-fix finding.
+
+**Numbers:** README decision 153; behaviours from B128, given out by the manager.
+
+**Order:** T21.1 → T21.2 → T21.3 (as T21.3a → T21.3b) → T21.4 → T21.5 → T21.6 → owner gate 21.
+
+**Behaviour numbers** (set by the manager on 30 Dec, so each task names its tests after them; T21.6 writes the rows in `docs/behaviour.md`, and B119 is updated there to name `post.toml`):
+- B128 (T21.1): `post.toml` is read strictly: an unknown name, a wrong type or broken TOML (with its line) is named; a `post.md` alone is named as the old form; `reel check` checks a `post.toml` that is there.
+- B129 (T21.2): each record of `exports.json` holds the video's id, and it is required.
+- B130 (T21.3): `reel insights` asks only about the ids in `exports.json`; one row per place, never a total; a number a place does not give is missing, never 0.
+- B131 (T21.3): the numbers are kept in `insights.json`, one entry per place, video and day; a second run on a day replaces it; a deleted YouTube video loses its kept YouTube numbers; a failure removes nothing.
+- B132 (T21.3): each place runs alone; exit codes 0, 2, 3.
+- B133 (T21.4): the YouTube numbers and the new YouTube permission in `reel connect`.
+- B134 (T21.5): the Facebook numbers and the new Facebook permissions in `reel connect`.
+
+**Details decided by the manager** (30 Dec, smallest option, from the plan):
+- `post.toml` has `reminders` (a list of texts) and `first_comment` (a text) at the top, a `[facebook]` table with `text`, and a `[youtube]` table with `title`, `description` and `tags` (a list of texts). Every name is optional in the file; each place needs only its own table. Blank lines at the start and end of a text are dropped, as the old reader did; the inside stays exactly.
+- `reel check` names a `post.toml` problem as an error in its list (a table that is there is checked whole); a missing `post.toml`, or a missing table, is no fault.
+- The campaign file `profiles/coffee-bd/marketing/campaigns/2026-12-p11-hill-coffee/post.md` is not converted (T21.1 review): it is a marketing note (the post in a copy box, ready replies, a watch list), not the engine's format; the old reader fails on it, no engine code reads it, and `videos/11-hill-coffee/post.toml` holds that reel's post text. So T21.1 converts and proves 21 files, not 22. T21.6 makes sure no doc presents that note as the engine's format.
+- A tag with a comma inside is refused (T21.1 review): before, a comma always parted two tags, and YouTube would refuse it only at sending.
+- T21.6 says in the format's documentation that in `"""` texts a backslash starts an escape (T21.1 review).
+- T21.2: `send` gives back the video's id and its link together; the record's new field is `video_id`, written before `link`; the thumbnail call is given the id, not the link. The three real files get one line each, `video_id`, taken from their links (`1173147952111543`, `-YhYB1EQTmQ`, `YVn3VtYMUgM`); the manager keeps copies of them first.
+- T21.3: the run has two parts. First the files: a reel id that is not there, an `exports.json` or `insights.json` that cannot be read, or an exported reel whose page has no `[export]` id for that place stops everything with exit 2, and no place is asked (an `insights.json` that cannot be read is never written over). Then each place alone: anything that goes wrong when the place is asked (no login, an ended login, a login for another channel or Page, an old login without the new permission, a lost connection, an answer the place refuses) stops only that place, and the exit code is 3; the other place is still read and shown.
+- T21.3: the port has two calls: who is logged in, and the numbers of a list of ids (one call per place, as YouTube takes up to 500 ids at once); it gives an answer for every id asked. A row's numbers: views, average watch time in seconds, likes, comments, shares, new followers, each missing when the place does not give it. The share of the reel is worked out by the engine: the average watch time over the reel's length, which the video inspector measures from the recorded build; missing when the build file is gone.
+- T21.3: `insights.json` is a list of entries, each: place, video id, day (this Mac's date), the time it was read, the state and the numbers (a missing number is `null`). A second run on one day replaces that day's entry of that place and video. When YouTube says a video is deleted, every kept YouTube entry of that video id is removed and none is added; a deleted Facebook video keeps its entries (point 3 of what was checked is about YouTube only).
+- T21.3: a reel sent twice (`--again`) gives a row for each video id. With nothing exported, `reel insights` says so and exits 0 without asking any place; `reel insights <id>` of a reel that was not exported does the same.
+- T21.3a review: each recorded build is measured once, in the first part, before any place is asked; a build file that is gone gives a missing share; an error of the video inspector itself is not caught there and goes up (the command names it, T21.3b), so it stops the run before a place is asked and nothing is written. With two pages naming different ids for one place, that place fails (only coffee-bd exports; the owner decides if a second page starts).
+- T21.3b: until T21.4 and T21.5 build the real adapters, the wiring's builder of each place's insights says "not built yet" as a tool that is not ready; the tests give the command fakes. An error that reaches the command (the video inspector's, or one no place caught) is named in one line with exit 3, as `reel export` does.
+- T21.4, from the official pages read again on 30 Dec ([query](https://developers.google.com/youtube/analytics/reference/reports/query), [videos.list](https://developers.google.com/youtube/v3/docs/videos/list)): the state and the view, like and comment counts come from the Data API's `videos` list (`part=status,statistics`, at most 50 ids a request; an id missing from `items` is deleted), because they are current; shares, new followers (`subscribersGained`) and the average watch time (`averageViewDuration`, seconds) come from one Analytics report with `dimensions=video` and `filters=video==<ids>` (up to 500 ids; the page says a filter with several values may be added to the dimensions to give one row per video), with `sort=-views` and `maxResults` 200, so at most 200 ids a request. A video with no Analytics row has those three missing. The report runs from a fixed first day, 2026-12-01 (`reel export` was built in December 2026, so no exported reel is older), to today's date in UTC (that an end day ahead of Google's own day is taken is not proven; gate 21 shows it). States: `public` is public; `private` with a `publishAt` still ahead is scheduled; `private` otherwise is a draft; `unlisted` (we never send it) counts as public, as anyone with the link can watch it. The new permission is `yt-analytics.readonly`; `reel connect --youtube` asks for it and checks that Google's answer grants all three. Not on the pages, so the pretend server copies Google's usual error form and gate 21 tests it: the answer to a login without the permission (403, `insufficientPermissions` or `ACCESS_TOKEN_SCOPE_INSUFFICIENT`), and to the Analytics API not switched on (403, `accessNotConfigured` or `SERVICE_DISABLED`).
+- T21.5, from the official pages read on 30 Dec ([video_insights](https://developers.facebook.com/docs/graph-api/reference/video/video_insights/), [Reels guide](https://developers.facebook.com/docs/video-api/guides/reels-publishing), [errors](https://developers.facebook.com/docs/graph-api/guides/error-handling)): the state comes from `GET /<video id>?fields=status` (the Reels guide: `publishing_phase.publish_status` is draft, scheduled or published; published is public); only an answer with code 100 and subcode 33 (the object does not exist) makes a video deleted, any other refusal is an error. The numbers come from one `GET /<video id>/video_insights?metric=...&period=lifetime` per video: views `fb_reels_total_plays` (with replays, as YouTube counts a Short's views), average watch time `post_video_avg_time_watched` (milliseconds, made seconds), likes the sum of `post_video_likes_by_reaction_type`, comments and shares from `post_video_social_actions`, new followers `post_video_followers`. When Facebook refuses the request as a whole with code 100 (a metric that is no longer valid; Meta removed Page metrics on 15 Jun 2026), each metric is asked alone, and one refused alone is missing. A value whose form is not understood is missing, never 0. Errors: 190 is an ended login ("run `reel connect --facebook` again"); 10 and 200 to 299 a missing permission (the login is from before `reel insights`: connect again); 4, 17, 32, 613 and 80001 are temporary; any other refusal is told in Facebook's words without secrets. The new permissions are `read_insights` and `pages_manage_engagement`; `reel connect --facebook` checks them with the three of step 20. Not on the pages, so gate 21 tests them: the form of the two map values (reaction and action names), what a draft answers, and that the code 100 and subcode 33 answer is what a deleted video gives.
+- T21.5 review: both maps follow one rule, the safe one: a reaction or action that is not in its map is missing, and an empty map gives missing, never 0 (a real `{"like": 0}` stays 0); only the map form is read for reactions. When every metric is refused alone, the place has failed, in Facebook's words (code 100 is also Facebook's general "invalid parameter"). Gate 21 shows the real forms.
+- The proof of the conversion is a throwaway script in the manager's scratchpad that reads each old file with the old reader (from git) and each new file with the new reader; it can be run again by the reviewer.
+
+### T21.1 The post text becomes `post.toml`
+- **Status:** done (30 Dec, approved in the second review round; 21 files converted and proven equal, the 21 old files kept in `archive/post-md/<id>/post.md`; the campaign note stays, see the manager's details)
+- **Needs:** nothing
+- **Do:** plan point 1. The new reader replaces the old one, `reel export` uses it, and `reel check` checks the file when it is there. Convert the 21 files in `videos/` and the one in `marketing/campaigns/` (that one turned out to be a marketing note and stays; see the manager's details). This one conversion may use a throwaway script outside the project. Prove for every file that the old reader and the new one give the same texts, character for character, before the old reader is removed. `videos/` is not in git, so first copy the 21 old files to `archive/post-md/<id>/post.md`, check the copies, and only then take the old ones away. A file that does not convert exactly stays and is reported.
+- **Out of scope:** changing any text; the 9 files in `archive/`; `exports.json`.
+- **Done when:** a test for every part, each missing, empty, misspelled or wrongly typed part, each YouTube limit at its edge, Bangla text and hashtags kept exactly, broken TOML named with its line; the 21 converted files are proven equal; `make check` passes.
+
+### T21.2 The id in `exports.json`
+- **Status:** done (30 Dec, approved in the first review round; the three real files each got their `video_id` line)
+- **Needs:** T21.1
+- **Do:** plan point 2: what `send` gives back holds the id and the link, and both are recorded. Fill in the id in the three real files from their links, and change nothing else in them.
+- **Out of scope:** any reading of numbers.
+- **Done when:** tests for both adapters, the fake and the record; the three real files are read by the engine; `make check` passes.
+
+### T21.3 The command, with the fake
+- **Status:** split into T21.3a and T21.3b (below)
+- **Needs:** T21.2
+- **Do:** plan points 3 to 7 and 9: the port, its fake and contract tests, `reel insights` and `reel insights <id>`, the rows, the kept numbers and the exit codes. The time comes from the clock port. The place's ids come from the page's `[export]`; a login for another channel or Page is refused, as in `reel export`.
+- **Out of scope:** the real adapters, `reel connect`.
+- **Done when:** each point has a test without a network, among them: a missing number is not 0, a failed place removes nothing, a second run on one day; `make check` passes.
+
+Split on 30 Dec by the manager into T21.3a and T21.3b, because the whole was too big for one review (as T20.2 was). Together they do all of T21.3 above.
+
+### T21.3a The numbers, with the fake
+- **Status:** done (30 Dec, approved in the second review round)
+- **Needs:** T21.2
+- **Do:** the "insights" port, its fake and its contract tests; in the application: which ids to ask (only `exports.json`), the check of the files and the page's ids, each place alone with the login check, the rows, the kept numbers in `insights.json`, and the outcome with its exit code (B130, B131, B132). The time comes from the clock port.
+- **Out of scope:** the command, the wiring, the real adapters, `reel connect`.
+- **Done when:** each point of T21.3 has a test without a network, among them: a missing number is not 0, a failed place removes nothing, a second run on one day, a deleted YouTube video; `make check` passes.
+
+### T21.3b The command
+- **Status:** done (30 Dec, approved in the second review round)
+- **Needs:** T21.3a
+- **Do:** `reel insights` and `reel insights <id>` through the wiring and the CLI, run in the project folder as `reel status` is; the rows printed and the exit codes.
+- **Out of scope:** the real adapters (T21.4, T21.5), `reel connect`.
+- **Done when:** CLI tests without a network for both forms and the three exit codes; `make check` passes.
+
+### T21.4 YouTube
+- **Status:** done (30 Dec, approved in the second review round)
+- **Needs:** T21.3
+- **Do:** the YouTube adapter (point 1 of what was checked) and the new permission in `reel connect --youtube` (plan point 8). Read the official pages again for the exact request of several videos.
+- **Done when:** tests against the pretend server: draft, scheduled, public, deleted, newest days missing, an old login without the permission, an ended login, the API not switched on in the Google project; no secret shown; `make check` passes.
+
+### T21.5 Facebook
+- **Status:** done (30 Dec, approved in the second review round)
+- **Needs:** T21.4
+- **Do:** the Facebook adapter (point 2 of what was checked) and the new permissions in `reel connect --facebook` (plan point 8).
+- **Done when:** tests against the pretend server: draft, scheduled, public, deleted, one metric refused while the others answer, a missing permission, a cancelled token; no secret shown; `make check` passes.
+
+### T21.6 The documents
+- **Status:** done (30 Dec, approved in the second review round; two optional nits left in `docs/setup.md`: a doubled "Personal mode was not offered" in the 7-day part, and backticks inside a code span in one row of the message table)
+- **Needs:** T21.5
+- **Do:** README decision 153, `docs/behaviour.md`, `docs/architecture.md`, `docs/build-order.md`, `docs/posting-plan.md` (view statistics are no longer outside), `AGENTS.md` (the command, `post.toml`), every other place that names `post.md`, and `docs/setup.md`: the new permissions click by click. Also there: whether Google's documents offer a safe way out of the login that ends every 7 days (for example publishing the app without verification), with the link, and what is not proven.
+- **Done when:** nothing current names `post.md` as the file to write; `make check` passes.
+
+### Owner gate 21
+- **Status:** open
+- The owner switches on the YouTube Analytics API, runs `reel connect --youtube` and `reel connect --facebook` with the new permissions, then `uv run reel insights`.
+- The three exported reels are there and nothing else. Once one reel per place is public (after the paid ElevenLabs plan): its numbers are compared with YouTube Studio and Meta Business Suite, and the Facebook reel is still found after it was published from a draft.
+
+### Not in this step
+- The curve of where viewers leave, automatic daily runs, using the numbers to choose topics, comments' text, Instagram, TikTok.
+
+---
+
+## Step 22: the reel's number on the thumbnail, and a thumbnail for Facebook
+
+- **Status:** built (31 Dec); owner gate 22 is open; committed 1 Jan 2027. Planned and started 31 Dec 2026 at the owner's word ("create a task and trigger builder agent"). Built in the working tree of `step-21-insights`, because step 21 was not committed yet. Gates 17, 20 and 21 are still open and do not block it.
+
+**Goal:** the thumbnail that `reel export` sends shows the reel's number, like `#6`, and goes to Facebook as well as YouTube.
+
+The owner, 31 Dec: "I would love to add Reel ID like #1 to the somewhere on the Thumbnail like on bottom right or somewhere", then "Can we sent facebook the thumbnail ?".
+
+**Checked on 31 Dec, in the official docs (nothing was called with a login):**
+1. **Facebook.** The [Reels guide](https://developers.facebook.com/documentation/video-api/guides/reels-publishing) says "Add a custom cover photo for your reel" and links to [`POST /<video id>/thumbnails`](https://developers.facebook.com/docs/graph-api/reference/video/thumbnails/): `source` (an image file, required) and `is_preferred` (`true` makes it the one shown), at most 10 MB, best in the video's own shape. The permissions listed for it: `pages_read_user_content`, `pages_manage_engagement`, `pages_show_list`. Our login checks the last two, not the first.
+2. **YouTube.** [`thumbnails.set`](https://developers.google.com/youtube/v3/docs/thumbnails/set) takes a JPEG or PNG of up to 50 MB (2 MB before September 2026).
+
+**Not proven, so gate 22 tests it:** that Facebook takes a cover on a draft or scheduled reel, that it shows it, and whether `pages_read_user_content` is really needed.
+
+**Decided in this plan:**
+1. **The number** is the one at the start of the video folder's name: digits, then a hyphen. Zeros in front are dropped (`06-third-cup-blessing` is `#6`) and the digits stay as they are (`#6`, not `#৬`). A name without one (`coffeehouse`), or with the number 0, gets no number, and that is no fault.
+2. **The look:** a pill at the top right, not the bottom right, where YouTube may put the video's length. Its font, text colour, background and padding are the page's `[text]` label settings. The new optional table `[thumbnail_number]` in `settings.toml` holds only `size` (of the text), `from_right` and `from_top` (the space between the pill and the frame's edges), whole pixels of the finished frame. A page without the table gets no number: its thumbnail is sent as before. coffee-bd gets the table: `size = 140`, `from_right = 60`, `from_top = 60`.
+3. **Only on the thumbnail.** The painted picture and the video are never changed. The numbered picture is a new file, `output/<id>-thumbnail.png`, the first scene's picture filling the page's frame (1080 x 1920 for coffee-bd) with the pill on it. Each export writes it again.
+4. **The owner's `input/thumbnail.png` wins** and is sent exactly as it is, with no number.
+5. **When it is made:** after every check has passed and before anything is sent. A refused export writes no picture. A font that is missing is one of the check's problems. A picture that cannot be made stops the export before any upload (exit 3).
+6. **One new port, "thumbnail maker",** with one call: put this text on this picture and write the result. The adapter is in `adapters/pillow/` and uses the pill and the frame-filling that are already there; with a fake and a contract test. Not a part of the renderer port, because the export needs nothing else of it. No new library.
+7. **Facebook gets the thumbnail too,** the same file as YouTube, for every page. It goes after `exports.json` is written. `send` has already waited until Facebook processed the video, so there is no second wait. One request, `multipart/form-data` built with Python's built-in parts, the token in the header.
+8. **No picture at all** is now refused before any upload for Facebook too, as for YouTube.
+9. **A thumbnail that fails** on either place keeps the arrival, exits 1, says why, and names the picture and the place to set it by hand: YouTube Studio or Meta Business Suite. Each place alone, as before.
+10. **The permission:** `reel connect --facebook` keeps checking its five permissions, because the sixth is not proven to be needed. `docs/setup.md` tells the owner to tick `pages_read_user_content` as well, and says why. When Facebook refuses the thumbnail for a missing permission, the message names it. An old login still works for the export itself.
+
+**Rules:** those of Step 20: the builder never calls YouTube, Facebook or Google, never runs `reel export` or `reel connect`, and never reads or prints the real `.env`; local pretend servers stand in; tests use made-up videos; no secret in any message.
+
+**Numbers:** README decision 154; behaviours B135 to B137:
+- B135: the thumbnail shows the reel's number when the page has `[thumbnail_number]` and the folder's name starts with one; the painted picture is unchanged; the owner's own thumbnail is sent as it is; a refused export writes nothing.
+- B136: Facebook gets the thumbnail after the record is written, as the preferred one; no picture at all is refused before any upload.
+- B137: a thumbnail Facebook refuses, or a lost connection there, keeps the arrival, exits 1 and says what to do, with no secret in the message.
+
+### T22.1 The number, the Facebook thumbnail and the documents
+- **Status:** done (31 Dec, by the builder at the owner's word; read by the main session, with no reviewer round; one fix after it: the picture is sent to Facebook as the kind its name says, not always as PNG)
+- **Needs:** T21.6 (built, not committed)
+- **Do:** plan points 1 to 10. In the documents: README decision 154, with a "changed by 154" note at 151; the rows B135 to B137 in `docs/behaviour.md`, and B126 made true again; `docs/architecture.md` (the port, the channel's row, the export command, the new output file); `docs/setup.md` (the thumbnail part, the Facebook permissions, the files table, the troubles table); `docs/build-order.md` if it lists the steps; `docs/posting-plan.md` and `AGENTS.md` where they speak of the thumbnail; the settings documentation wherever the other tables of `settings.toml` are described.
+- **Out of scope:** the number inside the video; a number on `input/thumbnail.png`; changing thumbnails already sent; `reel connect`; Instagram and TikTok; committing.
+- **Done when:** tests for the number of a name (`06-...`, `14-...`, `100-...`, no number, `0-...`, Bangla digits, digits with no hyphen); the pill is inside the frame at the top right and the rest of the picture is unchanged; a picture smaller than the frame; a page without the table; the owner's own picture; a missing font; nothing written on a refusal; the Facebook request seen by the pretend server (the picture's bytes, `is_preferred`, the token only in the header), a refusal, a missing permission, a lost connection, one place failing alone; the contract test on the fake and the real adapter; the documents quote the real messages and call what is not proven not proven; `make check` passes.
+
+### Owner gate 22
+- **Status:** open
+- The owner exports one reel to Facebook as a draft and looks: does the cover show the number? If Facebook refuses, the message says why. The first try may need a new token with `pages_read_user_content` and `reel connect --facebook`.
+- The owner looks at `output/<id>-thumbnail.png` and says whether the size and the place of the number are right (three numbers in the page's `settings.toml`).
+- On YouTube the same with one reel, when one is exported anyway.

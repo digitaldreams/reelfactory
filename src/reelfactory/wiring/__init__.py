@@ -1,7 +1,8 @@
 """The wiring: the only code that creates concrete adapters and joins the parts into a run.
 
 It gives the CLI plain functions (`make_video`, `check_brief`, `check_tools`, `show_status`,
-`clean_up`, `show_script`, `export_video`, `connect_login`). Each returns the outcome to print
+`clean_up`, `show_script`, `export_video`, `read_insights`, `connect_login`). Each returns the
+outcome to print
 and the exit code, and prints nothing itself. What an error means is the manager's decision:
 the wiring only hands it the setup and the pipeline to run.
 """
@@ -28,7 +29,7 @@ from reelfactory.application.report import ReportStation
 from reelfactory.application.review import ReviewStation
 from reelfactory.application.station import StationRunner
 from reelfactory.application.status import describe_videos
-from reelfactory.application.validate import ValidateStation, check_outcome, run_validate
+from reelfactory.application.validate import ValidateStation, check_outcome, validate_for_check
 from reelfactory.application.voice import VoiceStation
 from reelfactory.application.voice_script import write_voice_script
 from reelfactory.application.voice_take import VoiceTakeStation
@@ -56,6 +57,7 @@ from reelfactory.wiring.adapters import (
 )
 from reelfactory.wiring.connecting import connect_login as connect_login  # the CLI's entry
 from reelfactory.wiring.exporting import export_video as export_video  # the CLI's entry
+from reelfactory.wiring.insights import read_insights as read_insights  # the CLI's entry
 from reelfactory.wiring.secrets import read_secrets
 
 # The take cutter is not a profile port; `reel doctor` names it by this.
@@ -238,7 +240,7 @@ def _warnings_of(brief_path: Path) -> tuple[ValidationWarning, ...]:
     project = _open_project(brief_path)
     check_choices(project.profile)
     renderer = build_renderer(project.profile)
-    return run_validate(
+    return validate_for_check(
         project.brief, project.profile, project.place.video_folder, project.files, renderer
     )
 

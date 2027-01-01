@@ -99,6 +99,29 @@ def test_b123_a_google_error_leaves_the_env_as_it_was(tmp_path: Path, google: Pl
     assert (tmp_path / ".env").read_text(encoding="utf-8") == ENV
 
 
+def test_b133_an_unticked_permission_stops_and_saves_nothing(
+    tmp_path: Path, google: PlayedGoogle
+) -> None:
+    (tmp_path / ".env").write_text(ENV, encoding="utf-8")
+    google.token_answer = Answer(
+        200,
+        {
+            "access_token": ACCESS_TOKEN,
+            "refresh_token": REFRESH_TOKEN,
+            "scope": "https://www.googleapis.com/auth/youtube.upload "
+            "https://www.googleapis.com/auth/youtube.readonly",
+        },
+    )
+
+    outcome = connect(tmp_path, google, PretendBrowser())
+
+    assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
+    assert "yt-analytics.readonly" in outcome.message
+    assert "tick" in outcome.message
+    assert_no_secret(outcome.message)
+    assert (tmp_path / ".env").read_text(encoding="utf-8") == ENV
+
+
 @pytest.mark.parametrize(
     ("env", "named", "not_named"),
     [

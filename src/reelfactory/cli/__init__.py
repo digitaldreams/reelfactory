@@ -15,6 +15,7 @@ from reelfactory.wiring import (
     connect_login,
     export_video,
     make_video,
+    read_insights,
     show_script,
     show_status,
 )
@@ -124,6 +125,16 @@ def export(
 ) -> None:
     """Upload the finished video as a draft, or scheduled. It never publishes at once."""
     _print_and_exit(export_video(Path(), video_id, youtube, facebook, at, again))
+
+
+@app.command()
+def insights(
+    video_id: Annotated[
+        str | None, typer.Argument(help="One video's folder name under videos/ (default: all)")
+    ] = None,
+) -> None:
+    """Show the numbers of the reels you exported. It only reads."""
+    _print_and_exit(read_insights(Path(), video_id))
 
 
 @app.command()

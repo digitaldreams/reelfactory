@@ -165,3 +165,10 @@ def test_coffee_has_the_slides_and_keeps_its_push_in_and_still() -> None:
     assert camera.moves["pan left"].across_to < camera.moves["pan left"].across_from
     assert camera.moves["tilt up"].down_to < camera.moves["tilt up"].down_from
     assert camera.moves["tilt down"].down_to > camera.moves["tilt down"].down_from
+
+
+def test_b135_the_coffee_profile_numbers_its_thumbnails_at_the_top_right() -> None:
+    numbered = load_profile("coffee-bd", profile_text_files(COFFEE)).settings.thumbnail_number
+
+    assert numbered is not None
+    assert (numbered.size, numbered.from_right, numbered.from_top) == (140, 60, 60)

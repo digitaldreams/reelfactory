@@ -38,9 +38,13 @@ JOB_FILE = "job.json"  # directly in the video's folder: the saved job
 BRIEF_FILE = "brief.md"  # directly in the video's folder: the brief the human wrote
 ERROR_LOG_FILE = "error.log"  # directly in the video's folder: the log of an unknown error
 PREVIEW_FILE = "preview.png"  # directly in the video's folder: the still pictures before rendering
-POST_FILE = "post.md"  # directly in the video's folder: the text that goes with the reel (B119)
+OLD_POST_FILE = "post.md"  # the old form: only named in a message, never read
+POST_FILE = "post.toml"  # directly in the video's folder: the text that goes with the reel (B119)
 THUMBNAIL_FILE = "input/thumbnail.png"  # in the video's folder: the owner's own thumbnail (B126)
 EXPORTS_FILE = "exports.json"  # directly in the video's folder: where each build was sent (B122)
+INSIGHTS_FILE = (
+    "insights.json"  # directly in the video's folder: the numbers read from the places (B131)
+)
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
 
 
@@ -121,6 +125,11 @@ def asset_places_as_text(video_id: str, profile_name: str) -> tuple[str, ...]:
 def video_file(video_id: str, number: int) -> str:
     """Where build `number` of the video lies, relative to the video's folder (README 38)."""
     return f"{OUTPUT_FOLDER}/{video_id}-{number}.mp4"
+
+
+def numbered_thumbnail_file(video_id: str) -> str:
+    """Where the thumbnail with the reel's number on it lies; each export writes it again."""
+    return f"{OUTPUT_FOLDER}/{video_id}-thumbnail.png"
 
 
 def look_sheet_file(video_id: str, number: int) -> str:

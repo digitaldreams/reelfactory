@@ -78,22 +78,30 @@ def test_it_says_who_is_logged_in(channel: Channel) -> None:
     assert account.name
 
 
-def test_a_draft_gives_back_a_link(channel: Channel, tmp_path: Path) -> None:
-    assert channel.send(video_in(tmp_path), POST, None)
+def test_b129_a_draft_gives_back_the_video_id_and_a_link(channel: Channel, tmp_path: Path) -> None:
+    arrival = channel.send(video_in(tmp_path), POST, None)
+
+    assert arrival.video_id
+    assert arrival.link
 
 
-def test_a_scheduled_send_gives_back_a_link(channel: Channel, tmp_path: Path) -> None:
+def test_b129_a_scheduled_send_gives_back_the_video_id_and_a_link(
+    channel: Channel, tmp_path: Path
+) -> None:
     moment = datetime(2027, 1, 5, 19, 0, tzinfo=UTC)
 
-    assert channel.send(video_in(tmp_path), POST, moment)
+    arrival = channel.send(video_in(tmp_path), POST, moment)
+
+    assert arrival.video_id
+    assert arrival.link
 
 
 def test_a_sent_video_can_be_given_a_thumbnail(channel: Channel, tmp_path: Path) -> None:
     picture = tmp_path / "scene.png"
     picture.write_bytes(b"picture")
-    link = channel.send(video_in(tmp_path), POST, None)
+    arrival = channel.send(video_in(tmp_path), POST, None)
 
-    channel.set_thumbnail(link, picture)
+    channel.set_thumbnail(arrival.video_id, picture)
 
 
 def test_a_time_without_a_zone_is_refused(channel: Channel, tmp_path: Path) -> None:
@@ -135,5 +143,17 @@ def channel_without_login(request: pytest.FixtureRequest) -> Channel:
 def test_nobody_logged_in_is_not_ready_with_a_hint(channel_without_login: Channel) -> None:
     with pytest.raises(ToolNotReadyError) as raised:
         channel_without_login.who_is_logged_in()
+
+    assert "reel connect" in raised.value.fix_hint
+
+
+def test_a_thumbnail_without_a_login_is_not_ready_with_a_hint(
+    channel_without_login: Channel, tmp_path: Path
+) -> None:
+    picture = tmp_path / "scene.png"
+    picture.write_bytes(b"picture")
+
+    with pytest.raises(ToolNotReadyError) as raised:
+        channel_without_login.set_thumbnail("video-1", picture)
 
     assert "reel connect" in raised.value.fix_hint

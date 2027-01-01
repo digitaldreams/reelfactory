@@ -12,6 +12,8 @@ A step is done only when the behaviours it covers in [behaviour.md](behaviour.md
 | 5 | **Studio:** writing guide, brief template, coffee profile | an agent writes a brief that passes `reel check` without hand edits |
 | 6 | **Bangla, before going live:** Bangla voice adapter and number words, fonts, word timing | a Bangla video sounds and reads well enough to post |
 | 7 | **Proof:** a second profile with another image provider | it works with no engine change outside the new adapter |
+| 21 | **Insights** (README 153; the plan is `docs/tasks.md` step 21): the post text becomes a strict `post.toml`, `exports.json` keeps each video's id, and `reel insights` reads how the exported reels do on YouTube and Facebook | the tests show one row per place and video with pretend servers; the owner's gate 21 runs `uv run reel insights` against the real accounts |
+| 22 | **The number on the thumbnail** (README 154; the plan is `docs/tasks.md` step 22): the thumbnail shows the reel's number, like `#6`, and Facebook gets the thumbnail too | the tests make the numbered picture and show the pretend Facebook the request; the owner's gate 22 exports one reel to Facebook as a draft and looks at the cover |
 
 Supplied images come before generated ones because painting is slow on the 16 GB Mac,
 so the line should work before painting joins it.

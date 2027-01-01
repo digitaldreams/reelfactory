@@ -1,4 +1,4 @@
-"""The export settings and the post text the export tests of the CLI share."""
+"""The export settings and the post.toml text the export tests of the CLI share."""
 
 EXPORT_PART = """
 [export]
@@ -8,28 +8,14 @@ youtube_channel_id = "UC1"
 youtube_category = 27
 facebook_page_id = "PG1"
 """
-POST = """Before posting:
-- Turn on the AI label.
+POST = """reminders = ["Turn on the AI label."]
+first_comment = "A comment"
 
-## Facebook Reel
+[facebook]
+text = "Text for Facebook."
 
-Text for Facebook.
-
-## YouTube Short
-
-**Title**
-
-A title
-
-**Description**
-
-A description
-
-**Tags**
-
-one, two
-
-## First comment (pin it, both places)
-
-A comment
+[youtube]
+title = "A title"
+description = "A description"
+tags = ["one", "two"]
 """

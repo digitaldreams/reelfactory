@@ -5,6 +5,7 @@ from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 import pytest
+from export_parts import POST
 from factory_line import job_of
 from sample_profile_files import sample_files
 
@@ -42,31 +43,6 @@ shortest_break_seconds = 0.6
 length_tolerance = 0.3
 kept_quiet_seconds = 0.15
 """
-POST = """Before posting:
-- Turn on the AI label.
-
-## Facebook Reel
-
-Text for Facebook.
-
-## YouTube Short
-
-**Title**
-
-A title
-
-**Description**
-
-A description
-
-**Tags**
-
-one, two
-
-## First comment (pin it, both places)
-
-A comment
-"""
 
 
 def local_text(moment: datetime) -> str:
@@ -91,7 +67,7 @@ class Setup:
             self.files.files[ROOT / "profiles" / "sample" / path] = text.encode()
         self.files.files[FOLDER / BUILD] = b"video"
         self.files.files[FOLDER / PICTURE] = b"picture"
-        self.files.files[FOLDER / "post.md"] = POST.encode()
+        self.files.files[FOLDER / "post.toml"] = POST.encode()
         self.save(self.finished_job())
 
     def finished_job(self, take: bool = True) -> Job:
@@ -131,6 +107,7 @@ class Setup:
             "build": build,
             "sent_at": "2026-12-27T10:00:00+00:00",
             "scheduled_for": None,
+            "video_id": "x",
             "link": "https://example.com/x",
         }
         self.files.files[FOLDER / "exports.json"] = json.dumps([record]).encode()
@@ -201,11 +178,146 @@ def test_b126_no_picture_for_the_thumbnail_is_refused_and_says_where_to_save_one
     assert "save one as demo/input/thumbnail.png" in problems_of(setup, (YOUTUBE,))
 
 
-def test_b126_facebook_alone_needs_no_thumbnail() -> None:
+def test_b136_facebook_alone_needs_a_thumbnail_too() -> None:
     setup = Setup()
+    assert setup.check((FACEBOOK,)).thumbnail == FOLDER / PICTURE
+
     del setup.files.files[FOLDER / PICTURE]
 
-    assert setup.check((FACEBOOK,)).thumbnail is None
+    problems = problems_of(setup, (FACEBOOK,))
+    assert "there is no picture for the thumbnail" in problems
+    assert "save one as demo/input/thumbnail.png" in problems
+
+
+def test_b136_both_places_get_the_same_thumbnail() -> None:
+    assert Setup().check(BOTH).thumbnail == FOLDER / PICTURE
+
+
+# --- the reel's number on the thumbnail (B135) ---
+
+THUMBNAIL_NUMBER_PART = """
+[thumbnail_number]
+size = 140
+from_right = 60
+from_top = 50
+"""
+FONT = ROOT / "shared" / "fonts" / "InterDisplay-Bold.ttf"
+NUMBERED_FOLDER = ROOT / "videos" / "06-third-cup"
+
+
+def numbered_setup(name: str = "06-third-cup") -> Setup:
+    """The same finished video under another folder name, in a page that asks for the number."""
+    setup = Setup(EXPORT_PART + THUMBNAIL_NUMBER_PART)
+    setup.files.files[FONT] = b"font"
+    folder = ROOT / "videos" / name
+    for path in [path for path in setup.files.files if path.is_relative_to(FOLDER)]:
+        setup.files.files[folder / path.relative_to(FOLDER)] = setup.files.files.pop(path)
+    setup.store.texts[folder] = setup.store.texts.pop(FOLDER)
+    return setup
+
+
+def test_b135_a_numbered_folder_in_a_page_with_the_table_plans_the_numbered_picture() -> None:
+    setup = numbered_setup()
+
+    plan = setup.check((YOUTUBE, FACEBOOK), video_id="06-third-cup")
+
+    assert plan.numbered is not None
+    assert plan.thumbnail == NUMBERED_FOLDER / "output" / "06-third-cup-thumbnail.png"
+    assert plan.numbered.output == plan.thumbnail
+    assert plan.numbered.source == NUMBERED_FOLDER / PICTURE
+    assert plan.numbered.text == "#6"
+    assert (plan.numbered.from_right, plan.numbered.from_top) == (60, 50)
+    assert plan.numbered.style.label_size == 140  # the table's size, not the label's own
+    assert plan.numbered.style.font_path == FONT
+    assert plan.numbered.style.label_background_colour == "#2B2B2B"  # the page's label look
+    assert (plan.numbered.frame_width, plan.numbered.frame_height) == (1080, 1920)
+
+
+def test_b135_the_check_itself_writes_nothing() -> None:
+    setup = numbered_setup()
+    before = dict(setup.files.files)
+
+    setup.check(video_id="06-third-cup")
+
+    assert setup.files.files == before
+
+
+def test_b135_a_page_without_the_table_gets_no_number() -> None:
+    setup = numbered_setup()
+    setup.files.files[ROOT / "profiles" / "sample" / "settings.toml"] = (
+        setup.files.files[ROOT / "profiles" / "sample" / "settings.toml"]
+        .decode()
+        .replace(THUMBNAIL_NUMBER_PART, "")
+        .encode()
+    )
+
+    plan = setup.check(video_id="06-third-cup")
+
+    assert plan.numbered is None
+    assert plan.thumbnail == NUMBERED_FOLDER / PICTURE
+
+
+def test_b135_a_folder_without_a_number_gets_none_and_that_is_no_fault() -> None:
+    setup = Setup(EXPORT_PART + THUMBNAIL_NUMBER_PART)
+    setup.files.files[FONT] = b"font"
+
+    plan = setup.check()  # the folder is `demo`
+
+    assert plan.numbered is None
+    assert plan.thumbnail == FOLDER / PICTURE
+
+
+def test_b135_the_owners_own_thumbnail_wins_and_gets_no_number() -> None:
+    setup = numbered_setup()
+    own = NUMBERED_FOLDER / "input/thumbnail.png"
+    setup.files.files[own] = b"own"
+
+    plan = setup.check(video_id="06-third-cup")
+
+    assert plan.thumbnail == own
+    assert plan.numbered is None
+
+
+def test_b135_a_supplied_picture_is_numbered_too() -> None:
+    setup = numbered_setup()
+    del setup.files.files[NUMBERED_FOLDER / PICTURE]
+    supplied = ROOT / "shared" / PICTURE
+    setup.files.files[supplied] = b"supplied"
+
+    plan = setup.check(video_id="06-third-cup")
+
+    assert plan.numbered is not None
+    assert plan.numbered.source == supplied
+
+
+def test_b135_a_missing_font_is_one_of_the_problems() -> None:
+    setup = numbered_setup()
+    del setup.files.files[FONT]
+    setup.sent_before(YOUTUBE)  # a second problem, so we see they are all named together
+
+    problems = problems_of(setup, (YOUTUBE,), video_id="06-third-cup")
+
+    assert "the font 'fonts/InterDisplay-Bold.ttf' for the number on the thumbnail" in problems
+    assert "videos/06-third-cup/" in problems
+
+
+def test_b135_a_missing_font_does_not_matter_when_the_owners_picture_is_sent() -> None:
+    setup = numbered_setup()
+    del setup.files.files[FONT]
+    setup.files.files[NUMBERED_FOLDER / "input/thumbnail.png"] = b"own"
+
+    assert setup.check(video_id="06-third-cup").numbered is None
+
+
+def test_b135_a_refused_export_has_no_plan_and_nothing_is_written() -> None:
+    setup = numbered_setup()
+    setup.files.files[NUMBERED_FOLDER / "post.toml"] = b""
+    before = dict(setup.files.files)
+
+    with pytest.raises(BriefWrongError):
+        setup.check(video_id="06-third-cup")
+
+    assert setup.files.files == before
 
 
 def test_b120_a_time_ahead_is_kept_as_a_moment_in_this_macs_time() -> None:
@@ -220,7 +332,7 @@ def test_b120_a_time_ahead_is_kept_as_a_moment_in_this_macs_time() -> None:
 
 def test_b120_only_the_asked_place_is_looked_at() -> None:
     setup = Setup()
-    setup.files.files[FOLDER / "post.md"] = POST.split("## YouTube Short")[0].encode()
+    setup.files.files[FOLDER / "post.toml"] = POST.split("[youtube]")[0].encode()
     setup.channels[YOUTUBE].account = None
 
     plan = setup.check((FACEBOOK,))
@@ -266,23 +378,34 @@ def test_b120_a_video_file_that_is_gone_is_refused_naming_it() -> None:
     assert "run `reel make`" in text
 
 
-# --- post.md ---
+# --- post.toml ---
 
 
-def test_b120_a_missing_post_md_is_refused() -> None:
+def test_b120_a_missing_post_toml_is_refused() -> None:
     setup = Setup()
-    del setup.files.files[FOLDER / "post.md"]
+    del setup.files.files[FOLDER / "post.toml"]
 
-    assert "post.md" in problems_of(setup)
+    assert "post.toml" in problems_of(setup)
 
 
-def test_b120_post_md_problems_join_the_list() -> None:
+def test_b128_a_post_md_alone_is_named_as_the_old_form() -> None:
     setup = Setup()
-    setup.files.files[FOLDER / "post.md"] = b"## Facebook Reel\n"
+    del setup.files.files[FOLDER / "post.toml"]
+    setup.files.files[FOLDER / "post.md"] = b"old text"
 
     text = problems_of(setup)
 
-    assert "Facebook Reel" in text
+    assert "post.md is the old form" in text
+    assert "post.toml" in text
+
+
+def test_b120_post_toml_problems_join_the_list() -> None:
+    setup = Setup()
+    setup.files.files[FOLDER / "post.toml"] = b"[facebook]\n"
+
+    text = problems_of(setup)
+
+    assert "facebook.text is missing" in text
 
 
 # --- the page's export settings ---
@@ -422,6 +545,20 @@ def test_b120_an_exports_file_that_cannot_be_read_stops_even_with_again() -> Non
         setup.check(again=True)
 
 
+def test_b129_a_record_without_the_video_id_cannot_be_read() -> None:
+    setup = Setup()
+    old_record = {
+        "destination": "youtube",
+        "build": BUILD,
+        "sent_at": "2026-12-27T10:00:00+00:00",
+        "scheduled_for": None,
+        "link": "https://example.com/x",
+    }
+    setup.files.files[FOLDER / "exports.json"] = json.dumps([old_record]).encode()
+
+    assert "exports.json" in problems_of(setup)
+
+
 # --- the login ---
 
 
@@ -457,7 +594,7 @@ def test_b120_login_problems_of_both_places_come_together() -> None:
 
 def test_b120_nobody_is_asked_who_is_logged_in_while_a_local_check_fails() -> None:
     setup = Setup()
-    del setup.files.files[FOLDER / "post.md"]
+    del setup.files.files[FOLDER / "post.toml"]
     asked: list[str] = []
 
     class Watching(FakeChannel):
@@ -475,7 +612,7 @@ def test_b120_nobody_is_asked_who_is_logged_in_while_a_local_check_fails() -> No
 def test_b120_a_page_that_cannot_load_joins_the_problems_and_nobody_is_asked() -> None:
     setup = Setup()
     del setup.files.files[ROOT / "profiles" / "sample" / "settings.toml"]
-    del setup.files.files[FOLDER / "post.md"]
+    del setup.files.files[FOLDER / "post.toml"]
     asked: list[str] = []
 
     class Watching(FakeChannel):
@@ -488,17 +625,17 @@ def test_b120_a_page_that_cannot_load_joins_the_problems_and_nobody_is_asked() -
     text = problems_of(setup)
 
     assert "settings.toml" in text
-    assert "post.md" in text
+    assert "post.toml" in text
     assert asked == []
 
 
 def test_b120_every_local_problem_is_named_in_one_go() -> None:
     setup = Setup(settings_tail="")
-    del setup.files.files[FOLDER / "post.md"]
+    del setup.files.files[FOLDER / "post.toml"]
 
     text = problems_of(setup, at="soon")
 
-    assert "post.md" in text
+    assert "post.toml" in text
     assert "[export]" in text
     assert "YYYY-MM-DD HH:MM" in text
 

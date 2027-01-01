@@ -26,6 +26,7 @@ from reelfactory.domain.errors import UnknownError
 from reelfactory.domain.export import Account
 from reelfactory.domain.post import Destination
 from reelfactory.domain.profile import ExportSettings
+from reelfactory.domain.thumbnail import NumberedThumbnail
 from reelfactory.ports.channel import Channel
 from reelfactory.wiring import exporting
 from reelfactory.wiring.exporting import build_facebook_channel, build_youtube_channel
@@ -34,12 +35,12 @@ runner = CliRunner()
 
 
 def made_project(tmp_path: Path, settings_tail: str = EXPORT_PART) -> Path:
-    """A project with one video built by `reel make` (every tool a fake) and a post.md."""
+    """A project with one video built by `reel make` (every tool a fake) and a post.toml."""
     brief = build_project(
         tmp_path, [GOOD_LINE, GOOD_LINE], settings=all_fake_settings() + settings_tail
     )
     assert runner.invoke(app, ["make", str(brief)]).exit_code == 0
-    (tmp_path / "videos" / "demo" / "post.md").write_text(POST, encoding="utf-8")
+    (tmp_path / "videos" / "demo" / "post.toml").write_text(POST, encoding="utf-8")
     return tmp_path
 
 
@@ -217,7 +218,8 @@ def test_b123_b125_a_whole_export_to_a_played_youtube_through_the_wiring(
         bytes(session.data)
         == next((project / "videos" / "demo" / "output").glob("*.mp4")).read_bytes()
     )
-    assert len(json.loads((project / "videos" / "demo" / "exports.json").read_text())) == 1
+    [record] = json.loads((project / "videos" / "demo" / "exports.json").read_text())
+    assert record["video_id"] == VIDEO_ID  # B129
     for secret in (CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN, ACCESS_TOKEN):
         assert secret not in result.output
 
@@ -411,3 +413,105 @@ def test_b124_both_places_at_once_each_through_its_played_server(
     assert f"https://studio.youtube.com/video/{VIDEO_ID}/edit" in result.output
     assert f"https://www.facebook.com/reel/{FACEBOOK_VIDEO_ID}" in result.output
     assert len(json.loads((project / "videos" / "demo" / "exports.json").read_text())) == 2
+
+
+# --- the reel's number on the thumbnail (B135, B136) ---
+
+NUMBER_PART = "\n[thumbnail_number]\nsize = 140\nfrom_right = 60\nfrom_top = 50\n"
+
+
+def numbered_project(tmp_path: Path) -> Path:
+    """The made project, its video folder renamed to start with a number."""
+    project = made_project(tmp_path, EXPORT_PART + NUMBER_PART)
+    (project / "videos" / "demo").rename(project / "videos" / "7-demo")
+    return project
+
+
+def test_b135_the_numbered_picture_is_made_and_both_places_get_it(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = numbered_project(tmp_path)
+    youtube = FakeChannel(Account(id="UC1", name="Coffee"))
+    facebook = FakeChannel(Account(id="PG1", name="Page"))
+    use_fakes(monkeypatch, youtube=youtube, facebook=facebook)
+    monkeypatch.chdir(project)
+
+    result = runner.invoke(app, ["export", "7-demo", "--youtube", "--facebook"])
+
+    made = project / "videos" / "7-demo" / "output" / "7-demo-thumbnail.png"
+    assert result.exit_code == 0
+    assert made.is_file()
+    assert made.read_bytes().endswith(b"#7")  # the fake maker's mark
+    assert [path for _, path in youtube.thumbnails] == [made]
+    assert [path for _, path in facebook.thumbnails] == [made]
+
+
+def test_b135_a_refused_export_writes_no_picture(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = numbered_project(tmp_path)
+    use_fakes(monkeypatch, youtube=FakeChannel(Account(id="UC9", name="Someone else")))
+    monkeypatch.chdir(project)
+
+    result = runner.invoke(app, ["export", "7-demo", "--youtube"])
+
+    assert result.exit_code == 2
+    assert list((project / "videos" / "7-demo" / "output").glob("*thumbnail*")) == []
+
+
+def test_b135_a_picture_that_cannot_be_made_stops_before_any_upload_with_exit_3(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = numbered_project(tmp_path)
+    youtube = FakeChannel(Account(id="UC1", name="Coffee"))
+    use_fakes(monkeypatch, youtube=youtube)
+
+    class BrokenMaker:
+        def make(self, request: NumberedThumbnail) -> None:
+            raise UnknownError(f"the thumbnail {request.output.name} cannot be made: no room")
+
+    monkeypatch.setattr(exporting, "build_thumbnail_maker", lambda _profile: BrokenMaker())
+    monkeypatch.chdir(project)
+
+    result = runner.invoke(app, ["export", "7-demo", "--youtube"])
+
+    assert result.exit_code == 3
+    assert "Nothing was sent: the thumbnail 7-demo-thumbnail.png cannot be made" in result.output
+    assert youtube.sent == []
+    assert not (project / "videos" / "7-demo" / "exports.json").exists()
+
+
+def test_b136_a_facebook_export_with_no_picture_at_all_is_refused_before_any_upload(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = made_project(tmp_path)
+    (project / "videos" / "demo" / "input" / "ship.png").unlink()
+    facebook = FakeChannel(Account(id="PG1", name="Page"))
+    use_fakes(monkeypatch, facebook=facebook)
+    monkeypatch.chdir(project)
+
+    result = runner.invoke(app, ["export", "demo", "--facebook"])
+
+    assert result.exit_code == 2
+    assert "there is no picture for the thumbnail" in result.output
+    assert facebook.sent == []
+
+
+def test_b136_the_facebook_cover_goes_through_the_wiring_to_a_played_facebook(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    project = made_project(tmp_path)
+    (project / ".env").write_text(f"FACEBOOK_PAGE_TOKEN={PAGE_TOKEN}\n", encoding="utf-8")
+    facebook = page_of_the_settings()
+    use_played_facebook(monkeypatch, facebook)
+    monkeypatch.chdir(project)
+
+    result = runner.invoke(app, ["export", "demo", "--facebook"])
+    facebook.stop()
+
+    assert result.exit_code == 0
+    (cover,) = facebook.thumbnails
+    assert cover.path.endswith(f"/{FACEBOOK_VIDEO_ID}/thumbnails")
+    assert cover.fields == {"is_preferred": "true"}
+    assert cover.picture == (project / "videos" / "demo" / "input" / "ship.png").read_bytes()
+    assert PAGE_TOKEN not in result.output

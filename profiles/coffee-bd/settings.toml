@@ -566,6 +566,16 @@ youtube_channel_id = "UCu6SUuwLY4ulrUrdqEJY34A"         # paste what `reel conne
 youtube_category = 27
 facebook_page_id = "105413791791396"           # paste what `reel connect --facebook` prints
 
+# The reel's number, like #6, on the thumbnail that `reel export` sends to YouTube and Facebook (README 154).
+# The number is the digits a video folder's name starts with (`06-third-cup-blessing` is #6); a folder without
+# one gets none. It sits on a pill at the top right, in the [text] label font, colours and padding.
+# Pixels of the finished frame: the size of the number, and the space between the pill and the frame's edges.
+# The top right is not the bottom right, where YouTube may put the video's length.
+[thumbnail_number]
+size = 140
+from_right = 60
+from_top = 60
+
 # This page's voice is one file per video, made on the ElevenLabs website with the text of `reel script` (README 123).
 # `reel make` cuts it into lines and never asks ElevenLabs to speak, so it spends no voice credits.
 # When the file is missing, `when_missing` decides: "speak" warns and lets the voice below speak the lines, "stop" stops the run (README 143).

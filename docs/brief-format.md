@@ -119,6 +119,47 @@ title = "Coffee in our own hills"
 `leaves` and `input/ship.jpg` stand for files you supply: `sounds/leaves.wav` in the video's folder, the page theme or `shared/`, and
 `input/ship.jpg` in the video's folder. Without them `reel check` refuses the example.
 
+## The post text: `post.toml`
+
+The text that goes with a finished reel on YouTube and Facebook is `videos/<id>/post.toml`, beside the brief (decisions 150 and 153). The studio writes it, and you can change it without a rebuild. It is TOML, read with Python's built-in TOML reader, and strict: a name that is not in the table below is an error, not a note that is ignored. `reel check` checks a `post.toml` that is there, and `reel export` checks it again before anything is sent. A missing `post.toml` is no fault of a brief; only `reel export` needs it. This is the one place the format is described.
+
+| Name | Where | Meaning |
+|---|---|---|
+| `reminders` | top | a list of texts: the "Before posting" lines, shown when the export ends (optional) |
+| `first_comment` | top | one text to paste and pin by hand (optional) |
+| `text` | `[facebook]` | the whole Facebook post |
+| `title`, `description` | `[youtube]` | the video's title (one line) and description |
+| `tags` | `[youtube]` | a list of texts, one tag each |
+
+Each place needs only its own table: a Facebook export ignores `[youtube]`, and the other way round. A table that is there is checked whole by `reel check`.
+
+```toml
+reminders = ["Turn on the AI label.", "Pin the first comment."]
+first_comment = "আপনার প্রিয় কফি কোনটা?"
+
+[facebook]
+text = """
+পাহাড়ের কফি, আমাদের নিজের।
+
+#কফি #বাংলাদেশ
+"""
+
+[youtube]
+title = "Coffee in our own hills"
+description = """
+Coffee grows in our hills too. This is its story.
+
+#coffee #bangladesh
+"""
+tags = ["coffee", "bangladesh", "hill coffee"]
+```
+
+- **YouTube's limits** are checked: the title at most 100 characters, on one line; the description at most 5,000; the tags together at most 500. YouTube counts a tag's length, 2 more for a tag with a space in it, and 1 for each comma between tags. The title and the description may not hold `<` or `>`. We count characters as Python does (code points); how YouTube counts a Bangla title is not proven.
+- **A tag never holds a comma.** It is a list, so write two tags, not one with a comma inside; the engine refuses a comma, because YouTube would split it. A tag with only spaces, or an empty list, is refused as well.
+- **Blank lines** at the start and end of a text are dropped; the inside stays exactly as written, in any language. A line that starts with `#` is text, as hashtags are.
+- **A backslash starts an escape** in a `"..."` or `"""..."""` text (`\n` is a new line, `\"` a quote). A text that needs a real backslash goes in `'''...'''` (three single quotes), which takes everything as it is.
+- **The old form** was `post.md`. The engine no longer reads it; when only a `post.md` is there, `reel export` says so and names `post.toml`.
+
 ## What validation rejects
 
 - a missing required field, or an unknown field (so typos are caught)

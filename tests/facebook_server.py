@@ -6,6 +6,9 @@ headers) and answers with the replies a test sets; switches play a drop halfway 
 a busy send, a lost finish, a processing that fails or never ends.
 """
 
+import email.message
+import email.parser
+import email.policy
 import json
 import threading
 import urllib.parse
@@ -33,7 +36,13 @@ ALL_SECRETS = (
     UPLOAD_SECRET,
 )
 
-PERMISSIONS = ("pages_show_list", "pages_read_engagement", "pages_manage_posts")
+PERMISSIONS = (
+    "pages_show_list",
+    "pages_read_engagement",
+    "pages_manage_posts",
+    "read_insights",
+    "pages_manage_engagement",
+)
 
 
 @dataclass(frozen=True)
@@ -43,6 +52,37 @@ class Seen:
     query: dict[str, str]
     headers: dict[str, str]
     form: dict[str, str] = field(default_factory=dict)
+
+
+@dataclass(frozen=True)
+class SeenThumbnail:
+    """One `POST /<video id>/thumbnails`, its multipart body taken apart."""
+
+    path: str
+    headers: dict[str, str]
+    fields: dict[str, str]
+    file_field: str
+    file_name: str
+    picture: bytes
+    raw: bytes
+
+
+def thumbnail_of(path: str, headers: dict[str, str], raw: bytes) -> SeenThumbnail:
+    """Read a multipart body the way a server would: by its boundary, not by looking for text."""
+    head = f"Content-Type: {headers['content-type']}\r\n\r\n".encode()
+    message = email.parser.BytesParser(policy=email.policy.HTTP).parsebytes(head + raw)
+    fields: dict[str, str] = {}
+    file_field = file_name = ""
+    picture = b""
+    for part in message.iter_parts():
+        assert isinstance(part, email.message.EmailMessage)
+        name = str(part.get_param("name", header="content-disposition"))
+        if part.get_filename() is None:
+            fields[name] = part.get_content()
+        else:
+            file_field, file_name = name, str(part.get_filename())
+            picture = cast("bytes", part.get_payload(decode=True))
+    return SeenThumbnail(path, headers, fields, file_field, file_name, picture, raw)
 
 
 @dataclass
@@ -96,6 +136,9 @@ class PlayedFacebook(HTTPServer):
         self.upload_offsets: list[int] = []
         self.send_headers: list[dict[str, str]] = []
         self.forms: list[dict[str, str]] = []  # every form posted to video_reels
+        self.thumbnails: list[SeenThumbnail] = []  # every picture posted to /thumbnails
+        self.thumbnail_answer = Answer(200, {"success": True})
+        self.drop_thumbnail = False  # read the thumbnail, then drop the connection unanswered
         self.finished = False
         self.status_asks = 0
         threading.Thread(
@@ -183,6 +226,9 @@ class _Handler(BaseHTTPRequestHandler):
         if self.path.startswith("/rupload/"):
             self._take_bytes(length)
             return
+        if self.path.endswith("/thumbnails"):
+            self._take_thumbnail(length)
+            return
         form = dict(urllib.parse.parse_qsl(self.rfile.read(length).decode()))
         server, _ = self._seen(form)
         server.forms.append(form)
@@ -210,6 +256,15 @@ class _Handler(BaseHTTPRequestHandler):
             self.wfile.write(body)
             return
         self._reply(Answer(200, {"success": True}))
+
+    def _take_thumbnail(self, length: int) -> None:
+        server, seen = self._seen()
+        raw = self.rfile.read(length)
+        server.thumbnails.append(thumbnail_of(seen.path, seen.headers, raw))
+        if server.drop_thumbnail:
+            self.close_connection = True
+            return
+        self._reply(server.thumbnail_answer)
 
     def _take_bytes(self, length: int) -> None:
         server, seen = self._seen()

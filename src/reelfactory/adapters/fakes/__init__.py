@@ -5,6 +5,7 @@ from reelfactory.adapters.fakes.art_reviewer import FakeArtReviewer
 from reelfactory.adapters.fakes.channel import FakeChannel
 from reelfactory.adapters.fakes.clock import FakeClock
 from reelfactory.adapters.fakes.image_generator import FakeImageGenerator
+from reelfactory.adapters.fakes.insights import FakeInsights
 from reelfactory.adapters.fakes.job_store import FakeJobStore
 from reelfactory.adapters.fakes.motion_generator import FakeMotionGenerator
 from reelfactory.adapters.fakes.notifier import FakeNotifier
@@ -16,6 +17,7 @@ from reelfactory.adapters.fakes.renderer import FakeRenderer
 from reelfactory.adapters.fakes.speech_synthesizer import FakeSpeechSynthesizer
 from reelfactory.adapters.fakes.take_cutter import FakeTakeCutter
 from reelfactory.adapters.fakes.text_normalizer import FakeTextNormalizer
+from reelfactory.adapters.fakes.thumbnail_maker import FakeThumbnailMaker
 from reelfactory.adapters.fakes.video_finisher import FakeVideoFinisher
 from reelfactory.adapters.fakes.video_inspector import FakeVideoInspector
 from reelfactory.adapters.fakes.vision_model import FakeVisionModel
@@ -26,6 +28,7 @@ __all__ = [
     "FakeChannel",
     "FakeClock",
     "FakeImageGenerator",
+    "FakeInsights",
     "FakeJobStore",
     "FakeMotionGenerator",
     "FakeNotifier",
@@ -37,6 +40,7 @@ __all__ = [
     "FakeSpeechSynthesizer",
     "FakeTakeCutter",
     "FakeTextNormalizer",
+    "FakeThumbnailMaker",
     "FakeVideoFinisher",
     "FakeVideoInspector",
     "FakeVisionModel",

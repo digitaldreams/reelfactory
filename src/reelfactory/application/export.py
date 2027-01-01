@@ -17,12 +17,21 @@ from reelfactory.application.made_from import digest_of_made_from, voice_key
 from reelfactory.application.post_reader import read_post
 from reelfactory.application.profile_loader import load_profile_named_by_brief
 from reelfactory.application.voice_take import TAKE_KEY
-from reelfactory.domain.errors import BriefWrongError, ToolNotReadyError
-from reelfactory.domain.export import ExportPlan, ExportRecord
+from reelfactory.domain.errors import BriefWrongError, ReelfactoryError, ToolNotReadyError
+from reelfactory.domain.export import Account, ExportPlan, ExportRecord
 from reelfactory.domain.job import Job, Station, StationRecord
 from reelfactory.domain.post import Destination, PostText
 from reelfactory.domain.profile import ExportSettings, Profile
-from reelfactory.domain.project_layout import EXPORTS_FILE, POST_FILE, THUMBNAIL_FILE
+from reelfactory.domain.project_layout import (
+    EXPORTS_FILE,
+    OLD_POST_FILE,
+    POST_FILE,
+    THUMBNAIL_FILE,
+    asset_places_as_text,
+    numbered_thumbnail_file,
+)
+from reelfactory.domain.thumbnail import NumberedThumbnail, number_text, reel_number_of
+from reelfactory.domain.timeline import TextStyle
 from reelfactory.ports.channel import Channel
 from reelfactory.ports.clock import Clock
 from reelfactory.ports.job_store import JobStore
@@ -70,7 +79,7 @@ class ExportCheck:
             problems.append("say where to send it: add --youtube, --facebook or both")
         folder = self._video_folder(video_id)
         if folder is None:
-            problems.append(_no_video_folder_message(video_id))
+            problems.append(no_video_folder_message(video_id))
             raise BriefWrongError(problems)
         job = self._job_store.load(folder)
         build = self._build_of(job, folder, problems)
@@ -78,10 +87,14 @@ class ExportCheck:
         moment = self._moment_of(at_text, places, problems)
         profile = self._profile_of(job, problems)
         thumbnail: Path | None = None
+        numbered: NumberedThumbnail | None = None
         if profile is not None:
             self._check_profile(profile, job, folder, places, build, again, problems)
-            if job is not None and build is not None and Destination.YOUTUBE in places:
+            if job is not None and build is not None and places:
                 thumbnail = self._thumbnail_of(job, folder, profile, problems)
+                if thumbnail is not None and thumbnail != folder / THUMBNAIL_FILE:
+                    numbered = self._numbered_of(thumbnail, folder, profile, problems)
+                    thumbnail = thumbnail if numbered is None else numbered.output
         export = None if profile is None else profile.settings.export
         if problems or build is None or post is None or export is None:
             raise BriefWrongError(problems or ["the video cannot be exported"])
@@ -96,6 +109,7 @@ class ExportCheck:
             destinations=places,
             moment=moment,
             thumbnail=thumbnail,
+            numbered=numbered,
         )
 
     # --- the video ---
@@ -124,13 +138,22 @@ class ExportCheck:
     ) -> PostText | None:
         text = self._files.read_text(folder, folder / POST_FILE)
         if text is None:
-            problems.append(f"{folder.name}/{POST_FILE} is missing: write the text of the post")
+            problems.append(self._missing_post_problem(folder))
             return None
         try:
             return read_post(text, places)
         except BriefWrongError as error:
             problems.extend(f"{POST_FILE}: {problem}" for problem in error.problems)
             return None
+
+    def _missing_post_problem(self, folder: Path) -> str:
+        """Name the old form when only a `post.md` is there, so nobody wonders why it is ignored."""
+        if self._files.file_exists(folder / OLD_POST_FILE):
+            return (
+                f"{folder.name}/{POST_FILE} is missing: {OLD_POST_FILE} is the old form and is "
+                f"not read any more, write the text in {POST_FILE}"
+            )
+        return f"{folder.name}/{POST_FILE} is missing: write the text of the post"
 
     def _thumbnail_of(
         self, job: Job, folder: Path, profile: Profile, problems: list[str]
@@ -149,10 +172,41 @@ class ExportCheck:
             if supplied is not None:
                 return supplied
         problems.append(
-            f"there is no picture for the YouTube thumbnail: scene {first}'s picture is gone, "
+            f"there is no picture for the thumbnail: scene {first}'s picture is gone, "
             f"so save one as {folder.name}/{THUMBNAIL_FILE}"
         )
         return None
+
+    def _numbered_of(
+        self, picture: Path, folder: Path, profile: Profile, problems: list[str]
+    ) -> NumberedThumbnail | None:
+        """What to draw for the reel's number, or None when the page or the name wants none (B135).
+
+        Only plans: the picture is made after every check has passed, so a refusal writes nothing.
+        """
+        look = profile.settings.thumbnail_number
+        number = reel_number_of(folder.name)
+        if look is None or number is None:
+            return None
+        text = profile.settings.text
+        font_path = self._files.find_asset(text.font, folder, profile.name)
+        if font_path is None:
+            problems.append(
+                f"the font '{text.font}' for the number on the thumbnail is not in any of: "
+                + ", ".join(asset_places_as_text(folder.name, profile.name))
+            )
+            return None
+        style = TextStyle(font_path=font_path, **text.model_dump(exclude={"font"}))
+        return NumberedThumbnail(
+            source=picture,
+            output=folder / numbered_thumbnail_file(folder.name),
+            text=number_text(number),
+            style=style.model_copy(update={"label_size": look.size}),
+            frame_width=profile.settings.video.width,
+            frame_height=profile.settings.video.height,
+            from_right=look.from_right,
+            from_top=look.from_top,
+        )
 
     # --- the time ---
 
@@ -257,14 +311,26 @@ class ExportCheck:
                 problems.append(f"{place.value}: {error} ({error.fix_hint})")
                 continue
             if account.id != wanted:
-                problems.append(
-                    f"the {place.value} login belongs to {account.name} ({account.id}), "
-                    f"but the page names {wanted}: run `reel connect --{place.value}` "
-                    "with the right account, or fix the id in [export]"
-                )
+                problems.append(wrong_account_message(place, account, wanted))
 
 
-def _no_video_folder_message(video_id: str) -> str:
+def wrong_account_message(place: Destination, account: Account, wanted: str) -> str:
+    """The one wording for a login that belongs to another channel or Page than the page's."""
+    return (
+        f"the {place.value} login belongs to {account.name} ({account.id}), "
+        f"but the page names {wanted}: run `reel connect --{place.value}` "
+        "with the right account, or fix the id in [export]"
+    )
+
+
+def words_of(error: ReelfactoryError) -> str:
+    """An error in words for the human, with its fix hint when it has one."""
+    if isinstance(error, ToolNotReadyError):
+        return f"{error} ({error.fix_hint})"
+    return str(error)
+
+
+def no_video_folder_message(video_id: str) -> str:
     if not video_id or video_id in {".", ".."} or "/" in video_id or "\\" in video_id:
         return f"'{video_id}' is not a video id: use the plain name of a folder under videos/"
     return f"there is no video folder videos/{video_id}/"

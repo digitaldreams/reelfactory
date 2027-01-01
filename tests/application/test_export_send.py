@@ -51,6 +51,7 @@ def test_b122_one_place_arrives_as_a_draft_with_its_link_and_a_record() -> None:
     assert record["destination"] == "youtube"
     assert record["build"] == BUILD
     assert record["scheduled_for"] is None
+    assert record["video_id"] == "fake-1"  # B129
     assert record["link"] == "https://fake.example/video/1"
     assert record["sent_at"] == "2026-12-28T12:00:00Z"
     assert len(fake_for(setup, YOUTUBE).sent) == 1
@@ -142,20 +143,17 @@ def test_b122_a_failure_text_ending_in_a_full_stop_gets_no_second_one() -> None:
 
 
 @pytest.mark.parametrize(
-    ("cut_from", "missing"),
-    [("Before posting:", "Before posting:"), ("## First comment", "First comment")],
+    ("leave_out", "missing"),
+    [("reminders", "Before posting:"), ("first_comment", "First comment")],
 )
 def test_b122_a_post_without_reminders_or_first_comment_leaves_that_part_out(
-    cut_from: str, missing: str
+    leave_out: str, missing: str
 ) -> None:
     setup = Setup()
-    path = FOLDER / "post.md"
-    text = setup.files.files[path].decode()
-    if cut_from.startswith("##"):
-        text = text.split(cut_from)[0]
-    else:
-        text = text[text.index("## Facebook Reel") :]
-    setup.files.files[path] = text.encode()
+    path = FOLDER / "post.toml"
+    lines = setup.files.files[path].decode().splitlines()
+    kept = [line for line in lines if not line.startswith(leave_out)]
+    setup.files.files[path] = "\n".join(kept).encode()
 
     outcome = export(setup, (YOUTUBE,))
 
@@ -178,22 +176,66 @@ def test_b122_a_write_that_fails_is_reported_not_raised(monkeypatch: pytest.Monk
     assert "https://fake.example/video/1" in outcome.message
 
 
-def test_b126_only_the_youtube_video_gets_the_thumbnail_and_the_wait_is_said() -> None:
+def test_b136_both_videos_get_the_thumbnail_after_their_record_and_the_wait_is_said() -> None:
     setup = Setup()
     progress = FakeProgress()
 
     outcome = export(setup, progress=progress)
 
     assert outcome.exit_code is ExitCode.BUILT_CLEAN
-    assert fake_for(setup, YOUTUBE).thumbnails == [
-        ("https://fake.example/video/1", FOLDER / PICTURE)
-    ]
-    assert fake_for(setup, FACEBOOK).thumbnails == []
-    assert [line.split(";")[0] for line in progress.lines] == [
+    assert fake_for(setup, YOUTUBE).thumbnails == [("fake-1", FOLDER / PICTURE)]
+    assert fake_for(setup, FACEBOOK).thumbnails == [("fake-1", FOLDER / PICTURE)]
+    assert progress.lines == [
         "facebook: sending the video",
+        "facebook: the video arrived; sending the thumbnail",
         "youtube: sending the video",
-        "youtube: the video arrived",
+        "youtube: the video arrived; the thumbnail goes when YouTube has processed it "
+        "(up to 10 minutes)",
     ]
+
+
+def test_b137_a_facebook_thumbnail_that_fails_keeps_the_arrival_and_says_where_to_set_it() -> None:
+    setup = Setup()
+    fake_for(setup, FACEBOOK).thumbnail_fails_with = ToolNotReadyError("refused", "verify it")
+
+    outcome = export(setup, (FACEBOOK,))
+
+    assert outcome.exit_code is ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT
+    assert "facebook: a draft: https://fake.example/video/1" in outcome.message
+    assert (
+        "facebook: the thumbnail was not set: refused (verify it). "
+        f"Set it by hand in Meta Business Suite: {FOLDER / PICTURE}"
+    ) in outcome.message
+    assert len(records_of(setup)) == 1
+
+
+def test_b137_each_place_fails_its_thumbnail_alone() -> None:
+    setup = Setup()
+    fake_for(setup, FACEBOOK).thumbnail_fails_with = ToolNotReadyError("refused", "verify it")
+
+    outcome = export(setup)
+
+    assert outcome.exit_code is ExitCode.BUILT_WITH_THINGS_TO_LOOK_AT
+    assert fake_for(setup, YOUTUBE).thumbnails == [("fake-1", FOLDER / PICTURE)]
+    assert "youtube: the thumbnail was not set" not in outcome.message
+    assert "facebook: the thumbnail was not set" in outcome.message
+    assert len(records_of(setup)) == 2
+
+
+def test_b137_the_facebook_thumbnail_goes_after_the_record_is_written(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    setup = Setup()
+
+    def stopped_by_hand(*_args: object) -> None:
+        raise KeyboardInterrupt
+
+    monkeypatch.setattr(fake_for(setup, FACEBOOK), "set_thumbnail", stopped_by_hand)
+
+    with pytest.raises(KeyboardInterrupt):
+        export(setup, (FACEBOOK,))
+
+    assert len(records_of(setup)) == 1
 
 
 def test_b126_a_thumbnail_that_fails_keeps_the_arrival_and_exits_1() -> None:

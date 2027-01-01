@@ -58,9 +58,10 @@ Inside `videos/<id>/`:
 | `voice/`: the audio of each line (its spoken text and word timings are kept in the job state) | engine |
 | `clips/`: motion clips, one folder of frames per scene (decision 87) | engine |
 | `work/`: temporary frames and mixes | engine, safe to delete (`reel clean`) |
-| `output/`: final video and its look sheet (decision 59); each build is a new numbered file, never overwritten (decision 38) | engine |
-| `post.md`: the text that goes with the reel on each place (decision 150) | studio |
-| `exports.json`: each build that arrived at a place, with its time, draft or scheduled time, and link (decision 150) | engine |
+| `output/`: final video and its look sheet (decision 59); each build is a new numbered file, never overwritten (decision 38). Also `<id>-thumbnail.png`, the thumbnail with the reel's number, written again by each `reel export` (decision 154) | engine |
+| `post.toml`: the text that goes with the reel on each place; strict TOML, described in `docs/brief-format.md` (decisions 150, 153) | studio |
+| `exports.json`: each build that arrived at a place, with the video's own id (`video_id`), its time, draft or scheduled time, and link (decisions 150, 153) | engine |
+| `insights.json`: the numbers `reel insights` read, one entry per place, video and day (decision 153) | engine |
 | `preview.png` (decision 59), `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
 
 Rules:
@@ -110,7 +111,9 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Job store | save and load job state | the video's folder, JSON files | |
 | Notifier | tell the human | terminal | macOS notification, email |
 | Project files | read the brief and the profile, find an asset by name, fingerprint a file, write a text file in the video's folder, list the video folders, say whether a file exists in the video's folder (decision 65), read the text of a file in the video's folder or nothing (decision 114), the size of a video's `work/` folder and deleting it (decision 121), the free space of the disk (decision 139) | the local disk | |
-| Channel | who is logged in; send one video as a draft or at a time, and give back its link (decision 150); give that video its thumbnail (decision 151). Used by `reel export`, not by a station | YouTube and Facebook, each over its web API (its keys come from `.env`, handed in by the wiring); a fake | Instagram, TikTok |
+| Channel | who is logged in; send one video as a draft or at a time, and give back its link (decision 150); give that video its thumbnail (decisions 151, 154: YouTube and Facebook both take one). Used by `reel export`, not by a station | YouTube and Facebook, each over its web API (its keys come from `.env`, handed in by the wiring); a fake | Instagram, TikTok |
+| Insights | who is logged in; the numbers and state of a list of sent videos at one place, nothing for a number the place does not give (the table shows it as `-`) (decision 153). Only reads and costs nothing; separate from Channel because it never sends. Used by `reel insights`, not by a station | YouTube (Data API and Analytics API) and Facebook (Graph API), each over its web API (its keys come from `.env`, handed in by the wiring); a fake | Instagram, TikTok |
+| Thumbnail maker | put the reel's number on the first scene's picture and write the result (decision 154). Used by `reel export` between its check and its send, not by a station; separate from Renderer because the export needs nothing else of it | Pillow (the label pill and the frame-filling the renderer uses); a fake | |
 | Clock | tell the time, wait until a time | the system clock | |
 | Progress | say one short line about what the run is doing now (decision 140) | the terminal: standard error, with this Mac's own time in front; not a tool, fixed in the wiring | |
 
@@ -233,14 +236,15 @@ so each language has its own normalizer, built on our own rules and a table of e
 
 | Command | Does |
 |---|---|
-| `reel check <brief>` | validate only, in seconds; exits 0 ready, 1 ready with things to look at, 2 wrong |
+| `reel check <brief>` | validate only, in seconds (also checks a `post.toml` that is there); exits 0 ready, 1 ready with things to look at, 2 wrong |
 | `reel make <brief>` | ask every tool whether it is ready, then run the whole line for one brief, saying on standard error what it does (decision 140); exits 0 built clean, 1 built with things to look at, 2 brief or profile wrong, 3 stopped by an error |
 | `reel make <brief> --pictures-only` | ask only the tools of Validate, Pictures and Changes and the notifier, paint the pictures and the changed pictures, save the job and stop: no voice, report, preview or video, so it works before the voice take exists; the last lines say where the pictures are, what wants a look and what comes next (effects that need places, the take, `reel make`); exits 0 or 1 by this run's warnings and the flags of the stations that ran, 2 brief or profile wrong, 3 stopped by an error (decision 141) |
 | `reel script <brief>` | print the reel's whole spoken text, to paste into a voice website; speaks nothing, writes nothing; exits 0, or 2 brief or profile wrong (decision 122) |
 | `reel status [project folder]` | where each video's job is (stations done) and what was flagged; the folder defaults to the current one; exits 0 |
 | `reel clean [project folder]` | show how much `work/` space finished videos whose last run was before today can free; with `--delete`, delete it; exits 0 (decision 121) |
-| `reel export <id> --youtube\|--facebook [--at "YYYY-MM-DD HH:MM"] [--again]` | put the finished video on YouTube, Facebook or both, as a draft, or scheduled at a time in this Mac's time (never public at once); it checks everything first and refuses with every problem named; each place runs alone; writes `exports.json`; gives the YouTube video its thumbnail and language, and opens each link in the browser (decision 151); exits 0 all arrived, 1 all arrived but the thumbnail was not set, 2 refused with nothing sent, 3 a place failed, or an error while asking who is logged in (nothing sent) (decision 150) |
-| `reel connect --youtube\|--facebook` | log in to a place and save the login in the project's `.env`; prints the id to paste into the page's `[export]`; exits 0 connected, 2 missing keys, no flag or both flags, stopped at a question, no token pasted, a wrong Page number, or a `.env` that cannot be read, 3 the login failed or the `.env` cannot be written after a good login (decision 150) |
+| `reel export <id> --youtube\|--facebook [--at "YYYY-MM-DD HH:MM"] [--again]` | put the finished video on YouTube, Facebook or both, as a draft, or scheduled at a time in this Mac's time (never public at once); it checks everything first and refuses with every problem named; each place runs alone; writes `exports.json`; gives each video its thumbnail (the first scene's picture with the reel's number on it, decision 154) and YouTube its language, and opens each link in the browser (decision 151); exits 0 all arrived, 1 all arrived but a thumbnail was not set, 2 refused with nothing sent, 3 a place failed, or an error while asking who is logged in (nothing sent) (decision 150) |
+| `reel insights [<id>]` | show how the reels we exported do: one row per place and video (state, views, average watch time and its share of the reel, likes, comments, shares, new followers), `-` for a number a place does not give; asks only about the ids in `exports.json`; keeps the numbers in `insights.json`; each place runs alone; only reads and costs nothing; runs in the project folder as `reel status` does; exits 0 all read (also when nothing was exported), 2 something asked for is wrong (nothing is asked), 3 a place failed or an error stopped the run (decision 153) |
+| `reel connect --youtube\|--facebook` | log in to a place and save the login in the project's `.env`; prints the id to paste into the page's `[export]`; asks for and checks the permissions (YouTube three, Facebook five: decision 153); exits 0 connected, 2 missing keys, no flag or both flags, stopped at a question, no token pasted, a wrong Page number, or a `.env` that cannot be read, 3 the login failed (also when a permission was not granted) or the `.env` cannot be written after a good login (decisions 150, 153) |
 | `reel doctor <brief>` | are the tools the profile needs ready? exits 0 all ready, 2 brief or profile wrong, 3 a tool not ready |
 
 ## 12. Risks

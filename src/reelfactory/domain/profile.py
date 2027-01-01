@@ -180,6 +180,22 @@ class ExportSettings(_Setting):
         return self.facebook_page_id.strip()
 
 
+class ThumbnailNumberSettings(_Setting):
+    """The `[thumbnail_number]` table: the reel's number on the thumbnail (README 154).
+
+    The number sits on a pill at the top right, in the page's `[text]` label font, colours and
+    padding. A page without the table gets no number.
+
+    - `size`: the size of the number's text
+    - `from_right`, `from_top`: the space between the pill and the frame's right and top edge
+    All three are whole pixels of the finished frame.
+    """
+
+    size: int = Field(gt=0, strict=True)
+    from_right: int = Field(ge=0, strict=True)
+    from_top: int = Field(ge=0, strict=True)
+
+
 class VoiceTakeSettings(_Setting):
     """The page's voice is one supplied sound file, cut into lines (README 123).
 
@@ -338,6 +354,7 @@ class ProfileSettings(_Setting):
     finish: FinishTargets
     end_card: EndCardSettings | None = None  # left out: the video has no end card
     export: ExportSettings | None = None  # left out: the page cannot export
+    thumbnail_number: ThumbnailNumberSettings | None = None  # left out: no number on thumbnails
     facts: FactsSettings
     waiting: WaitingSettings
     pictures: PicturesSettings

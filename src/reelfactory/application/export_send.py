@@ -14,10 +14,10 @@ from pathlib import Path
 
 from pydantic import ValidationError
 
-from reelfactory.application.export import EXPORT_RECORDS
+from reelfactory.application.export import EXPORT_RECORDS, words_of
 from reelfactory.application.local_time import local_time_text
 from reelfactory.application.outcome import RunOutcome
-from reelfactory.domain.errors import BriefWrongError, ReelfactoryError, ToolNotReadyError
+from reelfactory.domain.errors import BriefWrongError, ReelfactoryError
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.export import ExportPlan, ExportRecord
 from reelfactory.domain.post import Destination
@@ -53,7 +53,7 @@ def refusal_outcome(error: BriefWrongError) -> RunOutcome:
 
 def stopped_outcome(error: ReelfactoryError) -> RunOutcome:
     """Something other than a refusal stopped the export before any send (exit 3)."""
-    return RunOutcome(ExitCode.STOPPED_BY_ERROR, f"Nothing was sent: {_words_of(error)}")
+    return RunOutcome(ExitCode.STOPPED_BY_ERROR, f"Nothing was sent: {words_of(error)}")
 
 
 def send_plan(
@@ -89,38 +89,48 @@ def _send_one(
 ) -> PlaceResult:
     progress.say(f"{place.value}: sending the video")
     try:
-        link = channel.send(plan.video, plan.post, plan.moment)
+        arrival = channel.send(plan.video, plan.post, plan.moment)
     except ReelfactoryError as error:
-        return PlaceResult(place, None, _words_of(error))
+        return PlaceResult(place, None, words_of(error))
     record = ExportRecord(
         destination=place,
         build=plan.build,
         sent_at=clock.now(),
         scheduled_for=plan.moment,
-        link=link,
+        video_id=arrival.video_id,
+        link=arrival.link,
     )
     problem = _append_record(files, folder, record)
     failure = None
     if problem is not None:
         failure = f"it arrived, but the record could not be written: {problem}"
-    thumbnail_problem = _set_thumbnail(place, link, plan.thumbnail, channel, progress)
-    return PlaceResult(place, link, failure, thumbnail_problem)
+    thumbnail_problem = _set_thumbnail(place, arrival.video_id, plan.thumbnail, channel, progress)
+    return PlaceResult(place, arrival.link, failure, thumbnail_problem)
+
+
+# Where the owner sets a thumbnail by hand when ours was not taken.
+BY_HAND_IN = {
+    Destination.YOUTUBE: "YouTube Studio",
+    Destination.FACEBOOK: "Meta Business Suite",
+}
+# What each place may still be doing with the video when the thumbnail goes.
+WAIT_NOTE = {
+    Destination.YOUTUBE: "the thumbnail goes when YouTube has processed it (up to 10 minutes)",
+    Destination.FACEBOOK: "sending the thumbnail",
+}
 
 
 def _set_thumbnail(
-    place: Destination, link: str, picture: Path | None, channel: Channel, progress: Progress
+    place: Destination, video_id: str, picture: Path | None, channel: Channel, progress: Progress
 ) -> str | None:
     """Give the video its thumbnail; return what went wrong in words, or None."""
-    if picture is None or place is not Destination.YOUTUBE:
+    if picture is None:
         return None
-    progress.say(
-        f"{place.value}: the video arrived; the thumbnail goes when YouTube has processed it "
-        "(up to 10 minutes)"
-    )
+    progress.say(f"{place.value}: the video arrived; {WAIT_NOTE[place]}")
     try:
-        channel.set_thumbnail(link, picture)
+        channel.set_thumbnail(video_id, picture)
     except ReelfactoryError as error:
-        return f"{_words_of(error)}. Set it by hand in YouTube Studio: {picture}"
+        return f"{words_of(error)}. Set it by hand in {BY_HAND_IN[place]}: {picture}"
     return None
 
 
@@ -135,12 +145,6 @@ def _append_record(files: ProjectFiles, folder: Path, record: ExportRecord) -> s
     except (OSError, ValidationError) as error:
         return f"{type(error).__name__} for {path}; look at it before sending again"
     return None
-
-
-def _words_of(error: ReelfactoryError) -> str:
-    if isinstance(error, ToolNotReadyError):
-        return f"{error} ({error.fix_hint})"
-    return str(error)
 
 
 def _exit_code_of(results: list[PlaceResult]) -> ExitCode:

@@ -26,10 +26,12 @@ from typing import cast
 from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
 from reelfactory.domain.export import Account
 
-SCOPES = (
-    "https://www.googleapis.com/auth/youtube.upload "
-    "https://www.googleapis.com/auth/youtube.readonly"
+SCOPE_NAMES = (
+    "https://www.googleapis.com/auth/youtube.upload",
+    "https://www.googleapis.com/auth/youtube.readonly",
+    "https://www.googleapis.com/auth/yt-analytics.readonly",
 )
+SCOPES = " ".join(SCOPE_NAMES)
 LOGIN_AGAIN = "run `reel connect --youtube` again"
 CHECK_CLIENT = "check YOUTUBE_CLIENT_ID and YOUTUBE_CLIENT_SECRET in the project's .env"
 ANSWER_PAGE = (
@@ -46,6 +48,8 @@ class GoogleAddresses:
     channel: str = "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true"
     processing: str = "https://www.googleapis.com/youtube/v3/videos?part=processingDetails"
     thumbnail: str = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media"
+    videos: str = "https://www.googleapis.com/youtube/v3/videos?part=status,statistics"
+    reports: str = "https://youtubeanalytics.googleapis.com/v2/reports"
 
 
 GOOGLE = GoogleAddresses()
@@ -140,8 +144,20 @@ def log_in(
             "Google gave no refresh token",
             f"remove this app in your Google account's third-party access, then {LOGIN_AGAIN}",
         )
+    _require_every_scope(tokens.get("scope"))
     account = who_is_logged_in(access_token, addresses.channel, timeout_seconds)
     return Login(refresh_token, account)
+
+
+def _require_every_scope(granted: object) -> None:
+    """Stop the login when the owner left a permission unticked: nothing is saved then."""
+    given = set(granted.split()) if isinstance(granted, str) else set()
+    missing = [name.rsplit("/", 1)[1] for name in SCOPE_NAMES if name not in given]
+    if missing:
+        raise ToolNotReadyError(
+            f"Google did not grant every permission (missing: {', '.join(missing)})",
+            f"tick every box on Google's page, then {LOGIN_AGAIN}",
+        )
 
 
 def who_is_logged_in(

@@ -27,7 +27,7 @@ Positions 72–100 stay open on purpose and are filled 5 at a time at monthly re
 
 | Pos | ID | Piece | Series | Status | Before it can be built |
 |---|---|---|---|---|---|
-| 1 | 11 | Reel: ইনস্ট্যান্ট থেকে এক ধাপ ([brief](campaigns/2026-12-p01-instant-step/brief.md)), `videos/01-instant-step/` | ঘরেই ভালো কফি | **draft built** (4 Dec; painted on the owner's request; temporary local voice), `post.md` written | final voice (paid plan or own samples) → final build |
+| 1 | 11 | Reel: ইনস্ট্যান্ট থেকে এক ধাপ ([brief](campaigns/2026-12-p01-instant-step/brief.md)), `videos/01-instant-step/` | ঘরেই ভালো কফি | **draft built** (4 Dec; painted on the owner's request; temporary local voice), `post.toml` written | final voice (paid plan or own samples) → final build |
 | 2 | 3 | Reel: হাতির পেট ঘুরে কফি ([brief](campaigns/2026-12-p02-elephant-coffee/brief.md)) | অদ্ভুত কিন্তু সত্যি | **brief, fact-checked, lengthened** (4 Dec) | coffee-reels plan → owner OK → draft build |
 | 3 | 2 | Reel: ক্যাফেইন শক্তি দেয় না! ([brief](campaigns/2026-12-p03-caffeine-energy-myth/brief.md)) | মিথ না সত্যি? | **brief, fact-checked** (title now about caffeine) | coffee-reels plan → owner OK → build |
 | 4 | 16 (+61) | Reel: চায়ের দোকানেও কফি! ([brief](campaigns/2026-12-p04-tea-stall-coffee/brief.md)) | বাংলাদেশের কফি | **ready for `plan_reel.py`** (reviewed 5 Dec night; 56% growth scene cut) | build order **1** |

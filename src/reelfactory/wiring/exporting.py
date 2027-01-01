@@ -11,20 +11,24 @@ from contextlib import suppress
 from pathlib import Path
 
 from reelfactory.adapters.facebook import GRAPH, FacebookChannel, GraphAddresses
+from reelfactory.adapters.fakes import FakeThumbnailMaker
 from reelfactory.adapters.local_disk import LocalDiskJobStore, LocalDiskProjectFiles
+from reelfactory.adapters.pillow import PillowThumbnailMaker
 from reelfactory.adapters.system import SystemClock
 from reelfactory.adapters.terminal import TerminalProgress
 from reelfactory.adapters.youtube import GOOGLE, UPLOAD_START, GoogleAddresses, YoutubeChannel
 from reelfactory.application.export import ExportCheck
 from reelfactory.application.export_send import refusal_outcome, send_plan, stopped_outcome
+from reelfactory.application.export_thumbnail import make_thumbnail
 from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.profile_loader import load_profile_named_by_brief
 from reelfactory.domain.errors import BriefWrongError, ReelfactoryError
 from reelfactory.domain.post import Destination
-from reelfactory.domain.profile import ExportSettings, ProfileSettings
+from reelfactory.domain.profile import ExportSettings, Profile, ToolPort
 from reelfactory.ports.channel import Channel
 from reelfactory.ports.job_store import JobStore
 from reelfactory.ports.project_files import ProjectFiles
+from reelfactory.ports.thumbnail_maker import ThumbnailMaker
 from reelfactory.wiring.connecting import (
     CLIENT_ID,
     CLIENT_SECRET,
@@ -94,15 +98,24 @@ def export_video(
     clock = SystemClock()
     places = _places_asked(youtube, facebook)
     try:
-        channels = _channels_for(files, job_store, video_id, places, project_folder.resolve())
+        profile = _page_of(files, job_store, video_id)
+        channels = _channels_for(profile, places, project_folder.resolve())
         plan = ExportCheck(files, job_store, clock, channels).check(
             video_id, places, at_text, again
         )
+        make_thumbnail(plan, build_thumbnail_maker(profile))
     except BriefWrongError as error:
         return refusal_outcome(error)
     except ReelfactoryError as error:
         return stopped_outcome(error)
     return send_plan(plan, channels, files, clock, TerminalProgress(clock), show_in_browser)
+
+
+def build_thumbnail_maker(profile: Profile | None) -> ThumbnailMaker:
+    """Pillow, unless the painter is the fake: its pictures are placeholders, not pictures."""
+    if profile is not None and profile.settings.adapters[ToolPort.IMAGE_GENERATOR].use == "fake":
+        return FakeThumbnailMaker()
+    return PillowThumbnailMaker()
 
 
 def show_in_browser(link: str) -> None:
@@ -121,25 +134,19 @@ def _places_asked(youtube: bool, facebook: bool) -> list[Destination]:
 
 
 def _channels_for(
-    files: ProjectFiles,
-    job_store: JobStore,
-    video_id: str,
-    places: Collection[Destination],
-    project_root: Path,
+    profile: Profile | None, places: Collection[Destination], project_root: Path
 ) -> dict[Destination, Channel]:
-    settings = _page_settings_of(files, job_store, video_id)
-    if settings is None or settings.export is None:
+    export = None if profile is None else profile.settings.export
+    if profile is None or export is None:
         return {}
     channels: dict[Destination, Channel] = {}
     for place in places:
-        channels[place] = CHANNEL_BUILDERS[place](settings.export, settings.language, project_root)
+        channels[place] = CHANNEL_BUILDERS[place](export, profile.settings.language, project_root)
     return channels
 
 
-def _page_settings_of(
-    files: ProjectFiles, job_store: JobStore, video_id: str
-) -> ProfileSettings | None:
-    """The page's settings, or None when anything on the way is missing or wrong."""
+def _page_of(files: ProjectFiles, job_store: JobStore, video_id: str) -> Profile | None:
+    """The page's profile, or None when anything on the way is missing or wrong."""
     for folder in files.list_video_folders():
         if folder.name != video_id:
             continue
@@ -147,8 +154,7 @@ def _page_settings_of(
         if job is None:
             return None
         try:
-            profile = load_profile_named_by_brief(job.brief, files)
+            return load_profile_named_by_brief(job.brief, files)
         except BriefWrongError:
             return None
-        return profile.settings
     return None

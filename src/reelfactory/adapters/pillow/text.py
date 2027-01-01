@@ -98,7 +98,7 @@ def label_sprites(texts: tuple[str, ...], style: TextStyle, frame_width: int) ->
     sprites: list[Sprite] = []
     next_top: int | None = None
     for text in texts:
-        pill = _pill(wrap(text, font, style.widest_line), font, style)
+        pill = text_pill(wrap(text, font, style.widest_line), font, style)
         top = style.label_height - pill.height // 2 if next_top is None else next_top
         sprites.append(Sprite(pill, (frame_width - pill.width) // 2, top))
         next_top = top + pill.height + style.label_gap
@@ -108,14 +108,17 @@ def label_sprites(texts: tuple[str, ...], style: TextStyle, frame_width: int) ->
 def name_sprite(text: str, under: Place, style: TextStyle, frame_width: int) -> Sprite:
     """The name of a stop on a pill, centred just below its place, moved in from the side edges."""
     font = load_font(style, style.label_size)
-    pill = _pill(wrap(text, font, style.widest_line), font, style)
+    pill = text_pill(wrap(text, font, style.widest_line), font, style)
     furthest_left = frame_width - pill.width - style.label_gap
     left = max(min(round(under.x) - pill.width // 2, furthest_left), style.label_gap)
     return Sprite(pill, left, round(under.y) + style.label_gap)
 
 
-def _pill(wrapped: str, font: ImageFont.FreeTypeFont, style: TextStyle) -> Image.Image:
-    """The text on a rounded background, with the profile's space around the text."""
+def text_pill(wrapped: str, font: ImageFont.FreeTypeFont, style: TextStyle) -> Image.Image:
+    """The text on a rounded background, with the profile's space around the text.
+
+    Public because the thumbnail maker puts the reel's number on the same pill (README 154).
+    """
     box = _measure(wrapped, font, stroke_width=0)
     padding = style.label_padding
     size = (box[2] - box[0] + 2 * padding, box[3] - box[1] + 2 * padding)

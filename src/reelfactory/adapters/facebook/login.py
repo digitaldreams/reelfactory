@@ -17,7 +17,13 @@ from reelfactory.adapters.facebook.graph import (
 from reelfactory.domain.errors import ToolNotReadyError
 from reelfactory.domain.export import Account
 
-PERMISSIONS = ("pages_show_list", "pages_read_engagement", "pages_manage_posts")
+PERMISSIONS = (
+    "pages_show_list",
+    "pages_read_engagement",
+    "pages_manage_posts",
+    "read_insights",
+    "pages_manage_engagement",
+)
 CHECK_APP = "check FACEBOOK_APP_ID and FACEBOOK_APP_SECRET in the project's .env"
 
 
