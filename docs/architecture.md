@@ -62,6 +62,7 @@ Inside `videos/<id>/`:
 | `post.toml`: the text that goes with the reel on each place; strict TOML, described in `docs/brief-format.md` (decisions 150, 153) | studio |
 | `exports.json`: each build that arrived at a place, with the video's own id (`video_id`), its time, draft or scheduled time, and link (decisions 150, 153) | engine |
 | `insights.json`: the numbers `reel insights` read, one entry per place, video and day (decision 153) | engine |
+| `detail.html`: the reel as one saved page, written again by each `reel detail` (decision 155); safe to delete | engine |
 | `preview.png` (decision 59), `report.md`, job state (`job.json`: the brief copy, each result and what it was made from, warnings, when the run started), logs | engine |
 
 Rules:
@@ -90,6 +91,7 @@ Rules:
 
 Dependencies point inward. import-linter checks this on every `make check`, so a wrong import fails the build.
 The CLI calls the wiring, and that is its only way to the adapters: the rules allow that one path and no other (decision 37).
+Only `adapters/jinja` imports Jinja2 (and its MarkupSafe), as only the picture adapters import Pillow (decision 155).
 
 ## 5. Ports
 
@@ -114,6 +116,7 @@ The CLI calls the wiring, and that is its only way to the adapters: the rules al
 | Channel | who is logged in; send one video as a draft or at a time, and give back its link (decision 150); give that video its thumbnail (decisions 151, 154: YouTube and Facebook both take one). Used by `reel export`, not by a station | YouTube and Facebook, each over its web API (its keys come from `.env`, handed in by the wiring); a fake | Instagram, TikTok |
 | Insights | who is logged in; the numbers and state of a list of sent videos at one place, nothing for a number the place does not give (the table shows it as `-`) (decision 153). Only reads and costs nothing; separate from Channel because it never sends. Used by `reel insights`, not by a station | YouTube (Data API and Analytics API) and Facebook (Graph API), each over its web API (its keys come from `.env`, handed in by the wiring); a fake | Instagram, TikTok |
 | Thumbnail maker | put the reel's number on the first scene's picture and write the result (decision 154). Used by `reel export` between its check and its send, not by a station; separate from Renderer because the export needs nothing else of it | Pillow (the label pill and the frame-filling the renderer uses); a fake | |
+| Reel page | the value of one reel (its steps, a card per scene and its six tabs, already collected from its files) → the text of one page (decision 155). Used by `reel detail`, not by a station | Jinja2 template files (`adapters/jinja`); a fake | |
 | Clock | tell the time, wait until a time | the system clock | |
 | Progress | say one short line about what the run is doing now (decision 140) | the terminal: standard error, with this Mac's own time in front; not a tool, fixed in the wiring | |
 
@@ -244,6 +247,7 @@ so each language has its own normalizer, built on our own rules and a table of e
 | `reel clean [project folder]` | show how much `work/` space finished videos whose last run was before today can free; with `--delete`, delete it; exits 0 (decision 121) |
 | `reel export <id> --youtube\|--facebook [--at "YYYY-MM-DD HH:MM"] [--again]` | put the finished video on YouTube, Facebook or both, as a draft, or scheduled at a time in this Mac's time (never public at once); it checks everything first and refuses with every problem named; each place runs alone; writes `exports.json`; gives each video its thumbnail (the first scene's picture with the reel's number on it, decision 154) and YouTube its language, and opens each link in the browser (decision 151); exits 0 all arrived, 1 all arrived but a thumbnail was not set, 2 refused with nothing sent, 3 a place failed, or an error while asking who is logged in (nothing sent) (decision 150) |
 | `reel insights [<id>]` | show how the reels we exported do: one row per place and video (state, views, average watch time and its share of the reel, likes, comments, shares, new followers), `-` for a number a place does not give; asks only about the ids in `exports.json`; keeps the numbers in `insights.json`; each place runs alone; only reads and costs nothing; runs in the project folder as `reel status` does; exits 0 all read (also when nothing was exported), 2 something asked for is wrong (nothing is asked), 3 a place failed or an error stopped the run (decision 153) |
+| `reel detail <id>` | write `videos/<id>/detail.html`, the reel as one page (a top area and six tabs: Overview, Storyboard with a card per scene, Script, Video, Review, Post), and open it in the browser; it only reads the reel's files, asks no tool or place, and writes nothing but `detail.html`, runs in the project folder (decision 155); exits 0 written (also when the browser did not open: the path is printed), 2 no such reel, 3 an error such as a broken `job.json` |
 | `reel connect --youtube\|--facebook` | log in to a place and save the login in the project's `.env`; prints the id to paste into the page's `[export]`; asks for and checks the permissions (YouTube three, Facebook five: decision 153); exits 0 connected, 2 missing keys, no flag or both flags, stopped at a question, no token pasted, a wrong Page number, or a `.env` that cannot be read, 3 the login failed (also when a permission was not granted) or the `.env` cannot be written after a good login (decisions 150, 153) |
 | `reel doctor <brief>` | are the tools the profile needs ready? exits 0 all ready, 2 brief or profile wrong, 3 a tool not ready |
 

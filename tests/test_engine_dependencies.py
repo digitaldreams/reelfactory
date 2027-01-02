@@ -11,6 +11,7 @@ from pathlib import Path
 
 PYPROJECT = Path(__file__).parents[1] / "pyproject.toml"
 ALLOWED_DEPENDENCIES = {
+    "jinja2",
     "pillow",
     "pydantic",
     "pydantic-settings",

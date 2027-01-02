@@ -4,7 +4,7 @@ from pathlib import Path
 
 from reelfactory.domain.profile import PROFILE_FILES
 
-SAMPLE_FOLDER = Path(__file__).parents[2] / "profiles" / "sample"
+SAMPLE_FOLDER = Path(__file__).parents[1] / "profiles" / "sample"
 
 
 def sample_files() -> dict[str, str]:

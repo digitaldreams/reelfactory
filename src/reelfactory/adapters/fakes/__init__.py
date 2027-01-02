@@ -13,6 +13,7 @@ from reelfactory.adapters.fakes.picture_changer import FakePictureChanger
 from reelfactory.adapters.fakes.picture_inspector import FakePictureInspector
 from reelfactory.adapters.fakes.progress import FakeProgress
 from reelfactory.adapters.fakes.project_files import FakeProjectFiles
+from reelfactory.adapters.fakes.reel_page_drawer import FakeReelPageDrawer
 from reelfactory.adapters.fakes.renderer import FakeRenderer
 from reelfactory.adapters.fakes.speech_synthesizer import FakeSpeechSynthesizer
 from reelfactory.adapters.fakes.take_cutter import FakeTakeCutter
@@ -36,6 +37,7 @@ __all__ = [
     "FakePictureInspector",
     "FakeProgress",
     "FakeProjectFiles",
+    "FakeReelPageDrawer",
     "FakeRenderer",
     "FakeSpeechSynthesizer",
     "FakeTakeCutter",

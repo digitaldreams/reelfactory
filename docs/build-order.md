@@ -14,6 +14,7 @@ A step is done only when the behaviours it covers in [behaviour.md](behaviour.md
 | 7 | **Proof:** a second profile with another image provider | it works with no engine change outside the new adapter |
 | 21 | **Insights** (README 153; the plan is `docs/tasks.md` step 21): the post text becomes a strict `post.toml`, `exports.json` keeps each video's id, and `reel insights` reads how the exported reels do on YouTube and Facebook | the tests show one row per place and video with pretend servers; the owner's gate 21 runs `uv run reel insights` against the real accounts |
 | 22 | **The number on the thumbnail** (README 154; the plan is `docs/tasks.md` step 22): the thumbnail shows the reel's number, like `#6`, and Facebook gets the thumbnail too | the tests make the numbered picture and show the pretend Facebook the request; the owner's gate 22 exports one reel to Facebook as a draft and looks at the cover |
+| 23 | **One reel as a page** (README 155; the plan is `docs/tasks.md` step 23): `reel detail <id>` writes a page with six tabs (Overview, Storyboard with a card per scene, Script, Video, Review, Post) into the reel's folder and opens it | the tests draw a page for a reel in every state; the owner's gate 23 opens five real reels and clicks through the tabs |
 
 Supplied images come before generated ones because painting is slow on the 16 GB Mac,
 so the line should work before painting joins it.

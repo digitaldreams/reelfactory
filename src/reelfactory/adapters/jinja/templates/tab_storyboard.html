@@ -1,0 +1,128 @@
+{% from "macros.html" import audio, empty_note, fix_list, flag_list, own_text, picture %}
+{% set board = detail.storyboard %}
+{# One card for each scene, read from top to bottom: picture, script, voice, flags, folded details. #}
+<section id="tab-storyboard">
+  <h2>Storyboard</h2>
+{% if board.take or board.pictures_note or board.voice_note or board.note %}
+  <div class="top-part">
+{% if board.note %}
+    <p class="note">{{ board.note }}</p>
+{% endif %}
+{% if board.take %}
+    <h3>Voice take file</h3>
+{{ audio(board.take, "There is no voice take file.", "There is no voice take file yet") }}
+{% endif %}
+{% if board.pictures_note %}
+{{ empty_note(board.pictures_note) }}
+{% endif %}
+{% if board.voice_note %}
+{{ empty_note(board.voice_note) }}
+{% endif %}
+  </div>
+{% endif %}
+{% if board.empty %}
+{{ empty_note(board.empty) }}
+{% endif %}
+  <ul class="cards">
+{% for card in board.cards %}
+{% set shown = card.picture %}
+    <li class="card{% if card.flags or card.fixes %} flagged{% endif %}" id="card-{{ card.number }}">
+      <h3>Scene {{ card.number }}</h3>
+{# the picture, or else what is expected or the prompt #}
+{% if shown.state == PictureState.MADE or shown.state == PictureState.SUPPLIED %}
+{{ picture(shown.file, "Picture of scene " ~ card.number) }}
+{% elif shown.state == PictureState.MADE_GONE %}
+      <p class="missing"><span class="mark" aria-hidden="true">&#9675;</span> The picture was made and is gone: {{ shown.file.address }}</p>
+{% elif shown.state == PictureState.SUPPLIED_MISSING %}
+      <p class="missing"><span class="mark" aria-hidden="true">&#9675;</span> The supplied picture is missing, this file is expected: {{ shown.file.address }}</p>
+{% else %}
+      <p class="missing"><span class="mark" aria-hidden="true">&#9675;</span> The picture is not painted yet.</p>
+{% endif %}
+{% if shown.state != PictureState.MADE and shown.prompt %}
+      <p class="prompt">Prompt: {{ own_text(shown.prompt, detail.language) }}</p>
+{% if shown.backup %}
+      <p class="backup">Backup: {{ own_text(shown.backup, detail.language) }}</p>
+{% endif %}
+{% endif %}
+{% if shown.changes %}
+      <ol class="changes">
+{% for change in shown.changes %}
+        <li>
+{% if change.picture %}
+          <p class="change-label">Change {{ change.number }}</p>
+{{ picture(change.picture, "Changed picture " ~ change.number ~ " of scene " ~ card.number) }}
+{% else %}
+          <p class="missing"><span class="mark" aria-hidden="true">&#9675;</span> Change {{ change.number }} is not painted yet: {{ own_text(change.description, detail.language) }}</p>
+{% endif %}
+        </li>
+{% endfor %}
+      </ol>
+{% endif %}
+{# the script #}
+      <p class="line" dir="auto"{% if detail.language %} lang="{{ detail.language }}"{% endif %}>{{ card.line }}</p>
+{% if card.spoken_text %}
+      <p class="spoken">Spoken: {{ own_text(card.spoken_text, detail.language) }}</p>
+{% endif %}
+{% if card.fields %}
+      <dl class="fields">
+{% for field in card.fields %}
+        <dt>{{ field.name }}</dt> <dd>{{ own_text(field.text, detail.language) }}</dd>
+{% endfor %}
+      </dl>
+{% endif %}
+{# the voice #}
+{% if card.voice %}
+{{ audio(card.voice.file, "") }}
+      <p class="voice-kind">Voice: {% if card.voice.source == VoiceSource.TAKE %}{{ VoiceLabel.REAL_TAKE.value }}, {% elif card.voice.source %}{{ card.voice.source.value }}, {% endif %}{{ card.voice.seconds | seconds }}</p>
+{% else %}
+      <p class="quiet">There is no voice for this scene yet.</p>
+{% endif %}
+      <dl class="times">
+        <dt>Starts</dt><dd>{{ card.start | seconds }}</dd>
+        <dt>Length</dt><dd>{{ card.seconds | seconds }}</dd>
+      </dl>
+{% if board.can_jump %}
+      <a class="jump" href="#tab-overview&amp;t={{ card.start }}">Play from here</a>
+{% endif %}
+{# what is wrong #}
+{{ flag_list(card.flags) }}
+{{ fix_list(card.fixes, detail.language) }}
+{# folded away #}
+{% if (shown.state == PictureState.MADE and shown.prompt) or shown.options %}
+      <details>
+        <summary>Prompt, options and answers</summary>
+{% if shown.state == PictureState.MADE and shown.prompt %}
+        <p class="prompt">Prompt: {{ own_text(shown.prompt, detail.language) }}</p>
+{% if shown.backup %}
+        <p class="backup">Backup: {{ own_text(shown.backup, detail.language) }}</p>
+{% endif %}
+{% endif %}
+{% if shown.options %}
+        <ul class="options">
+{% for option in shown.options %}
+          <li>
+{% if option.painted %}
+{{ picture(option.picture, "Option of scene " ~ card.number) }}
+{% else %}
+            <p class="quiet">Not painted: {{ option.picture.address }}</p>
+{% endif %}
+            <p>Description: {{ option.description.value }}{% if option.chosen %}, chosen{% endif %};
+            {% if option.painted %}painted{% else %}skipped{% endif %};
+            {% if option.passed %}<span class="mark" aria-hidden="true">&#10003;</span> passed{% else %}<span class="mark" aria-hidden="true">&#9675;</span> did not pass{% endif %}</p>
+{% if option.answers %}
+            <ul class="answers">
+{% for answer in option.answers %}
+              <li>{{ answer.question }} ({{ answer.kind.value }}): <span class="word">{{ answer.answer.value }}</span></li>
+{% endfor %}
+            </ul>
+{% endif %}
+          </li>
+{% endfor %}
+        </ul>
+{% endif %}
+      </details>
+{% endif %}
+    </li>
+{% endfor %}
+  </ul>
+</section>

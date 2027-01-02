@@ -33,6 +33,14 @@ TAKE_KEY = "file.voice_take"
 LINES_KEY = "voice_take.lines"
 
 
+def is_cut_from_take(voice: StationRecord) -> bool:
+    """True when a scene's voice was cut from the page's take, False for the draft voice.
+
+    One rule for `reel export` (which refuses a draft) and the reel's detail page (which names it).
+    """
+    return TAKE_KEY in voice.made_from
+
+
 class VoiceTakeStation:
     """Cuts the take into each scene's line and times its words."""
 

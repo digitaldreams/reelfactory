@@ -1,0 +1,72 @@
+{# Small pieces every tab shares. Nothing here decides anything about a reel. #}
+{% macro command(text) %}
+<code class="command">{{ text }}</code> <button type="button" class="copy" data-command="{{ text }}">Copy</button>
+{% endmacro %}
+{% macro empty_note(note) %}
+<p class="empty">{{ note.sentence }}
+{% if note.command %}
+{{ command(note.command) }}
+{% endif %}
+</p>
+{% endmacro %}
+{% macro flag_list(flags) %}
+{% for flag in flags %}
+<p class="flag"><span class="mark" aria-hidden="true">!</span> Flag ({{ flag.station }}): {{ flag.what }}
+{% if flag.reasons %}({{ flag.reasons | join("; ") }}){% endif %}</p>
+{% endfor %}
+{% endmacro %}
+{% macro fix_list(fixes, language) %}
+{% for fix in fixes %}
+<p class="fix"><span class="mark" aria-hidden="true">&rarr;</span> Problem ({{ fix.where }}): {{ own_text(fix.problem, language) }} <br>Fix: {{ own_text(fix.fix, language) }}</p>
+{% endfor %}
+{% endmacro %}
+{% macro problem_list(problems) %}
+{% if problems %}
+<ul class="problems">
+{% for problem in problems %}
+<li>{{ problem }}</li>
+{% endfor %}
+</ul>
+{% endif %}
+{% endmacro %}
+{# The reel's own text: in the page's language when it is known, and in its own direction. #}
+{% macro own_text(text, language) %}<span dir="auto"{% if language %} lang="{{ language }}"{% endif %}>{{ text }}</span>{% endmacro %}
+{# A number a place did not give is shown as a dash, never 0. #}
+{% macro count(value) %}{% if value is none %}-{% else %}{{ value }}{% endif %}{% endmacro %}
+{# A file the value says is gone is told in words: never a broken picture, player or link. #}
+{% macro picture(ref, alt) %}
+{% if ref is none %}
+<p class="missing">The picture is not made yet.</p>
+{% elif ref.is_there %}
+<img loading="lazy" src="{{ ref.address | address }}" alt="{{ alt }}">
+{% else %}
+<p class="missing">The picture is gone: {{ ref.address }}</p>
+{% endif %}
+{% endmacro %}
+{% macro video(ref) %}
+{% if ref is none %}
+<p class="missing">There is no video yet.</p>
+{% elif ref.is_there %}
+<video controls preload="metadata" src="{{ ref.address | address }}"></video>
+{% else %}
+<p class="missing">The video file is gone: {{ ref.address }}</p>
+{% endif %}
+{% endmacro %}
+{% macro audio(ref, none_words, gone_words="The sound file is gone") %}
+{% if ref is none %}
+<p class="missing">{{ none_words }}</p>
+{% elif ref.is_there %}
+<audio controls preload="metadata" src="{{ ref.address | address }}"></audio>
+{% else %}
+<p class="missing">{{ gone_words }}: {{ ref.address }}</p>
+{% endif %}
+{% endmacro %}
+{% macro file_link(ref, label) %}
+{% if ref is none %}
+<p class="missing">There is no {{ label }} yet.</p>
+{% elif ref.is_there %}
+<a href="{{ ref.address | address }}">{{ label | capitalize }}: {{ ref.address }}</a>
+{% else %}
+<p class="missing">The {{ label }} is gone: {{ ref.address }}</p>
+{% endif %}
+{% endmacro %}

@@ -13,10 +13,10 @@ from pathlib import Path
 from pydantic import TypeAdapter, ValidationError
 
 from reelfactory.application.local_time import read_local_time
-from reelfactory.application.made_from import digest_of_made_from, voice_key
+from reelfactory.application.made_from import voice_is_the_rendered_one, voice_key
 from reelfactory.application.post_reader import read_post
 from reelfactory.application.profile_loader import load_profile_named_by_brief
-from reelfactory.application.voice_take import TAKE_KEY
+from reelfactory.application.voice_take import is_cut_from_take
 from reelfactory.domain.errors import BriefWrongError, ReelfactoryError, ToolNotReadyError
 from reelfactory.domain.export import Account, ExportPlan, ExportRecord
 from reelfactory.domain.job import Job, Station, StationRecord
@@ -77,7 +77,7 @@ class ExportCheck:
         problems: list[str] = []
         if not places:
             problems.append("say where to send it: add --youtube, --facebook or both")
-        folder = self._video_folder(video_id)
+        folder = find_video_folder(self._files, video_id)
         if folder is None:
             problems.append(no_video_folder_message(video_id))
             raise BriefWrongError(problems)
@@ -113,12 +113,6 @@ class ExportCheck:
         )
 
     # --- the video ---
-
-    def _video_folder(self, video_id: str) -> Path | None:
-        for folder in self._files.list_video_folders():
-            if folder.name == video_id:
-                return folder
-        return None
 
     def _build_of(self, job: Job | None, folder: Path, problems: list[str]) -> str | None:
         """The build the job recorded last, when its file is still there."""
@@ -330,6 +324,28 @@ def words_of(error: ReelfactoryError) -> str:
     return str(error)
 
 
+def find_video_folder(files: ProjectFiles, video_id: str) -> Path | None:
+    """The folder `videos/<id>/`, or None when there is none (the id is never used as a path)."""
+    for folder in files.list_video_folders():
+        if folder.name == video_id:
+            return folder
+    return None
+
+
+def read_export_records(files: ProjectFiles, folder: Path) -> list[ExportRecord] | None:
+    """The records in `exports.json`: none when the file is not there, None when it cannot be used.
+
+    Callers word the fault their own way, as each tells the owner a different thing to do.
+    """
+    text = files.read_text(folder, folder / EXPORTS_FILE)
+    if text is None:
+        return None if files.file_exists(folder / EXPORTS_FILE) else []
+    try:
+        return EXPORT_RECORDS.validate_json(text)
+    except ValidationError:
+        return None
+
+
 def no_video_folder_message(video_id: str) -> str:
     if not video_id or video_id in {".", ".."} or "/" in video_id or "\\" in video_id:
         return f"'{video_id}' is not a video id: use the plain name of a folder under videos/"
@@ -348,11 +364,9 @@ def _voice_problems(job: Job, render: StationRecord) -> list[str]:
     for scene in job.brief.scenes:
         voice = job.record_for(scene.number, Station.VOICE)
         rendered = render.made_from.get(voice_key(scene.number))
-        if voice is None or rendered is None:
-            changed.append(scene.number)
-        elif TAKE_KEY not in voice.made_from:
+        if voice is not None and rendered is not None and not is_cut_from_take(voice):
             draft.append(scene.number)
-        elif digest_of_made_from(voice.made_from) != rendered:
+        elif not voice_is_the_rendered_one(render, voice, scene.number):
             changed.append(scene.number)
     problems: list[str] = []
     if draft:

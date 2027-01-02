@@ -5,6 +5,7 @@ asked for, so a Facebook-only export never depends on the YouTube part (B119).
 """
 
 from enum import StrEnum
+from typing import assert_never
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -14,6 +15,17 @@ class Destination(StrEnum):
 
     FACEBOOK = "facebook"
     YOUTUBE = "youtube"
+
+    @property
+    def display_name(self) -> str:
+        """The place's name as people write it, for a sentence on a page."""
+        match self:
+            case Destination.YOUTUBE:
+                return "YouTube"
+            case Destination.FACEBOOK:
+                return "Facebook"
+            case _:
+                assert_never(self)
 
 
 class YoutubeText(BaseModel):

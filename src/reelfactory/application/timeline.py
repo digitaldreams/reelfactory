@@ -95,6 +95,15 @@ def changes_record(job: Job, scene: Scene) -> StationRecord:
     return record
 
 
+def scene_length(voice: StationRecord, tail_seconds: float) -> float:
+    """How long a scene lasts: until its last spoken word ends, plus the profile's short tail.
+
+    One rule for the video and for the detail page's storyboard, so their times always agree.
+    The voice must have word timings (`scene_records` checks that before the video is built).
+    """
+    return voice.word_timings[-1].end + tail_seconds
+
+
 class TimelineBuilder:
     """Builds the timeline of one job; it only reads files, through the project files port."""
 
@@ -134,7 +143,7 @@ class TimelineBuilder:
         return TimelineEntry(
             scene_number=scene.number,
             start=start,
-            length=voice.word_timings[-1].end + timing.scene_tail_seconds,
+            length=scene_length(voice, timing.scene_tail_seconds),
             picture_path=self._found(scene, picture.result),
             voice_path=self._found(scene, voice.result),
             word_timings=voice.word_timings,

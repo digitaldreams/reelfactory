@@ -5,6 +5,7 @@ description = "A local command line video factory: brief.md in, video and report
 readme = "README.md"
 requires-python = ">=3.14"
 dependencies = [
+    "jinja2>=3.1.6",
     "pillow>=13.0.0",
     "pydantic>=2.14.4",
     "pydantic-settings>=2.16.3",
@@ -209,4 +210,14 @@ ignore_imports = [
   "reelfactory.pixels.** -> PIL",
   "reelfactory.adapters.strata.** -> PIL",
   "reelfactory.adapters.ollama.vision_model -> PIL",
+]
+
+# README decision 155: Jinja2 (and MarkupSafe, which it brings) is imported only by its adapter.
+[[tool.importlinter.contracts]]
+name = "Only the page adapter imports Jinja2"
+type = "forbidden"
+source_modules = ["reelfactory"]
+forbidden_modules = ["jinja2", "markupsafe"]
+ignore_imports = [
+  "reelfactory.adapters.jinja.** -> jinja2",
 ]

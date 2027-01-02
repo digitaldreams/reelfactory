@@ -1,0 +1,34 @@
+{% from "macros.html" import empty_note, file_link, fix_list, flag_list, picture %}
+{% set review = detail.review %}
+<section id="tab-review">
+  <h2>Review</h2>
+{% if review.empty %}
+{{ empty_note(review.empty) }}
+{% endif %}
+{% if review.verdict %}
+  <p class="verdict"><span class="mark" aria-hidden="true">{% if review.ready is none %}&ndash;{% elif review.ready %}&#10003;{% else %}&#9675;{% endif %}</span> {{ review.verdict }}</p>
+{% endif %}
+{% if review.overall is not none %}
+  <p>Overall score: {{ review.overall }}</p>
+{% endif %}
+{% if review.parts %}
+  <table class="scores">
+    <thead><tr><th>Part</th><th>Score</th></tr></thead>
+    <tbody>
+{% for part in review.parts %}
+      <tr><td>{{ part.name }}</td><td>{{ part.score }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% if review.best %}
+  <p>Best: {{ review.best }}</p>
+{% endif %}
+{{ fix_list(review.fixes, detail.language) }}
+{% if not review.empty %}
+  <h3>Review sheet</h3>
+{{ picture(review.sheet, "Review sheet") }}
+{{ file_link(review.text, "review text") }}
+{% endif %}
+{{ flag_list(review.flags) }}
+</section>

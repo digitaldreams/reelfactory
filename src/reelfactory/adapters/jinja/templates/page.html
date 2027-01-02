@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ detail.video_id }}: {{ detail.title }}</title>
+<style>
+{# no variables in page.css: it is put in as it is #}
+{% include "page.css" %}
+</style>
+</head>
+<body>
+{% from "macros.html" import command, empty_note, problem_list, video %}
+{% set tabs = [
+  ("overview", "Overview"), ("storyboard", "Storyboard"), ("script", "Script"),
+  ("video", "Video"), ("review", "Review"), ("post", "Post"),
+] %}
+
+<header class="top">
+  <h1 dir="auto"{% if detail.language %} lang="{{ detail.language }}"{% endif %}>{{ detail.title }} <span class="id">({{ detail.video_id }})</span></h1>
+{% if detail.voice %}
+  <p class="voice{% if detail.voice == VoiceLabel.DRAFT %} draft{% endif %}">Voice: {{ detail.voice.value }}</p>
+{% endif %}
+  <ol class="steps" aria-label="Steps">
+{% for state in detail.steps %}
+    <li><span class="mark" aria-hidden="true">{{ state | mark }}</span> {{ state.step.value | capitalize }}: <span class="word">{{ state | words }}</span></li>
+{% endfor %}
+  </ol>
+  <p class="where">{{ detail.where }}</p>
+{{ problem_list(detail.profile_problems) }}
+  <p class="next">Next: {{ detail.next_step.sentence }}
+{% if detail.next_step.command %}
+{{ command(detail.next_step.command) }}
+{% endif %}
+  </p>
+  <p class="written">Page written {{ detail.written_at }}</p>
+<nav class="tabs" aria-label="Parts of the reel">
+{% for name, label in tabs %}
+  <a id="tabname-{{ name }}" href="#tab-{{ name }}">{{ label }}</a>
+{% endfor %}
+</nav>
+</header>
+
+<main>
+<section id="tab-overview">
+  <h2>Overview</h2>
+  <div class="player">
+{% set board = detail.storyboard %}
+{{ video(board.video) }}
+  </div>
+  <h3>To look at</h3>
+{% if detail.overview.empty %}
+{{ empty_note(detail.overview.empty) }}
+{% endif %}
+  <ul class="look-at">
+{% for item in detail.overview.items %}
+    <li><a href="#{% if item.scene_number %}card-{{ item.scene_number }}{% else %}tab-{{ item.tab.value }}{% endif %}">{{ item.kind.value | capitalize }} ({{ item.source }}): {{ item.message }}</a>{% if item.reasons %} ({{ item.reasons | join("; ") }}){% endif %}</li>
+{% endfor %}
+  </ul>
+</section>
+
+{% include "tab_storyboard.html" %}
+
+{% include "tab_script.html" %}
+
+{% include "tab_video.html" %}
+
+{% include "tab_review.html" %}
+
+{% include "tab_post.html" %}
+</main>
+<script>
+{# no variables in page.js: it is put in as it is #}
+{% include "page.js" %}
+</script>
+</body>
+</html>

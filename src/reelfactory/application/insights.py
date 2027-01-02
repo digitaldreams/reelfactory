@@ -13,8 +13,8 @@ from pathlib import Path
 from pydantic import TypeAdapter, ValidationError
 
 from reelfactory.application.export import (
-    EXPORT_RECORDS,
     no_video_folder_message,
+    read_export_records,
     words_of,
     wrong_account_message,
 )
@@ -48,6 +48,20 @@ class _Reel:
     records: list[ExportRecord]
     kept: list[InsightEntry]
     wanted: dict[Destination, str]
+
+
+def read_insight_entries(files: ProjectFiles, folder: Path) -> list[InsightEntry] | None:
+    """The entries kept in `insights.json`: none when the file is not there, None when unusable.
+
+    One reader for `reel insights` and the reel's detail page; each words the fault its own way.
+    """
+    text = files.read_text(folder, folder / INSIGHTS_FILE)
+    if text is None:
+        return None if files.file_exists(folder / INSIGHTS_FILE) else []
+    try:
+        return INSIGHT_ENTRIES.validate_json(text)
+    except ValidationError:
+        return None
 
 
 class InsightsRun:
@@ -105,28 +119,18 @@ class InsightsRun:
         return reels
 
     def _records_of(self, folder: Path, problems: list[str]) -> list[ExportRecord]:
-        text = self._files.read_text(folder, folder / EXPORTS_FILE)
-        if text is None:
-            if self._files.file_exists(folder / EXPORTS_FILE):
-                problems.append(_unreadable_message(folder, EXPORTS_FILE))
-            return []
-        try:
-            return EXPORT_RECORDS.validate_json(text)
-        except ValidationError:
+        records = read_export_records(self._files, folder)
+        if records is None:
             problems.append(_unreadable_message(folder, EXPORTS_FILE))
             return []
+        return records
 
     def _kept_of(self, folder: Path, problems: list[str]) -> list[InsightEntry]:
-        text = self._files.read_text(folder, folder / INSIGHTS_FILE)
-        if text is None:
-            if self._files.file_exists(folder / INSIGHTS_FILE):
-                problems.append(_unreadable_message(folder, INSIGHTS_FILE))
-            return []
-        try:
-            return INSIGHT_ENTRIES.validate_json(text)
-        except ValidationError:
+        kept = read_insight_entries(self._files, folder)
+        if kept is None:
             problems.append(_unreadable_message(folder, INSIGHTS_FILE))
             return []
+        return kept
 
     def _wanted_ids(
         self, folder: Path, records: list[ExportRecord], problems: list[str]

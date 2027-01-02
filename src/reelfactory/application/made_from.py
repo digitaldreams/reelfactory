@@ -36,7 +36,7 @@ The keys are plain and readable:
 import hashlib
 from pathlib import Path
 
-from reelfactory.domain.job import Job, Station
+from reelfactory.domain.job import Job, Station, StationRecord
 from reelfactory.domain.profile import Profile, ToolPort
 from reelfactory.ports.project_files import ProjectFiles
 
@@ -57,6 +57,22 @@ def digest_of_made_from(made_from: dict[str, str]) -> str:
 def voice_key(scene_number: int) -> str:
     """The Render record's key for a scene's voice; the export check reads it back (B121)."""
     return f"depends.voice.{scene_number}"
+
+
+def voice_is_the_rendered_one(
+    render: StationRecord, voice: StationRecord | None, scene_number: int
+) -> bool:
+    """True when the video was made from this voice record, as it is now (B121, B138, B139).
+
+    The Render record holds a digest of each scene's voice record as it was at render time. A
+    scene with no voice record, a Render record with no digest for it, or a voice record that
+    changed since (a take cut after the render) is not the one the video was made from.
+    `reel export` and the detail page both ask here, so they never disagree.
+    """
+    rendered = render.made_from.get(voice_key(scene_number))
+    if voice is None or rendered is None:
+        return False
+    return digest_of_made_from(voice.made_from) == rendered
 
 
 def adapter_text(profile: Profile, port: ToolPort) -> str:

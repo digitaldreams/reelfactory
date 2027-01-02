@@ -44,7 +44,7 @@ from reelfactory.domain.profile import PROFILE_FILES, Profile
 from reelfactory.ports.job_store import JobStore
 
 RUN_START = datetime(2026, 12, 8, 9, 0, tzinfo=UTC)
-SAMPLE = Path(__file__).parents[2] / "profiles" / "sample"
+SAMPLE = Path(__file__).parents[1] / "profiles" / "sample"
 
 
 def sample_profile() -> Profile:

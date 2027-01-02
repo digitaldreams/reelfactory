@@ -1,0 +1,45 @@
+{% from "macros.html" import empty_note, own_text, problem_list %}
+{% set script = detail.script %}
+<section id="tab-script">
+  <h2>Script</h2>
+{{ problem_list(detail.script_problems) }}
+{% if script.empty %}
+{{ empty_note(script.empty) }}
+{% else %}
+{% if script.note %}
+  <p class="note">{{ script.note }}</p>
+{% endif %}
+  <dl class="about">
+    <dt>Title</dt> <dd>{{ own_text(script.title, detail.language) }}</dd>
+    <dt>Page</dt> <dd>{{ script.profile }}</dd>
+    <dt>Style</dt> <dd>{% if script.style %}{{ script.style }}{% else %}-{% endif %}</dd>
+  </dl>
+  <h3>Lines</h3>
+  <ol class="lines">
+{% for line in script.lines %}
+    <li value="{{ line.number }}" dir="auto"{% if detail.language %} lang="{{ detail.language }}"{% endif %}>{{ line.text }}</li>
+{% endfor %}
+  </ol>
+  <h3>Facts</h3>
+{% if script.facts %}
+  <table class="facts">
+    <thead><tr><th>Claim</th><th>Source</th><th>Sure?</th></tr></thead>
+    <tbody>
+{% for fact in script.facts %}
+      <tr><td>{{ own_text(fact.claim, detail.language) }}</td><td>{{ fact.source }}</td><td>{{ own_text(fact.sure, detail.language) }}</td></tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% else %}
+  <p class="missing">The brief holds no facts.</p>
+{% endif %}
+{% if script.warnings %}
+  <h3>Warnings</h3>
+  <ul class="warnings">
+{% for warning in script.warnings %}
+    <li><span class="mark" aria-hidden="true">!</span> {% if warning.scene_number is none %}Whole video{% else %}Scene {{ warning.scene_number }}{% endif %}: {{ warning.message }}</li>
+{% endfor %}
+  </ul>
+{% endif %}
+{% endif %}
+</section>

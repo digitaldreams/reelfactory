@@ -1,0 +1,85 @@
+{% from "macros.html" import count, empty_note, own_text, problem_list %}
+{% set post = detail.post %}
+{% macro link_or_text(link) %}
+{% if link.startswith("https://") or link.startswith("http://") %}
+<a href="{{ link }}" rel="noopener noreferrer">{{ link }}</a>
+{% else %}
+{{ link }}
+{% endif %}
+{% endmacro %}
+<section id="tab-post">
+  <h2>Post</h2>
+{{ problem_list(detail.post_problems) }}
+{% if post.empty %}
+{{ empty_note(post.empty) }}
+{% else %}
+  <h3>Post text</h3>
+{% if post.post_note %}
+{{ empty_note(post.post_note) }}
+{% endif %}
+{% if post.post %}
+{% if post.post.facebook %}
+  <h4>Facebook text</h4>
+  <p class="post-text">{{ own_text(post.post.facebook, detail.language) }}</p>
+{% endif %}
+{% if post.post.youtube %}
+  <h4>YouTube</h4>
+  <dl>
+    <dt>Title</dt> <dd>{{ own_text(post.post.youtube.title, detail.language) }}</dd>
+    <dt>Description</dt> <dd class="post-text">{{ own_text(post.post.youtube.description, detail.language) }}</dd>
+    <dt>Tags</dt> <dd>{% for tag in post.post.youtube.tags %}{{ own_text(tag, detail.language) }}{% if not loop.last %}, {% endif %}{% endfor %}</dd>
+  </dl>
+{% endif %}
+{% if post.post.first_comment %}
+  <h4>First comment</h4>
+  <p class="post-text">{{ own_text(post.post.first_comment, detail.language) }}</p>
+{% endif %}
+{% if post.post.reminders %}
+  <h4>Before posting</h4>
+  <ul class="reminders">
+{% for reminder in post.post.reminders %}
+    <li>{{ own_text(reminder, detail.language) }}</li>
+{% endfor %}
+  </ul>
+{% endif %}
+{% endif %}
+  <h3>Sent</h3>
+{% if post.sends_note %}
+{{ empty_note(post.sends_note) }}
+{% endif %}
+{% if post.sends %}
+  <table class="sends">
+    <thead><tr><th>Place</th><th>Build</th><th>Which build</th><th>Sent at</th><th>Goes public</th><th>Video id</th><th>Link</th></tr></thead>
+    <tbody>
+{% for send in post.sends %}
+      <tr>
+        <td>{{ send.place.display_name }}</td><td>{{ send.build }}</td>
+        <td>{% if send.is_current_build %}<span class="mark" aria-hidden="true">&#10003;</span> current build{% else %}<span class="mark" aria-hidden="true">&#8635;</span> older build{% endif %}</td>
+        <td>{{ send.sent_at }}</td>
+        <td>{% if send.scheduled_for %}{{ send.scheduled_for }}{% else %}draft{% endif %}</td>
+        <td>{{ send.video_id }}</td><td>{{ link_or_text(send.link) }}</td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+  <h3>Numbers</h3>
+{% if post.insights_note %}
+{{ empty_note(post.insights_note) }}
+{% endif %}
+{% if post.insights %}
+  <table class="insights">
+    <thead><tr><th>Place</th><th>Video id</th><th>Day</th><th>Read at</th><th>State</th><th>Views</th><th>Average watch</th><th>Likes</th><th>Comments</th><th>Shares</th><th>New followers</th></tr></thead>
+    <tbody>
+{% for row in post.insights %}
+      <tr>
+        <td>{{ row.place.display_name }}</td><td>{{ row.video_id }}</td><td>{{ row.day }}</td><td>{{ row.read_at }}</td><td>{{ row.state.value }}</td>
+        <td>{{ count(row.views) }}</td><td>{{ row.average_watch_seconds | seconds }}</td><td>{{ count(row.likes) }}</td>
+        <td>{{ count(row.comments) }}</td><td>{{ count(row.shares) }}</td><td>{{ count(row.new_followers) }}</td>
+      </tr>
+{% endfor %}
+    </tbody>
+  </table>
+{% endif %}
+{% endif %}
+</section>

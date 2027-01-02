@@ -18,7 +18,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 ## Using the app (README 103)
 
 - Work through our commands only: `make check`, `reel doctor`, `reel check`, `reel make`, `reel script`, `reel status`,
-  `reel clean` (shows only; ask the owner before `--delete`), `reel insights`, `reel export` and `reel connect` (below). Never drive
+  `reel clean` (shows only; ask the owner before `--delete`), `reel insights`, `reel detail`, `reel export` and `reel connect` (below). Never drive
   Draw Things, ComfyUI, Strata, Ollama, mlx-audio or ffmpeg by hand, and write no one-off scripts.
 - A page that uses any paid API, for its voice (`elevenlabs` without a `[voice_take]`, or with `when_missing = "speak"` and no take) or its pictures (openai-demo, OpenAI), spends money on `reel make`:
   ask the owner before running it. `reel make --pictures-only` spends money only on a page with paid pictures (it paints them); a paid voice is not touched by it. Ask before that too.
@@ -26,6 +26,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
   Ask the owner before every `reel export`: it puts a video on a channel, even as a draft. Never run `reel connect`: it needs the owner's browser and login.
   A reel's `post.toml` (written by the studio; its format is in `docs/brief-format.md`), `exports.json` (the engine's record of what was sent, with each video's id) and `insights.json` (the numbers `reel insights` kept) live in `videos/<id>/`.
 - `reel insights [<id>]` shows how the reels we exported do on YouTube and Facebook, only the ones recorded in `exports.json` (README 153). It only reads and costs nothing, so you may run it without asking. It needs the owner's logins, made by `reel connect`; if it says a login is missing or too old, tell the owner to run `reel connect` (never run it yourself).
+- `reel detail <id>` writes one reel as a page, `videos/<id>/detail.html`, and opens it in the browser on the owner's Mac (README 155). It only reads the reel's files, costs nothing, and writes nothing but `detail.html`, so you may run it without asking.
 - API keys live only in the project's `.env`, read only by the wiring. Never write a key into a profile, a file or a message.
 - Customize only when the user asks to change an existing reel: then change only that video's files in
   `videos/<id>/` and finish with `reel check` and `reel make`. Never change engine code, a profile or a prompt for one reel. The one exception: when the user gives a verdict on a video, add the row to the verdict table at the end of the page's `guide.md`
@@ -85,7 +86,7 @@ Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken"
 
 - Readable first: simple, plain code a Python learner can follow, never at the cost of the layers and ports.
 - Python 3.14 with uv, as an installable package with one `reel` command.
-- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters, and by the shared `pixels/` helpers (README 39, 51, 72, 77, 144). Pillow also reads pictures for the picture inspector (README 116) and the picture changer (README 134), and draws the reel's number for the thumbnail maker (README 154).
+- Typer, Pydantic, pytest, ruff, pyright, import-linter. Pillow is imported only by the renderer, image generator and vision model adapters, and by the shared `pixels/` helpers (README 39, 51, 72, 77, 144). Pillow also reads pictures for the picture inspector (README 116) and the picture changer (README 134), and draws the reel's number for the thumbnail maker (README 154). Jinja2 is imported only by the page adapter `adapters/jinja` (README 155).
 - import-linter enforces the layers. Never weaken a layer rule to make an import pass: fix the design.
   The one allowed path to the adapters from the CLI is through the wiring (README 37).
 - pyright is strict for the domain and the ports.

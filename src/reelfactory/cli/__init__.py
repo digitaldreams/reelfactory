@@ -16,6 +16,7 @@ from reelfactory.wiring import (
     export_video,
     make_video,
     read_insights,
+    show_reel_detail,
     show_script,
     show_status,
 )
@@ -135,6 +136,14 @@ def insights(
 ) -> None:
     """Show the numbers of the reels you exported. It only reads."""
     _print_and_exit(read_insights(Path(), video_id))
+
+
+@app.command()
+def detail(
+    video_id: Annotated[str, typer.Argument(help="The video's folder name under videos/")],
+) -> None:
+    """Write the reel's page (detail.html) and open it. It only reads."""
+    _print_and_exit(show_reel_detail(Path(), video_id))
 
 
 @app.command()

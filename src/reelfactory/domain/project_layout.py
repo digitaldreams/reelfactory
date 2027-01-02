@@ -46,6 +46,7 @@ INSIGHTS_FILE = (
     "insights.json"  # directly in the video's folder: the numbers read from the places (B131)
 )
 REPORT_FILE = "report.md"  # directly in the video's folder: what the human reads
+DETAIL_FILE = "detail.html"  # directly in the video's folder: the page of reel detail (README 155)
 
 
 def clip_folder_name(scene_number: int) -> str:

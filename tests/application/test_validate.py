@@ -758,6 +758,19 @@ def test_b128_check_with_no_post_toml_is_just_the_brief(
     assert validate_for_check(brief, profile, video_folder, files, FakeRenderer()) == ()
 
 
+def test_b128_check_names_a_post_toml_that_is_not_text(
+    files: FakeProjectFiles, video_folder: Path
+) -> None:
+    files.files[video_folder / "post.toml"] = b"\xff\xfe"
+    brief = read_brief(brief_text())
+    profile = load_profile_named_by_brief(brief, files)
+
+    with pytest.raises(BriefWrongError) as raised:
+        validate_for_check(brief, profile, video_folder, files, FakeRenderer())
+
+    assert any("post.toml cannot be read as text" in problem for problem in raised.value.problems)
+
+
 def test_b128_check_with_a_wrong_post_toml_names_it(
     files: FakeProjectFiles, video_folder: Path
 ) -> None:

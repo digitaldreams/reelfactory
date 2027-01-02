@@ -39,13 +39,14 @@ def stations_done(job: Job) -> list[Station]:
 def _is_done(job: Job, station: Station) -> bool:
     if job.record_for(None, station) is not None:
         return True
-    scenes_asking = [scene for scene in job.brief.scenes if _asks_for(scene, station)]
+    scenes_asking = [scene for scene in job.brief.scenes if asks_for(scene, station)]
     if station is Station.CHANGES and not scenes_asking:
         return False  # few reels have a changing scene, so naming it in the others is only noise
     return all(job.record_for(scene.number, station) is not None for scene in scenes_asking)
 
 
-def _asks_for(scene: Scene, station: Station) -> bool:
+def asks_for(scene: Scene, station: Station) -> bool:
+    """True when the scene needs this station's work; the detail page shares this rule."""
     if station is Station.MOTION:
         return scene.motion is not None
     if station is Station.CHANGES:

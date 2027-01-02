@@ -44,26 +44,42 @@ def read_post(text: str, destinations: Collection[Destination]) -> PostText:
     return _PostReader(frozenset(destinations), _parse(text)).read()
 
 
-def check_post_text(text: str) -> None:
-    """`reel check`: read every table that is written, whole; raise BriefWrongError if any is wrong.
+def read_written_post(text: str) -> PostText:
+    """Read every table that is written, whole; raise BriefWrongError if any is wrong.
 
     A table that is not there is no fault: a brief needs no `post.toml` until it is exported.
+    `reel check` and the reel's detail page both read it this way.
     """
     data = _parse(text)
     written = frozenset(place for place, table in DESTINATION_TABLES.items() if table in data)
-    _PostReader(written, data).read()
+    return _PostReader(written, data).read()
+
+
+def check_post_text(text: str) -> None:
+    """`reel check`: raise BriefWrongError when a written table is wrong."""
+    read_written_post(text)
+
+
+def read_post_file(files: ProjectFiles, video_folder: Path) -> tuple[PostText | None, list[str]]:
+    """The video's `post.toml`, read once: its text when it is there and whole, else its problems.
+
+    No file is no text and no problem. The reel's detail page reads it here, so what it shows
+    and what `reel check` says come from one reading.
+    """
+    text = files.read_text(video_folder, video_folder / POST_FILE)
+    if text is None:
+        if files.file_exists(video_folder / POST_FILE):
+            return None, [f"{POST_FILE} cannot be read as text: fix it"]
+        return None, []
+    try:
+        return read_written_post(text), []
+    except BriefWrongError as error:
+        return None, [f"{POST_FILE}: {problem}" for problem in error.problems]
 
 
 def post_file_problems(files: ProjectFiles, video_folder: Path) -> list[str]:
     """`reel check`: the problems of the video's `post.toml`, none when it is not there (B128)."""
-    text = files.read_text(video_folder, video_folder / POST_FILE)
-    if text is None:
-        return []
-    try:
-        check_post_text(text)
-    except BriefWrongError as error:
-        return [f"{POST_FILE}: {problem}" for problem in error.problems]
-    return []
+    return read_post_file(files, video_folder)[1]
 
 
 def _parse(text: str) -> Table:

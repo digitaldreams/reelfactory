@@ -5,11 +5,11 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 **The owner said "start" on 8 Dec 2026.** Tasks run one at a time, in order.
 
-## Status (1 Jan 2027)
+## Status (2 Jan 2027)
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 22, every task (T19.5 not taken for now). Steps 21 and 22 were committed together on the branch `step-21-insights` on 1 Jan 2027, at the owner's word, with gates 21 and 22 open; not merged, not pushed. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
+- **Built:** steps 1 to 23, every task (T19.5 not taken for now). Steps 21 and 22 were committed together on the branch `step-21-insights` on 1 Jan 2027, at the owner's word, with gates 21 and 22 open; step 23 was committed on `step-23-detail-page` on 2 Jan, with gate 23 open; none of the three is merged or pushed. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
 - **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gates 17 and 20 are open. Of 20, YouTube works (28 Dec; still to see: its login after 7 days), and a first Facebook export arrived on 30 Dec (`06-third-cup-blessing`, a draft); still to try on Facebook: a scheduled one, and the fields and the AI label in Meta Business Suite.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
@@ -22,9 +22,13 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 22, the reel's number on the thumbnail and a thumbnail for Facebook, built on 31 Dec (committed 1 Jan; owner gate 22 is open) on the branch `step-21-insights` (at the end of this file).
+**Now:** Step 23, `reel detail <id>` (one reel as a page), built on 1 Jan 2027 on the branch `step-23-detail-page` (at the end of this file): every task done and approved, committed 2 Jan. Owner gate 23 is open. Agreed with the owner to follow it: step 25, then step 24, saving how each run ended.
 
-**Just before it:** Step 21, `reel insights` (the numbers of the exported reels; `post.md` becomes `post.toml`), built on 30 Dec on the branch `step-21-insights` (committed 1 Jan). Owner gate 21 is open (at the end of Step 21).
+**Started 2 Jan 2027, at the owner's word:** Step 25, `reel sync`, `reel list` and `reel export next` (every reel in one list, with what is published and what goes out next; at the end of this file, planned 2 Jan 2027).
+
+**Just before it:** Step 22, the reel's number on the thumbnail and a thumbnail for Facebook, built on 31 Dec (committed 1 Jan; owner gate 22 is open) on the branch `step-21-insights` (at the end of this file).
+
+**Before that:** Step 21, `reel insights` (the numbers of the exported reels; `post.md` becomes `post.toml`), built on 30 Dec on the branch `step-21-insights` (committed 1 Jan). Owner gate 21 is open (at the end of Step 21).
 
 **Before it:** Step 20, `reel export` (a finished reel goes to Facebook or YouTube as a draft or scheduled), is built and merged into `main` (28 Dec, not pushed). The YouTube half of gate 20 works; on Facebook a first draft arrived on 30 Dec, and the rest of that half waits for the owner (at the end of Step 20). Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
 
@@ -1856,3 +1860,251 @@ The owner, 31 Dec: "I would love to add Reel ID like #1 to the somewhere on the 
 - The owner exports one reel to Facebook as a draft and looks: does the cover show the number? If Facebook refuses, the message says why. The first try may need a new token with `pages_read_user_content` and `reel connect --facebook`.
 - The owner looks at `output/<id>-thumbnail.png` and says whether the size and the place of the number are right (three numbers in the page's `settings.toml`).
 - On YouTube the same with one reel, when one is exported anyway.
+
+---
+
+## Step 23: `reel detail` shows one reel as a page
+
+- **Status:** built 1 Jan 2027, committed 2 Jan; owner gate 23 is open. Planned and started 1 Jan 2027 at the owner's word ("Yes to all"), on its own branch, `step-23-detail-page`, made from `step-21-insights`. Gates 17, 20, 21 and 22 are still open and do not block it. The last run of `reel detail` on the five reels of gate 23 (13:13) exited 0 each time, every address in the pages points at a file that is there, every link inside a page finds its place, and no other file changed.
+
+**Goal:** `uv run reel detail <id>` writes `videos/<id>/detail.html` and opens it in the browser: a fixed top area and six tabs, one of them the storyboard, a card per scene (seven tabs at first; changed by the owner on 1 Jan, below). The research behind it stays on this Mac: `reports/Dashboard for a console app.md` and `research_notes/Dashboard for a console app/current_app.md` (which file feeds which tab).
+
+**Decided with the owner (README 155):** local only, every action is a command, a command may open a local page; Jinja2; seven tabs, then six (below); start after steps 21 and 22 were committed.
+
+**Changed by the owner after seeing the pages (1 Jan 2027):** "I think Storyboard should be on its on tab. Where Each scene as a card like scene. If picture is drawn then picture otherwise its prompts will be there. Then Script, then voice (if any) so voice and picture tab is no longer needed. in that way it will be organize by scene." The new plan (task T23.5):
+- S1. **Six tabs,** in this order: Overview, Storyboard, Script, Video, Review, Post. The line of steps in the top area stays as it is (Pictures and Voice are still steps of the work).
+- S2. **Storyboard:** one card per scene, in scene order, read from top to bottom: (a) the picture when it is made or supplied; otherwise its prompt, the scene's picture description from the brief, marked in words as "not painted yet", with the backup description under it when there is one; a supplied picture that is missing says which file is expected; a picture that was made and is gone says so and shows the prompt too; a scene that changes in steps shows its changed pictures in order, and the description of each change that is not painted yet. (b) The script: the line, large enough to read easily, and the spoken text only when it differs from the line; labels, sounds and the other fields of the scene small, below it. (c) The voice, if there is one: the player, its length, and real take or draft; without a voice, one quiet line, no empty player. (d) The scene's flags and review fixes, where they are seen at once. (e) Folded away (an HTML `details`): the prompt of a picture that is made, the other options and the check's answers. Nothing the Pictures and Voice tabs showed is lost; it moves into the card.
+- S3. **A reel never built** (`sample`) has a full storyboard from its `brief.md`: every card with its prompt and line. When the brief is out of date, the cards show what the last run used, with one sentence that says so; a scene that is only in the new brief is not mixed in.
+- S4. **The top of the Storyboard tab:** one short part with the voice take file and what was said once for the whole Pictures or Voice tab (such as the command that paints the pictures).
+- S5. **Play from here** stays on a card when the reel has times: it opens Overview, where the player is, and starts at that scene. The browser's Back button returns to the storyboard.
+- S6. **Overview:** the player, and a short list of everything to look at (warnings, flags, review fixes), each with a link to its scene's card or to its tab. With nothing to look at, it says so.
+- S7. **Script:** the title, page and style, all lines one after the other so the whole text can be read in one go, the facts, and the warnings. The fields of each scene are in the cards, so they are not repeated here.
+- S8. **Cards are comfortable to read:** as many columns as fit, at least about 300 px each, portrait pictures whole and not cropped. The value's and the template's parts that nothing uses any more are taken out.
+- What stays: only reading, states as a mark and a word, escaped text, relative addresses, no internet, light and dark, keyboard tabs, the page's language on the reel's own text.
+
+**Decided in this plan:**
+1. **Three parts.** The application collects a reel's details into one plain value (in the domain). A new port, "reel page", with one call, turns that value into the page's text; its adapter is in `adapters/jinja/`, with a fake and a contract test. The wiring writes the text with the project files port (README 33) and opens it, as `reel export` opens its links. The template decides nothing about a reel: every state, count, next step and time arrives in the value.
+2. **Only reading.** The command asks no tool and no place, needs no login, and writes only `detail.html`. It measures nothing with ffmpeg.
+3. **The top area:** the id and title; the voice (real take, or "DRAFT VOICE (never post)" when the page has a `[voice_take]` and a scene's voice was not cut from it; neither on a page without `[voice_take]`); a line of steps with their state; one sentence on where the reel is; the next command with a Copy button; when the page was written.
+4. **The next step,** the first that fits: never built or not finished: `uv run reel make videos/<id>/brief.md`; out of date: the same; finished with a draft voice: save the take as the page's take file, then the same; finished, real voice, no `post.toml`: write `post.toml`; not sent: `uv run reel export <id> --youtube --facebook`, only the places the page has an id for; sent: `uv run reel insights <id>`. A page without `[export]` ends at "finished".
+5. **States,** always a mark and a word, never colour alone: done; done, with the count of flags; not run yet; not needed; out of date. Tabs stay in place when empty, and say in one sentence why and which command fills them. "Not ready" from the art review is calm, not red.
+6. **Out of date** means the brief now differs from the job's copy. A `brief.md` that cannot be read is told in the Script tab, and the rest is still shown from the job.
+7. **The storyboard** (its own tab since S1; in Overview at first): one card per scene, as S2 says, with its seconds. "Play from here" starts the player in Overview at the scene (S5). The times are worked out as the timeline does (last spoken word plus the profile's tail; one shared function, not a copy). Without a voice for every scene, or without a readable profile, there are no times and no jump. They belong to the recorded build only.
+8. **A stopped run:** the page says the reel is not finished and that no reason is saved. It does not show `error.log`, because an old one can mislead. Step 24 changes this.
+9. **One broken file never hides the rest:** a `post.toml`, `exports.json` or `insights.json` that cannot be read is told in the Post tab. A `job.json` that cannot be read stops the command.
+10. **Files of the page:** relative addresses, escaped for the browser. A file the job names and that is gone is said in words, never a broken picture. The page loads nothing from the internet. Styles and the few lines of script are in the template's folder and end up inside the page. Without script, all tabs show one under the other.
+11. **Text is always escaped** (Jinja2's autoescape), and a name missing in the template is an error (`StrictUndefined`). Any language: Bangla lines and English words on one page.
+12. **Exit codes:** 0 written and opened (also when the browser did not open: the path is printed), 2 no such reel, 3 an error, such as a broken `job.json`.
+13. **One new import rule:** only `adapters/jinja` imports Jinja2, as for Pillow.
+
+**Not in this step:** a server, buttons that start something, live progress, a page over all reels, why a run stopped (step 24), a nicer `reel status` (planned as step 25; `reel list` took its place on 2 Jan), small copies of the pictures.
+
+**Numbers:** README decision 155; behaviours B138 to B143:
+- B138 (T23.1, T23.5): the details of a reel are collected only from its files and its page; every state of point 5, the voice of point 3, and the next step of point 4.
+- B139 (T23.1, T23.5): the scene times add up as in the video; no times when a voice or the profile is missing.
+- B140 (T23.1): one file that cannot be read is told in its tab and hides nothing else; a broken `job.json` stops the command.
+- B141 (T23.2, T23.5): the page has the top area and the six tabs (Overview, Storyboard, Script, Video, Review, Post) for a reel in any state, with a storyboard card per scene and each state as a mark and a word.
+- B142 (T23.2): every text is escaped, every address is relative and escaped, a file that is gone is said in words, and nothing is loaded from the internet.
+- B143 (T23.3): `reel detail <id>` writes only `detail.html` in the reel's folder, opens it, and exits 0, 2 or 3.
+
+**Rules for every task here:** tests use made-up videos; nobody runs `reel make`, `reel export` or `reel connect`, or changes a real reel's files. Running `reel detail` on a real reel is fine from T23.3 on.
+
+**Details decided by the manager (1 Jan 2027, the owner's rule: small and medium details are the manager's):**
+- D1. T23.1 is split in two for one review each: T23.1a (the top of the page) and T23.1b (the storyboard and what each tab holds).
+- D2. **The line of steps** is Script, Pictures, Voice, Video, Review, Post, Sent. Pictures covers the Pictures, Changes and Motion stations; Video covers Render and Check. A step is done when `reel status` would list its stations as done (the same function, not a copy); a step half made is "not run yet", and its tab still shows what is there. Script's count is the brief's warnings; every other count is the flags of its stations.
+- D3. **Not needed:** Post and Sent on a page without `[export]`. (Review is never "not needed": every page must name an art reviewer, so it only happens with D8.)
+- D4. **Out of date** is told on the Script step; the other steps keep what the job recorded. The Script tab shows the `brief.md` of now when it can be read, and says the last build used an older copy.
+- D5. **Finished** means the job has a Render and a Report record. **Sent** means `exports.json` has a record of the current build (the Render record's file). The export command names only the places the page has an id for and that have no record of this build; when none is left, the next step is `reel insights`.
+- D6. **The voice label** looks only at scenes with a voice record: "real take" when every scene of the brief has one cut from the take; "DRAFT VOICE (never post)" when any is not cut from it (page with `[voice_take]` only); no label when no scene has a voice yet. The next step for a draft says whether the take file is already there.
+- D7. A next step has a sentence and, when there is one, a command. "Write `post.toml`" and "nothing left: the reel is finished" have no command. A `post.toml` that cannot be read makes the next step "fix `post.toml`", with `uv run reel check videos/<id>/brief.md`.
+- D8. **A profile that cannot be read** is said in the top area with its problems; the page then has no times and no voice label, Review, Post and Sent are treated as the page had none of them, the sentence on where the reel is never says "finished", and the next step is "fix the page's profile", with `uv run reel check videos/<id>/brief.md` (review of T23.1a).
+- D9. **Addresses** are kept relative to the video's folder. A supplied picture found in the page's theme or `shared/` gets an address that starts with `../../`, which works because `detail.html` sits in `videos/<id>/`.
+- D11. An `exports.json` that cannot be read makes the next step "fix `exports.json`", with no command, because the record of what was sent must be mended by hand before any send; Sent then shows "not run yet".
+- D12. A page with `[export]` that names no channel id ends at "it cannot be sent", with no command. Sent is done once any place has a record of the current build; the next step names the places still to go.
+- D13. **Times and the jump:** a card has its start and seconds when every scene of the job has a voice and the profile can be read; a click jumps the player only when the build's video file is there too.
+- D14. **Times of day** (sent, scheduled, read, and when the page was written, `YYYY-MM-DD HH:MM`) arrive as text in this Mac's time; a number a place did not give stays empty in the value and is shown as `-`, never 0 (as `reel insights`).
+- D15. **The command that paints the pictures** is `uv run reel make --pictures-only videos/<id>/brief.md` (in the Pictures tab at first, at the top of the Storyboard tab since S4); every other empty tab that a build fills names `uv run reel make videos/<id>/brief.md`.
+- D16. **A video older than its voice** (review of T23.1b): when the job has a Render record and a scene's voice record is not the one that video was made from (the rule `reel export` uses, shared), the Video step is "out of date", the sentence on where the reel is says the video was made from an older voice, the next step is `uv run reel make videos/<id>/brief.md`, and the storyboard has no times and no jump. The voice label still tells the voice records (D6).
+- D17. T23.2 is split in two for one review each: T23.2a (the port, the adapter, the frame, the top area and the storyboard) and T23.2b (the six tabs' contents).
+- D18. **The port** "reel page" has one call: the value in, the page's text out. Its fake returns a short plain text that names the reel, so tests of the command do not depend on the template. The contract test runs against both.
+- D19. **Files of the template** sit in `src/reelfactory/adapters/jinja/templates/`: the page, its styles and its script, put inside the page by the template, so `detail.html` is one file that needs nothing else. The chosen tab is kept as `#tab-<name>` in the address.
+- D20. **The page's language** (review of T23.2a): the value carries the `language` of the page's `settings.toml` (none when the profile cannot be read), and the template marks the reel's own text (title, lines, spoken text, post text) with it, so a browser and a screen reader treat Bangla as Bangla. The engine's own words stay English.
+- D21. T23.5 is split in two for one review each: T23.5a (the value: the cards, the Storyboard's top part, Overview's list, the Script tab's lines, and the Pictures and Voice parts taken out) and T23.5b (the page). T23.4's documents wait for it, so they describe the final page once (the coordinator's order, 1 Jan).
+- D22. **The spoken text** shows on a card only when it is not the same text as the line (compared as written, spaces at the ends left out).
+- D23. **Overview's list** (S6) links a warning, a flag or a fix of a scene to that scene's card; one of the whole video to its tab: a warning to Script, a flag of Render or Check to Video, of Review to Review, of Pictures, Changes, Motion or Voice to the Storyboard.
+- D24. **Play from here** (S5) goes to `#tab-overview` with the scene's start in the address, as one step of the browser's history, so Back returns to the card.
+- D25. **Which brief the cards show** (S3): the job's copy when there is a job, else `brief.md`; a `brief.md` that cannot be read and no job leaves no cards, and the tab's sentence says why. The Script tab keeps D4 (the `brief.md` of now, with its note).
+- D26. **Overview's links for the rest** (T23.5a): a whole-video flag of Intake or Validate links to Script, of Report to Video; a fix that names a scene the brief lacks links to Review. A scene shows one changed picture per change the brief describes.
+- D27. **The tab bar is part of the fixed top area** (seen in the real pages, 1 Jan): choosing a tab shows it from its start with the tabs in view; a card link scrolls to the card below the fixed area. Cards in a row keep their own height, and the changed pictures of a scene sit small, side by side, under its first picture.
+- D10. The Post tab shows the newest entry of `insights.json` for each place and video, as `reel insights` keeps them.
+
+**Flagged for the owner (review of T23.1a, not part of this step):** an `exports.json` that is there but is not UTF-8 text is taken by `reel export` as no record at all, so a send would write over it and the earlier records would be lost. A small later task could make `reel export` refuse it, with the reader T23.1a shared. Rare: the engine writes that file itself.
+
+**Order:** T23.1a → T23.1b → T23.2a → T23.2b → T23.3 → T23.5a → T23.5b → T23.4 → owner gate 23. (T23.4 was built and reviewed on 1 Jan before the owner's change; it is finished again after T23.5.)
+
+### T23.1a The top of the page
+- **Status:** done (1 Jan 2027; approved in the third review round)
+- **Needs:** nothing
+- **Do:** plan points 2 to 6, 8 and 9 (for `job.json` and `brief.md`), with D2 to D8: the value in the domain (which reel, the voice label, the line of steps, the sentence on where the reel is, the next step, when the page was written, the profile's problems) and the function that fills it in the application, from the job store, the project files port and the clock. Use the readers that exist (`read_brief`, the profile loader, the export records, `reel status`'s rule for a done station) and share the rule for a draft voice with `reel export` instead of copying it.
+- **Out of scope:** the storyboard and the tabs' contents (T23.1b), HTML, the port, the command, Jinja2.
+- **Done when:** tests (B138, B140) for a reel never built, stopped after the voice, finished with flags and a draft voice (take file there and not there), finished with a real take, sent to one of two places, sent to both, out of date, a page without `[voice_take]`, without `[export]`, without an art reviewer, a profile that cannot be read, a `brief.md` that cannot be read, a broken `job.json` (stops), a broken `post.toml` and a broken `exports.json` (told, the rest shown); `make check` passes.
+
+### T23.1b The storyboard and the tabs' contents
+- **Status:** done (1 Jan 2027; approved in the second review round)
+- **Needs:** T23.1a
+- **Do:** plan points 7, 9 and 10 (the files), with D9 and D10: the storyboard's cards and what the Script, Pictures, Voice, Video, Review and Post tabs hold, added to the same value; each file the page shows as an address relative to the video's folder with whether it is there. Share the rule for a scene's length with the timeline instead of copying it. An empty tab carries its one sentence: why, and which command fills it.
+- **Out of scope:** HTML, the port, the command, Jinja2.
+- **Done when:** tests (B139, B140) for the times adding up as the timeline's, no times without a voice for every scene or without a readable profile, supplied pictures (in the video, the theme and `shared/`), a changing scene, with numbers, a build file that is gone, each of `post.toml`, `exports.json` and `insights.json` missing and broken, and every empty tab's sentence; `make check` passes.
+
+### T23.2a The page: its frame, top area and storyboard
+- **Status:** done (1 Jan 2027; approved in the second review round)
+- **Needs:** T23.1a, T23.1b
+- **Do:** plan points 1, 5, 7, 10, 11 and 13, with D17 to D19: `uv add jinja2`, the port, its fake and contract test, the adapter in `adapters/jinja/` with its template, styles and script, and the new import rule. The page's frame: the fixed top area, the Overview tab with the storyboard and the player, and the seven tabs, each tab showing its empty sentence when the value has one. The tabs work with the keyboard (the W3C tabs pattern) and the chosen tab is kept in the address; without script, all tabs show one under the other. Readable in light and dark.
+- **Out of scope:** the contents of the Script, Pictures, Voice, Video, Review and Post tabs (T23.2b); the command; any other library; a build step for styles or script.
+- **Done when:** tests (B141, B142) draw the page for a reel never built, a stopped one and a finished one, and read it back with Python's own HTML reader: the top area, seven tabs, cards, every state as a mark and a word, escaped text (a line with `<script>`), Bangla, addresses with spaces and `#`, a missing picture in words, no address that starts with `http`; the built package holds the template; `make check` passes.
+
+### T23.2b The page: what the six tabs show
+- **Status:** done (1 Jan 2027; approved in the second review round)
+- **Needs:** T23.2a
+- **Do:** the Script, Pictures, Voice, Video, Review and Post tabs of the template, each showing everything its part of the value holds (T23.1b), with a file that is gone said in words and a "not ready" review told calmly.
+- **Out of scope:** the command; any other library; any change to the value.
+- **Done when:** tests (B141, B142) draw a page for each state of T23.1 and read it back: every tab's contents, marks with words, escaped text, Bangla, addresses with spaces and `#`, a missing file in words, no address that starts with `http` except the links of sent videos; `make check` passes.
+
+### T23.3 The command
+- **Status:** done (1 Jan 2027; approved in the first review round; run on the five reels at 12:16-12:17, every address found, no other file changed)
+- **Needs:** T23.2b
+- **Do:** `reel detail <id>` through the wiring and the CLI, run in the project folder as `reel export` is; plan point 12.
+- **Done when:** CLI tests with a pretend browser for the three exit codes, a browser that does not open, a second run that replaces the page, and that no other file changed; `make check` passes; the command was run on `sample`, `41-cafe-coffee-at-home`, `33-hundred-kilo-pickers`, `06-third-cup-blessing` and `14-dark-roast-caffeine`, and every address in the five pages points at a file that is there.
+
+### T23.4 The documents
+- **Status:** done (1 Jan 2027; built and reviewed twice before the owner's change, then brought up to the six tabs and approved in the second review round)
+- **Needs:** T23.3, T23.5b
+- **Do:** `docs/behaviour.md` (B138 to B143), `docs/architecture.md` (the port, the command, `detail.html`, the import rule), `AGENTS.md` (the command: it only reads, so an agent may run it; the library list; the decision numbers), `README.md` where the commands are listed, and `docs/setup.md` if it lists them.
+- **Also (two nits of the review of T23.3, taken here so they are reviewed once):** the places are named YouTube and Facebook in the page's sentences, not by their lowercase values; and the write's error message blames the write only for a write fault. And two nits of the last review of T23.5b: a card's room for the fixed top only when script runs (as the top area itself), and the test of the load handler's `once` checks that handler's own text.
+- **Done when:** every document that lists the commands names it; `make check` passes.
+
+### T23.5a The storyboard as its own tab: the value
+- **Status:** done (1 Jan 2027; approved in the second review round)
+- **Needs:** T23.3
+- **Do:** S1 to S4, S6 to S8 and D22 to D25 in the value and the application: each card holds what S2 names (picture or prompt with its backup, a supplied file expected, a made file gone, the changed pictures and the descriptions of changes not painted; the line, the spoken text when it differs, the scene's other fields; the voice with its length and take or draft; flags and fixes; the prompt, the other options and the answers to fold away); a reel never built gets its cards from `brief.md`; the Storyboard's top part (the take file, the command that paints); Overview's list of things to look at with where each links; the Script tab's lines one after the other. The Pictures and Voice parts of the value go, with what only they used.
+- **Out of scope:** the template (T23.5b), the command, docs.
+- **Done when:** tests (B138, B139, B140) for a card of each kind in S2, a reel never built, an out-of-date brief with a scene only in the new one, a `brief.md` that cannot be read with and without a job, Overview's list and its links, the Script tab's lines, and the times as before; `make check` passes.
+
+### T23.5b The storyboard as its own tab: the page
+- **Status:** done (1 Jan 2027; approved in the second review round, reopened by the manager after the real run at 12:57 for two faults seen in the pictures of the real pages, fixed and approved again in two short rounds; its last real run and pictures are the final run after T23.4)
+- **Needs:** T23.5a
+- **Do:** S1, S2, S5, S6, S8 and D24 in the template: six tabs in their order, the cards (folded parts as HTML `details`), Play from here to Overview with Back returning, Overview's player and list, the Script tab's lines, cards in as many columns as fit (at least about 300 px) with portrait pictures whole; the Pictures and Voice templates go.
+- **Out of scope:** the value, the command, docs.
+- **Done when:** tests (B141, B142) draw the page for each state and read it back: six tabs in order, a card per scene with each part of S2, no empty player, the list with its links, escaped text, Bangla, addresses, nothing from the internet; `make check` passes; the manager runs `reel detail` on the five reels again, checks every address, and looks at the Storyboard tab of `sample`, `41-cafe-coffee-at-home` and `14-dark-roast-caffeine` in pictures from headless Chrome (outside the project).
+
+### Owner gate 23
+- **Status:** open
+- The owner runs `uv run reel detail 14-dark-roast-caffeine` and clicks through the six tabs, then the same with `sample` (never built), `41-cafe-coffee-at-home` (stopped), `33-hundred-kilo-pickers` (a draft with flags) and `06-third-cup-blessing` (supplied pictures, sent to Facebook). In Chrome; Safari is not proven.
+- Then the next two reels are made with the page open. What the owner still looks up in Finder, `report.md` or `job.json` is missing from the page.
+
+---
+
+## Step 25: `reel sync` and `reel list` show every reel, and `reel export next` sends the next one
+
+- **Status:** planned and started 2 Jan 2027, at the owner's word ("sure go ahead and call builder agent with review agent together to complete the feature"). It takes the place of the "nicer `reel status`" that was step 25, and comes before step 24 (saving how each run ended).
+- **Branch:** `step-25-reel-list`, made from `step-23-detail-page` after step 23 was committed. Gates 17, 20, 21, 22 and 23 do not block it.
+
+**Goal:** one list of our reels by number: what is published, when, with which numbers, how far the others are, and which one goes out next.
+
+**The owner, 2 Jan:** "What it does is just export one video at a time, and that is no sequence. What I want is that internal tracking." Then: "two command one for sync. It fetch fresh data from Youtube and facebook and a flag --sync that also do the same work. It saves into the cache." Then: "skip three enemies, fix both titles [...] export next only export one reel. there should be a flag if provided then next video only be shown".
+
+**The commands:**
+
+| Command | What it does | Internet |
+|---|---|---|
+| `reel sync` | reads YouTube and Facebook, matches their videos to our reels, saves the result | yes |
+| `reel list` | shows the list from what was saved, and the next reel | no |
+| `reel list --sync` | does the same sync first, then shows the list | yes |
+| `reel export next --youtube --facebook [--at "..."]` | sends one reel, the next one | yes |
+| `reel export next ... --show` | shows which reel that is and what would be sent, and sends nothing | yes |
+
+**Checked on 2 Jan 2027:**
+1. **The channel.** The public playlist "Coffee" (`PLYGJFpw72Qnw`) holds 14 videos: reels 1 to 9 and 11 to 14, and `coffeehouse`. We recorded three sends: #14 (live), #13 (that video is deleted; the live one was uploaded by hand) and #6 (a Facebook draft only). So most of what is public is unknown to us.
+2. **The titles.** All 14 are equal, character for character, to the YouTube title of exactly one `post.toml`, after two fixes made that day at the owner's word: `07-camera-test/post.toml` moved to `archive/post-toml/07-camera-test/` (it had the title of `07-coffee-height-myth`), and `coffeehouse` got a `post.toml` with the text it has on YouTube. Three folders hold a coffeehouse reel; which build is the public one is not known.
+3. **YouTube.** [`playlistItems.list`](https://developers.google.com/youtube/v3/docs/playlistItems/list): at most 50 a page, and the permission we have (`youtube.readonly`) is enough. [`contentDetails.videoPublishedAt`](https://developers.google.com/youtube/v3/docs/playlistItems) is the day the video was published; `snippet.publishedAt` is only the day it was added to the playlist. Not written there: what a private or scheduled video looks like in the list.
+4. **Facebook.** The [Reels guide](https://developers.facebook.com/documentation/video-api/guides/reels-publishing) gives `GET /<page id>/video_reels` for the published reels, with the id and the description in its example; the [reference page](https://developers.facebook.com/docs/graph-api/reference/page/video_reels/) says the edge cannot be read. Paging and the field for the day are not written in either. So Facebook comes after YouTube, and its task starts by reading the documents again.
+5. **The Facebook login** is too old for numbers (`read_insights` is missing, seen that day). The owner runs `reel connect --facebook` before gate 25.
+6. **The next reels.** #15, #16, #17 and #18 have a video made from the real take and a `post.toml`. #19 and #20 have a draft voice. #10 (three enemies) has no folder in `videos/`.
+
+**Decided in this plan:**
+1. **Which videos are read.** YouTube: the page's playlist, named once in `[export]` as `youtube_playlist_id`, plus the ids in `exports.json` (a draft is not in the playlist). Facebook: the Page's reels, plus those ids. This changes "never for a list of the channel" (README 153): reading the list is now allowed, and a video that is not ours is only named, never kept in a reel.
+2. **Matching.** A video whose id is already in an `exports.json` belongs to that reel. Any other is matched by its exact text: on YouTube the title with `youtube.title`, on Facebook the description with `facebook.text`, after the same Unicode form (NFC) and without blank edges. Nothing is guessed: a video that fits no reel, or more than one, is named with what to fix, and changes nothing.
+3. **A match is kept** in the reel's `exports.json`, as a record that says it was found on the channel, not sent by us, so no build is known. It is a lasting record, not a cache. From then on `reel insights`, `reel detail` and the check against sending twice know this reel. A record is never removed by a sync.
+4. **The cache** is one file, `videos/channels.json` (git ignores it): for each place the time of its last good sync, and for each video its id, text, link, published date, state and numbers. It can be deleted; `reel sync` makes it again. The day's numbers also go into `insights.json`, through the code `reel insights` has, so the history goes on.
+5. **Each place alone.** One that fails keeps its old part of the cache, and the list says how old it is and what to do. Exit codes as in `reel insights`: 0, 2 a file or setting is wrong, 3 a place failed. `reel list --sync` still shows the list when a place failed, and ends with 3.
+6. **The list** holds the reels of a page with `[export]`, sorted by number (the digits the folder's name starts with, README 154). Each row: number, reel, status, published date, views, likes, comments. A reel on both places has one line for each, never a total (B130). A missing number is shown as missing, never as 0. The list reads our own files fresh each time; only what the places said comes from the cache.
+7. **The status** is the first that fits: published, scheduled (with its time), draft waiting on the place; else what the reel needs next: script, pictures, voice take, video, post text; else ready to publish. It uses the rules of `reel detail` and `reel export` (draft voice, out of date), shared and not copied. A deleted video does not count as published.
+8. **Several folders with one number.** When one of them is on a channel, the number is done. Otherwise the one with a `post.toml` stands for the number; with none or several, all are shown, and the number cannot be next until one is chosen. Folders left out are named in one line under the list (today `01-bitter-coffee`, `07-camera-test`, `16-changes-test`, `16-effects-test`). A reel without a number is shown only when it is on a channel, at the end, and is never next.
+9. **The next reel** is the lowest number with nothing published, scheduled or waiting as a draft: on any place for `reel list`, on the places asked for `reel export next`. A number without a folder is no reel, so #10 is skipped without a setting, as the owner wants. When the next reel is not ready, the list says what it needs and also names the first one that is ready.
+10. **`reel export next`** sends one reel, never more, with every check `reel export <id>` has. It syncs the asked places first, because a reel uploaded by hand since the last sync must not go out twice; when that sync fails, nothing is sent. When the next reel is not ready it stops, says why and names the first ready one, which the owner can send by its id; it never jumps over a reel by itself. `--again` is refused with `next`.
+11. **`--show`** goes the same way and stops before sending: the reel, its title, the places, draft or time, and any problem a real send would name. It makes no thumbnail and writes nothing but what the sync saves. It only works with `next`.
+12. **Who may run what.** `reel sync`, `reel list` and `reel export next --show` only read from the channels and cost nothing, so an agent may run them without asking. Before `reel export next` it asks the owner, as for every export.
+13. **No new library and no database.** The list of a place's videos is a new call of the "insights" port, which only reads.
+14. **`reel status` stays** as it is: it shows the stations of every folder, test videos too.
+
+**Not proven, so gate 25 tests it:** what Facebook's list gives (fields, paging, drafts, scheduled reels); that a description comes back exactly as it was posted; whether the owner's Facebook posts use the text of `post.toml`; what the playlist gives for a private or scheduled video.
+
+**Rules for every task here:** those of Step 20: the builder and the reviewer never call YouTube, Facebook or Google, and never read or print the real `.env`; local pretend servers stand in; tests use made-up videos; nobody changes a real reel's files; no secret in any message.
+
+**Numbers:** README decision 156 (changes 153); behaviours from B144:
+- B144 (T25.1): a sync matches by id, then by exact text; a video that fits none or several is named and changes nothing.
+- B145 (T25.1): a match is kept in `exports.json` as found, and `reel insights`, `reel detail` and the check against a second send count it.
+- B146 (T25.1): the cache holds what each place said and when; a place that fails keeps its old part.
+- B147 (T25.3): the list shows each reel's status, date and numbers, a line for each place, and works without the internet.
+- B148 (T25.3): the next reel is the lowest number that is on no place; a number without a folder, a deleted video and a second folder of a number never confuse it.
+- B149 (T25.5): `reel export next` syncs first, sends exactly one reel, and never jumps over one that is not ready.
+- B150 (T25.5): `--show` sends nothing.
+
+**Order:** T25.1 → T25.2 → T25.3 → T25.4 → T25.5 → T25.6 → owner gate 25. The manager splits a task that is too big for one review.
+
+### T25.1 The sync, with the fake
+- **Status:** todo
+- **Needs:** nothing (the owner said start on 2 Jan)
+- **Do:** plan points 1 to 5 and 13: the new call of the "insights" port with its fake and contract test, the matching, the record of a found reel, the cache, and `reel sync` through the wiring and the CLI. Every reader of `exports.json` accepts a found record: the export check refuses a second send, the detail page counts it as sent, and its share of the reel is missing.
+- **Out of scope:** the real adapters, the list, `reel export next`.
+- **Done when:** tests for a match by id, by title, by none and by two; a title in the other Unicode form; a deleted send with a live video found by hand (as #13); a second sync that changes nothing; one place failing; a cache that is missing or broken (made again, never a stop); old `exports.json` files still read; `make check` passes.
+
+### T25.2 YouTube's list
+- **Status:** todo
+- **Needs:** T25.1
+- **Do:** the YouTube adapter reads the playlist page by page, with the published date from `videoPublishedAt`; `youtube_playlist_id` in `[export]`, filled in for coffee-bd. A page without it is told what to add.
+- **Done when:** tests against the pretend server: two pages, an empty playlist, one that does not exist, a private and a deleted entry, an ended login; no secret shown; `make check` passes; the manager runs `reel sync` once with the owner's yes (it writes found records for the public reels) and the 14 videos are matched.
+
+### T25.3 `reel list`
+- **Status:** todo
+- **Needs:** T25.2
+- **Do:** plan points 6 to 9 and `--sync`.
+- **Done when:** tests for every status, both places, no cache yet, an old cache, a number with several folders (one published; one with a `post.toml`; none), a gap in the numbers, a reel without a number, a next reel that is not ready, and nothing left to publish; `make check` passes; on the real project #15 is next.
+
+### T25.4 Facebook's list
+- **Status:** todo
+- **Needs:** T25.3
+- **Do:** read the official pages again, then the Facebook adapter for the new call. When the documents and the pretend answers are not enough to be sure, the manager says so and asks the owner for one real read.
+- **Done when:** tests against the pretend server: several pages, no reels, a reel without a description, a missing permission, a cancelled token; no secret shown; `make check` passes.
+
+### T25.5 `reel export next`
+- **Status:** todo
+- **Needs:** T25.4
+- **Do:** plan points 10 and 11.
+- **Done when:** tests with the fakes: exactly one reel is sent; a failed sync sends nothing; a next reel that is not ready sends nothing; a reel uploaded by hand since the last sync is not sent; `--show` sends nothing and writes no thumbnail or send record; `--show` without `next`, and `next` with `--again`, are refused; `--at` works; `make check` passes.
+
+### T25.6 The documents
+- **Status:** todo
+- **Needs:** T25.5
+- **Do:** README decision 156, `docs/behaviour.md` (B144 to B150, and B130 where it says only exported ids are asked), `docs/architecture.md`, `docs/build-order.md`, `docs/posting-plan.md` (what is built of its queue), `docs/setup.md` (the playlist id; connecting Facebook again), and `AGENTS.md` (the commands, who may run them, and the line that `reel insights` shows only what we exported).
+- **Done when:** every document that lists the commands names the new ones; `make check` passes.
+
+### Owner gate 25
+- **Status:** open
+- The owner runs `uv run reel connect --facebook`, then `uv run reel sync` and `uv run reel list`, and compares a few dates and numbers with YouTube Studio and Meta Business Suite.
+- Then `uv run reel export next --youtube --facebook --show`, and the same without `--show` when the reel is right. After that `uv run reel list` names the following reel as next.
+
+### Not in this step
+- More than one reel in a command, posting days and automatic runs (`docs/posting-plan.md`).
+- Putting an exported reel into the playlist: that needs a wider YouTube permission. The sync knows it by its id.
+- A page in the browser over all reels, comments' text, Instagram, TikTok.

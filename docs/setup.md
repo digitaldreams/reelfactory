@@ -169,6 +169,8 @@ To see a video's state at any time:
 uv run reel status
 ```
 
+To see one reel as a page (its scenes with their pictures and voice, the script, video, review and post), run `uv run reel detail <id>`. It writes `videos/<id>/detail.html` and opens it in the browser; it only reads the reel's files, costs nothing, and writes nothing but `detail.html`.
+
 ## 4. The painted page
 
 The `painted` page makes pictures from descriptions. It needs two more apps, Ollama with the checker model, and one large file. Do each step,
@@ -644,6 +646,7 @@ Everything made for a video goes in its own folder, `videos/<id>/`. The engine r
 | `post.toml` | the text that goes with the reel on YouTube and Facebook (decisions 150, 153; format in `docs/brief-format.md`) | No. The studio writes it; `reel export` reads it |
 | `exports.json` | where each build was sent, the video's id and the link | Only after you looked: without it `reel export` sends the same build again, and `reel insights` knows no reel |
 | `insights.json` | the numbers `reel insights` read, one entry per place, video and day (decision 153) | Only after you looked: it is the only record of the numbers of earlier days |
+| `detail.html` | the reel as one page, made by `uv run reel detail <id>` (decision 155) | Yes: `reel detail` writes it again |
 | `report.md` | what was done and what to look at | Yes |
 | `preview.png` | a sheet of stills before the render | Yes |
 | `pictures/`, `voice/` | every painted option, the voice | Yes. A deleted file is made again by the next `reel make`: a picture is painted again, a voice line is cut again from the take (or spoken again, which costs money when the voice is a paid API). Making them costs minutes |

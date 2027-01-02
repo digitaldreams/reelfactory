@@ -1,0 +1,17 @@
+{% from "macros.html" import empty_note, flag_list, picture, video %}
+{% set tab = detail.video_tab %}
+<section id="tab-video">
+  <h2>Video</h2>
+{% if tab.empty %}
+{{ empty_note(tab.empty) }}
+{% endif %}
+  <p>Build number: {% if tab.build_number is none %}-{% else %}{{ tab.build_number }}{% endif %}</p>
+{{ video(tab.video) }}
+  <h3>Look sheet</h3>
+{{ picture(tab.look_sheet, "Look sheet") }}
+  <h3>Check sheet</h3>
+{{ picture(tab.check_sheet, "Check sheet") }}
+  <h3>Preview</h3>
+{{ picture(tab.preview, "Preview") }}
+{{ flag_list(tab.flags) }}
+</section>
