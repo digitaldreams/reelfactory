@@ -7,6 +7,7 @@ Work one task at a time from `docs/tasks.md`, in order, through the manager.
 
 Read before changing anything: `docs/architecture.md`, `docs/brief-format.md`, `docs/build-order.md`, `docs/behaviour.md`, `docs/tasks.md`.
 Work is run by three agents in `.claude/agents/`: the manager (start it with `claude --agent manager`) hands one task at a time to the builder and sends the result to the reviewer.
+The text of every agent and skill lives once, in `.claude/`. agy (`.agents/`), pi (`.pi/agents/`) and Codex (`.codex/agents/`) have a small file for each agent that points there, and `.agents/skills` is a link to `.claude/skills` (README 157). Change the text only in `.claude/`; a new agent needs its file in all three.
 Never drop a behaviour from `docs/behaviour.md` silently: move it to "Not taken" with a reason.
 
 ## Working with the owner

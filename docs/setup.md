@@ -9,7 +9,7 @@ adds the apps for the `painted` page, which makes pictures from descriptions.
 
 **With a guide.** In the project folder, run `claude --agent setup`. The setup agent (`.claude/agents/setup.md`) asks what you want to make,
 writes a checklist of only the steps you need (`setup-checklist.md`, ignored by git), does what it may after your yes, and tells you exactly
-what only you can do. Run it again to go on where you stopped. With another coding agent, say: "Read `.claude/agents/setup.md` and set this
+what only you can do. Run it again to go on where you stopped. In agy, run `agy --agent setup`. With another coding agent, say: "Read `.claude/agents/setup.md` and set this
 project up with me." How it does each install step is in the skill `.claude/skills/reelfactory-setup/SKILL.md`.
 
 Prompts are explained in [prompts.md](prompts.md). The brief is explained in [brief-format.md](brief-format.md).

@@ -24,6 +24,8 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
 
 **Now:** Step 25, `reel sync`, `reel list` and `reel export next` (every reel in one list, with what is published and what goes out next), built on 2 Jan 2027 on the branch `step-25-reel-list` (at the end of this file): every task done and approved, not committed (the owner has agreed only to the commit of step 23). Owner gate 25 is open; the first real `reel sync` ran on 2 Jan (the Facebook login was renewed before it): 14 of 14 YouTube videos and 6 of 7 Facebook reels matched, and #15 is next. What is left is at the gate. Agreed with the owner to follow it: step 24, saving how each run ended.
 
+**Planned, waits for the owner's "start":** Step 26, the agent finds facts and reels by meaning (`reel index`, `reel find`; at the end of this file, planned 2 Jan 2027).
+
 **Just before it:** Step 23, `reel detail <id>` (one reel as a page), built on 1 Jan 2027 on the branch `step-23-detail-page`, committed 2 Jan. Owner gate 23 is open.
 
 **Before that:** Step 22, the reel's number on the thumbnail and a thumbnail for Facebook, built on 31 Dec (committed 1 Jan; owner gate 22 is open) on the branch `step-21-insights` (at the end of this file).
@@ -2149,3 +2151,96 @@ The owner, 31 Dec: "I would love to add Reel ID like #1 to the somewhere on the 
 - More than one reel in a command, posting days and automatic runs (`docs/posting-plan.md`).
 - Putting an exported reel into the playlist: that needs a wider YouTube permission. The sync knows it by its id.
 - A page in the browser over all reels, comments' text, Instagram, TikTok.
+
+## Step 26: the agent finds facts and reels by meaning
+
+- **Status:** planned 2 Jan 2027; T26.1 is done, the build (T26.2 on) waits for the owner's "start". Agreed with the owner that day: search sits behind ports, and the embedding model has an adapter of its own ("go with the plan B"). The default database is DuckDB: the owner first chose PostgreSQL with pgvector, then asked for a lightweight local one and agreed to DuckDB ("Sure then go for it").
+- **Branch:** `step-26-fact-search`. Step 24 (saving how each run ended) was agreed to come first; the owner may change the order.
+
+**Goal:** an agent that writes a reel asks for a topic in plain words, in Bangla or English, and gets the closest usable facts and the reels already made about it. A local model that writes briefs offline may use it later (T26.7, on hold).
+
+**Why:** the fact bank of coffee-bd has 1,835 rows (about 600 KB). A small local model cannot read it whole, and a word search does not find an English fact from a Bangla topic.
+
+**The commands** (names may change in review):
+
+| Command | What it does | Needs Ollama |
+|---|---|---|
+| `reel index` | reads the fact bank and the briefs into the search database; only new or changed texts get a new vector | yes |
+| `reel find facts "<topic>"` | the closest facts: number, text, status, source, and the reels that use the same source | yes |
+| `reel find reels "<topic>"` | the closest existing reels | yes |
+
+**Checked on 2 Jan 2027:**
+1. **DuckDB** has a [fixed-size array column](https://duckdb.org/docs/lts/sql/data_types/array) and [compares such arrays in SQL](https://duckdb.org/docs/1.4/sql/functions/array). It is one file, without a server. Version 2.0.1 has a package for Python 3.14 on this Mac (about 18 MB) and needs no other package. Not installed or run yet.
+2. **Looked at and not taken:** SQLite has no vector column, and this project's Python cannot load its add-ons. PostgreSQL 18 with [pgvector](https://github.com/pgvector/pgvector) 1.0.0 (both in Homebrew) works too, but is a server to install and keep running; it is the next choice, behind the same port, when several programs must write at the same time.
+3. **The models** are in Ollama: `embeddinggemma-2` (vectors of 512 numbers) and `minicpm5-15b` (9.1 GB, set to read 8,192 tokens, listed as able to use tools).
+4. **The briefs** do not name fact numbers, only source links. Of their 163 different links, 108 are also in the fact bank.
+5. **Link titles and descriptions** are not stored anywhere. The fact bank has 722 different links.
+
+**Decided in this plan:**
+1. **Files stay the master copy.** The database is one file, `videos/search.duckdb`, which git ignores. It can be deleted and made again with `reel index`, so it needs no backup.
+2. **The search port** takes a topic in plain words and gives back facts or reels, closest first. It never shows a vector, a closeness score or SQL, so another database, or a plain word search, can take its place.
+3. **The embedding port** turns texts into vectors. The caller says whether a text is to be stored or is a question, because some models treat them differently. The wiring gives this adapter to the search adapter. A database that makes its own vectors would not use it.
+4. **First adapters:** DuckDB for the search, the default; Ollama with `embeddinggemma-2` for the vectors. One real adapter per port, plus the fake.
+5. **The database remembers the embedding model** that made its vectors. When the settings name another, the search stops and says to run `reel index`.
+6. **No fallback:** Ollama down, or nothing indexed yet, stops the command with a clear message. Only the search commands use the database: `reel make` and all the others work without it.
+7. **Only usable facts** are shown unless asked otherwise. The page's settings name its fact bank and which statuses count as usable (✅ for coffee-bd), so the engine learns nothing about coffee.
+8. **A reel that uses a fact** is found by the same source link. That is a hint, not a proof, and the output says so.
+9. **No vector index:** every fact is compared, which is exact and small enough here.
+10. **The find commands only read.** The agent still makes `videos/<id>/` and writes `brief.md`.
+11. **One writer:** only `reel index` writes to the file, and the find commands open it to read. When `reel index` is running, a find command says so and stops.
+12. **Tests:** the DuckDB adapter is tested in `make check`, on a file in a temporary folder with made-up vectors, so no Ollama is needed.
+13. **Plain commands, no MCP server:** the owner, Claude and a program of ours can all run them.
+
+**What it does not do:** it finds similar facts, not true ones. The rule to open every source before a brief is written stays, so writing is not fully offline. The topic, the final voice take and the verdict stay with the owner.
+
+**Order:** T26.1 → T26.2 → T26.3 → T26.4 → T26.5 → owner gate 26. T26.6 and T26.7 each wait for their own yes.
+
+### T26.1 Can MiniCPM5 write?
+- **Status:** done 2 Jan 2027: it cannot, and the owner accepted that ("failed so no problem"). T26.7 is on hold; the search goes on without it.
+- **Result** (`minicpm5-15b`, Q4_K_M, the facts of `06-third-cup-blessing`): Bangla without thinking, 3 tries: made-up words and broken sentences in each, also with the lines of reel 05 as an example. Bangla with thinking, 2 tries: 20,000 tokens and more than 6 minutes each, and no script. English, 2 tries: under 10 seconds each, mostly true to the facts, but flat, the fact list in order. Tools, 1 try: it called both searches correctly from a Bangla request. With thinking on, 8,192 tokens are too few: it loses the task.
+- **Needs:** the owner's "start", which also allows this one test to call MiniCPM5 through Ollama by hand, outside the "no one-off scripts" rule of `AGENTS.md`.
+- **Do:** give MiniCPM5 the guide's rules and the facts of one finished reel the owner likes, and let it write the brief. Try also whether it asks for a tool correctly. Nothing in the project changes, and no painter runs at the same time (memory).
+- **Done when:** the owner has read the Bangla lines and said whether they are good enough to go on with. The answer decides only T26.7; the search is built either way.
+
+### T26.2 The two ports, with the fakes
+- **Status:** planned
+- **Needs:** T26.1
+- **Do:** plan points 2, 3 and 5 to 8: the ports with their fakes and contract tests, reading the fact bank and the briefs, and the rules of `reel index` and both find commands.
+- **Done when:** tests for a changed, a new and a removed fact; a row that cannot be read (named, never dropped silently); the status filter; another embedding model; no database yet; `make check` passes without Ollama.
+
+### T26.3 The Ollama embedding adapter
+- **Status:** planned
+- **Needs:** T26.2
+- **Do:** read the documents of Ollama and of `embeddinggemma-2` first, above all how a question and a stored text are marked. Then the adapter.
+- **Done when:** tests against a pretend server: many texts, a missing model, Ollama down, a vector of the wrong size; one small `real` test; `make check` passes.
+
+### T26.4 The DuckDB adapter and the commands
+- **Status:** planned
+- **Needs:** T26.3
+- **Do:** `duckdb` joins the project's packages; the adapter, the only place that imports it, which makes its tables; the three commands through the wiring and the CLI; the check in `reel doctor` (the embedding model is there).
+- **Done when:** the contract tests pass for the fake and the real adapter; a missing, a broken and a busy database file give a clear message; a second `reel index` makes no new vectors; `make check` passes; `reel index` runs on the real fact bank, and its time is written here.
+
+### T26.5 Is the search good? And the documents
+- **Status:** planned
+- **Needs:** T26.4
+- **Do:** 20 topics from existing briefs whose sources are in the fact bank, kept as a `real` test, so they run again after every change of model or database. A topic passes when a fact from one of its brief's sources is in the first 10. Then README decision 158, the behaviours from B151, `docs/architecture.md`, `docs/build-order.md`, `docs/setup.md`, `AGENTS.md`, the write-brief skill and the coffee-director.
+- **Done when:** the result is written here beside that of a plain word search on the same topics; the documents name the commands; `make check` passes.
+
+### Owner gate 26
+- **Status:** not reached
+- The owner searches for a few topics in Bangla and says whether the facts and reels fit.
+
+### T26.6 Link titles and descriptions (optional)
+- **Status:** planned, waits for the owner's own yes, because it opens 722 web pages once
+- **Needs:** owner gate 26
+- **Do:** fetch each link's title and description, and keep them in a file beside the fact bank, because the database can be deleted. Title and description together get one vector.
+- **Done when:** the search test of T26.5 is run with and without them, and they stay in the search only if they help.
+
+### T26.7 The local writer (optional)
+- **Status:** on hold since 2 Jan 2027: MiniCPM5 failed T26.1. It waits for a local model that writes good Bangla (the test of T26.1 again) and the owner's own yes; planned in detail then
+- **Needs:** owner gate 26
+- **Do:** a small program between MiniCPM5 and our commands. The model may find facts, find reels, list reels, check a brief, and save a brief in `videos/<id>/`, nothing else. The model sits behind a port of its own.
+
+### Not in this step
+- Choosing topics, checking facts against their sources, or saving the sources' pages for offline use.
+- A search page in the browser, a database server, a vector index, an MCP server.
