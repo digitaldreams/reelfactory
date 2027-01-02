@@ -7,6 +7,7 @@ from pathlib import Path
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
 from reelfactory.domain.project_layout import (
+    CHANNELS_FILE,
     STYLES_FOLDER,
     VIDEOS_FOLDER,
     asset_places,
@@ -98,3 +99,15 @@ class FakeProjectFiles:
             return self.files[path].decode("utf-8")
         except UnicodeDecodeError:
             return None
+
+    def read_channels_cache(self) -> str | None:
+        path = self._root / VIDEOS_FOLDER / CHANNELS_FILE
+        if path not in self.files:
+            return None
+        try:
+            return self.files[path].decode("utf-8")
+        except UnicodeDecodeError:
+            return None
+
+    def write_channels_cache(self, text: str) -> None:
+        self.files[self._root / VIDEOS_FOLDER / CHANNELS_FILE] = text.encode("utf-8")

@@ -20,6 +20,7 @@ from reelfactory.application.profile_loader import load_profile_named_by_brief
 from reelfactory.domain.art_review import ArtReview, ReviewFix
 from reelfactory.domain.job import Station, StationRecord, WeakResultFlag
 from reelfactory.domain.post import Destination
+from reelfactory.domain.reel_detail import StepKind, StepName
 from reelfactory.domain.validation import ValidationWarning
 
 # --- the Script tab ---
@@ -242,6 +243,7 @@ def test_b140_the_post_tab_holds_the_text_and_the_sends_of_every_build() -> None
         True,
         "fb1",
     )
+    assert current.sent_at is not None
     assert current.sent_at.endswith(":00")
     assert current.scheduled_for is not None
     assert post.sends_note is None
@@ -365,3 +367,39 @@ def test_b138_the_next_step_is_still_make_for_an_unbuilt_reel() -> None:
     reel = reel_of(*PLAIN)
 
     assert collect(reel).next_step.command == MAKE
+
+
+# --- a video found on the channel (B145) ---
+
+
+def found_reel() -> Reel:
+    reel = finished_reel()
+    reel.write("post.toml", POST)
+    record = {
+        "destination": "youtube",
+        "found_at": "2027-01-02T10:00:00+00:00",
+        "video_id": "yt9",
+        "link": "https://example.com/yt9",
+    }
+    reel.write("exports.json", json.dumps([record]))
+    return reel
+
+
+def test_b145_a_found_record_counts_as_sent_and_says_it_was_found() -> None:
+    detail = found_reel().detail()
+
+    (found,) = detail.post.sends
+    assert found.build is None
+    assert found.sent_at is None
+    assert found.found_at is not None
+    assert not found.is_current_build
+    assert detail.post.sends_note is None
+    assert [step.kind for step in detail.steps if step.step is StepName.SENT] == [StepKind.DONE]
+
+
+def test_b145_no_export_command_is_offered_for_the_place_where_it_was_found() -> None:
+    detail = found_reel().detail()
+
+    command = detail.next_step.command
+    assert command is None or "--youtube" not in command
+    assert detail.post.sends_note is None

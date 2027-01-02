@@ -35,12 +35,31 @@ class VideoNumbers(BaseModel):
 
 
 class VideoReading(BaseModel):
-    """What a place answered for one video: its state and its numbers."""
+    """What a place answered for one video: its state, its numbers and when it went public.
+
+    `published_at` is None for a video that is not public, or when the place does not say.
+    It is not kept in `insights.json`.
+    """
 
     model_config = ConfigDict(frozen=True, extra="forbid")
 
     state: VideoState
     numbers: VideoNumbers = VideoNumbers()
+    published_at: AwareDatetime | None = None
+
+
+class ListedVideo(BaseModel):
+    """One video in a place's list (a playlist, a Page's reels): enough to match it to a reel.
+
+    `text` is the YouTube title or the Facebook description; it is an empty string when the
+    place gives none.
+    """
+
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+    video_id: str = Field(min_length=1)
+    text: str
+    link: str = Field(min_length=1)
 
 
 class InsightEntry(BaseModel):

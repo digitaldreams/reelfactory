@@ -55,11 +55,13 @@ def _post_note(facts: ReelFacts) -> EmptyNote | None:
 
 def _send_view(facts: ReelFacts, record: ExportRecord, now: datetime) -> SendView:
     scheduled = record.scheduled_for
+    sent_at, found_at = record.sent_at, record.found_at
     return SendView(
         place=record.destination,
         build=record.build,
-        is_current_build=record.build == facts.build,
-        sent_at=local_time_text(record.sent_at, now),
+        is_current_build=record.build is not None and record.build == facts.build,
+        sent_at=None if sent_at is None else local_time_text(sent_at, now),
+        found_at=None if found_at is None else local_time_text(found_at, now),
         scheduled_for=None if scheduled is None else local_time_text(scheduled, now),
         video_id=record.video_id,
         link=record.link,

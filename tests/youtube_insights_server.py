@@ -37,6 +37,7 @@ def video_item(
     views: str | None = "10",
     likes: str | None = "2",
     comments: str | None = "1",
+    published_at: str | None = None,
 ) -> dict[str, object]:
     """One entry of the `videos` list; a count of None is left out."""
     status: dict[str, object] = {"privacyStatus": privacy}
@@ -44,7 +45,28 @@ def video_item(
         status["publishAt"] = publish_at
     counts = {"viewCount": views, "likeCount": likes, "commentCount": comments}
     statistics = {name: value for name, value in counts.items() if value is not None}
-    return {"id": video_id, "status": status, "statistics": statistics}
+    item: dict[str, object] = {"id": video_id, "status": status, "statistics": statistics}
+    if published_at is not None:
+        item["snippet"] = {"publishedAt": published_at}
+    return item
+
+
+def playlist_entry(video_id: str | None, title: str = "A title") -> dict[str, object]:
+    """One entry of a playlist page; no id leaves `contentDetails` without one."""
+    details: dict[str, object] = {} if video_id is None else {"videoId": video_id}
+    return {"snippet": {"title": title}, "contentDetails": details}
+
+
+def _local(real_address: str, base: str) -> str:
+    """The real address with only its scheme and host swapped for the local base.
+
+    The query is the adapter's own (`part`, `maxResults`), so every test asserts the real one.
+    The path is cut to its last word, which is what the handler routes on.
+    """
+    parts = urllib.parse.urlsplit(real_address)
+    last_word = parts.path.rsplit("/", 1)[-1]
+    query = f"?{parts.query}" if parts.query else ""
+    return f"{base}/{last_word}{query}"
 
 
 @dataclass(frozen=True)
@@ -73,6 +95,10 @@ class PlayedInsights(HTTPServer):
         self.items: dict[str, dict[str, object]] = {}
         self.rows: dict[str, dict[str, float]] = {}
         self.columns: tuple[str, ...] = ALL_COLUMNS  # the order of the report's columns
+        self.playlists: dict[str, list[list[dict[str, object]]]] = {}  # id -> its pages
+        self.playlist_answer: Answer | None = None  # replaces a playlist page, for an error
+        self.next_token_override: str | None = None  # the token every page points to
+        self.token_cycle: list[str] = []  # the tokens the pages point to, in turn, round and round
         self.drop_the_list = False  # close the connection on the videos list, with no answer
         threading.Thread(
             target=self.serve_forever, kwargs={"poll_interval": 0.01}, daemon=True
@@ -81,12 +107,14 @@ class PlayedInsights(HTTPServer):
     @property
     def addresses(self) -> GoogleAddresses:
         base = f"http://127.0.0.1:{self.server_port}"
+        real = GoogleAddresses()
         return GoogleAddresses(
             authorization=f"{base}/auth",
             token=f"{base}/token",
-            channel=f"{base}/channels?part=snippet&mine=true",
-            videos=f"{base}/videos?part=status,statistics",
-            reports=f"{base}/reports",
+            channel=_local(real.channel, base),
+            videos=_local(real.videos, base),
+            playlist_items=_local(real.playlist_items, base),
+            reports=_local(real.reports, base),
         )
 
     def asked(self, path: str) -> list[Seen]:
@@ -117,6 +145,26 @@ class _Handler(BaseHTTPRequestHandler):
             self._json(Answer(400, {"error": {"message": "more than 50 ids in one list"}}))
             return
         self._json(Answer(200, {"items": [server.items[i] for i in asked if i in server.items]}))
+
+    def _playlist(self, server: PlayedInsights, query: dict[str, str]) -> None:
+        if server.playlist_answer is not None:
+            self._json(server.playlist_answer)
+            return
+        pages = server.playlists.get(query["playlistId"])
+        if pages is None:
+            self._json(google_error(404, "playlistNotFound", "The playlist was not found."))
+            return
+        token = query.get("pageToken", "page0")
+        number = int(token.removeprefix("page")) if token.startswith("page") else 0
+        body: dict[str, object] = {"items": pages[number] if pages else []}
+        if server.token_cycle:
+            turn = len(server.asked("/playlistItems")) - 1
+            body["nextPageToken"] = server.token_cycle[turn % len(server.token_cycle)]
+        elif server.next_token_override is not None:
+            body["nextPageToken"] = server.next_token_override
+        elif number + 1 < len(pages):
+            body["nextPageToken"] = f"page{number + 1}"
+        self._json(Answer(200, body))
 
     def _report(self, server: PlayedInsights, query: dict[str, str]) -> None:
         if server.report_answer is not None:
@@ -150,6 +198,8 @@ class _Handler(BaseHTTPRequestHandler):
         server.requests.append(Seen(parts.path, query, headers))
         if parts.path == "/videos":
             self._videos(server, query)
+        elif parts.path == "/playlistItems":
+            self._playlist(server, query)
         elif parts.path == "/reports":
             self._report(server, query)
         else:

@@ -78,8 +78,14 @@ class ReelFacts:
 
     @property
     def sent(self) -> tuple[ExportRecord, ...]:
-        """The sends of the recorded build only: an older build's send is not this one's."""
-        return tuple(record for record in self.records if record.build == self.build)
+        """The sends of the recorded build, and the videos found on a channel (B145).
+
+        An older build's send is not this one's. A found record has no build but the reel is
+        already there, so it counts.
+        """
+        return tuple(
+            record for record in self.records if record.was_found or record.build == self.build
+        )
 
     @property
     def finished(self) -> bool:

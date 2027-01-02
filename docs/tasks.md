@@ -9,8 +9,8 @@ The work list for building reelfactory, one task at a time. It follows the steps
 
 This is the only place the status is written. `README.md` and `AGENTS.md` point here.
 
-- **Built:** steps 1 to 23, every task (T19.5 not taken for now). Steps 21 and 22 were committed together on the branch `step-21-insights` on 1 Jan 2027, at the owner's word, with gates 21 and 22 open; step 23 was committed on `step-23-detail-page` on 2 Jan, with gate 23 open; none of the three is merged or pushed. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
-- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gates 17 and 20 are open. Of 20, YouTube works (28 Dec; still to see: its login after 7 days), and a first Facebook export arrived on 30 Dec (`06-third-cup-blessing`, a draft); still to try on Facebook: a scheduled one, and the fields and the AI label in Meta Business Suite.
+- **Built:** steps 1 to 23 and step 25, every task (T19.5 not taken for now). Steps 21 and 22 were committed together on the branch `step-21-insights` on 1 Jan 2027, at the owner's word, with gates 21 and 22 open; step 23 was committed on `step-23-detail-page` on 2 Jan, with gate 23 open; none of the three is merged or pushed. Step 17 (engine fixes) was merged into `main` on 26 Dec at the owner's word, before gate 17.
+- **Gates:** 1 to 7, 10, 12, 13, 15, 18 and 19 are passed. Gates 17, 20, 21, 22, 23 and 25 are open. Of 20, YouTube works (28 Dec; still to see: its login after 7 days), and two Facebook drafts were sent, on 30 Dec (`06-third-cup-blessing`, public since) and 2 Jan (`03-caffeine-energy-myth`); still to try on Facebook: a scheduled one, and the fields and the AI label in Meta Business Suite.
 - **In use:** coffee-bd makes its reels in the flat-lantern look, with one voice take per reel from the ElevenLabs website. `uv run reel status` shows
   which reels are built. A written brief that is "not started" waits for the owner's voice take; without it `reel make` builds a draft with the local voice (README 143).
 - **Git:** every step branch up to 20 is merged into `main` (20 on 28 Dec, at the owner's word, before the Facebook half of gate 20). GitHub (`origin`) has `main` up to step 19 (27 Dec). Push only when the owner says so.
@@ -22,19 +22,19 @@ This is the only place the status is written. `README.md` and `AGENTS.md` point 
   sound already made is not known.
 - Every OpenAI or ElevenLabs call that costs money: ask first. Never print a key.
 
-**Now:** Step 23, `reel detail <id>` (one reel as a page), built on 1 Jan 2027 on the branch `step-23-detail-page` (at the end of this file): every task done and approved, committed 2 Jan. Owner gate 23 is open. Agreed with the owner to follow it: step 25, then step 24, saving how each run ended.
+**Now:** Step 25, `reel sync`, `reel list` and `reel export next` (every reel in one list, with what is published and what goes out next), built on 2 Jan 2027 on the branch `step-25-reel-list` (at the end of this file): every task done and approved, not committed (the owner has agreed only to the commit of step 23). Owner gate 25 is open; the first real `reel sync` ran on 2 Jan (the Facebook login was renewed before it): 14 of 14 YouTube videos and 6 of 7 Facebook reels matched, and #15 is next. What is left is at the gate. Agreed with the owner to follow it: step 24, saving how each run ended.
 
-**Started 2 Jan 2027, at the owner's word:** Step 25, `reel sync`, `reel list` and `reel export next` (every reel in one list, with what is published and what goes out next; at the end of this file, planned 2 Jan 2027).
+**Just before it:** Step 23, `reel detail <id>` (one reel as a page), built on 1 Jan 2027 on the branch `step-23-detail-page`, committed 2 Jan. Owner gate 23 is open.
 
-**Just before it:** Step 22, the reel's number on the thumbnail and a thumbnail for Facebook, built on 31 Dec (committed 1 Jan; owner gate 22 is open) on the branch `step-21-insights` (at the end of this file).
+**Before that:** Step 22, the reel's number on the thumbnail and a thumbnail for Facebook, built on 31 Dec (committed 1 Jan; owner gate 22 is open) on the branch `step-21-insights` (at the end of this file).
 
-**Before that:** Step 21, `reel insights` (the numbers of the exported reels; `post.md` becomes `post.toml`), built on 30 Dec on the branch `step-21-insights` (committed 1 Jan). Owner gate 21 is open (at the end of Step 21).
+**Before it:** Step 21, `reel insights` (the numbers of the exported reels; `post.md` becomes `post.toml`), built on 30 Dec on the branch `step-21-insights` (committed 1 Jan). Owner gate 21 is open (at the end of Step 21).
 
-**Before it:** Step 20, `reel export` (a finished reel goes to Facebook or YouTube as a draft or scheduled), is built and merged into `main` (28 Dec, not pushed). The YouTube half of gate 20 works; on Facebook a first draft arrived on 30 Dec, and the rest of that half waits for the owner (at the end of Step 20). Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
+**Earlier:** Step 20, `reel export` (a finished reel goes to Facebook or YouTube as a draft or scheduled), is built and merged into `main` (28 Dec, not pushed). The YouTube half of gate 20 works; on Facebook a first draft arrived on 30 Dec, and the rest of that half waits for the owner (at the end of Step 20). Step 19 (mlx-audio speaks, with phonon as its default voice; Ollama only checks pictures) is done, merged and pushed on 27 Dec.
 
-**Next:** owner gate 22 (at the end of Step 22), owner gate 21 (at the end of Step 21), owner gate 20 (at the end of Step 20) and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
+**Next:** owner gate 25 (at the end of Step 25), owner gate 23 (at the end of Step 23), owner gate 22 (at the end of Step 22), owner gate 21 (at the end of Step 21), owner gate 20 (at the end of Step 20) and owner gate 17 (under Step 17). Everything below is optional, and the owner decides:
 
-- [posting-plan.md](posting-plan.md): posting on a schedule. Step 20 built its first part (`reel export`); the rest is a plan only.
+- [posting-plan.md](posting-plan.md): posting on a schedule. Step 20 built its first part (`reel export`), step 25 the list and the next reel (`reel list`, `reel export next`); the rest is a plan only.
 - The open notes at the top of Step 7: a laugh or gasp in the brief, quieter `[softly]` lines, and code the two text normalizers share.
 - A `reel check` warning for a mood the page has no tag for (T6.5 review).
 
@@ -1808,7 +1808,7 @@ Split on 30 Dec by the manager into T21.3a and T21.3b, because the whole was too
 ### Owner gate 21
 - **Status:** open
 - The owner switches on the YouTube Analytics API, runs `reel connect --youtube` and `reel connect --facebook` with the new permissions, then `uv run reel insights`.
-- The three exported reels are there and nothing else. Once one reel per place is public (after the paid ElevenLabs plan): its numbers are compared with YouTube Studio and Meta Business Suite, and the Facebook reel is still found after it was published from a draft.
+- The three exported reels are there and nothing else. Once one reel per place is public (after the paid ElevenLabs plan): its numbers are compared with YouTube Studio and Meta Business Suite, and the Facebook reel is still found after it was published from a draft (seen on 2 Jan 2027 with #6: same id, now public, with numbers).
 
 ### Not in this step
 - The curve of where viewers leave, automatic daily runs, using the numbers to choose topics, comments' text, Instagram, TikTok.
@@ -1839,7 +1839,7 @@ The owner, 31 Dec: "I would love to add Reel ID like #1 to the somewhere on the 
 7. **Facebook gets the thumbnail too,** the same file as YouTube, for every page. It goes after `exports.json` is written. `send` has already waited until Facebook processed the video, so there is no second wait. One request, `multipart/form-data` built with Python's built-in parts, the token in the header.
 8. **No picture at all** is now refused before any upload for Facebook too, as for YouTube.
 9. **A thumbnail that fails** on either place keeps the arrival, exits 1, says why, and names the picture and the place to set it by hand: YouTube Studio or Meta Business Suite. Each place alone, as before.
-10. **The permission:** `reel connect --facebook` keeps checking its five permissions, because the sixth is not proven to be needed. `docs/setup.md` tells the owner to tick `pages_read_user_content` as well, and says why. When Facebook refuses the thumbnail for a missing permission, the message names it. An old login still works for the export itself.
+10. **The permission:** `reel connect --facebook` keeps checking its five permissions, because the sixth was not proven to be needed (2 Jan 2027: Meta's permissions page lists it as needed by `pages_manage_engagement`, so the guide now asks for all six). `docs/setup.md` tells the owner to tick `pages_read_user_content` as well, and says why. When Facebook refuses the thumbnail for a missing permission, the message names it. An old login still works for the export itself.
 
 **Rules:** those of Step 20: the builder never calls YouTube, Facebook or Google, never runs `reel export` or `reel connect`, and never reads or prints the real `.env`; local pretend servers stand in; tests use made-up videos; no secret in any message.
 
@@ -2006,7 +2006,7 @@ The owner, 31 Dec: "I would love to add Reel ID like #1 to the somewhere on the 
 
 ## Step 25: `reel sync` and `reel list` show every reel, and `reel export next` sends the next one
 
-- **Status:** planned and started 2 Jan 2027, at the owner's word ("sure go ahead and call builder agent with review agent together to complete the feature"). It takes the place of the "nicer `reel status`" that was step 25, and comes before step 24 (saving how each run ended).
+- **Status:** planned and started 2 Jan 2027, at the owner's word ("sure go ahead and call builder agent with review agent together to complete the feature"); built the same day, every task done and approved, not committed; owner gate 25 open. It takes the place of the "nicer `reel status`" that was step 25, and comes before step 24 (saving how each run ended).
 - **Branch:** `step-25-reel-list`, made from `step-23-detail-page` after step 23 was committed. Gates 17, 20, 21, 22 and 23 do not block it.
 
 **Goal:** one list of our reels by number: what is published, when, with which numbers, how far the others are, and which one goes out next.
@@ -2055,54 +2055,95 @@ The owner, 31 Dec: "I would love to add Reel ID like #1 to the somewhere on the 
 - B144 (T25.1): a sync matches by id, then by exact text; a video that fits none or several is named and changes nothing.
 - B145 (T25.1): a match is kept in `exports.json` as found, and `reel insights`, `reel detail` and the check against a second send count it.
 - B146 (T25.1): the cache holds what each place said and when; a place that fails keeps its old part.
-- B147 (T25.3): the list shows each reel's status, date and numbers, a line for each place, and works without the internet.
-- B148 (T25.3): the next reel is the lowest number that is on no place; a number without a folder, a deleted video and a second folder of a number never confuse it.
+- B147 (T25.3a, T25.3b): the list shows each reel's status, date and numbers, a line for each place, and works without the internet.
+- B148 (T25.3a): the next reel is the lowest number that is on no place; a number without a folder, a deleted video and a second folder of a number never confuse it.
 - B149 (T25.5): `reel export next` syncs first, sends exactly one reel, and never jumps over one that is not ready.
 - B150 (T25.5): `--show` sends nothing.
 
-**Order:** T25.1 → T25.2 → T25.3 → T25.4 → T25.5 → T25.6 → owner gate 25. The manager splits a task that is too big for one review.
+**Order:** T25.1a → T25.1b → T25.2 → T25.3a → T25.3b → T25.4 → T25.5 → T25.6 → owner gate 25. The manager splits a task that is too big for one review.
 
-### T25.1 The sync, with the fake
-- **Status:** todo
+**Details decided by the manager (2 Jan 2027, small and medium, inside the plan):**
+1. **A found record** in `exports.json` has `found_at` (when the sync found it) and no `build` and no `sent_at`; a record sent by us has `build` and `sent_at` and no `found_at`. A record is one or the other, never both. Old files read as sent records, unchanged.
+2. **A found record stops `reel export <id>`** to that place, as a send of the current build does: the reel is already there; `--again` sends anyway.
+3. **The published date** comes with the numbers, for every video asked, and only for a public video: on YouTube the video's `snippet.publishedAt`, which YouTube's documents define as the moment it was made public. So a reel we exported, which is never in the playlist, gets its date too. The new call gives only the id, the text and the link. (This replaces "from `videoPublishedAt`" in T25.2.)
+4. **The new call** of the insights port takes one id that says where the list is: for YouTube the page's `youtube_playlist_id`, for Facebook the page's `facebook_page_id`.
+5. **`youtube_playlist_id`** joins `[export]` in T25.1b, because the sync needs it with the fake; T25.2 fills it in for coffee-bd. Empty means the sync names what to add, for YouTube only.
+6. **The cache** `videos/channels.json` is read and written through the project files port, with two calls that know only that one file (before, the port wrote only inside a video's folder).
+7. **Until T25.2 and T25.4,** the real YouTube and Facebook adapters answer the new call with a clear "not built yet" error. Nothing is committed in between.
+8. **Which pages a sync reads:** the pages the video folders name (the job's copy of the brief, else `brief.md`) that have `[export]` with an id for the place.
+9. **File and setting problems** are named first, all at once, and then nothing is asked (exit 2), as in `reel insights`. A video the place says is deleted is never matched.
+10. **T25.1 is split** in two for review: the found record and the new call (T25.1a), then the sync (T25.1b).
+11. **A missing cache** is made without a word (the first sync would always warn otherwise); a cache that is there but cannot be used is made again with one line.
+12. **Two videos with the text of one reel** (two uploads by hand) both become found records of that reel; a reel with a record may get another, found one (as #13).
+13. **A `post.toml` that is missing or cannot be read** keeps that reel out of the matching by text, with a line; it never stops a sync. A broken `job.json` or a page that cannot load stops the sync (exit 2) only in a folder with records.
+14. **Where a reel stands on a place** comes from its records there (sent or found) and the cache. A record whose video is in the place's part of the cache takes the cache's state. A record the cache does not know yet (no sync since, or no cache) takes what we know: a send is the draft or the scheduled post we sent; a found record is published, without a date. Of several records on one place (as #13), the best counts: published, then scheduled, then draft; deleted never counts.
+15. **The making status** of a reel that is on no place is the first that fits, by the detail page's rules (shared, not copied): script (`brief.md` missing or unreadable), pictures, voice take (the page wants a take and the voice is missing or the draft voice), video (not made, not finished, or out of date), post text (`post.toml` missing or unreadable), else ready. A broken `job.json` or a page that cannot be read shows as such and cannot go out (detail 19).
+16. **Dates:** published from the cache's published date; scheduled from our send's time (a reel scheduled by hand shows "scheduled" without a time). Shown in this Mac's time. Views, likes and comments from the cache; missing is shown as missing.
+17. **A number's folders** (plan point 8): the folders with a record on a place that counts stand for the number and the others are left out; else the one folder with a `post.toml`; with none or several, all are shown and the number is not next until one is chosen.
+18. **The next reel** for a set of places: the lowest number that stands, on none of those places. When it is not ready, it is still next: the list says what it needs (the detail page's next step, with its command) and names the first ready number after it. T25.3 is split in two: the rules (T25.3a) and the command (T25.3b).
+19. **A number that cannot go out yet** (several folders and none chosen, a broken `job.json`, an `exports.json` that cannot be read) is still next, never jumped over: what it needs says what to fix (for several folders: keep `post.toml` in one only), and the first ready number after it is named.
+20. **A numbered folder whose page cannot be told** (no job, and `brief.md` missing or unreadable; or a brief whose page cannot be loaded) is in every page's list under its number, with the status script (or page cannot be read) and what to fix; it stands for its number like any folder, so it is never jumped over. Without a number it is only named in one line. `reel list` never says it made the cache again: it only reads.
+21. **"On any place" for `reel list`** means the places the page names in `[export]` (every place when it names none), so the list's next reel is the one `reel export next` with those flags picks. A page that names no channel gets no export command: the list says to add the ids `reel connect` prints.
+22. **`reel export next`:** the word `next` stands where a video id goes (a folder named `next` cannot be sent by its id). `--show` with an id, and `--again` with `next`, are refused (exit 2). The sync reads only the asked places; when it does not end with 0, nothing is sent. Exactly one page must name every asked place. Nothing left: exit 0. A next reel that is not ready: exit 2, with what it needs and the `reel export <id>` command of the first ready one. A ready one goes through exactly the path of `reel export <id>`, shared.
+23. **`--show`** prints the reel, its title, the places, draft or time and the thumbnail it would use, then the command that sends it; it makes no thumbnail and writes no record. Exit 0 when it would go, 2 when the check refuses.
+
+### T25.1a The found record, and the new call of the insights port
+- **Status:** done (approved in one review, 2 Jan 2027)
 - **Needs:** nothing (the owner said start on 2 Jan)
-- **Do:** plan points 1 to 5 and 13: the new call of the "insights" port with its fake and contract test, the matching, the record of a found reel, the cache, and `reel sync` through the wiring and the CLI. Every reader of `exports.json` accepts a found record: the export check refuses a second send, the detail page counts it as sent, and its share of the reel is missing.
-- **Out of scope:** the real adapters, the list, `reel export next`.
-- **Done when:** tests for a match by id, by title, by none and by two; a title in the other Unicode form; a deleted send with a live video found by hand (as #13); a second sync that changes nothing; one place failing; a cache that is missing or broken (made again, never a stop); old `exports.json` files still read; `make check` passes.
+- **Do:** details 1 to 4, 6 and 7. The record of a found reel; every reader of `exports.json` accepts it: the export check refuses a second send to that place, `reel insights` reads its numbers and leaves its share missing, and the detail page counts it as sent, says it was found on the channel and leaves its share missing. The new call of the insights port, with its fake and its contract test (the fake); the published date on a reading. The two project files calls for the cache, with both adapters and their contract test.
+- **Out of scope:** the matching, the cache's contents, `reel sync`, the real adapters' list (T25.2, T25.4), the list, `reel export next`, the documents (T25.6).
+- **Done when:** tests for a found record read, written and refused when mixed; old `exports.json` files still read; the export check refusing a send to a place where the reel was found, and `--again`; `reel insights` with a found record; the detail page with a found record; the fake's new call; the cache file read and written, and nothing else writable by those calls; `make check` passes.
+
+### T25.1b The sync, with the fake
+- **Status:** done (approved 2 Jan 2027 in the second review; the first asked for tests of the stop paths)
+- **Needs:** T25.1a
+- **Do:** plan points 1 to 5, details 5, 8 and 9: the matching, the cache, the numbers kept in `insights.json` by the code of `reel insights` (shared, not copied), `youtube_playlist_id` in `[export]`, and `reel sync` through the wiring and the CLI.
+- **Out of scope:** the real adapters' list, the list, `reel export next`, the documents.
+- **Done when:** tests for a match by id, by title, by none and by two; a title in the other Unicode form; a deleted send with a live video found by hand (as #13); a second sync that changes nothing; one place failing; a cache that is missing or broken (made again, never a stop); a page without `youtube_playlist_id`; `make check` passes.
 
 ### T25.2 YouTube's list
-- **Status:** todo
-- **Needs:** T25.1
-- **Do:** the YouTube adapter reads the playlist page by page, with the published date from `videoPublishedAt`; `youtube_playlist_id` in `[export]`, filled in for coffee-bd. A page without it is told what to add.
+- **Status:** done (approved 2 Jan 2027 in the second review; the first asked for the report's first day over every video, odd dates and the real query in the tests), with its last line proven the same day: the first real `reel sync` matched all 14 videos, so the playlist id `PLYGJFpw72Qnw` is right, short as it is.
+- **Needs:** T25.1b
+- **Do:** the YouTube adapter reads the playlist page by page (id, title, link), and its numbers call gives the published date (detail 3); `youtube_playlist_id` in `[export]` filled in for coffee-bd.
 - **Done when:** tests against the pretend server: two pages, an empty playlist, one that does not exist, a private and a deleted entry, an ended login; no secret shown; `make check` passes; the manager runs `reel sync` once with the owner's yes (it writes found records for the public reels) and the 14 videos are matched.
 
-### T25.3 `reel list`
-- **Status:** todo
+### T25.3a What the list knows
+- **Status:** done (approved 2 Jan 2027 in the second review; the first asked that a folder whose page cannot be told is never dropped, detail 20, and that the list never says it made the cache again)
 - **Needs:** T25.2
-- **Do:** plan points 6 to 9 and `--sync`.
-- **Done when:** tests for every status, both places, no cache yet, an old cache, a number with several folders (one published; one with a `post.toml`; none), a gap in the numbers, a reel without a number, a next reel that is not ready, and nothing left to publish; `make check` passes; on the real project #15 is next.
+- **Do:** plan points 6 to 9 as rules in the application, with no command yet: each reel's status per place, its date and numbers from the cache, a number with several folders, reels without a number, and the next reel for a set of places (so `reel export next` uses the same rule in T25.5). Details 14 to 18.
+- **Done when:** tests for every status, both places, no cache yet, an old cache, a number with several folders (one published; one with a `post.toml`; none), a gap in the numbers, a reel without a number, a next reel that is not ready, and nothing left to publish; `make check` passes.
+
+### T25.3b `reel list` and `--sync`
+- **Status:** done (approved 2 Jan 2027 in the second review; the first asked that a page naming no channel gets no broken command, and that no error is swallowed). `uv run reel list` on the real project runs; before the first sync #1 is next (two folders, choose one) and #2 is the first ready.
+- **Needs:** T25.3a
+- **Do:** the command `reel list [--sync]` through the wiring and the CLI: it prints the list of T25.3a with the age of each place's part of the cache, the folders left out, and the next reel; `--sync` runs the sync first and shows the list even when a place failed (exit 3).
+- **Done when:** tests of the printed list (missing numbers shown as missing, never 0; times in this Mac's time), `--sync` with a place failing, exit codes; `make check` passes; on the real project `uv run reel list` runs (before the first sync the public reels look unpublished; #15 is next only after the owner's first sync, at gate 25).
 
 ### T25.4 Facebook's list
-- **Status:** todo
-- **Needs:** T25.3
+- **Status:** done (approved in one review, 2 Jan 2027). The documents leave open whether the list holds drafts and scheduled reels, and whether `created_time` is the moment a reel made from a draft went public. The first real sync (2 Jan) answered the second: it is not, it is the moment of the upload (see gate 25).
+- **Needs:** T25.3b
 - **Do:** read the official pages again, then the Facebook adapter for the new call. When the documents and the pretend answers are not enough to be sure, the manager says so and asks the owner for one real read.
 - **Done when:** tests against the pretend server: several pages, no reels, a reel without a description, a missing permission, a cancelled token; no secret shown; `make check` passes.
 
 ### T25.5 `reel export next`
-- **Status:** todo
+- **Status:** done (approved 2 Jan 2027 in the second review; the first asked that the wiring decides nothing and that a one-place sync is proven to keep the other place's part). A `--at` in the past is refused after the sync, on the same path as `reel export <id>`.
 - **Needs:** T25.4
 - **Do:** plan points 10 and 11.
 - **Done when:** tests with the fakes: exactly one reel is sent; a failed sync sends nothing; a next reel that is not ready sends nothing; a reel uploaded by hand since the last sync is not sent; `--show` sends nothing and writes no thumbnail or send record; `--show` without `next`, and `next` with `--again`, are refused; `--at` works; `make check` passes.
 
 ### T25.6 The documents
-- **Status:** todo
+- **Status:** done (approved 2 Jan 2027 in the second review; the first asked for four facts: plain `reel list` needs no login, what `reel sync` writes, the setup agent's three ids, and the B144 and B146 test names)
 - **Needs:** T25.5
 - **Do:** README decision 156, `docs/behaviour.md` (B144 to B150, and B130 where it says only exported ids are asked), `docs/architecture.md`, `docs/build-order.md`, `docs/posting-plan.md` (what is built of its queue), `docs/setup.md` (the playlist id; connecting Facebook again), and `AGENTS.md` (the commands, who may run them, and the line that `reel insights` shows only what we exported).
 - **Done when:** every document that lists the commands names the new ones; `make check` passes.
 
 ### Owner gate 25
-- **Status:** open
-- The owner runs `uv run reel connect --facebook`, then `uv run reel sync` and `uv run reel list`, and compares a few dates and numbers with YouTube Studio and Meta Business Suite.
+- **Status:** open (step 25 built and approved 2 Jan 2027, not committed)
+- **Done on 2 Jan:** the Facebook login was renewed and `reel sync` ran on the real channels. YouTube: 14 of 14 matched. Facebook: 6 of 7 matched; the seventh (`1004774802382169`) is the coffeehouse reel, whose `post.toml` has no Facebook text. #1 stands as `01-instant-step` and #15 is next, as expected.
+- **Found on 2 Jan, to decide:** the date of a Facebook reel is `created_time`, which is the moment of the upload. For #6, sent as a draft, it is a minute before our record of the sent draft, so a reel published later from a draft (or by its schedule) shows too early a date.
+- The owner compares a few dates and numbers of `uv run reel list` with YouTube Studio and Meta Business Suite.
 - Then `uv run reel export next --youtube --facebook --show`, and the same without `--show` when the reel is right. After that `uv run reel list` names the following reel as next.
+- **Not proven, so this gate tests it:** whether Facebook's list holds drafts and scheduled reels, and its paging on a Page with many reels; what the playlist gives for a private or scheduled video; that the Analytics report over a found reel's whole life is accepted.
 
 ### Not in this step
 - More than one reel in a command, posting days and automatic runs (`docs/posting-plan.md`).

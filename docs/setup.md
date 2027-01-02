@@ -503,6 +503,7 @@ The page needs an `[export]` part in its `settings.toml`. coffee-bd has one; an 
 
 8. Paste the id into `profiles/coffee-bd/settings.toml`, in `[export]`: `youtube_channel_id = "<id>"`.
 9. Verify the channel once at youtube.com/verify. YouTube takes our thumbnails only from a verified channel; without it the video still arrives, and the message says the thumbnail was not set.
+10. For `reel sync` (step 25, decision 156), also paste the playlist id into `[export]`: `youtube_playlist_id = "<id>"`. Open the playlist that holds your reels on YouTube; the id is the part of its link after `list=` (a link like `youtube.com/playlist?list=PLxxxx...` gives `PLxxxx...`). Playlist ids are usually longer than 13 characters: copy all of it. Without it `reel sync` names what to add and reads no YouTube list.
 
 The command saved `YOUTUBE_REFRESH_TOKEN` into `.env`, kept every other line, and made the file readable by you only. Only the engine's wiring reads or writes `.env`. No message ever shows a key.
 
@@ -540,8 +541,8 @@ Another Google account cannot use a Personal mode project: Google answers `clien
    FACEBOOK_APP_SECRET=your-app-secret
    ```
 
-4. Open Meta's **Graph API Explorer** (developers.facebook.com/tools/explorer). Choose your app. Ask for a user token with these five permissions: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights` and `pages_manage_engagement` (the first three are for `reel export`, the last two for `reel insights`; at the time of writing, not checked by us: add each under Permissions in the Explorer, then press Generate Access Token). Tick a sixth as well, `pages_read_user_content`: Meta's page for a reel's cover picture (the thumbnail) lists it next to `pages_manage_engagement` and `pages_show_list`. Not proven that it is needed, so `reel connect` does not check it; if Facebook refuses the thumbnail for a missing permission, the message names it and you make a new token with it. Generate the token, say yes to the login box (and choose your Page there), and copy the token. It is short-lived, so go on at once.
-5. Run `uv run reel connect --facebook`. It asks `Paste the user token from Graph API Explorer (it is not shown): `. Paste it and press Enter; nothing appears on the screen. The command swaps it for a long one, checks the five permissions and finds your Pages. With one Page it takes it. With several it asks `Number of the Page to use: ` after a list. Then it prints:
+4. Open Meta's **Graph API Explorer** (developers.facebook.com/tools/explorer). Choose your app. Ask for a user token with these six permissions: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights`, `pages_read_user_content` and `pages_manage_engagement` (the first three are for `reel export`, `read_insights` and `pages_manage_engagement` for `reel insights` and `reel sync`; add each under Permissions in the Explorer, then press Generate Access Token). `pages_read_user_content` is there because Meta's [permissions page](https://developers.facebook.com/docs/permissions) says `pages_manage_engagement` depends on it, and Meta's page for a reel's cover picture (the thumbnail) lists it too. `reel connect` checks the other five and not this one. **The login box says "Invalid Scopes"** and names a permission: most likely your app does not have it yet. Add it to the app in the app dashboard (Use cases, open the use case, Add) and generate the token again; do not leave it out (the owner's login worked this way on 2 Jan 2027). Generate the token, say yes to the login box (and choose your Page there), and copy the token. It is short-lived, so go on at once.
+5. Run `uv run reel connect --facebook`. It asks `Paste the user token from Graph API Explorer (it is not shown): `. Paste it and press Enter; nothing appears on the screen. The command swaps it for a long one, checks five of the six permissions (not `pages_read_user_content`) and finds your Pages. With one Page it takes it. With several it asks `Number of the Page to use: ` after a list. Then it prints:
 
    ```text
    Logged in to the Facebook Page '<name>' (id <id>). Paste the id into the page's settings.toml as facebook_page_id.
@@ -551,7 +552,7 @@ Another Google account cannot use a Personal mode project: Google answers `clien
 
 The command saved `FACEBOOK_PAGE_TOKEN` into `.env` the same careful way. A Page token made like this has no expiry date, but it can be cancelled: then run `reel connect --facebook` again. A permission not used for 90 days must be granted again (Meta's rule, not tested by us).
 
-**An older login.** A Page token made before step 21 has only the first three permissions. It still exports. `reel insights` then says ``the Facebook login is from before `reel insights` ``, and you do steps 4 and 5 again with all five permissions. If a permission is left out, `reel connect --facebook` stops, saves nothing and names it: `the token lacks the permission ...`.
+**An older login.** A Page token made before step 21 has only the first three permissions. It still exports. `reel insights` then says ``the Facebook login is from before `reel insights` ``, and `reel sync` needs `read_insights` too. Do steps 4 and 5 again with all six permissions before the first `reel sync`. If one of the five it checks is left out, `reel connect --facebook` stops, saves nothing and names it: `the token lacks the permission ...`.
 
 ### Exporting a reel
 
@@ -583,7 +584,7 @@ uv run reel insights          # every reel you exported
 uv run reel insights <id>     # one reel (the folder's name under videos/)
 ```
 
-It runs in the project folder, only reads, and costs nothing: no video is sent and no money is spent. It asks only about the videos that `reel export` recorded in `exports.json`, so a video you uploaded by hand, or one made by something else, never shows up. It needs the logins of `reel connect`, with the new permissions (4d above). With nothing exported yet it says `Nothing was exported yet: there is nothing to read.` and exits 0.
+It runs in the project folder, only reads, and costs nothing: no video is sent and no money is spent. It asks only about the videos recorded in `exports.json`, sent by `reel export` or found by `reel sync`, so a video made by something else never shows up. It needs the logins of `reel connect`, with the new permissions (4d above). With nothing exported yet it says `Nothing was exported yet: there is nothing to read.` and exits 0.
 
 An example (made-up numbers):
 
@@ -603,7 +604,23 @@ reel                    place     state   views  avg watch (s)  of reel  likes  
 - **Each place alone.** If one place fails, the other one's rows are still shown, and the failure is told after them. The exit code is 0 when everything was read (also when nothing was exported), 2 when something you asked for is wrong (nothing is asked then), and 3 when a place failed.
 - **An older login.** A login from before step 21 still exports, but `reel insights` says the login is from before `reel insights`: run `reel connect --youtube` or `reel connect --facebook` again.
 
-Not proven (gate 21): what each place answers for a draft; that a Facebook draft keeps its id after you publish it; that every Facebook number still answers (Meta changed its numbers in 2026); and how YouTube's two refusals look (a login without the permission, and the Analytics API not switched on).
+Not proven (gate 21): what each place answers for a draft; that every Facebook number still answers (Meta changed its numbers in 2026); and how YouTube's two refusals look (a login without the permission, and the Analytics API not switched on).
+
+### Seeing every reel, and sending the next one (step 25)
+
+```sh
+uv run reel sync                                   # read YouTube and Facebook, match, save the cache
+uv run reel list                                   # every reel by number, its status, date and numbers, and the next reel
+uv run reel list --sync                            # the same, after a sync
+uv run reel export next --youtube --facebook --show   # which reel is next and what would be sent; nothing is sent
+uv run reel export next --youtube --facebook [--at "2027-01-05 19:00"]   # send that one reel
+```
+
+`reel sync` and `reel list` only read and cost nothing. `reel sync`, `reel list --sync` and `reel export next` need the logins of `reel connect` like `reel insights`, and the playlist id above; plain `reel list` needs no login. `reel sync` matches each video on the channel to a reel: by the id in `exports.json`, else by its exact title (YouTube) or text (Facebook) from `post.toml`. A video that fits no reel or two is named, and nothing changes. What it finds is kept in `exports.json` (a found record) and in the cache `videos/channels.json`, which you may delete: `reel sync` makes it again. `reel list` needs no internet; it says how old each place's part is. `reel export next` syncs first, sends one reel only, and stops when the next reel is not ready, naming the first ready one. The details are in README decision 156.
+
+**Seen on the first real sync (2 Jan 2027):** all 14 videos of the playlist matched their reels, and 6 of the 7 reels of the Facebook Page (a Facebook text comes back as posted). A reel sent to Facebook as a draft keeps its id after it is published (#6), but its date in the list is the moment of the upload, not the moment it went public: Facebook's `created_time` of #6 is a minute before our record of the sent draft.
+
+Not proven (gate 25): whether Facebook's list holds drafts and scheduled reels, its paging on a Page with many reels, and what the playlist shows for a private or scheduled video.
 
 Nothing here goes public before the paid ElevenLabs plan, so before then schedule only a test, far ahead (up to 28 days for Facebook), and delete it in YouTube Studio and Meta Business Suite before its time: a scheduled reel goes public by itself.
 
@@ -644,7 +661,7 @@ Everything made for a video goes in its own folder, `videos/<id>/`. The engine r
 | `brief.md`, `input/` | what you wrote or supplied (the voice take, pictures, your own `thumbnail.png`) | No. These are the only files that are yours |
 | `output/` | the finished videos, `<id>-1.mp4`, `<id>-2.mp4`, `<id>-thumbnail.png` (the thumbnail with the reel's number, made again by each export), their sheets (`-look.png`, `-check.png`, `-review-sheet.png`) and the review's answers (`-review.txt`, `-review.json`) | Yes. A build never overwrites one, so old ones pile up. Delete by hand |
 | `post.toml` | the text that goes with the reel on YouTube and Facebook (decisions 150, 153; format in `docs/brief-format.md`) | No. The studio writes it; `reel export` reads it |
-| `exports.json` | where each build was sent, the video's id and the link | Only after you looked: without it `reel export` sends the same build again, and `reel insights` knows no reel |
+| `exports.json` | where each build was sent, or where `reel sync` found the reel, with the video's id and the link | Only after you looked: without it `reel export` sends the same build again, and `reel insights` knows no reel |
 | `insights.json` | the numbers `reel insights` read, one entry per place, video and day (decision 153) | Only after you looked: it is the only record of the numbers of earlier days |
 | `detail.html` | the reel as one page, made by `uv run reel detail <id>` (decision 155) | Yes: `reel detail` writes it again |
 | `report.md` | what was done and what to look at | Yes |
@@ -654,6 +671,8 @@ Everything made for a video goes in its own folder, `videos/<id>/`. The engine r
 | `work/` | temporary frames and mixes, up to 8 GB for one reel | Yes, with `reel clean` (below) |
 | `job.json` | what each result was made from, so a rerun redoes only what changed | Yes, but then the next run cannot tell what is up to date |
 | `error.log` | the trace of an unexpected error | Yes |
+
+One more file sits beside the video folders, not in one: `videos/channels.json`, the cache of what YouTube and Facebook said at the last `reel sync` (decision 156). It is safe to delete: `reel sync` makes it again.
 
 To free the space of finished videos:
 
@@ -746,7 +765,7 @@ Messages of `reel connect`, `reel export` and `reel insights` are quoted from th
 | `Google refused ... login (...)` (at `reel connect` it reads `Google refused the login (...)`, at `reel export` `Google refused the YouTube login (...)`) | The client id or secret in `.env` is wrong, or the client is not of the type Desktop app | Check `YOUTUBE_CLIENT_ID` and `YOUTUBE_CLIENT_SECRET` and the client's type, then run `reel connect --youtube` again |
 | `this Google account has no YouTube channel` | The account you chose has no channel | Make the channel, or choose the account that has it, then run `reel connect --youtube` again |
 | `Facebook refused ...: the token was refused or has expired` | Meta did not accept the token: it is too old, wrong or cancelled | Copy a new token in Graph API Explorer and run `reel connect --facebook` again |
-| `the token lacks the permission ...` | A permission was not ticked in Graph API Explorer (the message names each one missing) | Tick all five: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights` and `pages_manage_engagement`, copy a new token, run `reel connect --facebook` again |
+| `the token lacks the permission ...` | A permission was not ticked in Graph API Explorer (the message names each one missing) | Tick all six: `pages_show_list`, `pages_read_engagement`, `pages_manage_posts`, `read_insights`, `pages_read_user_content` and `pages_manage_engagement`, copy a new token, run `reel connect --facebook` again |
 | `Google did not grant every permission (missing: ...)` | A box on Google's page was left unticked, so the command saved nothing | Run `reel connect --youtube` again and tick all three boxes |
 | `Facebook refused ...: a permission is missing (...)` | A permission or a role on the app is missing | Tick every permission in Graph API Explorer, copy a new token, run `reel connect --facebook` again |
 | `this Facebook account manages no Page` | The account has no Page, or the login box did not offer it | Make a Page or get access to one, then run `reel connect --facebook` again and choose the Page in Meta's login box |
@@ -788,7 +807,7 @@ Messages of `reel connect`, `reel export` and `reel insights` are quoted from th
 | `Nothing was exported yet: there is nothing to read.` or `<id> was not exported yet: there is nothing to read.` | No `exports.json` records a send (exit code 0) | Export a reel first (`reel export`) |
 | ``youtube: not read: no YouTube login (run `reel connect --youtube`)`` or `facebook: not read: no Facebook login (...)` | `reel connect` was never run for that place (exit code 3; the other place is still shown) | Run `reel connect --youtube` or `--facebook` |
 | ``youtube: not read: the YouTube login is from before `reel insights` (run `reel connect --youtube` again)`` | The login has no `yt-analytics.readonly` permission | Switch on the Analytics API, tick all three boxes, run `reel connect --youtube` again |
-| ``facebook: not read: the Facebook login is from before `reel insights` [...] (run `reel connect --facebook` again)`` | The Page token lacks `read_insights` or `pages_manage_engagement` | Make a new token with five permissions, run `reel connect --facebook` again |
+| ``facebook: not read: the Facebook login is from before `reel insights` [...] (run `reel connect --facebook` again)`` | The Page token lacks `read_insights` or `pages_manage_engagement` | Make a new token with all six permissions (4d, Facebook step 4), run `reel connect --facebook` again |
 | `youtube: not read: the YouTube Analytics API is not switched on in your Google Cloud project (switch on the YouTube Analytics API in your Google Cloud project, then run again)` (the same for the YouTube Data API) | The API is not enabled in the project of your OAuth client | Switch it on (4d YouTube step 3), then run again |
 | `youtube: not read: YouTube refused to give the numbers (...)` or `facebook: not read: Facebook refused ...` | The place says no, in its own words in the brackets | Read its words; check YouTube Studio or Meta Business Suite, or connect again |
 | `youtube: not read: YouTube is busy (status ...)`, `facebook: not read: Facebook is busy (code ...)` or `... could not be reached (lost connection or time out)` | A busy server, or no internet | Run `reel insights` again later |

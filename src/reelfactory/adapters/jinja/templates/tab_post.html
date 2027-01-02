@@ -53,10 +53,10 @@
     <tbody>
 {% for send in post.sends %}
       <tr>
-        <td>{{ send.place.display_name }}</td><td>{{ send.build }}</td>
-        <td>{% if send.is_current_build %}<span class="mark" aria-hidden="true">&#10003;</span> current build{% else %}<span class="mark" aria-hidden="true">&#8635;</span> older build{% endif %}</td>
-        <td>{{ send.sent_at }}</td>
-        <td>{% if send.scheduled_for %}{{ send.scheduled_for }}{% else %}draft{% endif %}</td>
+        <td>{{ send.place.display_name }}</td><td>{% if send.build %}{{ send.build }}{% else %}-{% endif %}</td>
+        <td>{% if send.found_at %}found on the channel{% elif send.is_current_build %}<span class="mark" aria-hidden="true">&#10003;</span> current build{% else %}<span class="mark" aria-hidden="true">&#8635;</span> older build{% endif %}</td>
+        <td>{% if send.found_at %}found {{ send.found_at }}{% else %}{{ send.sent_at }}{% endif %}</td>
+        <td>{% if send.scheduled_for %}{{ send.scheduled_for }}{% elif send.found_at %}-{% else %}draft{% endif %}</td>
         <td>{{ send.video_id }}</td><td>{{ link_or_text(send.link) }}</td>
       </tr>
 {% endfor %}

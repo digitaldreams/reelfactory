@@ -1,6 +1,7 @@
 """The Facebook insights against a played Facebook: states, numbers, refusals (B134). No network."""
 
 from collections.abc import Iterator
+from datetime import UTC, datetime
 
 import pytest
 from facebook_insights_server import PlayedInsights, graph_error
@@ -411,3 +412,201 @@ def test_b134_numbers_that_are_not_a_list_are_not_understood(facebook: PlayedIns
     facebook.insights_answer = Answer(200, {"data": "nothing"})
 
     assert "not understood" in str(failure_of(reader_for(facebook), ["a"]))
+
+
+# --- the list of the Page's reels (B145) ---
+
+
+def page(ids: list[str], after: str | None = None, **entry: object) -> dict[str, object]:
+    """One answer of `video_reels`: its reels, and a `next` link when `after` is the cursor."""
+    body: dict[str, object] = {"data": [{"id": video_id, **entry} for video_id in ids]}
+    if after is not None:
+        body["paging"] = {
+            "cursors": {"after": after, "before": "b"},
+            "next": f"https://graph.example/next?access_token={PAGE_TOKEN}",
+        }
+    return body
+
+
+def list_failure_of(reader: FacebookInsights) -> ReelfactoryError:
+    with pytest.raises(ReelfactoryError) as raised:
+        reader.list_videos("PG1")
+    return raised.value
+
+
+def test_b144_the_list_asks_the_reels_edge_with_no_fields_and_the_token_in_the_header(
+    facebook: PlayedInsights,
+) -> None:
+    facebook.reel_pages[""] = page(["r1"], description="Coffee 1")
+
+    listed = reader_for(facebook).list_videos("PG1")
+
+    assert [(v.video_id, v.text, v.link) for v in listed] == [
+        ("r1", "Coffee 1", "https://www.facebook.com/reel/r1")
+    ]
+    asked = facebook.requests
+    assert [(seen.path, seen.query) for seen in asked] == [("/v27.0/PG1/video_reels", {})]
+    assert asked[0].headers["authorization"] == f"OAuth {PAGE_TOKEN}"
+
+
+def test_b144_several_pages_are_read_by_the_after_cursor_not_the_next_address(
+    facebook: PlayedInsights,
+) -> None:
+    facebook.reel_pages[""] = page(["r1", "r2"], after="c1", description="d")
+    facebook.reel_pages["c1"] = page(["r3"], after="c2", description="d")
+    facebook.reel_pages["c2"] = page(["r4"], description="d")
+
+    listed = reader_for(facebook).list_videos("PG1")
+
+    assert [video.video_id for video in listed] == ["r1", "r2", "r3", "r4"]
+    assert [seen.query for seen in facebook.requests] == [{}, {"after": "c1"}, {"after": "c2"}]
+    assert {seen.path for seen in facebook.requests} == {"/v27.0/PG1/video_reels"}
+
+
+def test_b144_a_page_without_reels_is_an_empty_list(facebook: PlayedInsights) -> None:
+    facebook.reel_pages[""] = {"data": []}
+
+    assert reader_for(facebook).list_videos("PG1") == []
+
+
+def test_b144_an_empty_page_with_a_next_link_goes_on(facebook: PlayedInsights) -> None:
+    facebook.reel_pages[""] = page([], after="c1")
+    facebook.reel_pages["c1"] = page(["r1"], description="d")
+
+    assert [v.video_id for v in reader_for(facebook).list_videos("PG1")] == ["r1"]
+
+
+def test_b144_a_reel_without_a_description_has_an_empty_text(facebook: PlayedInsights) -> None:
+    facebook.reel_pages[""] = page(["r1"])
+
+    listed = reader_for(facebook).list_videos("PG1")
+
+    assert listed[0].text == ""
+
+
+@pytest.mark.parametrize(
+    "body",
+    [
+        {"nothing": 1},
+        {"data": "no"},
+        {"data": [{"description": "no id"}]},
+        {"data": [{"id": 7}]},
+        {"data": ["r1"]},
+        {"data": [{"id": "r1", "description": 5}]},
+        {"data": [], "paging": {"next": "x"}},
+        {"data": [], "paging": {"next": "x", "cursors": {"after": 3}}},
+    ],
+)
+def test_b144_an_answer_not_understood_is_an_error_never_a_guess(
+    facebook: PlayedInsights, body: dict[str, object]
+) -> None:
+    facebook.reel_pages[""] = body
+
+    error = list_failure_of(reader_for(facebook))
+
+    assert isinstance(error, ToolNotReadyError)
+    assert "not understood" in str(error)
+
+
+def test_b144_a_cursor_that_comes_back_is_a_loop_and_an_error(facebook: PlayedInsights) -> None:
+    facebook.reel_pages[""] = page(["r1"], after="c1")
+    facebook.reel_pages["c1"] = page(["r2"], after="c1")
+
+    error = list_failure_of(reader_for(facebook))
+
+    assert "not understood" in str(error)
+    assert len(facebook.requests) == 2
+
+
+@pytest.mark.parametrize("code", [10, 200, 299])
+def test_b144_a_missing_permission_says_which_and_how_to_fix(
+    facebook: PlayedInsights, code: int
+) -> None:
+    facebook.reels_answer = graph_error(code, "(#200) needs pages_read_engagement", status=403)
+
+    error = list_failure_of(reader_for(facebook))
+
+    assert isinstance(error, ToolNotReadyError)
+    assert "lacks the permission to read the Page's reels" in str(error)
+    assert "reel connect --facebook" in error.fix_hint
+    assert_no_secret(error)
+
+
+def test_b144_a_cancelled_token_says_to_connect_again(facebook: PlayedInsights) -> None:
+    facebook.reels_answer = graph_error(190, "Error validating access token", status=401)
+
+    error = list_failure_of(reader_for(facebook))
+
+    assert isinstance(error, ToolNotReadyError)
+    assert "reel connect --facebook" in error.fix_hint
+    assert_no_secret(error)
+
+
+@pytest.mark.parametrize("code", [4, 17, 32, 613, 80001])
+def test_b144_a_busy_code_on_the_list_is_temporary(facebook: PlayedInsights, code: int) -> None:
+    facebook.reels_answer = graph_error(code, "Too many calls")
+
+    assert isinstance(list_failure_of(reader_for(facebook)), TemporaryError)
+
+
+def test_b144_another_refusal_is_told_in_facebooks_words_without_the_token(
+    facebook: PlayedInsights,
+) -> None:
+    facebook.reels_answer = graph_error(2500, f"Cannot list {PAGE_TOKEN} here")
+
+    error = list_failure_of(reader_for(facebook))
+
+    assert isinstance(error, ToolNotReadyError)
+    assert "Cannot list" in str(error)
+    assert_no_secret(error)
+
+
+def test_b144_a_missing_login_is_named_before_anything_is_called(
+    facebook: PlayedInsights,
+) -> None:
+    error = list_failure_of(reader_for(facebook, token=None))
+
+    assert "no Facebook login" in str(error)
+    assert facebook.requests == []
+
+
+def test_b145_the_status_asks_created_time_and_a_public_reel_has_its_published_date(
+    facebook: PlayedInsights,
+) -> None:
+    sent(facebook)
+    facebook.created["a"] = "2026-12-30T06:18:05+0000"
+
+    reading = reader_for(facebook).read_numbers(["a"])["a"]
+
+    assert reading.published_at == datetime(2026, 12, 30, 6, 18, 5, tzinfo=UTC)
+    assert facebook.asked("/a")[0].query == {"fields": "status,created_time"}
+
+
+@pytest.mark.parametrize("word", ["draft", "scheduled"])
+def test_b145_a_reel_that_is_not_public_has_no_published_date(
+    facebook: PlayedInsights, word: str
+) -> None:
+    facebook.states["a"] = word
+    facebook.created["a"] = "2026-12-30T06:18:05+0000"
+
+    assert reader_for(facebook).read_numbers(["a"])["a"].published_at is None
+
+
+def test_b145_a_public_reel_without_created_time_has_no_date(facebook: PlayedInsights) -> None:
+    sent(facebook)
+
+    assert reader_for(facebook).read_numbers(["a"])["a"].published_at is None
+
+
+@pytest.mark.parametrize(
+    "value", ["yesterday", "2026-12-30T06:18:05", "0001-01-01T00:00:00+0500", 5]
+)
+def test_b145_a_created_time_not_understood_is_an_error(
+    facebook: PlayedInsights, value: object
+) -> None:
+    sent(facebook)
+    facebook.created["a"] = value
+
+    error = failure_of(reader_for(facebook), ["a"])
+
+    assert "not understood" in str(error)

@@ -34,7 +34,7 @@ from reelfactory.domain.brief import Brief
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.export import ExportRecord
 from reelfactory.domain.insights import InsightEntry
-from reelfactory.domain.job import Station
+from reelfactory.domain.job import Job, Station
 from reelfactory.domain.profile import ExportSettings, Profile
 from reelfactory.domain.project_layout import BRIEF_FILE, EXPORTS_FILE, INSIGHTS_FILE, POST_FILE
 from reelfactory.domain.reel_detail import (
@@ -67,7 +67,49 @@ def collect_reel_detail(
     when `job.json` cannot be read: nothing true can be said about the reel then.
     """
     folder = _folder_of(video_id, files)
-    job = job_store.load(folder)
+    facts, script_problems, profile_problems = _read_with_problems(
+        folder, job_store.load(folder), files
+    )
+    steps = _steps(facts)
+    now = clock.now()
+    tabs = build_tabs(facts, files, now)
+    return ReelDetail(
+        video_id=video_id,
+        title=_title_of(facts),
+        language=None if facts.profile is None else facts.profile.settings.language,
+        voice=voice_label_of(facts),
+        steps=steps,
+        where=_where(facts, steps),
+        next_step=next_step_of(facts, files),
+        written_at=now.astimezone().strftime(LOCAL_TIME_FORM),
+        script_problems=tuple(script_problems),
+        profile_problems=tuple(profile_problems),
+        post_problems=tuple(_post_tab_problems(facts)),
+        overview=tabs.overview,
+        storyboard=tabs.storyboard,
+        script=tabs.script,
+        video_tab=tabs.video,
+        review=tabs.review,
+        post=tabs.post,
+    )
+
+
+# --- reading the files ---
+
+
+def read_reel_facts(folder: Path, job: Job | None, files: ProjectFiles) -> ReelFacts:
+    """Read everything the rules need from one folder, as the detail page and the list both do.
+
+    The job is given, not loaded, so the list can tell a broken `job.json` from a reel never
+    built. A file that cannot be read is told inside the facts and hides nothing else.
+    """
+    return _read_with_problems(folder, job, files)[0]
+
+
+def _read_with_problems(
+    folder: Path, job: Job | None, files: ProjectFiles
+) -> tuple[ReelFacts, list[str], list[str]]:
+    """The facts, and the words on why `brief.md` or the profile could not be read."""
     current, script_problems = _brief_now(folder, files)
     named_by = current if job is None else job.brief
     profile, profile_problems = _profile_of(named_by, files)
@@ -86,31 +128,7 @@ def collect_reel_detail(
         insights,
         insights_problem,
     )
-    steps = _steps(facts)
-    now = clock.now()
-    tabs = build_tabs(facts, files, now)
-    return ReelDetail(
-        video_id=video_id,
-        title=_title_of(facts),
-        language=None if facts.profile is None else facts.profile.settings.language,
-        voice=_voice_label(facts),
-        steps=steps,
-        where=_where(facts, steps),
-        next_step=_next_step(facts, files),
-        written_at=now.astimezone().strftime(LOCAL_TIME_FORM),
-        script_problems=tuple(script_problems),
-        profile_problems=tuple(profile_problems),
-        post_problems=tuple(_post_tab_problems(facts)),
-        overview=tabs.overview,
-        storyboard=tabs.storyboard,
-        script=tabs.script,
-        video_tab=tabs.video,
-        review=tabs.review,
-        post=tabs.post,
-    )
-
-
-# --- reading the files ---
+    return facts, script_problems, profile_problems
 
 
 def _folder_of(video_id: str, files: ProjectFiles) -> Path:
@@ -167,9 +185,9 @@ def _post_tab_problems(facts: ReelFacts) -> list[str]:
 def _steps(facts: ReelFacts) -> tuple[StepState, ...]:
     return (
         _script_step(facts),
-        _station_step(facts, StepName.PICTURES),
-        _station_step(facts, StepName.VOICE),
-        _station_step(facts, StepName.VIDEO),
+        station_step(facts, StepName.PICTURES),
+        station_step(facts, StepName.VOICE),
+        station_step(facts, StepName.VIDEO),
         _review_step(facts),
         _post_step(facts),
         _sent_step(facts),
@@ -185,7 +203,7 @@ def _script_step(facts: ReelFacts) -> StepState:
     return StepState(step=StepName.SCRIPT, kind=_done_kind(warnings), count=warnings)
 
 
-def _station_step(facts: ReelFacts, step: StepName) -> StepState:
+def station_step(facts: ReelFacts, step: StepName) -> StepState:
     """Done when `reel status` lists every station the step needs; half made is not run yet."""
     job = facts.job
     if job is None:
@@ -208,7 +226,7 @@ def _station_step(facts: ReelFacts, step: StepName) -> StepState:
 def _review_step(facts: ReelFacts) -> StepState:
     if facts.profile is None:
         return StepState(step=StepName.REVIEW, kind=StepKind.NOT_NEEDED)
-    return _station_step(facts, StepName.REVIEW)
+    return station_step(facts, StepName.REVIEW)
 
 
 def _post_step(facts: ReelFacts) -> StepState:
@@ -232,7 +250,7 @@ def _done_kind(flags: int) -> StepKind:
 # --- the voice ---
 
 
-def _voice_label(facts: ReelFacts) -> VoiceLabel | None:
+def voice_label_of(facts: ReelFacts) -> VoiceLabel | None:
     """D6: only scenes with a voice record count; a page without a take has no label."""
     if facts.job is None or facts.voice_take is None:
         return None
@@ -266,7 +284,7 @@ def _where(facts: ReelFacts, steps: tuple[StepState, ...]) -> str:
         return "Finished, but the video was made from an older voice."
     if facts.out_of_date:
         return "Finished, but the brief has changed since this build."
-    if _voice_label(facts) is VoiceLabel.DRAFT:
+    if voice_label_of(facts) is VoiceLabel.DRAFT:
         return "Finished with a draft voice: it must never be posted."
     if facts.export is None:
         return "Finished."
@@ -291,7 +309,7 @@ def _last_done(steps: tuple[StepState, ...]) -> str:
 # --- the next step ---
 
 
-def _next_step(facts: ReelFacts, files: ProjectFiles) -> NextStep:
+def next_step_of(facts: ReelFacts, files: ProjectFiles) -> NextStep:
     """D7 and point 4: the first that fits."""
     make = make_command(facts)
     if facts.profile_unreadable:
@@ -305,7 +323,7 @@ def _next_step(facts: ReelFacts, files: ProjectFiles) -> NextStep:
     if facts.out_of_date:
         return NextStep(sentence="Make the reel again: the brief has changed.", command=make)
     take = facts.voice_take
-    if take is not None and _voice_label(facts) is VoiceLabel.DRAFT:
+    if take is not None and voice_label_of(facts) is VoiceLabel.DRAFT:
         return _draft_voice_step(facts, take.file, files, make)
     if facts.export is None:
         return NextStep(sentence="Nothing left: the reel is finished.")

@@ -173,6 +173,7 @@ def test_b122_a_write_that_fails_is_reported_not_raised(monkeypatch: pytest.Monk
 
     assert outcome.exit_code is ExitCode.STOPPED_BY_ERROR
     assert "record could not be written" in outcome.message
+    assert "look at it before sending again" in outcome.message
     assert "https://fake.example/video/1" in outcome.message
 
 

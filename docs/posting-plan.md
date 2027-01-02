@@ -17,8 +17,14 @@ Goal: you approve a finished video once; it then goes out on both channels at th
 - `reel connect` asks for the new permissions: YouTube's `yt-analytics.readonly`, and Facebook's `read_insights` and `pages_manage_engagement`. An older login still exports; `reel insights` then says to connect again.
 - **Not proven yet (gate 21, by hand):** what each place answers for a draft, whether a Facebook draft keeps its id once published, and whether every Facebook number still answers (full list: README 153).
 
+## What is built (step 25, README 156)
+- The queue's first part, with no database: `uv run reel sync` reads the page's YouTube playlist and Facebook Page and matches their videos to our reels (the match is kept in `exports.json` as found); `uv run reel list` shows every reel by number with its status (published, scheduled, draft, or what it needs next), date and numbers, and names the next reel; `reel list --sync` syncs first. What the places said is cached in `videos/channels.json`.
+- `uv run reel export next --youtube --facebook [--at "..."]` syncs, then sends one reel, the next one by number, never jumping over a reel that is not ready; `--show` only says which reel it would be. It is one reel per command.
+- **Seen on the first real sync (2 Jan 2027):** all 14 videos of the playlist matched their reels, and 6 of the 7 reels of the Facebook Page (a Facebook text comes back as posted). A reel sent to Facebook as a draft keeps its id after it is published (#6), but its date in the list is the moment of the upload, not the moment it went public: Facebook's `created_time` of #6 is a minute before our record of the sent draft.
+- **Not proven yet (gate 25, by hand):** whether Facebook's list holds drafts and scheduled reels, its paging on a Page with many reels, and what the playlist shows for a private or scheduled video.
+
 ## What stays a plan
-Everything below: the approval list, weekly slots, one database, `reel approve`, `reel publish`, `reel queue` and automatic daily runs. Today you choose each reel and each time yourself.
+Everything below: the approval list, more than one reel in a command, posting days and weekly slots, one database, `reel approve`, `reel publish`, `reel queue` and automatic daily runs. Today you choose each time yourself (or take the next reel by number), one reel at a time.
 
 ## Design (a plan)
 - **Publisher:** a separate part, outside the factory line. One adapter per channel; the page's settings name its channels and weekly slots.
@@ -27,7 +33,7 @@ Everything below: the approval list, weekly slots, one database, `reel approve`,
 - **Post text:** the studio writes `post.toml` beside the brief (step 21, README 153; it was `post.md`): title, description, tags and the Facebook text. You can change it without a rebuild.
 - **Schedule:** upload early and let each platform release the video. The Mac is awake only for the upload.
 - **No double posts:** record each upload before it starts (`reel export` records after each success, and refuses a build already sent unless `--again`); after a break, ask the platform what arrived before retrying. Each channel fails alone.
-- **Commands:** `reel approve`, `reel publish` (upload what is due, confirm earlier posts went live), `reel queue` (waiting, scheduled, live, failed).
+- **Commands:** `reel approve`, `reel publish` (upload what is due, confirm earlier posts went live), `reel queue` (waiting, scheduled, live, failed). `reel list` and `reel export next` (step 25) do the reading and choosing part of `reel queue` and `reel publish` for one reel.
 
 ## Facebook rules
 - **Access:** an app used only by people with a role on it needs no App Review or business verification ([access levels](https://developers.facebook.com/docs/graph-api/overview/access-levels)).
@@ -48,7 +54,7 @@ Everything below: the approval list, weekly slots, one database, `reel approve`,
 - **Voice:** ElevenLabs lists a commercial licence from its Starter plan, not on Free. Whether upgrading covers sound already made is unknown: ask them, or speak the lines again. Our notes say Liam expires on 31 December 2026.
 
 ## Steps
-Step 20 did a small part of 2 and 4 without the database: both platforms by hand, as drafts or scheduled. Its gate 20 is the owner's test of both places. Steps 1, 3 and 5 are still to do.
+Step 20 did a small part of 2 and 4 without the database: both platforms by hand, as drafts or scheduled. Its gate 20 is the owner's test of both places. Step 25 then did the list of reels and the next one for step 3, still with no database. Steps 1 and 5 are still to do, and step 3 apart from that.
 1. You create the accounts, the privacy page and the paid voice plan; I write the setup guide.
 2. Test each platform with one harmless scheduled video, then check it while logged out. **Gate:** both are public.
 3. Build the database, `reel approve` and `reel queue`, with pretend channels and no network.

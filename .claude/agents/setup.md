@@ -93,13 +93,13 @@ Take only those their answers need. Every one ends with its proof.
 | 7 | The art review: Claude Code signed in, and the reference video | 4.3, 4.4 | the file is there; they say they are signed in |
 | 8 | The first painted video | 4.5 | the mp4 and `report.md`; tell them the time before you start it |
 | 9 | Their own page | `docs/prompts.md`, "Writing the prompts for a new page" | `reel check` passes on a first small brief of that page |
-| 10 | YouTube | 4d | they ran `reel connect --youtube`, and the id is in the page's `[export]` |
+| 10 | YouTube | 4d | they ran `reel connect --youtube`, and the channel id and the playlist id (4d YouTube step 10) are in the page's `[export]` |
 | 11 | Facebook | 4d | they ran `reel connect --facebook`, and the id is in the page's `[export]` |
 
 - **coffee-bd** takes items 1, 3, 5 (ComfyUI), 6 and 7, then section 4b. It needs no English voice, except for the demo of item 4.
 - **Their own page** (9): ask for its name and its look (the files in `styles/`, or a new one). A Bangla page takes its language, font, text normalizer and
   `[voice_take]` settings from coffee-bd, with `when_missing = "stop"`. Make a new folder in `profiles/`. Never change `painted` or `coffee-bd` into theirs.
-  An `[export]` part starts as a copy of coffee-bd's with **both ids empty** and their own answers for the category, the AI label and made for kids.
+  An `[export]` part starts as a copy of coffee-bd's with **the three ids empty** (channel, Page, playlist) and their own answers for the category, the AI label and made for kids.
 - A test upload is not part of the setup. When they want one, ask before that `reel export`, and say it lands as a private draft.
 
 ## Who does what

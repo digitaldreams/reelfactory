@@ -13,9 +13,10 @@ a secret or an address.
 import urllib.parse
 import urllib.request
 from collections.abc import Mapping, Sequence
-from datetime import UTC, datetime
-from typing import cast
+from datetime import UTC, datetime, timedelta
+from typing import NamedTuple, cast
 
+from reelfactory.adapters.youtube.channel import STUDIO_LINK
 from reelfactory.adapters.youtube.login import (
     GOOGLE,
     LOGIN_AGAIN,
@@ -32,12 +33,12 @@ from reelfactory.adapters.youtube.web import (
 )
 from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
 from reelfactory.domain.export import Account
-from reelfactory.domain.insights import VideoNumbers, VideoReading, VideoState
+from reelfactory.domain.insights import ListedVideo, VideoNumbers, VideoReading, VideoState
 from reelfactory.ports.clock import Clock
 
 DATA_PAGE = 50  # videos.list takes up to 50 ids a request
 REPORT_PAGE = 200  # the report is sorted and cut at 200 rows, so no more ids than that
-# `reel export` was built in December 2026, so no exported reel is older than this day.
+# The report's start when no video gives a published date (`reel export` began in December 2026).
 FIRST_DAY = "2026-12-01"
 METRICS = "views,shares,subscribersGained,averageViewDuration"
 LONGEST_MESSAGE = 300
@@ -46,6 +47,15 @@ NOT_SWITCHED_ON_REASONS = frozenset({"accessNotConfigured", "SERVICE_DISABLED"})
 DATA_API = "YouTube Data API"
 ANALYTICS_API = "YouTube Analytics API"
 NOT_UNDERSTOOD = "YouTube's answer was not understood"
+
+
+class _Current(NamedTuple):
+    """What the Data API says of one video. `created_at` is kept for every state: the report
+    must start before the oldest video, public or not; only a public one shows it."""
+
+    state: VideoState
+    numbers: VideoNumbers
+    created_at: datetime | None
 
 
 class YoutubeInsights:
@@ -70,6 +80,29 @@ class YoutubeInsights:
     def who_is_logged_in(self) -> Account:
         return who_is_logged_in(self._fresh_access_token(), self._addresses.channel, self._timeout)
 
+    def list_videos(self, listing_id: str) -> Sequence[ListedVideo]:
+        """Every entry of the playlist, page by page; private and deleted ones are listed too."""
+        access_token = self._fresh_access_token()
+        listed: list[ListedVideo] = []
+        page_token: str | None = None
+        asked_tokens: set[str] = set()  # a token that comes back, even later, is a cycle
+        while True:
+            address = f"{self._addresses.playlist_items}&playlistId={_quoted(listing_id)}"
+            if page_token is not None:
+                address += f"&pageToken={_quoted(page_token)}"
+            body = self._get(address, access_token, DATA_API, playlist_id=listing_id)
+            items = body.get("items")
+            if not isinstance(items, list):
+                raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
+            listed.extend(_listed_of(item) for item in cast("list[object]", items))
+            next_token = body.get("nextPageToken")
+            if next_token is None:
+                return listed
+            if not isinstance(next_token, str) or not next_token or next_token in asked_tokens:
+                raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
+            asked_tokens.add(next_token)
+            page_token = next_token
+
     def read_numbers(self, video_ids: Sequence[str]) -> Mapping[str, VideoReading]:
         asked = list(dict.fromkeys(video_ids))
         if not asked:
@@ -78,15 +111,18 @@ class YoutubeInsights:
         now = self._clock.now()
         found = self._read_current(access_token, asked, now)
         alive = [video_id for video_id in asked if video_id in found]
-        reports = self._read_reports(access_token, alive, now)
+        first_day = _first_day_of([found[video_id].created_at for video_id in alive])
+        reports = self._read_reports(access_token, alive, now, first_day)
         answers: dict[str, VideoReading] = {}
         for video_id in asked:
             if video_id not in found:
                 answers[video_id] = VideoReading(state=VideoState.DELETED)
                 continue
-            state, current = found[video_id]
+            known = found[video_id]
             answers[video_id] = VideoReading(
-                state=state, numbers=_joined(current, reports.get(video_id))
+                state=known.state,
+                numbers=_joined(known.numbers, reports.get(video_id)),
+                published_at=known.created_at if known.state is VideoState.PUBLIC else None,
             )
         return answers
 
@@ -101,9 +137,9 @@ class YoutubeInsights:
 
     def _read_current(
         self, access_token: str, asked: list[str], now: datetime
-    ) -> dict[str, tuple[VideoState, VideoNumbers]]:
-        """The state and the current counts of every video the Data API still has."""
-        found: dict[str, tuple[VideoState, VideoNumbers]] = {}
+    ) -> dict[str, _Current]:
+        """State, current counts and published date of every video the Data API still has."""
+        found: dict[str, _Current] = {}
         for start in range(0, len(asked), DATA_PAGE):
             ids = ",".join(
                 urllib.parse.quote(item, safe="") for item in asked[start : start + DATA_PAGE]
@@ -114,12 +150,12 @@ class YoutubeInsights:
             if not isinstance(items, list):
                 raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
             for item in cast("list[object]", items):
-                video_id, state, numbers = _current_of(item, now)
-                found[video_id] = (state, numbers)
+                video_id, current = _current_of(item, now)
+                found[video_id] = current
         return found
 
     def _read_reports(
-        self, access_token: str, alive: list[str], now: datetime
+        self, access_token: str, alive: list[str], now: datetime, first_day: str
     ) -> dict[str, dict[str, float]]:
         """Shares, new followers and the average watch time of the videos the report has."""
         today = now.astimezone(UTC).date().isoformat()
@@ -128,7 +164,7 @@ class YoutubeInsights:
             query = urllib.parse.urlencode(
                 {
                     "ids": "channel==MINE",
-                    "startDate": FIRST_DAY,
+                    "startDate": first_day,
                     "endDate": today,
                     "metrics": METRICS,
                     "dimensions": "video",
@@ -141,7 +177,9 @@ class YoutubeInsights:
             rows.update(_report_rows(body))
         return rows
 
-    def _get(self, address: str, access_token: str, api_name: str) -> dict[str, object]:
+    def _get(
+        self, address: str, access_token: str, api_name: str, playlist_id: str | None = None
+    ) -> dict[str, object]:
         request = urllib.request.Request(
             address, headers={"Authorization": f"Bearer {access_token}"}
         )
@@ -152,11 +190,11 @@ class YoutubeInsights:
                 "YouTube could not be reached (lost connection or time out)"
             ) from None
         if reply.status != 200:
-            raise self._refusal(reply, api_name, access_token)
+            raise self._refusal(reply, api_name, access_token, playlist_id)
         return json_object(reply.body)
 
     def _refusal(
-        self, reply: Reply, api_name: str, access_token: str
+        self, reply: Reply, api_name: str, access_token: str, playlist_id: str | None = None
     ) -> ToolNotReadyError | TemporaryError:
         """Google's refusal: the two known 403s get a fix, any other is told in its own words."""
         if reply.status >= 500 or reply.status == 429:
@@ -166,6 +204,12 @@ class YoutubeInsights:
         error = json_object(reply.body).get("error")
         detail = cast("dict[str, object]", error) if isinstance(error, dict) else {}
         reasons = _reasons_of(detail)
+        if reply.status == 404 and playlist_id is not None and "playlistNotFound" in reasons:
+            return ToolNotReadyError(
+                f"the YouTube playlist {self._without_secrets(playlist_id, access_token)} "
+                "was not found",
+                "check youtube_playlist_id in the page's [export]",
+            )
         if reply.status == 403 and reasons & SCOPE_REASONS:
             return ToolNotReadyError(
                 "the YouTube login is from before `reel insights`", LOGIN_AGAIN
@@ -212,8 +256,30 @@ def _reasons_of(detail: dict[str, object]) -> set[str]:
     return reasons
 
 
-def _current_of(item: object, now: datetime) -> tuple[str, VideoState, VideoNumbers]:
-    """One `items` entry of the Data API: its id, its state and its current counts."""
+def _quoted(value: str) -> str:
+    return urllib.parse.quote(value, safe="")
+
+
+def _listed_of(item: object) -> ListedVideo:
+    """One playlist entry: the video's id, its title as YouTube gives it, and its Studio link."""
+    fields = _table(item)
+    video_id = _table(fields.get("contentDetails")).get("videoId")
+    title = _table(fields.get("snippet")).get("title")
+    if not isinstance(video_id, str) or not video_id or not isinstance(title, str):
+        raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
+    return ListedVideo(video_id=video_id, text=title, link=STUDIO_LINK.format(id=video_id))
+
+
+def _first_day_of(published: list[datetime | None]) -> str:
+    """The report starts a day before the oldest published date, for the time zones."""
+    moments = [moment for moment in published if moment is not None]
+    if not moments:
+        return FIRST_DAY
+    return (min(moments) - timedelta(days=1)).date().isoformat()
+
+
+def _current_of(item: object, now: datetime) -> tuple[str, _Current]:
+    """One `items` entry of the Data API: its id, its state, its counts and its date."""
     if not isinstance(item, dict):
         raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
     fields = cast("dict[str, object]", item)
@@ -228,7 +294,29 @@ def _current_of(item: object, now: datetime) -> tuple[str, VideoState, VideoNumb
         likes=_count(statistics.get("likeCount")),
         comments=_count(statistics.get("commentCount")),
     )
-    return video_id, state, numbers
+    created_at = _published_at(_table(fields.get("snippet")))
+    return video_id, _Current(state, numbers, created_at)
+
+
+def _published_at(snippet: dict[str, object]) -> datetime | None:
+    """`snippet.publishedAt` as a UTC moment; a value that is no such time is refused.
+
+    A year 1 or 9999 date is valid text but cannot be moved to UTC or a day back: refused too.
+    """
+    value = snippet.get("publishedAt")
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
+    try:
+        moment = datetime.fromisoformat(value)
+        if moment.tzinfo is None:
+            raise ToolNotReadyError(NOT_UNDERSTOOD, "try again")
+        in_utc = moment.astimezone(UTC)
+        _ = in_utc - timedelta(days=1)  # the report's start day must exist too
+    except ValueError, OverflowError:
+        raise ToolNotReadyError(NOT_UNDERSTOOD, "try again") from None
+    return in_utc
 
 
 def _state_of(status: dict[str, object], now: datetime) -> VideoState:

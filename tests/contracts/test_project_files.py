@@ -318,3 +318,41 @@ def test_b109_the_fake_has_plenty_of_space_until_a_test_sets_it() -> None:
     assert fake.free_space() > 10**12
     fake.free_bytes = 5
     assert fake.free_space() == 5
+
+
+# --- the channels cache: the one file these two calls know (B146) ---
+
+
+def test_b146_the_channels_cache_is_none_until_written(project: Project) -> None:
+    assert project.files.read_channels_cache() is None
+
+
+def test_b146_the_channels_cache_is_written_and_read_back_and_made_in_a_new_videos_folder(
+    project: Project,
+) -> None:
+    project.files.write_channels_cache('{"a": "বাংলা"}')
+
+    assert project.read("videos/channels.json") == '{"a": "বাংলা"}'
+    assert project.files.read_channels_cache() == '{"a": "বাংলা"}'
+
+
+def test_b146_writing_the_channels_cache_again_replaces_it(project: Project) -> None:
+    project.files.write_channels_cache("one")
+    project.files.write_channels_cache("two")
+
+    assert project.files.read_channels_cache() == "two"
+
+
+def test_b146_the_channels_cache_that_is_not_text_reads_as_none(project: Project) -> None:
+    project.write_bytes("videos/channels.json", b"\xff\xfe\x00")
+
+    assert project.files.read_channels_cache() is None
+
+
+def test_b146_the_channels_cache_touches_nothing_else_and_is_no_video(project: Project) -> None:
+    project.write("videos/demo/brief.md", "x")
+
+    project.files.write_channels_cache("cache")
+
+    assert project.read("videos/demo/brief.md") == "x"
+    assert [folder.name for folder in project.files.list_video_folders()] == ["demo"]

@@ -43,8 +43,12 @@ def share_of_reel(average_seconds: float, reel_seconds: float) -> int | None:
 
 def format_table(rows: list[InsightRow]) -> str:
     """The header and the rows, each column as wide as its widest cell."""
-    lines = [HEADER, *(_cells_of(row) for row in rows)]
-    widths = [max(len(line[column]) for line in lines) for column in range(len(HEADER))]
+    return align_columns([HEADER, *(_cells_of(row) for row in rows)])
+
+
+def align_columns(lines: list[tuple[str, ...]]) -> str:
+    """Lines of cells as text, each column as wide as its widest cell (`reel list` shares it)."""
+    widths = [max(len(line[column]) for line in lines) for column in range(len(lines[0]))]
     return "\n".join(
         "  ".join(cell.ljust(width) for cell, width in zip(line, widths, strict=True)).rstrip()
         for line in lines

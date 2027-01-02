@@ -1,7 +1,12 @@
 """The Facebook insights: how the exported reels do, from the Graph API (B134).
 
-Two questions per video. `?fields=status` gives where the reel stands (the Reels guide: the
-publishing phase is `draft`, `scheduled` or `published`); only Facebook's "this object does not
+The list of the Page's reels is `GET <page>/video_reels` (the Reels guide), read by cursor: while
+the answer has a `next` link, ask again with its `after` cursor. The `next` address itself is never
+followed, because it holds a token and a host we do not check.
+
+Two questions per video. `?fields=status,created_time` gives where the reel stands (the Reels
+guide: the publishing phase is `draft`, `scheduled` or `published`) and, for a public reel, the
+published date (`created_time`); only Facebook's "this object does not
 exist" (code 100, subcode 33) makes a reel deleted. Then one `video_insights` request gives the
 numbers, each read by its metric name. A metric that is not in the answer, or whose value is not
 of the form we know, is missing, never 0.
@@ -15,6 +20,7 @@ holds the token: Facebook's own words have it removed.
 """
 
 from collections.abc import Mapping, Sequence
+from datetime import UTC, datetime
 from typing import cast
 
 from reelfactory.adapters.facebook.graph import (
@@ -29,7 +35,7 @@ from reelfactory.adapters.facebook.graph import (
 )
 from reelfactory.domain.errors import ReelfactoryError, TemporaryError, ToolNotReadyError
 from reelfactory.domain.export import Account
-from reelfactory.domain.insights import VideoNumbers, VideoReading, VideoState
+from reelfactory.domain.insights import ListedVideo, VideoNumbers, VideoReading, VideoState
 
 REFUSED_REQUEST_CODE = 100  # Facebook's code for a request that has something it does not accept
 GONE_SUBCODE = 33  # with code 100: the object does not exist (or is not visible to this token)
@@ -46,6 +52,7 @@ STATES = {
     "scheduled": VideoState.SCHEDULED,
     "published": VideoState.PUBLIC,
 }
+REEL_LINK = "https://www.facebook.com/reel/{id}"
 NOT_UNDERSTOOD = "Facebook's answer was not understood"
 TRY_AGAIN = "try again"
 CHECK_SUITE = f"check Meta Business Suite, or {LOGIN_AGAIN}"
@@ -67,6 +74,29 @@ class FacebookInsights:
     def who_is_logged_in(self) -> Account:
         return page_of_token(self._ready_token(), self._addresses.base, self._timeout)
 
+    def list_videos(self, listing_id: str) -> Sequence[ListedVideo]:
+        """Every reel of the Page, page by page; a reel without a description has an empty text."""
+        token = self._ready_token()
+        listed: list[ListedVideo] = []
+        query: dict[str, str] = {}
+        asked_cursors: set[str] = set()  # a cursor that comes back, even later, is a cycle
+        while True:
+            try:
+                reply = self._get(f"{listing_id}/video_reels", query, token, "the Page's reels")
+            except GraphRefusalError as error:
+                raise _told_for_list(error) from None
+            entries = reply.get("data")
+            if not isinstance(entries, list):
+                raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+            listed.extend(_listed_of(entry) for entry in cast("list[object]", entries))
+            cursor = _next_cursor(reply)
+            if cursor is None:
+                return listed
+            if cursor in asked_cursors:
+                raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+            asked_cursors.add(cursor)
+            query = {"after": cursor}
+
     def read_numbers(self, video_ids: Sequence[str]) -> Mapping[str, VideoReading]:
         asked = list(dict.fromkeys(video_ids))
         if not asked:
@@ -80,19 +110,26 @@ class FacebookInsights:
         return self._token
 
     def _read_one(self, video_id: str, token: str) -> VideoReading:
-        state = self._read_state(video_id, token)
+        state, published_at = self._read_state(video_id, token)
         if state is VideoState.DELETED:
             return VideoReading(state=state)
-        return VideoReading(state=state, numbers=self._read_numbers(video_id, token))
+        return VideoReading(
+            state=state,
+            numbers=self._read_numbers(video_id, token),
+            published_at=published_at,
+        )
 
-    def _read_state(self, video_id: str, token: str) -> VideoState:
+    def _read_state(self, video_id: str, token: str) -> tuple[VideoState, datetime | None]:
+        """The state, and the published date when the reel is public."""
         try:
-            reply = self._get(video_id, {"fields": "status"}, token)
+            reply = self._get(video_id, {"fields": "status,created_time"}, token)
         except GraphRefusalError as error:
             if error.code == REFUSED_REQUEST_CODE and error.subcode == GONE_SUBCODE:
-                return VideoState.DELETED
+                return VideoState.DELETED, None
             raise _told_for_insights(error) from None
-        return _state_of(reply)
+        state = _state_of(reply)
+        created = _created_time(reply)
+        return state, created if state is VideoState.PUBLIC else None
 
     def _read_numbers(self, video_id: str, token: str) -> VideoNumbers:
         try:
@@ -136,14 +173,16 @@ class FacebookInsights:
                 values[name] = value
         return values
 
-    def _get(self, path: str, query: dict[str, str], token: str) -> dict[str, object]:
+    def _get(
+        self, path: str, query: dict[str, str], token: str, what: str = "the numbers"
+    ) -> dict[str, object]:
         return get(
             f"{self._addresses.base}/{path}",
             query,
             token,
             [token],
             self._timeout,
-            "the numbers",
+            what,
             CHECK_SUITE,
         )
 
@@ -160,6 +199,61 @@ def _told_for_insights(error: GraphRefusalError) -> ReelfactoryError:
             f"the Facebook login is from before `reel insights` [{error}]", LOGIN_AGAIN
         )
     return error
+
+
+def _told_for_list(error: GraphRefusalError) -> ReelfactoryError:
+    """A busy code is temporary; a missing permission says which one the login lacks."""
+    if error.code in BUSY_CODES:
+        return TemporaryError(f"Facebook is busy (code {error.code})")
+    if error.code in NOT_ALLOWED_CODES:
+        return ToolNotReadyError(
+            f"the Facebook login lacks the permission to read the Page's reels [{error}]",
+            LOGIN_AGAIN,
+        )
+    return error
+
+
+def _next_cursor(reply: dict[str, object]) -> str | None:
+    """The `after` cursor while Facebook says there is a next page; None on the last page."""
+    paging = reply.get("paging")
+    if not isinstance(paging, dict):
+        return None
+    fields = cast("dict[str, object]", paging)
+    if fields.get("next") is None:
+        return None
+    cursors = fields.get("cursors")
+    after = cast("dict[str, object]", cursors).get("after") if isinstance(cursors, dict) else None
+    if not isinstance(after, str) or not after:
+        raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+    return after
+
+
+def _listed_of(entry: object) -> ListedVideo:
+    """One reel of the list; `description` is there only when the reel has one."""
+    if not isinstance(entry, dict):
+        raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+    fields = cast("dict[str, object]", entry)
+    video_id = fields.get("id")
+    description = fields.get("description", "")
+    if not isinstance(video_id, str) or not video_id or not isinstance(description, str):
+        raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+    return ListedVideo(video_id=video_id, text=description, link=REEL_LINK.format(id=video_id))
+
+
+def _created_time(reply: dict[str, object]) -> datetime | None:
+    """`created_time` (like `2026-12-30T06:18:05+0000`) in UTC; missing is None, odd is refused."""
+    value = reply.get("created_time")
+    if value is None:
+        return None
+    if not isinstance(value, str):
+        raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+    try:
+        moment = datetime.fromisoformat(value)
+        if moment.tzinfo is None:
+            raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN)
+        return moment.astimezone(UTC)
+    except ValueError, OverflowError:
+        raise ToolNotReadyError(NOT_UNDERSTOOD, TRY_AGAIN) from None
 
 
 def _state_of(reply: dict[str, object]) -> VideoState:

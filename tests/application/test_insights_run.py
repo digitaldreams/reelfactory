@@ -1,5 +1,6 @@
 """`reel insights`: the rows, the kept numbers and the exit codes (B130, B131, B132). No network."""
 
+import json
 from collections.abc import Mapping, Sequence
 from datetime import timedelta
 from pathlib import Path
@@ -13,7 +14,7 @@ from reelfactory.application.insights_table import share_of_reel
 from reelfactory.domain.errors import TemporaryError, UnknownError
 from reelfactory.domain.exit_codes import ExitCode
 from reelfactory.domain.export import Account
-from reelfactory.domain.insights import VideoReading, VideoState
+from reelfactory.domain.insights import VideoNumbers, VideoReading, VideoState
 
 NO_LOGIN_PART = "\n[export]\nai_label = true\nmade_for_kids = false\nyoutube_category = 27\n"
 
@@ -530,3 +531,36 @@ def test_b132_a_stopping_error_is_one_line_with_exit_3() -> None:
     assert outcome.message.startswith("Insights stopped:")
     assert "ffmpeg could not read the video" in outcome.message
     assert "\n" not in outcome.message
+
+
+# --- a record found on the channel (B145) ---
+
+
+def found_exports(setup: Setup) -> None:
+    record = {
+        "destination": "youtube",
+        "found_at": "2027-01-02T10:00:00+00:00",
+        "video_id": "yt1",
+        "link": "https://example.com/yt1",
+    }
+    setup.files.files[setup.folder("demo") / "exports.json"] = json.dumps([record]).encode()
+
+
+def test_b145_a_found_record_has_its_numbers_read_and_kept_and_its_share_missing(
+    tmp_path: Path,
+) -> None:
+    setup = Setup(tmp_path)
+    found_exports(setup)
+    setup.places[YOUTUBE].readings["yt1"] = VideoReading(
+        state=VideoState.PUBLIC,
+        numbers=VideoNumbers(views=9, average_watch_seconds=10.0),
+    )
+
+    message = setup.run().message
+
+    assert setup.places[YOUTUBE].asked == [("yt1",)]
+    assert '"views": 9' in json.dumps(setup.kept())
+    row = row_of(message, "youtube")
+    assert row[3] == "9"
+    assert row[5] == "-"  # the share column: no build is known
+    assert setup.inspector.calls == []

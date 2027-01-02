@@ -17,8 +17,10 @@ from reelfactory.wiring import (
     make_video,
     read_insights,
     show_reel_detail,
+    show_reel_list,
     show_script,
     show_status,
+    sync_channels,
 )
 
 app = typer.Typer(help="reelfactory: brief.md in, video and report out.", no_args_is_help=True)
@@ -110,7 +112,13 @@ def clean(
 
 @app.command()
 def export(
-    video_id: Annotated[str, typer.Argument(help="The video's folder name under videos/")],
+    video_id: Annotated[
+        str,
+        typer.Argument(
+            help="The video's folder name under videos/, or `next` for the next reel "
+            "(a folder named next cannot be sent by its id)"
+        ),
+    ],
     youtube: Annotated[bool, typer.Option("--youtube", help="Send it to YouTube.")] = False,
     facebook: Annotated[bool, typer.Option("--facebook", help="Send it to Facebook.")] = False,
     at: Annotated[
@@ -123,9 +131,18 @@ def export(
     again: Annotated[
         bool, typer.Option("--again", help="Send a build again that was already sent.")
     ] = False,
+    show: Annotated[
+        bool,
+        typer.Option(
+            "--show", help="With `next`: say which reel would go and what, and send nothing."
+        ),
+    ] = False,
 ) -> None:
-    """Upload the finished video as a draft, or scheduled. It never publishes at once."""
-    _print_and_exit(export_video(Path(), video_id, youtube, facebook, at, again))
+    """Upload the finished video as a draft, or scheduled. It never publishes at once.
+
+    `reel export next` syncs first, then sends the next reel only.
+    """
+    _print_and_exit(export_video(Path(), video_id, youtube, facebook, at, again, show))
 
 
 @app.command()
@@ -136,6 +153,28 @@ def insights(
 ) -> None:
     """Show the numbers of the reels you exported. It only reads."""
     _print_and_exit(read_insights(Path(), video_id))
+
+
+@app.command()
+def sync() -> None:
+    """Read YouTube and Facebook, match their videos to our reels and save what they said.
+
+    It only reads.
+    """
+    _print_and_exit(sync_channels(Path()))
+
+
+@app.command(name="list")
+def list_reels(
+    sync: Annotated[
+        bool, typer.Option("--sync", help="Read YouTube and Facebook first, as `reel sync` does.")
+    ] = False,
+) -> None:
+    """Show every reel by number and the next one to publish.
+
+    Each reel has its status, its published date and its numbers.
+    """
+    _print_and_exit(show_reel_list(Path(), sync))
 
 
 @app.command()

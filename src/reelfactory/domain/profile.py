@@ -164,12 +164,15 @@ class ExportSettings(_Setting):
     - `made_for_kids`: YouTube's "made for kids" answer
     - `youtube_channel_id`, `facebook_page_id`: the only channel or Page this page may post to;
       empty until the owner has run `reel connect`, and an export then stops
+    - `youtube_playlist_id`: the playlist `reel sync` reads to find the page's videos (the part
+      after `list=` in the playlist's link); empty means the sync says what to add
     - `youtube_category`: YouTube's category number, for example 27 is Education
     """
 
     ai_label: bool = Field(strict=True)
     made_for_kids: bool = Field(strict=True)
     youtube_channel_id: str = Field(default="", strict=True)
+    youtube_playlist_id: str = Field(default="", strict=True)
     youtube_category: int = Field(ge=1, strict=True)
     facebook_page_id: str = Field(default="", strict=True)
 

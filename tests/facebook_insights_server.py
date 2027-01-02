@@ -4,6 +4,7 @@ Nothing real is called. It keeps every request, answers the status from the stat
 id in `gone` gets Facebook's "does not exist" refusal) and answers the metrics from the values a
 test sets: a metric a test leaves out is left out of the answer, and a metric in `refused` makes
 the whole request fail with code 100, as Facebook does for a metric that is no longer valid.
+`video_reels` answers the page a test set for the `after` cursor asked ("" for the first page).
 """
 
 import json
@@ -47,6 +48,9 @@ class PlayedInsights(HTTPServer):
         self.me_answer = Answer(200, {"id": "1122", "name": "কফি পেজ"})
         self.states: dict[str, object] = {}  # video id -> the publish_status word
         self.gone: set[str] = set()
+        self.created: dict[str, object] = {}  # video id -> the created_time text
+        self.reel_pages: dict[str, dict[str, object]] = {}  # `after` cursor ("" first) -> answer
+        self.reels_answer: Answer | None = None  # replaces every answer to `video_reels`
         self.state_answer: Answer | None = None  # replaces every answer to a status
         self.values: dict[str, dict[str, object]] = {}  # video id -> metric -> value
         self.refused: set[str] = set()  # metrics that Facebook refuses with code 100
@@ -76,13 +80,23 @@ class _Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def _reels(self, server: PlayedInsights, query: dict[str, str]) -> None:
+        """The page a test set for the `after` cursor asked; the first page has the cursor ""."""
+        if server.reels_answer is not None:
+            self._json(server.reels_answer)
+            return
+        self._json(Answer(200, server.reel_pages[query.get("after", "")]))
+
     def _status(self, server: PlayedInsights, video_id: str) -> None:
         if server.state_answer is not None:
             self._json(server.state_answer)
         elif video_id in server.gone or video_id not in server.states:
             self._json(graph_error(100, "Object does not exist", subcode=33))
         else:
-            self._json(status_of(server.states[video_id]))
+            answer = status_of(server.states[video_id])
+            if video_id in server.created:
+                answer.body["created_time"] = server.created[video_id]
+            self._json(answer)
 
     def _metrics(self, server: PlayedInsights, video_id: str, query: dict[str, str]) -> None:
         if server.drop_insights:
@@ -118,6 +132,8 @@ class _Handler(BaseHTTPRequestHandler):
         pieces = parts.path.strip("/").split("/")
         if pieces[-1] == "me":
             self._json(server.me_answer)
+        elif pieces[-1] == "video_reels":
+            self._reels(server, query)
         elif pieces[-1] == "video_insights":
             self._metrics(server, pieces[-2], query)
         else:

@@ -714,3 +714,40 @@ def test_b121_a_render_that_records_no_voice_is_refused() -> None:
     setup.save(job)
 
     assert "run `reel make` again" in problems_of(setup)
+
+
+# --- found on the channel (B145) ---
+
+
+def found_before(setup: Setup, destination: Destination) -> None:
+    record = {
+        "destination": destination.value,
+        "found_at": "2027-01-02T10:00:00+00:00",
+        "video_id": "x",
+        "link": "https://example.com/x",
+    }
+    setup.files.files[FOLDER / "exports.json"] = json.dumps([record]).encode()
+
+
+def test_b145_a_reel_found_on_a_place_is_refused_there() -> None:
+    setup = Setup()
+    found_before(setup, YOUTUBE)
+
+    text = problems_of(setup)
+
+    assert "already on youtube (https://example.com/x), found on the channel" in text
+    assert "--again" in text
+
+
+def test_b145_again_sends_a_found_reel_anyway() -> None:
+    setup = Setup()
+    found_before(setup, YOUTUBE)
+
+    assert setup.check(again=True).destinations == BOTH
+
+
+def test_b145_a_reel_found_on_one_place_can_go_to_the_other() -> None:
+    setup = Setup()
+    found_before(setup, YOUTUBE)
+
+    assert setup.check((FACEBOOK,)).destinations == (FACEBOOK,)

@@ -1,8 +1,9 @@
 """The wiring: the only code that creates concrete adapters and joins the parts into a run.
 
 It gives the CLI plain functions (`make_video`, `check_brief`, `check_tools`, `show_status`,
-`clean_up`, `show_script`, `export_video`, `read_insights`, `show_reel_detail`,
-`connect_login`). Each returns the outcome to print and the exit code, and prints nothing itself.
+`clean_up`, `show_script`, `export_video`, `read_insights`, `sync_channels`,
+`show_reel_list`, `show_reel_detail`, `connect_login`). Each returns the outcome to print and
+the exit code, and prints nothing itself.
 What an error means is the manager's decision:
 the wiring only hands it the setup and the pipeline to run.
 """
@@ -60,6 +61,8 @@ from reelfactory.wiring.detail import show_reel_detail as show_reel_detail  # th
 from reelfactory.wiring.exporting import export_video as export_video  # the CLI's entry
 from reelfactory.wiring.insights import read_insights as read_insights  # the CLI's entry
 from reelfactory.wiring.secrets import read_secrets
+from reelfactory.wiring.syncing import show_reel_list as show_reel_list  # the CLI's entry
+from reelfactory.wiring.syncing import sync_channels as sync_channels  # the CLI's entry
 
 # The take cutter is not a profile port; `reel doctor` names it by this.
 VOICE_TAKE_NAME = "voice_take"

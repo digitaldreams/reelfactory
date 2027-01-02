@@ -100,10 +100,13 @@ def _send_one(
         video_id=arrival.video_id,
         link=arrival.link,
     )
-    problem = _append_record(files, folder, record)
+    problem = append_record(files, folder, record)
     failure = None
     if problem is not None:
-        failure = f"it arrived, but the record could not be written: {problem}"
+        failure = (
+            f"it arrived, but the record could not be written: {problem}; "
+            "look at it before sending again"
+        )
     thumbnail_problem = _set_thumbnail(place, arrival.video_id, plan.thumbnail, channel, progress)
     return PlaceResult(place, arrival.link, failure, thumbnail_problem)
 
@@ -134,8 +137,12 @@ def _set_thumbnail(
     return None
 
 
-def _append_record(files: ProjectFiles, folder: Path, record: ExportRecord) -> str | None:
-    """Add the record to `exports.json`; return what went wrong in words, or None."""
+def append_record(files: ProjectFiles, folder: Path, record: ExportRecord) -> str | None:
+    """Add the record to `exports.json`; return what went wrong in words, or None.
+
+    The words say what failed; each caller adds what to do about it.
+    Shared by a send and by `reel sync` (a found record), so both write the file one way.
+    """
     path = folder / EXPORTS_FILE
     try:
         text = files.read_text(folder, path)
@@ -143,7 +150,7 @@ def _append_record(files: ProjectFiles, folder: Path, record: ExportRecord) -> s
         records.append(record)
         files.write_text(folder, path, EXPORT_RECORDS.dump_json(records, indent=2).decode() + "\n")
     except (OSError, ValidationError) as error:
-        return f"{type(error).__name__} for {path}; look at it before sending again"
+        return f"{type(error).__name__} for {path}"
     return None
 
 

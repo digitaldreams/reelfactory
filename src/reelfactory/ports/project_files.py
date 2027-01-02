@@ -3,8 +3,9 @@
 A path given to the port or returned by it is a full path under the project's root, clean
 (no `..`), so the rest of the engine can open it directly. Both adapters are built with the
 root. `fingerprint` expects a file that exists, for example one `find_asset` returned.
-The port reads everything, and writes one kind of file only: a text file in a video's own
-folder (README 33). The engine never writes into `shared/` or a profile. The only thing it
+The port reads everything, and writes two kinds of file only: a text file in a video's own
+folder (README 33), and the one cache `videos/channels.json`, which has its own two calls and
+takes no path. The engine never writes into `shared/` or a profile. The only thing it
 deletes is a video's `work/` folder (README 121).
 """
 
@@ -106,5 +107,20 @@ class ProjectFiles(Protocol):
         such a file as text, and treats it as missing (README 114, a picture's note).
         Raises ValueError naming the path when `video_folder` is not a video's folder under
         `videos/` or `path` is not inside it, the same as `write_text`.
+        """
+        ...
+
+    def read_channels_cache(self) -> str | None:
+        """Return the UTF-8 text of `videos/channels.json`, or None when there is none.
+
+        None also means bytes that are not UTF-8, as for `read_text`. It takes no path, so it
+        reads nothing else.
+        """
+        ...
+
+    def write_channels_cache(self, text: str) -> None:
+        """Write `text` (UTF-8) to `videos/channels.json`, making `videos/` when it is missing.
+
+        It takes no path, so nothing else can be written by it.
         """
         ...

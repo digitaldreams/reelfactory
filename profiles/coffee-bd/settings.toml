@@ -565,6 +565,7 @@ made_for_kids = false           # YouTube only
 youtube_channel_id = "UCu6SUuwLY4ulrUrdqEJY34A"         # paste what `reel connect --youtube` prints
 youtube_category = 27
 facebook_page_id = "105413791791396"           # paste what `reel connect --facebook` prints
+youtube_playlist_id = "PLYGJFpw72Qnw"           # the playlist `reel sync` reads: the part after list= in its link
 
 # The reel's number, like #6, on the thumbnail that `reel export` sends to YouTube and Facebook (README 154).
 # The number is the digits a video folder's name starts with (`06-third-cup-blessing` is #6); a folder without

@@ -45,6 +45,7 @@ SHORTEST_LEAD = timedelta(minutes=15)
 FACEBOOK_LONGEST_LEAD = timedelta(days=29)
 
 AT_FORM_TEXT = "YYYY-MM-DD HH:MM"
+SAY_WHERE_TO_SEND = "say where to send it: add --youtube, --facebook or both"
 
 EXPORT_RECORDS = TypeAdapter(list[ExportRecord])
 
@@ -76,7 +77,7 @@ class ExportCheck:
         places = tuple(place for place in Destination if place in asked)
         problems: list[str] = []
         if not places:
-            problems.append("say where to send it: add --youtube, --facebook or both")
+            problems.append(SAY_WHERE_TO_SEND)
         folder = find_video_folder(self._files, video_id)
         if folder is None:
             problems.append(no_video_folder_message(video_id))
@@ -275,21 +276,26 @@ class ExportCheck:
         self, folder: Path, places: tuple[Destination, ...], build: str, again: bool
     ) -> list[str]:
         """An unreadable record always stops, as the send must add to it; `again` skips the rest."""
-        text = self._files.read_text(folder, folder / EXPORTS_FILE)
-        if text is None:
-            return []
-        try:
-            records = EXPORT_RECORDS.validate_json(text)
-        except ValidationError:
+        records = read_export_records(self._files, folder)
+        if records is None:
             return [f"{folder.name}/{EXPORTS_FILE} cannot be read as the list of sends: fix it"]
         if again:
             return []
-        return [
-            f"{record.build} was already sent to {record.destination.value} ({record.link}): "
-            "add --again to send it a second time"
-            for record in records
-            if record.build == build and record.destination in places
-        ]
+        problems: list[str] = []
+        for record in records:
+            if record.destination not in places:
+                continue
+            if record.was_found:
+                problems.append(
+                    f"{folder.name} is already on {record.destination.value} ({record.link}), "
+                    "found on the channel: add --again to send it a second time"
+                )
+            elif record.build == build:
+                problems.append(
+                    f"{record.build} was already sent to {record.destination.value} "
+                    f"({record.link}): add --again to send it a second time"
+                )
+        return problems
 
     # --- the logins ---
 

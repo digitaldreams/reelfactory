@@ -321,12 +321,16 @@ class ReviewTab(_Part):
 
 
 class SendView(_Part):
-    """A line of `exports.json`. Times are text in this Mac's time."""
+    """A line of `exports.json`. Times are text in this Mac's time.
+
+    A video found on the channel has no build and no `sent_at`; it has `found_at` (B145).
+    """
 
     place: Destination
-    build: str
+    build: str | None
     is_current_build: bool
-    sent_at: str
+    sent_at: str | None
+    found_at: str | None
     scheduled_for: str | None
     video_id: str
     link: str

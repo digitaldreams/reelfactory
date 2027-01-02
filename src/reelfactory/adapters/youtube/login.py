@@ -48,7 +48,11 @@ class GoogleAddresses:
     channel: str = "https://www.googleapis.com/youtube/v3/channels?part=snippet&mine=true"
     processing: str = "https://www.googleapis.com/youtube/v3/videos?part=processingDetails"
     thumbnail: str = "https://www.googleapis.com/upload/youtube/v3/thumbnails/set?uploadType=media"
-    videos: str = "https://www.googleapis.com/youtube/v3/videos?part=status,statistics"
+    videos: str = "https://www.googleapis.com/youtube/v3/videos?part=status,statistics,snippet"
+    playlist_items: str = (
+        "https://www.googleapis.com/youtube/v3/playlistItems"
+        "?part=snippet,contentDetails&maxResults=50"
+    )
     reports: str = "https://youtubeanalytics.googleapis.com/v2/reports"
 
 

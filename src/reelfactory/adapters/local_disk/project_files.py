@@ -1,6 +1,7 @@
 """Project files on the local disk.
 
-It writes only text files inside a video's folder, and deletes only a video's `work/` folder.
+It writes only text files inside a video's folder and the one file `videos/channels.json`,
+and deletes only a video's `work/` folder.
 """
 
 import hashlib
@@ -11,6 +12,7 @@ from pathlib import Path
 from reelfactory.domain.errors import BriefWrongError
 from reelfactory.domain.profile import PROFILE_FILES
 from reelfactory.domain.project_layout import (
+    CHANNELS_FILE,
     STYLES_FOLDER,
     VIDEOS_FOLDER,
     asset_places,
@@ -85,6 +87,20 @@ class LocalDiskProjectFiles:
             return _read_text(path)
         except UnicodeDecodeError:
             return None
+
+    def read_channels_cache(self) -> str | None:
+        path = self._root / VIDEOS_FOLDER / CHANNELS_FILE
+        if not path.is_file():
+            return None
+        try:
+            return _read_text(path)
+        except UnicodeDecodeError:
+            return None
+
+    def write_channels_cache(self, text: str) -> None:
+        path = self._root / VIDEOS_FOLDER / CHANNELS_FILE
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(text.encode("utf-8"))
 
 
 def _read_text(path: Path) -> str:

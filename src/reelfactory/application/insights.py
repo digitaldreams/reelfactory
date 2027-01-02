@@ -5,7 +5,7 @@ come first and every problem is named at once; then each place is read alone, so
 does not stop the other. Nothing here sends or costs money.
 """
 
-from collections.abc import Mapping
+from collections.abc import Iterable, Mapping
 from dataclasses import dataclass
 from datetime import datetime
 from pathlib import Path
@@ -86,7 +86,7 @@ class InsightsRun:
         folders, problems = self._folders_asked(video_id)
         reels = self._reels_of(folders, problems)
         if problems:
-            return RunOutcome(ExitCode.BRIEF_WRONG, _problems_message(problems))
+            return RunOutcome(ExitCode.BRIEF_WRONG, problems_message(problems))
         if not reels:
             return RunOutcome(ExitCode.BUILT_CLEAN, _nothing_exported_message(video_id))
         lengths = self._lengths_of(reels)
@@ -121,14 +121,14 @@ class InsightsRun:
     def _records_of(self, folder: Path, problems: list[str]) -> list[ExportRecord]:
         records = read_export_records(self._files, folder)
         if records is None:
-            problems.append(_unreadable_message(folder, EXPORTS_FILE))
+            problems.append(unreadable_message(folder, EXPORTS_FILE))
             return []
         return records
 
     def _kept_of(self, folder: Path, problems: list[str]) -> list[InsightEntry]:
         kept = read_insight_entries(self._files, folder)
         if kept is None:
-            problems.append(_unreadable_message(folder, INSIGHTS_FILE))
+            problems.append(unreadable_message(folder, INSIGHTS_FILE))
             return []
         return kept
 
@@ -175,6 +175,8 @@ class InsightsRun:
         lengths: dict[Path, float] = {}
         for reel in reels:
             for record in reel.records:
+                if record.build is None:
+                    continue  # a found record has no known build, so its share is missing
                 build = reel.folder / record.build
                 if build not in lengths and self._files.file_exists(build):
                     lengths[build] = self._inspector.measure(build).seconds
@@ -201,15 +203,9 @@ class InsightsRun:
         self, place: Destination, reels: list[_Reel], ids: list[str]
     ) -> Mapping[str, VideoReading]:
         asked = self._places[place]
-        account = asked.who_is_logged_in()
-        for wanted in sorted({reel.wanted[place] for reel in reels if place in reel.wanted}):
-            if account.id != wanted:
-                raise BriefWrongError([wrong_account_message(place, account, wanted)])
-        answers = asked.read_numbers(ids)
-        unanswered = [video_id for video_id in ids if video_id not in answers]
-        if unanswered:
-            raise UnknownError(f"{place.value} gave no answer for {', '.join(unanswered)}")
-        return answers
+        wanted = {reel.wanted[place] for reel in reels if place in reel.wanted}
+        check_logged_in(asked, place, wanted)
+        return read_every_answer(asked, place, ids)
 
     # --- keeping ---
 
@@ -217,15 +213,7 @@ class InsightsRun:
         self, reel: _Reel, readings: dict[Destination, Mapping[str, VideoReading]], now: datetime
     ) -> None:
         """Write `insights.json` when this run changed it; a place that failed changes nothing."""
-        entries = list(reel.kept)
-        for record in reel.records:
-            reading = _reading_of(record, readings)
-            if reading is not None:
-                entries = _with_reading(entries, record, reading, now)
-        entries.sort(key=lambda entry: (entry.day, entry.place.value, entry.video_id))
-        if entries != reel.kept:
-            text = INSIGHT_ENTRIES.dump_json(entries, indent=2).decode() + "\n"
-            self._files.write_text(reel.folder, reel.folder / INSIGHTS_FILE, text)
+        keep_readings(self._files, reel.folder, reel.kept, reel.records, readings, now)
 
     # --- the rows ---
 
@@ -241,13 +229,62 @@ class InsightsRun:
                 reading = _reading_of(record, readings)
                 if reading is None:
                     continue
-                share = _share_of(lengths.get(reel.folder / record.build), reading.numbers)
+                build = None if record.build is None else reel.folder / record.build
+                share = _share_of(
+                    lengths.get(build) if build is not None else None, reading.numbers
+                )
                 rows.append(
                     InsightRow(
                         reel.folder.name, record.destination, reading.state, reading.numbers, share
                     )
                 )
         return rows
+
+
+def check_logged_in(asked: Insights, place: Destination, wanted_ids: Iterable[str]) -> None:
+    """Ask who is logged in at a place and require the id every page names for it.
+
+    Shared by `reel insights` and `reel sync`, so both refuse a login that is another channel's.
+    Raises ToolNotReadyError (no login) or BriefWrongError (the wrong account).
+    """
+    account = asked.who_is_logged_in()
+    for wanted in sorted(set(wanted_ids)):
+        if account.id != wanted:
+            raise BriefWrongError([wrong_account_message(place, account, wanted)])
+
+
+def read_every_answer(
+    asked: Insights, place: Destination, ids: list[str]
+) -> Mapping[str, VideoReading]:
+    """Ask for the numbers of all `ids` at once and refuse an answer that leaves one out."""
+    answers = asked.read_numbers(ids)
+    unanswered = [video_id for video_id in ids if video_id not in answers]
+    if unanswered:
+        raise UnknownError(f"{place.value} gave no answer for {', '.join(unanswered)}")
+    return answers
+
+
+def keep_readings(
+    files: ProjectFiles,
+    folder: Path,
+    kept: list[InsightEntry],
+    records: list[ExportRecord],
+    readings: Mapping[Destination, Mapping[str, VideoReading]],
+    now: datetime,
+) -> None:
+    """Put today's numbers of each record into `insights.json`, only when that changes the file.
+
+    A record whose place is not in `readings` (it failed or was not asked) changes nothing.
+    """
+    entries = list(kept)
+    for record in records:
+        reading = _reading_of(record, readings)
+        if reading is not None:
+            entries = _with_reading(entries, record, reading, now)
+    entries.sort(key=lambda entry: (entry.day, entry.place.value, entry.video_id))
+    if entries != kept:
+        text = INSIGHT_ENTRIES.dump_json(entries, indent=2).decode() + "\n"
+        files.write_text(folder, folder / INSIGHTS_FILE, text)
 
 
 def _share_of(reel_seconds: float | None, numbers: VideoNumbers) -> int | None:
@@ -259,7 +296,7 @@ def _share_of(reel_seconds: float | None, numbers: VideoNumbers) -> int | None:
 
 
 def _reading_of(
-    record: ExportRecord, readings: dict[Destination, Mapping[str, VideoReading]]
+    record: ExportRecord, readings: Mapping[Destination, Mapping[str, VideoReading]]
 ) -> VideoReading | None:
     answers = readings.get(record.destination)
     return None if answers is None else answers[record.video_id]
@@ -297,12 +334,13 @@ def _ids_sent_to(place: Destination, reels: list[_Reel]) -> list[str]:
     return list(ids)
 
 
-def _unreadable_message(folder: Path, file_name: str) -> str:
+def unreadable_message(folder: Path, file_name: str) -> str:
     """Only `fix it`: both files are records that cannot be made again, so none is to be deleted."""
     return f"{folder.name}/{file_name} cannot be read: fix it"
 
 
-def _problems_message(problems: list[str]) -> str:
+def problems_message(problems: list[str]) -> str:
+    """The exit 2 message: every problem, and the word that nothing was asked."""
     return "Nothing was asked. Fix these first:\n" + "\n".join(f"- {p}" for p in problems)
 
 

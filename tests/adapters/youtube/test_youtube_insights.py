@@ -15,6 +15,7 @@ from youtube_insights_server import (
     ALL_COLUMNS,
     PlayedInsights,
     google_error,
+    playlist_entry,
     video_item,
 )
 
@@ -180,7 +181,7 @@ def test_b133_the_requests_ask_what_the_pages_say(google: PlayedInsights) -> Non
     reader_for(google).read_numbers(["a", "b"])
 
     listing = google.asked("/videos")[0]
-    assert listing.query["part"] == "status,statistics"
+    assert listing.query["part"] == "status,statistics,snippet"
     assert listing.query["id"] == "a,b"
     assert listing.headers["authorization"] == f"Bearer {ACCESS_TOKEN}"
     report = google.asked("/reports")[0]
@@ -386,3 +387,189 @@ def test_b133_a_missing_secret_is_named_before_anything_is_called(
     assert isinstance(error, ToolNotReadyError)
     assert named in str(error)
     assert google.requests == []
+
+
+# --- the playlist and the published date (B145, T25.2) ---
+
+
+def test_b144_two_pages_are_followed_and_every_entry_is_listed(google: PlayedInsights) -> None:
+    google.playlists["PL1"] = [
+        [playlist_entry("a", "First"), playlist_entry("b", "Second")],
+        [playlist_entry("c", "Third")],
+    ]
+
+    listed = reader_for(google).list_videos("PL1")
+
+    assert [(video.video_id, video.text) for video in listed] == [
+        ("a", "First"),
+        ("b", "Second"),
+        ("c", "Third"),
+    ]
+    assert listed[0].link == "https://studio.youtube.com/video/a/edit"
+    first, second = google.asked("/playlistItems")
+    assert first.query["part"] == "snippet,contentDetails"
+    assert first.query["maxResults"] == "50"
+    assert first.query["playlistId"] == "PL1"
+    assert "pageToken" not in first.query
+    assert second.query["pageToken"] == "page1"
+    assert first.headers["authorization"] == f"Bearer {ACCESS_TOKEN}"
+
+
+def test_b144_an_empty_playlist_is_an_empty_list(google: PlayedInsights) -> None:
+    google.playlists["PL1"] = [[]]
+
+    assert reader_for(google).list_videos("PL1") == []
+
+
+def test_b144_a_playlist_that_does_not_exist_names_the_setting_to_check(
+    google: PlayedInsights,
+) -> None:
+    with pytest.raises(ToolNotReadyError) as raised:
+        reader_for(google).list_videos("PLgone")
+
+    assert "PLgone" in str(raised.value)
+    assert "was not found" in str(raised.value)
+    assert "youtube_playlist_id" in raised.value.fix_hint
+    assert_no_secret(raised.value)
+
+
+def test_b144_private_and_deleted_entries_are_listed_like_any_other(
+    google: PlayedInsights,
+) -> None:
+    google.playlists["PL1"] = [
+        [playlist_entry("p", "Private video"), playlist_entry("d", "Deleted video")]
+    ]
+
+    listed = reader_for(google).list_videos("PL1")
+
+    assert [(video.video_id, video.text) for video in listed] == [
+        ("p", "Private video"),
+        ("d", "Deleted video"),
+    ]
+
+
+def test_b144_an_entry_without_a_video_id_is_not_understood(google: PlayedInsights) -> None:
+    google.playlists["PL1"] = [[playlist_entry(None)]]
+
+    with pytest.raises(ToolNotReadyError, match="not understood"):
+        reader_for(google).list_videos("PL1")
+
+
+def test_b144_an_answer_without_items_is_not_understood(google: PlayedInsights) -> None:
+    google.playlist_answer = Answer(200, {"surprise": []})
+
+    with pytest.raises(ToolNotReadyError, match="not understood"):
+        reader_for(google).list_videos("PL1")
+
+
+def test_b144_a_page_token_that_repeats_is_not_understood_and_does_not_loop(
+    google: PlayedInsights,
+) -> None:
+    google.playlists["PL1"] = [[playlist_entry("a")]]
+    google.next_token_override = "same"
+
+    with pytest.raises(ToolNotReadyError, match="not understood"):
+        reader_for(google).list_videos("PL1")
+
+    assert len(google.asked("/playlistItems")) == 2
+
+
+def test_b144_a_cycle_of_page_tokens_is_not_understood_and_does_not_loop(
+    google: PlayedInsights,
+) -> None:
+    google.playlists["PL1"] = [[playlist_entry("a")], [playlist_entry("b")], [playlist_entry("c")]]
+    google.token_cycle = ["page1", "page0"]
+
+    with pytest.raises(ToolNotReadyError, match="not understood"):
+        reader_for(google).list_videos("PL1")
+
+    assert len(google.asked("/playlistItems")) == 3
+
+
+def test_b144_the_asked_query_is_the_real_one(google: PlayedInsights) -> None:
+    """The pretend server's addresses come from the real defaults (B145)."""
+    assert google.addresses.playlist_items.endswith("?part=snippet,contentDetails&maxResults=50")
+    assert google.addresses.videos.endswith("?part=status,statistics,snippet")
+
+
+def test_b144_an_ended_login_on_the_playlist_says_to_connect_again(
+    google: PlayedInsights,
+) -> None:
+    google.playlist_answer = google_error(401, "authError", "Invalid Credentials")
+
+    with pytest.raises(ToolNotReadyError) as raised:
+        reader_for(google).list_videos("PL1")
+
+    assert "login has ended" in str(raised.value)
+    assert "reel connect --youtube" in raised.value.fix_hint
+    assert_no_secret(raised.value)
+
+
+def test_b144_a_busy_playlist_is_a_temporary_error(google: PlayedInsights) -> None:
+    google.playlist_answer = google_error(503, "backendError", "Busy")
+
+    with pytest.raises(TemporaryError):
+        reader_for(google).list_videos("PL1")
+
+
+def test_b145_a_public_video_gives_its_published_date(google: PlayedInsights) -> None:
+    google.items["a"] = video_item("a", published_at="2026-12-20T10:30:00Z")
+
+    answer = reader_for(google).read_numbers(["a"])["a"]
+
+    assert answer.published_at == datetime(2026, 12, 20, 10, 30, tzinfo=UTC)
+
+
+def test_b145_a_video_that_is_not_public_has_no_published_date(google: PlayedInsights) -> None:
+    google.items["a"] = video_item("a", privacy="private", published_at="2026-12-20T10:30:00Z")
+
+    assert reader_for(google).read_numbers(["a"])["a"].published_at is None
+
+
+def test_b145_a_public_video_without_a_date_has_none(google: PlayedInsights) -> None:
+    google.items["a"] = video_item("a")
+
+    assert reader_for(google).read_numbers(["a"])["a"].published_at is None
+
+
+@pytest.mark.parametrize(
+    "bad",
+    [
+        "yesterday",
+        "2026-12-20T10:30:00",
+        "20",
+        "0001-01-01T10:00:00Z",
+        "0001-01-01T00:00:00+05:00",
+        "9999-12-31T23:00:00-05:00",
+    ],
+)
+def test_b145_a_date_that_is_not_a_time_with_a_zone_is_not_understood(
+    google: PlayedInsights, bad: str
+) -> None:
+    google.items["a"] = video_item("a", published_at=bad)
+
+    assert isinstance(failure_of(reader_for(google), ["a"]), ToolNotReadyError)
+
+
+def test_b145_the_report_starts_a_day_before_the_oldest_date_of_any_video(
+    google: PlayedInsights,
+) -> None:
+    google.items["old"] = video_item("old", published_at="2026-06-01T00:10:00Z")
+    google.items["new"] = video_item("new", published_at="2026-12-20T10:30:00Z")
+    google.items["draft"] = video_item(
+        "draft", privacy="private", published_at="2020-01-01T00:00:00Z"
+    )
+
+    reader_for(google).read_numbers(["new", "old", "draft", "gone"])
+
+    assert google.asked("/reports")[0].query["startDate"] == "2019-12-31"
+
+
+def test_b145_the_report_keeps_the_first_day_when_no_video_gives_a_date(
+    google: PlayedInsights,
+) -> None:
+    google.items["a"] = video_item("a")
+
+    reader_for(google).read_numbers(["a"])
+
+    assert google.asked("/reports")[0].query["startDate"] == "2026-12-01"

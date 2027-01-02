@@ -10,15 +10,15 @@ import pytest
 from facebook_insights_server import PlayedInsights as PlayedFacebook
 from facebook_server import PAGE_TOKEN
 from google_server import CLIENT_ID, CLIENT_SECRET, REFRESH_TOKEN
-from youtube_insights_server import PlayedInsights, video_item
+from youtube_insights_server import PlayedInsights, playlist_entry, video_item
 
 from reelfactory.adapters.facebook import FacebookInsights, GraphAddresses
 from reelfactory.adapters.fakes import FakeClock, FakeInsights
 from reelfactory.adapters.youtube import YoutubeInsights
 from reelfactory.adapters.youtube.login import GoogleAddresses
-from reelfactory.domain.errors import ToolNotReadyError
+from reelfactory.domain.errors import TemporaryError, ToolNotReadyError
 from reelfactory.domain.export import Account
-from reelfactory.domain.insights import VideoNumbers, VideoReading, VideoState
+from reelfactory.domain.insights import ListedVideo, VideoNumbers, VideoReading, VideoState
 from reelfactory.ports.insights import Insights
 
 ACCOUNT = Account(id="UC123", name="Coffee Beans")
@@ -109,3 +109,70 @@ def test_b130_a_number_not_given_is_none_not_zero(insights: Insights) -> None:
 
 def test_b131_a_video_the_place_does_not_know_is_deleted(insights: Insights) -> None:
     assert insights.read_numbers(["gone"])["gone"].state is VideoState.DELETED
+
+
+# --- the list of a place (B145): the fake, YouTube and Facebook ---
+
+LISTED = ListedVideo(video_id="yt1", text="Coffee 1", link="https://example.com/yt1")
+
+
+@pytest.fixture(params=["fake", "youtube", "facebook"])
+def lister(request: pytest.FixtureRequest) -> Iterator[Insights]:
+    """An insights reader whose playlist `PL1` holds the one video `LISTED`."""
+    if request.param == "fake":
+        fake = FakeInsights(ACCOUNT)
+        fake.listed["PL1"] = [LISTED]
+        yield fake
+        return
+    if request.param == "facebook":
+        played = PlayedFacebook()
+        played.reel_pages[""] = {"data": [{"id": "yt1", "description": "Coffee 1"}]}
+        yield FacebookInsights(PAGE_TOKEN, played.addresses, timeout_seconds=5)
+        played.stop()
+        return
+    server = PlayedInsights()
+    server.playlists["PL1"] = [[playlist_entry("yt1", "Coffee 1")]]
+    yield YoutubeInsights(
+        CLIENT_ID,
+        CLIENT_SECRET,
+        REFRESH_TOKEN,
+        FakeClock(datetime(2027, 1, 10, tzinfo=UTC)),
+        server.addresses,
+        timeout_seconds=5,
+    )
+    server.stop()
+
+
+def test_b144_a_list_gives_the_id_and_the_text_of_each_video(lister: Insights) -> None:
+    listed = lister.list_videos("PL1")
+
+    assert [(video.video_id, video.text) for video in listed] == [("yt1", "Coffee 1")]
+    assert listed[0].link
+
+
+def test_b144_the_fake_lists_the_videos_of_the_list_asked_and_remembers_it() -> None:
+    fake = FakeInsights(ACCOUNT)
+    fake.listed["PL1"] = [LISTED]
+
+    assert fake.list_videos("PL1") == (LISTED,)
+    assert fake.list_videos("other") == ()
+    assert fake.asked_lists == ["PL1", "other"]
+
+
+def test_b144_the_fake_list_can_fail_on_demand() -> None:
+    fake = FakeInsights(ACCOUNT)
+    fake.list_fails_with = TemporaryError("the place is busy")
+
+    with pytest.raises(TemporaryError):
+        fake.list_videos("PL1")
+
+
+def test_b145_a_reading_may_carry_the_published_date_and_a_listed_text_may_be_empty() -> None:
+    moment = datetime(2027, 1, 1, 8, tzinfo=UTC)
+    fake = FakeInsights(
+        ACCOUNT, {"known": VideoReading(state=VideoState.PUBLIC, published_at=moment)}
+    )
+
+    assert fake.read_numbers(["known"])["known"].published_at == moment
+    assert ListedVideo(video_id="a", text="", link="l").text == ""
+    assert fake.read_numbers(["gone"])["gone"].published_at is None

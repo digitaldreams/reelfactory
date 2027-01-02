@@ -18,11 +18,23 @@ from reelfactory.adapters.system import SystemClock
 from reelfactory.adapters.terminal import TerminalProgress
 from reelfactory.adapters.youtube import GOOGLE, UPLOAD_START, GoogleAddresses, YoutubeChannel
 from reelfactory.application.export import ExportCheck
+from reelfactory.application.export_next import (
+    NEXT_WORD,
+    after_sync,
+    choose_next,
+    refuse_flags,
+    refuse_no_place,
+    shown_words,
+    stop_for_bad_sync,
+)
 from reelfactory.application.export_send import refusal_outcome, send_plan, stopped_outcome
 from reelfactory.application.export_thumbnail import make_thumbnail
 from reelfactory.application.outcome import RunOutcome
 from reelfactory.application.profile_loader import load_profile_named_by_brief
+from reelfactory.application.reel_list import read_reel_lists
 from reelfactory.domain.errors import BriefWrongError, ReelfactoryError
+from reelfactory.domain.exit_codes import ExitCode
+from reelfactory.domain.export import ExportPlan
 from reelfactory.domain.post import Destination
 from reelfactory.domain.profile import ExportSettings, Profile, ToolPort
 from reelfactory.ports.channel import Channel
@@ -36,6 +48,7 @@ from reelfactory.wiring.connecting import (
     REFRESH_TOKEN,
 )
 from reelfactory.wiring.secrets import read_secrets
+from reelfactory.wiring.syncing import sync_places
 
 
 def build_youtube_channel(
@@ -91,18 +104,72 @@ def export_video(
     facebook: bool,
     at_text: str | None,
     again: bool,
+    show: bool = False,
 ) -> RunOutcome:
-    """`reel export`: check, then send to each place asked; draft unless `at_text` is given."""
-    files = LocalDiskProjectFiles(project_folder.resolve())
+    """`reel export`: check, then send to each place asked; draft unless `at_text` is given.
+
+    The word `next` in place of the id is `reel export next`: the sync, the choice, then the same
+    check and send. With `show` it stops after the check and only says what would go.
+    """
+    refused = refuse_flags(video_id, show, again)
+    if refused is not None:
+        return refused
+    root = project_folder.resolve()
+    places = _places_asked(youtube, facebook)
+    if video_id != NEXT_WORD:
+        return _check_and_send(root, video_id, places, at_text, again, None)
+    return _export_next(root, places, at_text, show)
+
+
+def _export_next(
+    root: Path, places: list[Destination], at_text: str | None, show: bool
+) -> RunOutcome:
+    """Sync the asked places, choose the next reel, and send exactly that one (B149, B150)."""
+    if not places:
+        return refuse_no_place()
+    synced = sync_places(root, places)
+    stopped = stop_for_bad_sync(synced)
+    if stopped is not None:
+        return stopped
+    files = LocalDiskProjectFiles(root)
+    clock = SystemClock()
+    choice = choose_next(read_reel_lists(files, LocalDiskJobStore(), clock), places)
+    if isinstance(choice, RunOutcome):
+        return after_sync(synced, choice)
+    number = choice.number
+
+    def say_what_would_go(plan: ExportPlan) -> RunOutcome:
+        return RunOutcome(ExitCode.BUILT_CLEAN, shown_words(plan, number, at_text, clock.now()))
+
+    sent = _check_and_send(
+        root, choice.folder, places, at_text, False, say_what_would_go if show else None
+    )
+    return after_sync(synced, sent)
+
+
+def _check_and_send(
+    root: Path,
+    video_id: str,
+    places: list[Destination],
+    at_text: str | None,
+    again: bool,
+    instead_of_sending: Callable[[ExportPlan], RunOutcome] | None,
+) -> RunOutcome:
+    """The one path of every export: check, make the thumbnail, send.
+
+    `instead_of_sending` stops after the check and says what would go instead.
+    """
+    files = LocalDiskProjectFiles(root)
     job_store = LocalDiskJobStore()
     clock = SystemClock()
-    places = _places_asked(youtube, facebook)
     try:
         profile = _page_of(files, job_store, video_id)
-        channels = _channels_for(profile, places, project_folder.resolve())
+        channels = _channels_for(profile, places, root)
         plan = ExportCheck(files, job_store, clock, channels).check(
             video_id, places, at_text, again
         )
+        if instead_of_sending is not None:
+            return instead_of_sending(plan)
         make_thumbnail(plan, build_thumbnail_maker(profile))
     except BriefWrongError as error:
         return refusal_outcome(error)

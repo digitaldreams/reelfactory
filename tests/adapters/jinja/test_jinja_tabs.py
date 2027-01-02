@@ -841,3 +841,24 @@ def test_b141_a_page_that_does_not_export_has_only_its_sentence() -> None:
     assert detail.post.empty.sentence in panel(page, "post").text
     assert page.all("table", "sends") == []
     assert "Post text" not in panel(page, "post").text
+
+
+def test_b145_a_found_video_says_it_was_found_and_has_no_build_or_draft() -> None:
+    detail = detail_of("sent to one place")
+    found = detail.post.sends[0].model_copy(
+        update={
+            "build": None,
+            "is_current_build": False,
+            "sent_at": None,
+            "found_at": "2027-01-02 10:00",
+        }
+    )
+    post = detail.post.model_copy(update={"sends": (found,)})
+
+    page = page_of(detail.model_copy(update={"post": post}))
+
+    text = page.all("table", "sends")[0].text
+    assert "found on the channel" in text
+    assert "found 2027-01-02 10:00" in text
+    assert "draft" not in text
+    assert "older build" not in text

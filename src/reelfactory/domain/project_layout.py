@@ -42,6 +42,7 @@ OLD_POST_FILE = "post.md"  # the old form: only named in a message, never read
 POST_FILE = "post.toml"  # directly in the video's folder: the text that goes with the reel (B119)
 THUMBNAIL_FILE = "input/thumbnail.png"  # in the video's folder: the owner's own thumbnail (B126)
 EXPORTS_FILE = "exports.json"  # directly in the video's folder: where each build was sent (B122)
+CHANNELS_FILE = "channels.json"  # directly in `videos/`: what the last sync read from the channels
 INSIGHTS_FILE = (
     "insights.json"  # directly in the video's folder: the numbers read from the places (B131)
 )
